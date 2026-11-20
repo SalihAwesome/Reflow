@@ -1,0 +1,8 @@
+# The brief lives in docs/project-brief.md. The original Word file stays local.
+*.docx
+node_modules/
+.next/
+web/generated/
+.env*.local
+firmware/.pio/
+firmware/**/secrets.h
