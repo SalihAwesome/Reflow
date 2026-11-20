@@ -47,15 +47,15 @@ Today is Friday 20 November 2026. The build runs for 5 days, Saturday 21 Novembe
 
 | Day | "Done when" from the brief | Units |
 |---|---|---|
-| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band and tag part, and buy them today where possible. |
-| Day 1, Sat 21 Nov | The full flow works end to end with fake data: scan, console, approve, schedule. Parts bought. | Lane A: U01, U02, U03, U05, U04, U06, U17, U20. Lane B: U08, U12, U13, U18, U19. Lane C: U27, U31, U30. HUMAN TASK: start printing the band case and the tag holders. |
+| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band and tag part by phone or online, using the brief's shopping list. Order online today what no local shop has. The local shops in the shopping list are closed on Friday. |
+| Day 1, Sat 21 Nov | The full flow works end to end with fake data: scan, console, approve, schedule. Parts bought. | Lane A: U01, U02, U03, U05, U04, U06, U17, U20. Lane B: U08, U12, U13, U18, U19. Lane C: U27, U31, U30. HUMAN TASK: buy the parts in the morning, then start printing the band case and the tag holders. |
 | Day 2, Sun 22 Nov | Real rules engine for the demo drugs, real app and console screens, countdown. | Lane A: U21, U22, U23, U28. Lane B: U07, U09, U10, U11, U14, U15. Lane C: U32, U33, U29. HUMAN TASK: solder and flash the first band and the first tag. |
 | Day 3, Mon 23 Nov | Band sending heart rate and tremor to the app. Tags showing doses and detecting pickups. Alerts reaching the console. | Lane A: U24. Lane B: U16 if time allows. Lane C: U34, U35, U36, and U29 on the real tag. HUMAN TASK: solder the remaining tags. |
 | Day 4, Tue 24 Nov | Polish, Arabic, all band modes and tag features, the evidence numbers. | Lane A: U40, then cut units. Lane B: U39. Lane C: U37, U38. HUMAN TASK: Arabic review, rule review, rig and oximeter readings. Feature freeze at 22:00 [DEFAULT]. |
 | Day 5, Wed 25 Nov | Pitch deck, full rehearsals, backup video recorded. | Lane A: U40 rehearsals. Lane C: U41. HUMAN TASK: deck, rehearsals, video. |
 
 - The longest chain is U01, U02, U03, U17, U18, U19, U20, U21, U22, U24, U40. It holds 11 units, and the first 7 must land on Day 1 for the brief's Day 1 line. Each merge waits for one review. If the review queue is the limit, U21 moves to the morning of Day 2, and the "schedule" part of the Day 1 line moves with it.
-- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. If the XIAO or an IMU is not in stock locally, use any ESP32-S3 dev board with any IMU breakout on a breadboard for Days 2 and 3. The `band` environment selects the board with a build flag.
+- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. If the XIAO or an IMU is not in stock locally, use any ESP32-S3 dev board with any IMU breakout on a breadboard for Days 2 and 3. The `band` environment selects the board with a build flag. The MAX30101 has no such stand-in: if no shop has it by Saturday, the team chooses between waiting for a delivery and the MAX30102, which has no green LED. See "Open questions".
 - The demo does not happen in Ramadan. The demo clock moves every device to a day of Ramadan 2027 [D13].
 
 ## What the team must supply
@@ -781,7 +781,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Inputs.**
 - The band parts table and the firmware structure in the brief. The board and the IMU that were bought [NEEDS HUMAN].
-- The heart-rate sensor is a MAX30101, chosen by the team on 20 November 2026 in place of the brief's MAX30102. It has a green LED, which reads better at the wrist. Read the installed library's exports before you use its green channel.
+- The heart-rate sensor is a MAX30101, chosen by the team on 20 November 2026 in place of the MAX30102 in the original brief. It has a green LED, which reads better at the wrist. Read the installed library's exports before you use its green channel.
 
 **Build.**
 - [ ] FreeRTOS tasks for sampling, features, detection, and Bluetooth. Read the IMU and the PPG from their FIFOs. Leave out light sleep for the demo build. It can break the Bluetooth link, and the XIAO has no low-power clock crystal.
@@ -922,7 +922,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 1. Do U01 and U02 first. Most units need them.
 2. Run the three lanes in parallel. Lane A runs U03, U17, U20, U21 with the stubs, while lane B runs U18 and U19 between them.
-3. Confirm and buy the parts today. Solder the first band and the first tag on Day 2.
+3. Confirm stock today and order online what no local shop has. Buy the rest on the morning of Day 1. Solder the first band and the first tag on Day 2.
 4. If time runs short, cut in this order: U26, U16, U25, the tags down to 2, U37's heart-rate check, U39's plan check. Cut nothing else. The demo needs every other unit.
 5. The brief sets the priority: the band is the main device, and the tags support it. If both slip, finish U34 and U35 before U29.
 
@@ -943,4 +943,5 @@ These parts of the brief are not in any unit. The pitch must not show them as bu
 - [ ] The brief says box photos are "deleted after reading", and also that the pharmacist sees "the box photos next to what was read". D19 keeps them until approval. Confirm.
 - [ ] D17 gives an unconfirmed medicine an unscheduled line with no label, outside the brief's four labels. Confirm.
 - [ ] The wearing-off rule needs 2 days, and the demo has 1. Decide whether the demo shows a recorded earlier day, labelled as recorded, or drops the amber step.
+- [ ] If no shop in Qatar has a MAX30101 by Saturday 21 November, decide whether to wait for a delivery or to use the MAX30102, which reads worse at the wrist.
 - [ ] The reviewer runs on one computer, and reviews stop while that computer is off or asleep. Day 1 needs the reviewer running all day.

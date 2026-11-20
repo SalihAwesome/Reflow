@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except the hardware parts, the battery target, and the shopping list, which were updated on 2026-11-20 to match the team's decisions in docs/brief-review.md. Edit this file, not the docx. -->
 
 # Sa'im (صائم) — Full Software & Hardware Plan
 
@@ -185,15 +185,15 @@ The band is a light wrist pod with no screen and no button: a heart-rate sensor,
 
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
-| Microcontroller + Bluetooth | Seeed XIAO ESP32-S3, or XIAO nRF52840 Sense (motion sensor built in: one less module, lighter) | Thumbnail-sized, Bluetooth LE, battery charging on board | 35–45 |
-| Motion sensor (IMU) | BMI270 or LSM6DSO, 6-axis (not needed with the nRF52840 Sense) | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (built-in tap detection) | 20–40 |
-| Heart rate (PPG) | MAX30102, small breakout | Heart rate and heart-rate changes | 15–25 |
+| Microcontroller + Bluetooth | Seeed XIAO ESP32-S3. The firmware supports only this board. | Thumbnail-sized, Bluetooth LE, battery charging on board | 35–45 |
+| Motion sensor (IMU) | LSM6DSO, 6-axis. The SOS code reads its tap interrupts. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | 20–40 |
+| Heart rate (PPG) | MAX30101 breakout, with a green LED for the wrist (team decision, 20 Nov; the MAX30102 has red and infrared only) | Heart rate and heart-rate changes | Not checked; costs more than the MAX30102 |
 | Sweat sensor (EDA) | Two small stainless-steel snaps on the strap + a tiny op-amp circuit (e.g. MCP6001) | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
 | Vibration alert | 10 mm coin vibration motor + transistor driver | Silent dose-time and alert buzzes, including at night | 5–10 |
-| Power | Flat 3.7 V LiPo, 150–250 mAh | At least one demo day per charge; only a few grams | 20–30 |
+| Power | Flat 3.7 V LiPo with a protection circuit, 150–250 mAh | At least 1 hour per charge (team decision, 20 Nov); only a few grams | 20–30 |
 | Case and strap | 3D-printed case with a flexible TPU back plate + soft 20 or 22 mm silicone strap | Comfortable, holds the sensors gently against the skin | 20–30 |
 
-Roughly QAR 150–230 in parts per band (approximate; check local prices).
+Roughly QAR 150–230 in parts per band (approximate; check local prices). The MAX30101 costs more than the MAX30102 that this estimate assumed.
 
 ### Comfort and weight
 
@@ -268,9 +268,9 @@ Each medicine box slides into a small tag holder with an e-ink screen, an LED, a
 | Part | Suggested component | What it is for |
 |---|---|---|
 | Microcontroller + Wi-Fi | ESP32-C3 SuperMini | Small, cheap, Wi-Fi to the backend |
-| Screen | 1.54" or 2.13" e-paper module | Slot and dose; stays visible without power |
+| Screen | 1.54" e-paper module, 200 × 200, the same model on every tag | Slot and dose; stays visible without power |
 | Light | LED (or one WS2812 RGB LED) | "Take this box now" |
-| Motion sensor | Accelerometer: MPU6050, ADXL345 or LIS3DH | Knows when the box is picked up |
+| Motion sensor | Accelerometer: LIS3DH on every tag (MPU6050 or ADXL345 only if no shop has it) | Knows when the box is picked up |
 | Buzzer | Small 3 V buzzer | "Not now" warning |
 | Power and holder | USB power for the demo table; 3D-printed holder the box slides into | Simple and reliable on stage |
 
@@ -302,7 +302,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 | Prayer times | Qatar's official timetable, or a calculation library set to match it | Check the calculation method against the official times |
 | Notifications | Firebase Cloud Messaging (web push) | Countdown alerts, suhoor deadline, caregiver alerts |
 | Hosting | HTTPS deployment (e.g. Vercel) for the hackathon; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
-| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | nRF Connect SDK if the nRF52840 board is used |
+| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | Runs on the XIAO ESP32-S3 only |
 | Tag firmware | Arduino on ESP32-C3 with an e-paper library | Wi-Fi to the backend |
 
 ### Core data model
@@ -515,30 +515,45 @@ Priority if time runs short: the band is the main device and the tags are suppor
 
 - Buy from shops that have the parts in stock locally; listings that ship from abroad can take longer than 5 days.
 - Buy spares: two of every sensor and one or two extra boards.
+- Phone the shops to confirm stock before you go. Both local shops below are closed on Friday, so shop on Saturday 21 Nov (Day 1) at the latest.
+
+| Shop | Where | Phone | Hours |
+|---|---|---|---|
+| Voltaat | Duhail, near Landmark Mall | +974 5034 8228 | Saturday to Thursday, 10am to 7pm |
+| SMARTQAT | Gulf Market, Gharrafa, 1st floor, office 112 | +974 5994 8356 | Sunday to Thursday 7am to 3pm, Saturday 8am to 3pm |
+
+The MAX30101, the LSM6DSO, the XIAO ESP32-S3, and the ESP32-C3 SuperMini are the parts least likely to be in stock locally. Ask about them first. Besomi in the UAE lists the XIAO ESP32-S3 Sense and the SparkFun MAX30101 board, but its delivery terms for Qatar are not confirmed.
 
 ### Band (parts for 2 bands)
 
-- 2× Seeed XIAO ESP32-S3 (or XIAO nRF52840 Sense)
-- 2× motion sensor, BMI270 or LSM6DSO (skip with the nRF52840 Sense)
-- 2× MAX30102 mini heart-rate module
+- 2× Seeed XIAO ESP32-S3. The firmware supports only this board. If no shop has it, buy any ESP32-S3 dev board for a breadboard band on Days 2 and 3.
+- 2× LSM6DSO 6-axis motion sensor breakout. If no shop has it, buy any IMU breakout for the breadboard band and tell lane C.
+- 2× MAX30101 heart-rate breakout, not the MAX30102. The SparkFun board routes the sensor through a MAX32664 hub chip, so check that its green channel can be read before you choose it. If no shop has a MAX30101 by Saturday, ask the team before you buy a MAX30102.
 - 4× stainless-steel snaps + 2× small op-amp (MCP6001 or similar) + resistors
 - 2× 10 mm coin vibration motor + small transistor
-- 2× flat LiPo, 150–250 mAh
+- 2× flat LiPo with a protection circuit, 150–250 mAh
 - Silicone strap (20 or 22 mm), thin silicone wire, TPU and PETG filament
 
 ### Tags (5 tags + 1 spare)
 
 - 6× ESP32-C3 SuperMini
-- 6× 1.54" or 2.13" e-paper module
+- 6× 1.54" e-paper module, 200 × 200, all the same model. Write down the driver IC from the listing, for example SSD1681, and tell lane C.
 - 6× LED (or WS2812 RGB LED)
 - 6× small buzzer
-- 6× accelerometer (MPU6050, ADXL345 or LIS3DH, whichever is in stock)
+- 6× LIS3DH accelerometer, all the same. Buy MPU6050 or ADXL345 only if no shop has the LIS3DH, and then buy one type for all six.
 - USB cables and a multi-port USB charger for the demo table
+
+### Tools and wiring
+
+- Soldering iron, solder, flux, and desoldering wick
+- Perfboard, pin headers, and thin wire for the bands and the tags
+- Breadboard and jumper wires for the first band and tag
 
 ### For the demo
 
 - Finger pulse oximeter (from any pharmacy)
 - Small DC motor + off-centre weight + driver for the vibration rig
+- A way to measure the rig's true speed: a hall sensor with a small magnet, a tachometer, or a phone accelerometer app. The team chooses one for U37.
 - 5 real medicine boxes for Abu Khalid's medicines
 
 ## Required outputs for the organizers

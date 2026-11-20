@@ -12,6 +12,8 @@ Add one row per fact. Give the exact value, the source you opened, the date, and
 | IDF-DAR 2026 risk categories | Low: score 0 to 3. Moderate: score 3.5 to 6. High: score above 6. | Same paper, Fig. 2, page 6, and the abstract, page 1 | 2026-11-20 | U12 |
 | IDF-DAR 2026 point table | See "IDF-DAR 2026 point table" below. | Same paper, Fig. 1, page 5 | 2026-11-20 | U12 |
 | IDF-DAR 2026 guidance per risk level | See "IDF-DAR 2026 guidance per risk level" below. | Same paper, Fig. 3, page 7 | 2026-11-20 | U19, U22 |
+| Voltaat, an electronics shop in Qatar | Duhail, near Landmark Mall. Phone +974 5034 8228. Open Saturday to Thursday, 10am to 7pm. Stock of the band and tag parts not checked. | Homepage, https://www.voltaat.com/ | 2026-11-20 | Shopping list |
+| SMARTQAT, an electronics shop in Qatar | Gulf Market, Gharrafa, 1st floor, office 112. Phone +974 5994 8356. Open Sunday to Thursday 7am to 3pm, Saturday 8am to 3pm, closed Friday. Stock of the band and tag parts not checked. | Homepage, https://smartqat.com/ | 2026-11-20 | Shopping list |
 
 ## IDF-DAR 2026 point table
 
