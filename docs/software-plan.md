@@ -25,7 +25,7 @@ Sa'im has five parts. The patient app and the pharmacist console are one Next.js
 | Writes that matter go through functions | Approving, editing, accepting, and activating a plan are Postgres functions that check the caller's role and pharmacy. No client writes those tables directly. | The brief: "A named pharmacist approves every plan." A hidden button is not a permission. |
 | AI never decides | Code under `web/lib/engine/` is pure TypeScript. ESLint's `import/no-restricted-paths` bans imports from `web/lib/ai/` and any network package, and `no-restricted-globals` bans `fetch`, `XMLHttpRequest`, and `WebSocket` there. A permanent test lints a forbidden snippet and expects the error. | The brief: "The AI reads, but never decides." The rule makes the boundary a CI failure. |
 | Rules | One YAML file per drug class in `rules/`. A prebuild script checks each file against a schema and compiles it to JSON in `web/generated/`. | The brief asks for YAML rules with an id, a version, a source, and a reviewer. Next.js does not load YAML or files outside `web/` without help. |
-| Unsigned rules | A rule with `reviewer: null` can produce an approvable plan line only for a patient marked fake. For any other patient, the console blocks approval. | The brief: every rule "must be checked against IDF-DAR 2021 and pharmacy references before it is used." The demo can run on draft rules. A real patient cannot. |
+| Unsigned rules | A rule with `reviewer: null` can produce an approvable plan line only for a patient marked fake. For any other patient, the console blocks approval. | The brief: every rule "must be checked against IDF-DAR 2021 and pharmacy references before it is used." This plan uses the 2026 update of IDF-DAR. The demo can run on draft rules. A real patient cannot. |
 | Patient text | Every dosing, alert, and safety string comes from a template file in `shared/templates/<lang>/<feature>.json`. The `Message` component takes a template id and typed parameters: numbers, slot ids, medicine ids, and times. No parameter is free text. Pharmacist notes stay in the console. | The brief: "No AI-written dosing text." One file per feature lets lanes edit templates in parallel. |
 | Only the accepted plan runs | The countdown, reminders, tags, and band read only the active version, which the patient accepted. A draft shows "waiting for pharmacist" and a list of medicines, with no time and no dose. | The brief: "Every change creates a new version the patient must accept." No plan reaches the patient before a pharmacist approves it. |
 | One clock | The server's time is the reference. `web/lib/clock/` estimates the phone's skew from `/api/clock` and adds the demo offset. The tags do the same. The phone writes skew-corrected time to the band. Every time is stored in UTC and shown in `Asia/Qatar`. | A phone's own clock can be seconds off. The demo jumps to 5 minutes before iftar, and every device must jump together. |
@@ -47,7 +47,7 @@ Today is Friday 20 November 2026. The build runs for 5 days, Saturday 21 Novembe
 
 | Day | "Done when" from the brief | Units |
 |---|---|---|
-| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band and tag part, and buy them today where possible. Read the registration conditions. |
+| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band and tag part, and buy them today where possible. |
 | Day 1, Sat 21 Nov | The full flow works end to end with fake data: scan, console, approve, schedule. Parts bought. | Lane A: U01, U02, U03, U05, U04, U06, U17, U20. Lane B: U08, U12, U13, U18, U19. Lane C: U27, U31, U30. HUMAN TASK: start printing the band case and the tag holders. |
 | Day 2, Sun 22 Nov | Real rules engine for the demo drugs, real app and console screens, countdown. | Lane A: U21, U22, U23, U28. Lane B: U07, U09, U10, U11, U14, U15. Lane C: U32, U33, U29. HUMAN TASK: solder and flash the first band and the first tag. |
 | Day 3, Mon 23 Nov | Band sending heart rate and tremor to the app. Tags showing doses and detecting pickups. Alerts reaching the console. | Lane A: U24. Lane B: U16 if time allows. Lane C: U34, U35, U36, and U29 on the real tag. HUMAN TASK: solder the remaining tags. |
@@ -64,15 +64,14 @@ Each row is NEEDS HUMAN. The unit leaves the field `null` with a `reason` and bu
 
 | Input | Needed by | Until it arrives |
 |---|---|---|
-| The names and GitHub accounts of the three lane owners | Who does what | The lanes say A, B, and C. |
-| Whether the organizers allow work done before 26 November | All | Nobody knows if pre-event work counts. Read the registration conditions today. |
+| The GitHub accounts of Yahia and Abdullah | U01 | Only Salih's account, `SalihAwesome`, is on the repo. |
 | The 5 demo boxes for Abu Khalid's medicines, and 30 boxes for the accuracy count, each photographed from the front on a plain background | U08, U09, U10, U39 | U08 holds the five demo drugs with `photo: null`. |
 | The official Ramadan 2027 timetable for Doha, from Awqaf | U07 | U07 computes times with the library and marks every day "not checked against the official timetable". |
 | The day of Ramadan 2027 that the demo uses | U06, U07 | U06 uses the date in `fake-window.json` with `"status": "default"`. |
 | A pharmacist or pharmacy student who signs each rule, the risk table, and the break-the-fast thresholds | U12, U13, U15, U22 | Every clinical value stays CLINICAL DRAFT. Only fake patients get approvable plans. |
 | Whether basal insulin is "Adjust" as in the demo table, or "Adjust + Prescriber" as in the rule table | U13, U15 | The brief says both. The rule uses "Adjust + Prescriber", the stricter one. |
 | A native Arabic speaker who reviews every template | U14 | Each Arabic template has `reviewedBy: null`, and U14's check lists the open ones. |
-| The text and the citation of the religious guidance on breaking the fast, glucose checks, inhalers, and injections, from Awqaf or another recognised authority, and the scholar who reviews it | U22 | Each topic shows "Religious guidance: ask a scholar", with no ruling of its own. |
+| The text and the citation of the religious guidance on breaking the fast, glucose checks, inhalers, and injections, from Awqaf or another recognised authority, and the scholar who reviews it | U19, U22 | The IDF-DAR 2026 guidance per risk level in `docs/verified-facts.md` covers whether to fast. Each other topic shows "Religious guidance: ask a scholar", with no ruling of its own. A scholar reviews both before they show. |
 | Which band board, band IMU, tag accelerometer, and e-paper panel with its driver IC were bought | U27, U29, U33 | The band assumes the XIAO ESP32-S3 with an LSM6DSO. The tags assume an LIS3DH and a 1.54 inch 200 by 200 panel. Each driver sits behind a build flag. |
 | How the vibration rig's true frequency is measured: a tachometer, a hall sensor, or a phone accelerometer app | U37 | U37 builds the rig and leaves the reference column empty. |
 | Whether the demo may show one earlier day of band history, recorded on the rig and labelled "recorded earlier" | U36, U40 | The wearing-off rule needs a rise "at the same hours on 2 or more days". With one day, the console stays green, and the demo's amber step does not happen. |
@@ -105,6 +104,8 @@ The plan chose these values. None has a clinical or scientific source. Each one 
 | D19 | A box photo stays until the pharmacist approves the plan, then is deleted unless the patient chose to keep it. | `supabase/` |
 | D20 | One `DoseLog` per scheduled dose. The first pickup inside the due window sets the inferred time. The patient's "taken" or "not taken" overrides it. | `web/lib/engine/` |
 | D21 | Push messages go with high urgency and a time to live of 10 minutes. | `shared/notifications.json` |
+| D22 | IDF-DAR edge cases that the paper leaves open. A value on a shared band edge, such as eGFR 45, takes the band with more points. A total of 3.25 counts as moderate, and a total below 0, possible with CGM, counts as low. The first two choices are the more cautious reading. A pharmacist confirms them. | `shared/clinical/idf-dar.json` |
+| D23 | Abu Khalid's answers for the demo, a fictional profile built from the brief's story: type 2 diabetes (0), 15 years (0.5), standard basal insulin Glargine 100 and gliclazide MR (1 + 0.5), hypoglycemia less than once a week (0.5), A1c 7.5 to 9% (0.5), glucose monitoring suboptimal (1), no macrovascular disease (0), eGFR 45 to 60 for "mild kidney problems" (2), no other microvascular complication (0), normal cognition and no frailty (0), low-intensity labour (0), no fasting-focused education (1), fasting under 16 hours (0). The total is 7.0, high risk. | `supabase/seed/` |
 
 ## Skills
 
@@ -221,9 +222,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 | Lane | Owner | Units, in order | Cut first if behind | Waits on another lane for |
 |---|---|---|---|---|
-| A. App, console, and demo | NEEDS HUMAN | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U28, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U27 from lane C, before U28. U36 and U38 from lane C, and U39 from lane B, before U40. |
-| B. Medicines, rules, and AI | NEEDS HUMAN | U08, U12, U13, U18, U19, U07, U09, U10, U11, U14, U15, U39, U16 | U16 | U02 from lane A, before anything. U17 from lane A, before U18. U04 from lane A, before U11. |
-| C. Band, tags, and evidence | NEEDS HUMAN | U27, U31, U30, U32, U33, U29, U34, U35, U36, U37, U38, U41 | Cut to 2 tags, then U37's heart-rate check | U01 and U02 from lane A, before anything. U03, U05, and U06 from lane A, before U35. U21 from lane A, before U36. U23 and U28 from lane A, before U38. U39 from lane B, before U41. |
+| A. App, console, and demo | Salih | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U28, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U27 from lane C, before U28. U36 and U38 from lane C, and U39 from lane B, before U40. |
+| B. Medicines, rules, and AI | Yahia | U08, U12, U13, U18, U19, U07, U09, U10, U11, U14, U15, U39, U16 | U16 | U02 from lane A, before anything. U17 from lane A, before U18. U04 from lane A, before U11. |
+| C. Band, tags, and evidence | Abdullah | U27, U31, U30, U32, U33, U29, U34, U35, U36, U37, U38, U41 | Cut to 2 tags, then U37's heart-rate check | U01 and U02 from lane A, before anything. U03, U05, and U06 from lane A, before U35. U21 from lane A, before U36. U23 and U28 from lane A, before U38. U39 from lane B, before U41. |
 
 - Lane A starts alone. Nothing else can start until U01 merges, and most units wait for U02. Lane A opens U02 within hours of U01.
 - Lane C also owns the HUMAN TASKS of the hardware: soldering, printing, and flashing. Lanes A and B help with soldering on Day 3 once their Day 2 units merge. The brief says everyone can work on hardware.
@@ -239,7 +240,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `pstack:tdd`, `pstack:fix-ci`, `commit-commands:commit-push-pr`.
 
 **Build.**
-- [ ] HUMAN TASK. Add the three lane owners as collaborators, and protect `main` so that a merge needs the workflow to pass.
+- [ ] HUMAN TASK. Add Yahia and Abdullah as collaborators, and protect `main` so that a merge needs the workflow to pass.
 - [ ] Create `web/` with Next.js, React, TypeScript, Vitest, Testing Library, and ESLint run directly, not through `next lint`. Read the installed version of each package before you call it.
 - [ ] Make `npm test` run Vitest once and exit. It must not start watch mode.
 - [ ] Create `rules/`, `shared/`, `shared/templates/en/`, `shared/templates/ar/`, `supabase/`, and `tools/`. Write a prebuild script that validates `rules/*.yaml` and copies the compiled rules and the shared JSON into `web/generated/`. Set `turbopack.root` and `outputFileTracingRoot` if the build needs files outside `web/`.
@@ -439,17 +440,17 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `pstack:interrogate`, `pstack:tdd`.
 
 **Inputs.**
-- The brief's Step 1: the IDF-DAR 2021 factors, the category edges 0 to 3 low, 3.5 to 6 moderate, above 6 high, and the treatment points it lists [CLINICAL DRAFT].
-- The full point table [UNVERIFIED]. IDF has published a 2026 update of the risk calculator, and one article gives a moderate band starting at 3.25. Find out which version is current, open it, copy every factor and its points, and record the version and the page in `docs/verified-facts.md`. If you cannot open it, stop and report. Do not fill the table from memory.
+- The IDF-DAR 2026 point table, categories, and guidance per risk level [VERIFIED], in `docs/verified-facts.md`. They replace the 2021 factors and treatment points in the brief's Step 1. The source PDF is in `docs/sources/`.
+- The edge cases [DEFAULT D22] and Abu Khalid's answers [DEFAULT D23].
 - The red-flag list in the brief [CLINICAL DRAFT].
 
 **Build.**
-- [ ] Write `shared/clinical/idf-dar.json` with the version, every factor, its answers, and its points, each with the page it came from.
+- [ ] Write `shared/clinical/idf-dar.json` from the table in `docs/verified-facts.md`: the version, every element, its answers, and its points, each with the page it came from. Element 4 takes several answers and adds them. Every other element takes one.
 - [ ] Write `riskScore(answers)` in `web/lib/engine/`. It returns the total, each factor's points, and the category. When a factor is missing, the category is "incomplete", and the case goes to the pharmacist like a high score. A partial total never yields "low".
 - [ ] Write `redFlags(patient, medicines)`. A red flag opens a review case with no draft. The pharmacist starts the draft from the console.
 - [ ] Write the 8 to 12 health questions in `shared/clinical/questions.json`, each with a template id.
 
-**Check.** A test scores Abu Khalid from the brief's demo story and finds "high". Tests cover each category edge in the chosen version. A test proves that a missing HbA1c gives "incomplete", even when the partial total is 1. A test proves that a red flag yields no draft plan. Each expected value cites the page of the source.
+**Check.** A test scores Abu Khalid with the D23 answers and finds 7.0 and "high". Tests find low at 3, moderate at 3.25 and 3.5, moderate at 6, and high at 6.25. A test scores a patient on CGM with nothing else and finds -0.5 and "low". A test proves that a JSON value differing from `docs/verified-facts.md` fails. A test proves that a missing HbA1c gives "incomplete", even when the partial total is 1. A test proves that a red flag yields no draft plan. Each expected value cites the page of the source.
 
 ### U13. Write the rules for the five demo drug classes
 
@@ -552,6 +553,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Build.**
 - [ ] Screen 3: the questions from `shared/clinical/questions.json`. Until U12 merges, use the brief's factors with the stub engine.
 - [ ] Screen 4: "waiting for pharmacist", with the list of medicines and no time and no dose. Send the case to the patient's pharmacy.
+- [ ] Show the risk level with the IDF-DAR 2026 medical recommendation for that level, citing the paper. Its religious guidance shows only after a scholar's review is recorded.
 - [ ] A high score or "incomplete" shows "Fasting not advised. Pharmacist decides." with the choice to fast anyway. A red flag shows that a pharmacist or doctor will review the case first, and offers no fast-anyway choice.
 
 **Check.** A component test answers the questions and finds a case for the chosen pharmacy. A test proves that screen 4 and the plan API return no time and no dose for a draft. A test proves that a red flag offers no fast-anyway choice.
@@ -779,7 +781,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Inputs.**
 - The band parts table and the firmware structure in the brief. The board and the IMU that were bought [NEEDS HUMAN].
-- The heart-rate sensor. The MAX30102 in the brief has red and infrared LEDs only, and wrist readings are weak without a green LED. See `docs/brief-review.md`. Buy a MAX30101 if one is in stock, and validate against the oximeter either way.
+- The heart-rate sensor is a MAX30101, chosen by the team on 20 November 2026 in place of the brief's MAX30102. It has a green LED, which reads better at the wrist. Read the installed library's exports before you use its green channel.
 
 **Build.**
 - [ ] FreeRTOS tasks for sampling, features, detection, and Bluetooth. Read the IMU and the PPG from their FIFOs. Leave out light sleep for the demo build. It can break the Bluetooth link, and the XIAO has no low-power clock crystal.
@@ -801,7 +803,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Buzz once, long, with each event that needs the patient to check the app.
 - [ ] Send an SOS event on three taps.
 - [ ] Store events in flash for up to 48 hours when the phone is away, and send them on reconnect, oldest first.
-- [ ] HUMAN TASK. Run the band through a bench checklist: protected LiPo, no exposed battery contacts, smooth snaps, height and weight against the brief's targets, several wrist sizes, charging, and hours of battery life with Bluetooth on. Record it in `docs/evidence-band.md`.
+- [ ] HUMAN TASK. Run the band through a bench checklist: protected LiPo, no exposed battery contacts, smooth snaps, height and weight against the brief's targets, several wrist sizes, charging, and at least 1 hour of battery life with every sensor and Bluetooth on. The team needs 1 hour per charge, not the brief's full demo day. Record it in `docs/evidence-band.md`.
 
 **Check.** `pio run -e band` passes. Native tests cover the dose timer after a time sync and after an offset change, and the store-and-forward order. After the HUMAN TASK, paste a log that shows one SOS from three taps and one `doseFired` at a time written by config.
 

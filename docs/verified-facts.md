@@ -1,8 +1,6 @@
 # Verified facts
 
-This file holds every fact that someone confirmed from a real source in a session: an endpoint, a library export, a clinical value, a timetable, a GTIN, a phone number, or a citation. `AGENTS.md` says that a unit may use a fact only from here, from a call made in the same session, or from the brief with the CLINICAL DRAFT tag.
-
-Nothing is verified yet. The first entries come from U06, U07, U08, U09, U11, and U22.
+This file holds every fact that someone confirmed from a real source in a session: an endpoint, a library export, a clinical value, a timetable, a GTIN, a phone number, or a citation. `AGENTS.md` says that a unit may use a fact only from here, from a call made in the same session, or from the brief with the CLINICAL DRAFT tag. Where a fact here differs from the brief, this file wins.
 
 ## How to add a fact
 
@@ -10,6 +8,94 @@ Add one row per fact. Give the exact value, the source you opened, the date, and
 
 | Fact | Value | Source | Date | Unit |
 |---|---|---|---|---|
+| IDF-DAR risk calculator version in use | The 2026 update. It replaces the 2021 version that the brief cites. | Afandi B, Suliman M, Shaikh S, Beshyah SA, Hasannien M. "The 2026 Update of the IDF-DAR Risk Calculator for Fasting in People with Diabetes." J Diabetes Endocr Pract, published online 21 Nov 2025. DOI 10.1055/s-0045-1813010. CC BY 4.0. Copy in `docs/sources/idf-dar-risk-calculator-2026.pdf`. | 2026-11-20 | U12 |
+| IDF-DAR 2026 risk categories | Low: score 0 to 3. Moderate: score 3.5 to 6. High: score above 6. | Same paper, Fig. 2, page 6, and the abstract, page 1 | 2026-11-20 | U12 |
+| IDF-DAR 2026 point table | See "IDF-DAR 2026 point table" below. | Same paper, Fig. 1, page 5 | 2026-11-20 | U12 |
+| IDF-DAR 2026 guidance per risk level | See "IDF-DAR 2026 guidance per risk level" below. | Same paper, Fig. 3, page 7 | 2026-11-20 | U19, U22 |
+
+## IDF-DAR 2026 point table
+
+Copied from Fig. 1, page 5, of the paper above. The figure is an image in the PDF, so this table is the text copy that agents use. The total score is the sum of the points of every element. Element 4 says "select all that are relevant". Every other element takes one answer.
+
+| Element | Answer | Points |
+|---|---|---|
+| 1. Pregnancy with any type of diabetes | Yes | 6.5 |
+| 2. Diabetes type | Type 1 diabetes or LADA | 1 |
+| 2. Diabetes type | Type 2 diabetes or any other type of diabetes | 0 |
+| 3. Duration of diabetes | More than 20 years | 1 |
+| 3. Duration of diabetes | 10 to 20 years | 0.5 |
+| 3. Duration of diabetes | Less than 10 years | 0 |
+| 4. Type of diabetes treatment (select all that are relevant) | Multiple daily premixed insulin injections | 2 |
+| 4. Type of diabetes treatment | Once daily premixed insulin | 1.5 |
+| 4. Type of diabetes treatment | Open loop insulin pump | 1.5 |
+| 4. Type of diabetes treatment | Automated insulin delivery system | 1 |
+| 4. Type of diabetes treatment | Standard basal insulin (NPH, Detemir or Glargine 100) | 1 |
+| 4. Type of diabetes treatment | Ultra long-acting basal insulin (Glargine 300 or Degludec) | 0.75 |
+| 4. Type of diabetes treatment | Short acting insulin | 0.75 |
+| 4. Type of diabetes treatment | Glibenclamide or Glipizide | 0.75 |
+| 4. Type of diabetes treatment | Modern sulfonylurea (Gliclazide, Gliclazide MR, Glimepiride) or Repaglinide | 0.5 |
+| 4. Type of diabetes treatment | 2 or more glucose-lowering medications excluding insulin or sulfonylurea | 0.25 |
+| 4. Type of diabetes treatment | Nutrition modification only or monotherapy (excluding insulin or sulfonylurea) | 0 |
+| 5. Presence of hypoglycemia | Impaired hypoglycemia awareness | 6.5 |
+| 5. Presence of hypoglycemia | Severe hypoglycemia during last 4 weeks | 5 |
+| 5. Presence of hypoglycemia | Hypoglycemia more than once daily | 4 |
+| 5. Presence of hypoglycemia | 6 to 7 episodes of hypoglycemia per week | 3 |
+| 5. Presence of hypoglycemia | 3 to 5 episodes of hypoglycemia per week | 2 |
+| 5. Presence of hypoglycemia | 1 to 2 episodes of hypoglycemia per week | 1 |
+| 5. Presence of hypoglycemia | Hypoglycemia less than 1 time per week | 0.5 |
+| 5. Presence of hypoglycemia | No hypoglycemia in last 4 weeks | 0 |
+| 6. Level of A1c | More than 9% (more than 75 mmol/mol) | 1 |
+| 6. Level of A1c | 7.5 to 9% (58 to 75 mmol/mol) | 0.5 |
+| 6. Level of A1c | Less than 7.5% (less than 58 mmol/mol) | 0 |
+| 7. Glucose monitoring | Not done | 2 |
+| 7. Glucose monitoring | Suboptimally done | 1 |
+| 7. Glucose monitoring | Done as indicated | 0 |
+| 7. Glucose monitoring | Any type of CGM | -0.5 |
+| 8. Hyperglycemic emergencies | DKA or HHS in the last month | 3.5 |
+| 8. Hyperglycemic emergencies | DKA or HHS in last 2 to 3 months | 2 |
+| 8. Hyperglycemic emergencies | DKA or HHS in last 4 to 6 months | 1 |
+| 8. Hyperglycemic emergencies | No DKA or HHS in the last 6 months | 0 |
+| 9. Macrovascular complications | Unstable macrovascular disease | 6.5 |
+| 9. Macrovascular complications | Stable macrovascular disease | 2 |
+| 9. Macrovascular complications | No macrovascular disease | 0 |
+| 10a. Microvascular complications: nephropathy | eGFR below 30 mL/min | 6.5 |
+| 10a. Microvascular complications: nephropathy | eGFR 30 to 45 mL/min | 4 |
+| 10a. Microvascular complications: nephropathy | eGFR 45 to 60 mL/min | 2 |
+| 10a. Microvascular complications: nephropathy | eGFR above 60 mL/min | 0 |
+| 10b. Neuropathy, foot complications, or diabetic retinopathy | 3 microvascular complications | 3 |
+| 10b. Neuropathy, foot complications, or diabetic retinopathy | 2 microvascular complications | 2 |
+| 10b. Neuropathy, foot complications, or diabetic retinopathy | 1 microvascular complication | 1 |
+| 10b. Neuropathy, foot complications, or diabetic retinopathy | 0 microvascular complications | 0 |
+| 11. Cognitive function, frailty, and age | Impaired cognitive function | 6.5 |
+| 11. Cognitive function, frailty, and age | Advanced frailty | 6.5 |
+| 11. Cognitive function, frailty, and age | Mild to moderate frailty | 4 |
+| 11. Cognitive function, frailty, and age | Age above 70 years with no home support | 1 |
+| 11. Cognitive function, frailty, and age | Normal cognitive function and no frailty | 0 |
+| 12. Physical labor | High intensity | 4 |
+| 12. Physical labor | Moderate intensity | 2 |
+| 12. Physical labor | Low intensity | 0 |
+| 13. Fasting focused education | Yes | 0 |
+| 13. Fasting focused education | No | 1 |
+| 14. Fasting hours | 16 hours or more | 1 |
+| 14. Fasting hours | Less than 16 hours | 0 |
+
+Notes for U12:
+
+- The figure shows the band edges at exact values only. The table above uses "10 to 20 years", "7.5 to 9%", and "eGFR 30 to 45" as printed. Where two bands share an edge, such as eGFR 45, the paper does not say which band takes it. That choice is D22 in the plan.
+- Element 4 adds up. A patient on standard basal insulin and gliclazide MR scores 1 + 0.5 = 1.5.
+- The text on page 6 says mild frailty scores 2.5 and moderate frailty 4. Fig. 1 has one row, "Mild to moderate frailty", at 4. The figure is the calculator, so use 4.
+- Steps of 0.25 make a total of 3.25 possible, and Fig. 2 places it in no category. That choice is also D22.
+- The 2021 calculator had a "Ramadan experience" element. The 2026 table has none.
+
+## IDF-DAR 2026 guidance per risk level
+
+Copied from Fig. 3, page 7.
+
+| Risk level | Medical recommendations | Religious guidance |
+|---|---|---|
+| Low risk, score 0 to 3 | Fasting is probably safe: 1. Medical evaluation. 2. Possible medication adjustment. 3. Close monitoring. | 1. Fasting is obligatory. 2. Advice not to fast is not permitted, unless the patient is unable to fast due to the physical burden of fasting or needing to take medications, food, or drink during the fasting hours. |
+| Moderate risk, score 3.5 to 6 | Fasting safety is uncertain: 1. Medical evaluation. 2. Medication adjustment. 3. Strict monitoring. | 1. Fasting is preferred but patients may choose not to fast if they are concerned about their health after consulting the doctor and considering the full medical circumstances and the patient's own previous experiences. 2. If the patient does fast, he/she must follow the medical recommendations, including regular blood glucose monitoring. |
+| High risk, score above 6 | Fasting is unsafe. | Advise against fasting. |
 
 ## Clinical reviews
 

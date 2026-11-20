@@ -6,3 +6,6 @@ web/generated/
 .env*.local
 firmware/.pio/
 firmware/**/secrets.h
+
+# Local copies of source documents. The tracked copy lives in docs/sources/.
+/*.pdf
