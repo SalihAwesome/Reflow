@@ -258,8 +258,8 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 | Lane | Owner | Units, in order | Cut first if behind | Waits on another lane for |
 |---|---|---|---|---|
-| A. App, console, and demo | Salih | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U28, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U27 from lane C, before U28. U36 and U38 from lane C, and U39 from lane B, before U40. |
-| B. Medicines, rules, and AI | Yahia | U08, U12, U13, U18, U19, U07, U09, U10, U11, U14, U15, U39, U16 | U16 | U02 from lane A, before anything. U17 from lane A, before U18. U04 from lane A, before U11. |
+| A. App, console, and demo | Yahia | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U28, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U27 from lane C, before U28. U36 and U38 from lane C, and U39 from lane B, before U40. |
+| B. Medicines, rules, and AI | Salih | U08, U12, U13, U18, U19, U07, U09, U10, U11, U14, U15, U39, U16 | U16 | U02 from lane A, before anything. U17 from lane A, before U18. U04 from lane A, before U11. |
 | C. Band, tags, and evidence | Abdullah | U27, U31, U30, U32, U33, U29, U34, U35, U36, U37, U38, U41 | Cut to 2 tags, then U37's heart-rate check | U01 and U02 from lane A, before anything. U03, U05, and U06 from lane A, before U35. U21 from lane A, before U36. U23 and U28 from lane A, before U38. U39 from lane B, before U41. |
 
 - Lane A starts alone. Nothing else can start until U01 merges, and most units wait for U02. Lane A opens U02 within hours of U01.
