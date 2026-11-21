@@ -24,8 +24,9 @@ export function readPointTable(markdown: string): FactsRow[] {
   for (const line of section(markdown, 'IDF-DAR 2026 point table').split('\n')) {
     const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
     if (cells.length !== 3 || cells[0] === 'Element' || /^-+$/.test(cells[0])) continue;
+    // Number('') is 0, so check the cell's form before reading it.
+    if (!/^-?\d+(\.\d+)?$/.test(cells[2])) throw new Error('Bad points in verified-facts.md: ' + line);
     const points = Number(cells[2]);
-    if (!Number.isFinite(points)) throw new Error('Bad points in verified-facts.md: ' + line);
     rows.push({ element: cells[0].split(' ')[0].replace(/\.$/, ''), answer: cells[1], points });
   }
   return rows;
@@ -48,17 +49,30 @@ export function compareWithFacts(json: IdfDarJson, markdown: string): string[] {
   const problems: string[] = [];
   const facts = readPointTable(markdown);
   const key = (element: string, answer: string) => element + ' / ' + answer;
-  const fromFacts = new Map(facts.map((row) => [key(row.element, row.answer), row.points]));
+  // A repeated key would hide a second value, so each one is a problem of its own.
+  const fromFacts = new Map<string, number>();
+  for (const row of facts) {
+    const name = key(row.element, row.answer);
+    if (fromFacts.has(name)) problems.push('duplicate row in verified-facts.md: ' + name);
+    else fromFacts.set(name, row.points);
+  }
   const fromJson = new Map<string, number>();
+  const seen = new Set<string>();
   for (const element of json.elements) {
     for (const answer of element.answers) {
+      const name = key(element.number, answer.text);
+      if (seen.has(name)) {
+        problems.push('duplicate answer in JSON: ' + name);
+        continue;
+      }
+      seen.add(name);
       if (answer.status === 'default') {
         // The one default the repo owner chose: pregnancy "no" adds 0 points.
         const allowed = element.number === '1' && answer.text === 'No' && answer.points === 0;
-        if (!allowed) problems.push('unexpected default answer: ' + key(element.number, answer.text));
+        if (!allowed) problems.push('unexpected default answer: ' + name);
         continue;
       }
-      fromJson.set(key(element.number, answer.text), answer.points);
+      fromJson.set(name, answer.points);
     }
   }
 

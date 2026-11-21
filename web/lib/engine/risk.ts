@@ -39,6 +39,9 @@ const element = z.strictObject({
   ({ answers }) => new Set(answers.map((answer) => answer.id)).size === answers.length,
   'Answer ids must be unique.',
 ).refine(
+  ({ answers }) => new Set(answers.map((answer) => answer.text)).size === answers.length,
+  'Answer texts must be unique.',
+).refine(
   ({ unit, answers }) => (unit !== undefined) === answers.some((answer) => 'range' in answer),
   'An element has a unit exactly when its answers have ranges.',
 );

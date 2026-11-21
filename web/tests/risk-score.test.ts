@@ -195,6 +195,23 @@ test('a JSON value that differs from docs/verified-facts.md fails', () => {
   );
   expect(compareWithFacts(extraDefault, facts)).toEqual(['unexpected default answer: 10a / Unsure']);
 
+  // A second answer with the same text must not hide a changed value (REVIEW afd7130, issue 1).
+  const duplicate = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  const education = duplicate.elements.find((element) => element.id === 'fasting-education')!;
+  education.answers.find((answer) => answer.id === 'yes')!.points = 5;
+  education.answers.push({ id: 'yes-dup', text: 'Yes', points: 0, page: 5 } as never);
+  expect(compareWithFacts(duplicate, facts)).toEqual([
+    'duplicate answer in JSON: 13 / Yes',
+    'points differ for 13 / Yes: facts 0, JSON 5',
+  ]);
+  expect(loadIdfDar(duplicate).success).toBe(false);
+
+  const row = '| 13. Fasting focused education | Yes | 0 |';
+  expect(compareWithFacts(idfDar as IdfDarJson, facts.replace(row, row + '\n' + row)))
+    .toEqual(['duplicate row in verified-facts.md: 13 / Yes']);
+  expect(() => compareWithFacts(idfDar as IdfDarJson, facts.replace(row, '| 13. Fasting focused education | Yes |  |')))
+    .toThrow(/Bad points/);
+
   const swappedIds = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
   [swappedIds.elements[0].id, swappedIds.elements[1].id] = [swappedIds.elements[1].id, swappedIds.elements[0].id];
   expect(compareWithFacts(swappedIds, facts))
@@ -245,6 +262,21 @@ test('a red flag opens a review case and yields no draft plan', () => {
   const clear = openCase(patient(answered), [], window);
   expect(clear.kind).toBe('draft');
   expect(clear.draft?.status).toBe('draft');
+});
+
+test('a red flag from a fully answered questionnaire still yields no draft', () => {
+  // REVIEW afd7130, issue 2: both red-flag questions answered, so every marker is present.
+  const window = fastingWindow('Doha', '2027-02-10');
+  const cases: [Parameters<typeof fromQuestionAnswers>[0], string[]][] = [
+    [{ 'pregnancy': 'yes', 'red-flags': ['none'] }, ['pregnancy']],
+    [{ 'pregnancy': 'no', 'red-flags': ['uncontrolled-epilepsy'] }, ['uncontrolled-epilepsy']],
+  ];
+  for (const [picked, flags] of cases) {
+    const { conditions } = fromQuestionAnswers(picked);
+    expect(conditions).toEqual(expect.arrayContaining(answered));
+    expect(openCase(patient(conditions), [], window))
+      .toEqual({ kind: 'review-case', reason: 'red-flag', redFlags: flags, draft: null });
+  }
 });
 
 test('an unanswered question that can set a red flag opens a review case, not a draft', () => {
