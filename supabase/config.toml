@@ -1,0 +1,8 @@
+#:schema https://supabase.com/schemas/config/v1.json
+project_id = "Reflow"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = false

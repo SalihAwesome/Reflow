@@ -95,4 +95,34 @@ graph LR
 
 ## Commands
 
-U01 writes this section. Until then, there is no code to run.
+From the repository root, use these commands for the web app:
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+Run `npm run lint`, `npm test`, and `npm run build` from `web/`. The test
+command runs once. The dev and build commands validate YAML in `rules/` and
+copy it as JSON alongside the mirrored `shared/` JSON under `web/generated/`.
+Edit the source files and regenerate the output through the build.
+
+With Docker Desktop running, run `supabase start` and `supabase test db` from
+the repository root. Stop the local instance with `supabase stop` when done.
+CI starts the database with only the containers its tests need.
+
+From the repository root, use these commands for firmware:
+
+```sh
+cd firmware
+pio test -e native
+pio run -e band -e tag -e rig
+```
+
+The native test needs a host compiler. On Windows, use MinGW-w64 via MSYS2 with
+`g++` on PATH, or install PlatformIO and GCC inside WSL (for example, install
+`build-essential` on Ubuntu). Verify with `g++ --version` from the shell where
+you run `pio`. See the [PlatformIO native toolchain guide](https://docs.platformio.org/en/latest/platforms/native.html).
+The `tag` and `rig` builds use the same ESP32-C3 profile. A build verifies the
+target configuration. Physical hardware checks belong to the units that use it.
