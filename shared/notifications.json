@@ -1,0 +1,9 @@
+{
+  "delivery": {
+    "status": "default",
+    "value": {
+      "urgency": "high",
+      "ttlSeconds": 600
+    }
+  }
+}

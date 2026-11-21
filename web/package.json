@@ -12,7 +12,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run"
+    "pretest": "node scripts/compile-reflow-data.mjs",
+    "test": "vitest run && tsc --noEmit"
   },
   "dependencies": {
     "next": "16.4.6",

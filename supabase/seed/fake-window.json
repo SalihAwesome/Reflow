@@ -1,0 +1,19 @@
+{
+  "fake": true,
+  "status": "default",
+  "city": "Doha",
+  "date": "2027-02-10",
+  "fajr": "2027-02-10T00:00:00Z",
+  "maghrib": "2027-02-10T12:00:00Z",
+  "nextFajr": "2027-02-11T00:00:00Z",
+  "fastingMinutes": 720,
+  "doseWindow": {
+    "start": "2027-02-10T12:00:00Z",
+    "end": "2027-02-11T00:00:00Z"
+  },
+  "source": "Synthetic clock fixture. These times are not a Doha timetable.",
+  "demoDate": {
+    "value": null,
+    "reason": "The team has not named the demo date."
+  }
+}

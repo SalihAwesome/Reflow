@@ -1,0 +1,36 @@
+{
+  "ids": [
+    "suhoor",
+    "iftar",
+    "night"
+  ],
+  "anchors": {
+    "suhoor": "profile-meal-time",
+    "iftar": "maghrib",
+    "night": "after-iftar"
+  },
+  "suhoorFallbackMinutes": {
+    "status": "default",
+    "value": 45
+  },
+  "nightOffsetMinutes": {
+    "status": "default",
+    "value": 180
+  },
+  "ordinaryDueMinutes": {
+    "status": "default",
+    "value": 120
+  },
+  "suhoorDueUntil": {
+    "status": "default",
+    "value": "fajr"
+  },
+  "outsideDueWindow": {
+    "status": "default",
+    "value": "not-now"
+  },
+  "suhoorReminderMinutes": {
+    "status": "default",
+    "value": 20
+  }
+}

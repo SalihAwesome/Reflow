@@ -1,0 +1,8 @@
+{
+  "format.minutes": {
+    "text": "{{minutes}} min",
+    "params": {
+      "minutes": "number"
+    }
+  }
+}
