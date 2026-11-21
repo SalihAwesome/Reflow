@@ -1,0 +1,452 @@
+{
+  "questions.pregnancy": {
+    "text": "Are you pregnant?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.pregnancy.yes": {
+    "text": "Yes",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.pregnancy.no": {
+    "text": "No",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.diabetes-type": {
+    "text": "Which type of diabetes do you have?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.diabetes-type.type-1-or-lada": {
+    "text": "Type 1 diabetes or LADA",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.diabetes-type.type-2-or-other": {
+    "text": "Type 2 diabetes or another type",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.diabetes-type.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.duration": {
+    "text": "How long have you had diabetes?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.duration.more-than-20-years": {
+    "text": "More than 20 years",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.duration.10-to-20-years": {
+    "text": "10 to 20 years",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.duration.less-than-10-years": {
+    "text": "Less than 10 years",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.duration.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia": {
+    "text": "Think about low blood sugar (hypoglycemia) in the last 4 weeks. Choose the first answer that applies to you.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.impaired-awareness": {
+    "text": "I do not always notice when my sugar is low (impaired awareness)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.severe-in-4-weeks": {
+    "text": "A severe low in the last 4 weeks",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.more-than-once-daily": {
+    "text": "More than once a day",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.6-to-7-per-week": {
+    "text": "6 to 7 times a week",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.3-to-5-per-week": {
+    "text": "3 to 5 times a week",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.1-to-2-per-week": {
+    "text": "1 to 2 times a week",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.less-than-1-per-week": {
+    "text": "Less than once a week",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.none-in-4-weeks": {
+    "text": "None in the last 4 weeks",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.a1c": {
+    "text": "What was your last HbA1c result?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.a1c.above-9": {
+    "text": "More than 9% (more than 75 mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.a1c.7.5-to-9": {
+    "text": "7.5 to 9% (58 to 75 mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.a1c.below-7.5": {
+    "text": "Less than 7.5% (less than 58 mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.a1c.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring": {
+    "text": "How do you check your blood sugar?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.not-done": {
+    "text": "I do not check it",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.suboptimal": {
+    "text": "Less often than my doctor advised",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.as-indicated": {
+    "text": "As often as my doctor advised",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.cgm": {
+    "text": "With a continuous glucose sensor (CGM)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies": {
+    "text": "When did you last have DKA or HHS, an emergency from very high blood sugar?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-month": {
+    "text": "In the last month",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-2-to-3-months": {
+    "text": "2 to 3 months ago",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-4-to-6-months": {
+    "text": "4 to 6 months ago",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.none-in-6-months": {
+    "text": "Not in the last 6 months",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.macrovascular": {
+    "text": "Do you have macrovascular disease, a disease of the large blood vessels?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.macrovascular.unstable": {
+    "text": "Yes, and it is unstable",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.macrovascular.stable": {
+    "text": "Yes, and it is stable",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.macrovascular.none": {
+    "text": "No",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.macrovascular.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy": {
+    "text": "What was your last kidney function result (eGFR)?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-below-30": {
+    "text": "Below 30 mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-30-to-45": {
+    "text": "30 to 45 mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-45-to-60": {
+    "text": "More than 45, up to 60 mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-above-60": {
+    "text": "Above 60 mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.nephropathy.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular": {
+    "text": "How many of these do you have: neuropathy, foot complications, diabetic retinopathy?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular.zero": {
+    "text": "None of them",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular.one": {
+    "text": "1 of them",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular.two": {
+    "text": "2 of them",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular.three": {
+    "text": "All 3",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.other-microvascular.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty": {
+    "text": "Choose the first answer that applies to you.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.impaired-cognition": {
+    "text": "My memory or thinking is impaired",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.advanced-frailty": {
+    "text": "Advanced frailty",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.mild-to-moderate-frailty": {
+    "text": "Mild to moderate frailty",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.over-70-no-home-support": {
+    "text": "I am over 70 and have no support at home",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.normal": {
+    "text": "Normal memory and thinking, and not frail",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.dont-know": {
+    "text": "I don't know",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.physical-labor": {
+    "text": "How physically demanding is your daily work?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.physical-labor.high": {
+    "text": "High intensity",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.physical-labor.moderate": {
+    "text": "Moderate intensity",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.physical-labor.low": {
+    "text": "Low intensity",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.fasting-education": {
+    "text": "Have you had education about fasting with diabetes?",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.fasting-education.yes": {
+    "text": "Yes",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.fasting-education.no": {
+    "text": "No",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags": {
+    "text": "Do any of these apply to you? Choose all that apply.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags.uncontrolled-epilepsy": {
+    "text": "Epilepsy that is not controlled",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags.advanced-parkinsons-frequent-doses": {
+    "text": "Advanced Parkinson's disease with frequent doses",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags.severe-kidney-disease": {
+    "text": "Severe kidney disease",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags.short-antibiotic-course": {
+    "text": "A short antibiotic course taken 3 or 4 times a day",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "questions.red-flags.none": {
+    "text": "None of these",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  }
+}
