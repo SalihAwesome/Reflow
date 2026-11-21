@@ -1,0 +1,390 @@
+{
+  "drugs": [
+    {
+      "id": "insulin-glargine",
+      "demo": true,
+      "evidence": false,
+      "briefName": {
+        "value": "Insulin glargine (basal)",
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "insulin glargine",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AE"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10AE04",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AE",
+        "checkedOn": "2026-11-21"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The brief's demo table gives no frequency for this medicine. The prescription decides, and the pharmacist confirms."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "patch": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "injection": {
+          "status": "verified",
+          "value": true,
+          "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AE, group heading \"A10AE Insulins and analogues for injection, long-acting\""
+        }
+      }
+    },
+    {
+      "id": "gliclazide-mr",
+      "demo": true,
+      "evidence": false,
+      "briefName": {
+        "value": "Gliclazide MR",
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "gliclazide",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BB"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10BB09",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BB",
+        "checkedOn": "2026-11-21"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "releaseType": {
+        "status": "clinical-draft",
+        "value": "extended",
+        "source": "docs/project-brief.md: the demo table names \"Gliclazide MR\", and AI medicine identification, Rules for this module, lists \"extended-release forms (cannot be split or crushed)\"",
+        "reviewer": null,
+        "reason": "Read from the brief's product name. No pharmacist has confirmed it against the box."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The brief's demo table gives no frequency for this medicine. The prescription decides, and the pharmacist confirms."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "patch": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "injection": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        }
+      },
+      "noSplit": true
+    },
+    {
+      "id": "metformin",
+      "demo": true,
+      "evidence": false,
+      "briefName": {
+        "value": "Metformin 500 mg, 3 times daily",
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "metformin",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10BA02",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BA",
+        "checkedOn": "2026-11-21"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet. The brief's demo table says 500 mg, which the box must confirm."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+      },
+      "usualFrequency": {
+        "status": "clinical-draft",
+        "value": {
+          "timesPerDay": 3
+        },
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62, row \"Metformin 500 mg, 3 times daily\"",
+        "reviewer": null,
+        "reason": "Taken from the brief's demo table. No pharmacist has confirmed it."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "patch": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "injection": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        }
+      }
+    },
+    {
+      "id": "bisoprolol",
+      "demo": true,
+      "evidence": false,
+      "briefName": {
+        "value": "Bisoprolol",
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "bisoprolol",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C07AB"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "C07AB07",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C07AB",
+        "checkedOn": "2026-11-21"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The brief's demo table gives no frequency for this medicine. The prescription decides, and the pharmacist confirms."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "patch": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "injection": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        }
+      }
+    },
+    {
+      "id": "levodopa",
+      "demo": true,
+      "evidence": false,
+      "briefName": {
+        "value": "Levodopa, 4 times daily",
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "levodopa",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N04BA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "N04BA01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N04BA",
+        "checkedOn": "2026-11-21",
+        "note": "The brief names levodopa alone, which is N04BA01. If the demo box holds levodopa with a decarboxylase inhibitor, the WHO code is N04BA02, and with a COMT inhibitor as well, N04BA03. The team checks the box and changes the code."
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+      },
+      "usualFrequency": {
+        "status": "clinical-draft",
+        "value": {
+          "timesPerDay": 4
+        },
+        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62, row \"Levodopa, 4 times daily\"",
+        "reviewer": null,
+        "reason": "Taken from the brief's demo table. No pharmacist has confirmed it."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "patch": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        },
+        "injection": {
+          "value": null,
+          "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
+        }
+      }
+    }
+  ]
+}
