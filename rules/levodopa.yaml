@@ -1,0 +1,40 @@
+# CLINICAL DRAFT from the brief's Step 3 table, row "Levodopa (several doses a day)".
+# Label: Prescriber. The line waits for the prescriber's decision and gets no slot.
+id: levodopa
+version: 1
+drugClass: levodopa
+briefRow: "Levodopa (several doses a day)"
+# Levodopa alone, with a decarboxylase inhibitor, and with a COMT inhibitor as well.
+atcPrefixes: [N04BA01, N04BA02, N04BA03]
+atcSource: "docs/verified-facts.md, WHO ATC codes of levodopa, https://atcddd.fhi.no/atc_ddd_index/?code=N04BA"
+slots: []
+minGapHours:
+  value: null
+  reason: "The brief's Step 3 row gives no minimum gap for this class. The pharmacist sets it."
+food:
+  value: null
+  reason: "The brief's Step 3 row gives no food rule for this class. The pharmacist sets it."
+labels: [prescriber]
+warnings:
+  - id: long-acting-options
+    when: always
+    audience: pharmacist
+    templateId: console.rule.levodopa.long-acting-options
+    briefText: "long-acting options considered"
+  - id: band-monitoring
+    when: always
+    audience: pharmacist
+    templateId: console.rule.levodopa.band-monitoring
+    briefText: "band monitoring advised"
+escalate:
+  - to: prescriber
+    when: always
+    briefText: "Doses compressed into the night window; long-acting options considered; band monitoring advised"
+templateIds:
+  - plan.line.waiting-for-doctor
+  - console.rule.levodopa.long-acting-options
+  - console.rule.levodopa.band-monitoring
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3: Apply a rule to each medicine, row \"Levodopa (several doses a day)\""
+status: clinical-draft
+reviewer: null
+reason: "No pharmacist has checked this rule against IDF-DAR 2026 and pharmacy references yet. The brief says every rule in its Step 3 table is a draft. Only fake patients get approvable plans from it."

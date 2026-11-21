@@ -1,0 +1,36 @@
+# CLINICAL DRAFT from the brief's Step 3 table, row
+# "Once-daily blood pressure (incl. beta-blockers such as bisoprolol), statins". Label: Move.
+# This file covers the beta-blockers only. U16 adds the other blood pressure medicines and statins.
+# The row is for once-daily medicines, so the rule has one pattern. A beta-blocker taken more
+# often has no pattern here, and the pharmacist decides (D17).
+id: beta-blocker
+version: 1
+drugClass: betaBlocker
+briefRow: "Once-daily blood pressure (incl. beta-blockers such as bisoprolol), statins"
+# WHO group C07AB, "Beta blocking agents, selective", which holds bisoprolol (C07AB07).
+# Left out, so the pharmacist decides (D17): C07AB09 esmolol, which the index lists for the
+# parenteral route only, and C07AB14 landiolol, which has no DDD in the index.
+# Other beta-blocker groups are not checked yet, so they have no rule.
+atcPrefixes: [C07AB01, C07AB02, C07AB03, C07AB04, C07AB05, C07AB06, C07AB07, C07AB08, C07AB10, C07AB11, C07AB12, C07AB13]
+atcSource: "docs/verified-facts.md, WHO ATC code of bisoprolol, https://atcddd.fhi.no/atc_ddd_index/?code=C07AB"
+slots:
+  - timesPerDay: 1
+    doses:
+      # The draft uses iftar. Late night is the night slot (D1), which the pharmacist may pick.
+      - { slot: iftar, alternatives: [night], prescribedDoses: 1 }
+    briefText: "At iftar or late night"
+minGapHours:
+  value: null
+  reason: "The brief's Step 3 row gives no minimum gap for this class. The pharmacist sets it."
+food:
+  value: null
+  reason: "The brief's Step 3 row gives no food rule for this class. The pharmacist sets it."
+labels: [move]
+warnings: []
+escalate: []
+templateIds:
+  - plan.line.move
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3: Apply a rule to each medicine, row \"Once-daily blood pressure (incl. beta-blockers such as bisoprolol), statins\""
+status: clinical-draft
+reviewer: null
+reason: "No pharmacist has checked this rule against IDF-DAR 2026 and pharmacy references yet. The brief says every rule in its Step 3 table is a draft. Only fake patients get approvable plans from it."

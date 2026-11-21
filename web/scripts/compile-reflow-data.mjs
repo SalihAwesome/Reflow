@@ -3,16 +3,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
-
-// U13 adds the rule fields used by the engine. U01 validates shared metadata.
-const nonempty = z.string().trim().min(1);
-const ruleSchema = z.looseObject({
-  id: nonempty,
-  version: z.union([z.int().positive(), nonempty]),
-  source: nonempty,
-  reviewer: nonempty.nullable(),
-});
-const interactionsSchema = z.array(z.looseObject({ source: nonempty }));
+import { interactionsSchema, ruleBookSchema, ruleSchema } from '../lib/contracts/rule-schema.mjs';
 
 async function findJsonFiles(directory, { missingAllowed = false } = {}) {
   let entries;
@@ -32,31 +23,52 @@ async function findJsonFiles(directory, { missingAllowed = false } = {}) {
   return files;
 }
 
-async function compileRule(path, name) {
+// Parses one YAML file in rules/. A rule file's name is its id.
+export function parseRuleFile(text, name) {
   try {
-    const document = parseDocument(await readFile(path, 'utf8'));
+    const document = parseDocument(text);
     if (document.errors.length) throw document.errors[0];
 
     const value = document.toJS();
-    const data = name === 'interactions.yaml'
-      ? interactionsSchema.parse(value ?? [])
-      : ruleSchema.parse(value);
-    return JSON.stringify(data, null, 2) + '\n';
+    if (name === 'interactions.yaml') return interactionsSchema.parse(value ?? []);
+    const rule = ruleSchema.parse(value);
+    if (rule.id + '.yaml' !== name) throw new Error('the file name must be the rule id, ' + rule.id + '.yaml');
+    return rule;
   } catch (error) {
-    throw new Error(path + ': ' + error.message, { cause: error });
+    throw new Error(name + ': ' + error.message, { cause: error });
   }
+}
+
+// Loads every rule file and the interactions, and checks them together.
+export async function loadRuleBook(rulesDir) {
+  const entries = await readdir(rulesDir, { withFileTypes: true });
+  const rules = [];
+  let interactions = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const { name } = entry;
+    if (!entry.isFile() || !name.endsWith('.yaml')) continue;
+    const path = join(rulesDir, name);
+    // parseRuleFile names the file in its error.
+    const data = parseRuleFile(await readFile(path, 'utf8'), name);
+    if (name === 'interactions.yaml') interactions = data;
+    else rules.push(data);
+  }
+  const book = ruleBookSchema.safeParse({ rules, interactions });
+  if (!book.success) throw new Error(rulesDir + ': ' + z.prettifyError(book.error), { cause: book.error });
+  return book.data;
 }
 
 export async function compileReflowData({ rulesDir, sharedDir, outputDir, seedDir }) {
   const files = new Map();
   const catalogs = { en: [], ar: [] };
-  const rules = await readdir(rulesDir, { withFileTypes: true });
-  for (const entry of rules) {
-    const { name } = entry;
-    if (!entry.isFile() || !name.endsWith('.yaml')) continue;
-    const output = join(outputDir, 'rules', name.replace(/\.yaml$/, '.json'));
-    files.set(output, await compileRule(join(rulesDir, name), name));
+  const book = await loadRuleBook(rulesDir);
+  for (const rule of book.rules) {
+    files.set(join(outputDir, 'rules', rule.id + '.json'), JSON.stringify(rule, null, 2) + '\n');
   }
+  files.set(join(outputDir, 'rules', 'interactions.json'), JSON.stringify(book.interactions, null, 2) + '\n');
+  files.set(join(outputDir, 'rules.json'), JSON.stringify(book) + '\n');
+  files.set(join(outputDir, 'rule.schema.json'),
+    JSON.stringify(z.toJSONSchema(ruleSchema, { io: 'input' }), null, 2) + '\n');
 
   for (const path of await findJsonFiles(sharedDir)) {
     const content = await readFile(path, 'utf8');
