@@ -17,5 +17,5 @@ function requireRuleBook(result: ReturnType<typeof loadRuleBook>): RuleBook {
 export const ruleBook = requireRuleBook(loadRuleBook());
 
 // The rules whose ATC prefix matches a full ATC code. The schema allows at most one.
-export const rulesForAtc = (atcCode: string): readonly DrugRule[] =>
-  ruleBook.rules.filter((rule) => rule.atcPrefixes.some((prefix) => atcCode.startsWith(prefix)));
+export const rulesForAtc = (atcCode: string, book: RuleBook = ruleBook): readonly DrugRule[] =>
+  book.rules.filter((rule) => rule.atcPrefixes.some((prefix) => atcCode.startsWith(prefix)));

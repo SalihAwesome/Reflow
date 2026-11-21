@@ -8,7 +8,7 @@ import { expect, test } from 'vitest';
 import idfDar from '../generated/shared/clinical/idf-dar.json';
 import questions from '../generated/shared/clinical/questions.json';
 import abuKhalid from '../../supabase/seed/fake-risk-answers.json';
-import { fastingWindow, openCase } from '../lib/engine';
+import { fastingWindow, openCase, type DraftContext } from '../lib/engine';
 import { answerForValue, loadIdfDar, riskScore, type RiskAnswers } from '../lib/engine/risk';
 import { fromQuestionAnswers, healthQuestions, loadQuestions, redFlags } from '../lib/engine/red-flags';
 import { renderTemplate } from '../lib/messages';
@@ -245,6 +245,8 @@ const patient = (conditions: readonly string[]): Patient => ({
 });
 
 const answered = ['answered:pregnancy', 'answered:red-flags'];
+// U15 gave draftPlan, and so openCase, the confirmations and the risk score.
+const draftContext: DraftContext = { confirmations: [], risk: riskScore(abuKhalid.answers), fastAnyway: false };
 
 test('redFlags reads the red-flag conditions the patient answered', () => {
   expect(redFlags(patient(['pregnancy', 'type-2-diabetes']), [])).toEqual(['pregnancy']);
@@ -255,11 +257,11 @@ test('redFlags reads the red-flag conditions the patient answered', () => {
 
 test('a red flag opens a review case and yields no draft plan', () => {
   const window = fastingWindow('Doha', '2027-02-10');
-  const flagged = openCase(patient(['advanced-parkinsons-frequent-doses']), [], window);
+  const flagged = openCase(patient(['advanced-parkinsons-frequent-doses']), [], window, draftContext);
   expect(flagged).toEqual({
     kind: 'review-case', reason: 'red-flag', redFlags: ['advanced-parkinsons-frequent-doses'], draft: null,
   });
-  const clear = openCase(patient(answered), [], window);
+  const clear = openCase(patient(answered), [], window, draftContext);
   expect(clear.kind).toBe('draft');
   expect(clear.draft?.status).toBe('draft');
 });
@@ -274,7 +276,7 @@ test('a red flag from a fully answered questionnaire still yields no draft', () 
   for (const [picked, flags] of cases) {
     const { conditions } = fromQuestionAnswers(picked);
     expect(conditions).toEqual(expect.arrayContaining(answered));
-    expect(openCase(patient(conditions), [], window))
+    expect(openCase(patient(conditions), [], window, draftContext))
       .toEqual({ kind: 'review-case', reason: 'red-flag', redFlags: flags, draft: null });
   }
 });
@@ -282,12 +284,12 @@ test('a red flag from a fully answered questionnaire still yields no draft', () 
 test('an unanswered question that can set a red flag opens a review case, not a draft', () => {
   const window = fastingWindow('Doha', '2027-02-10');
   const unanswered = { kind: 'review-case', reason: 'red-flags-unanswered', redFlags: [], draft: null };
-  expect(openCase(patient([]), [], window)).toEqual(unanswered);
+  expect(openCase(patient([]), [], window, draftContext)).toEqual(unanswered);
   // "None of these" on the checklist, but the pregnancy question left out.
   const noPregnancy = fromQuestionAnswers({ 'red-flags': ['none'] });
-  expect(openCase(patient(noPregnancy.conditions), [], window)).toEqual(unanswered);
+  expect(openCase(patient(noPregnancy.conditions), [], window, draftContext)).toEqual(unanswered);
   const noChecklist = fromQuestionAnswers({ 'pregnancy': 'no', 'red-flags': null });
-  expect(openCase(patient(noChecklist.conditions), [], window)).toEqual(unanswered);
+  expect(openCase(patient(noChecklist.conditions), [], window, draftContext)).toEqual(unanswered);
 });
 
 test('the picked answers become IDF-DAR answers and conditions', () => {
