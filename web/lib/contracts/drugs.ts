@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import drugs from '../../generated/shared/drugs.json';
 import { missingSchema } from './index';
+import { parseGtin } from './gtin';
 
 // U08: the demo drug database. Each fact is sourced, a clinical draft, or missing with a reason.
 const nonempty = z.string().trim().min(1);
@@ -69,11 +70,17 @@ const catalogSchema = z.strictObject({
       context.addIssue({ code: 'custom', message: 'Repeated id ' + drug.id, path: ['drugs', index, 'id'] });
     }
     ids.add(drug.id);
-    const gtin = drug.gtin.value;
-    if (gtin !== null && gtins.has(gtin)) {
+    if (drug.gtin.value === null) return;
+    // U09: compare GTINs in their 14-digit form, so 13 and 14 digits of one GTIN count as one.
+    const gtin = parseGtin(drug.gtin.value);
+    if (gtin === null) {
+      context.addIssue({ code: 'custom', message: 'Wrong GTIN check digit ' + drug.gtin.value, path: ['drugs', index, 'gtin'] });
+      return;
+    }
+    if (gtins.has(gtin)) {
       context.addIssue({ code: 'custom', message: 'Repeated GTIN ' + gtin, path: ['drugs', index, 'gtin'] });
     }
-    if (gtin !== null) gtins.add(gtin);
+    gtins.add(gtin);
   });
 });
 

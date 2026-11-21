@@ -16,6 +16,7 @@
     "test": "vitest run && tsc --noEmit"
   },
   "dependencies": {
+    "@zxing/library": "0.23.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -28,6 +29,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "jpeg-js": "0.4.4",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
