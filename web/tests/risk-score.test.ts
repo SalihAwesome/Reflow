@@ -1,0 +1,266 @@
+// U12 check. Sources for the expected values:
+// - Points: IDF-DAR 2026, Fig. 1, page 5 (Afandi et al. 2025, DOI 10.1055/s-0045-1813010),
+//   copied as text in docs/verified-facts.md.
+// - Categories: same paper, Fig. 2, page 6.
+// - Edge cases: plan default D22. Abu Khalid's answers: plan default D23.
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import idfDar from '../generated/shared/clinical/idf-dar.json';
+import questions from '../generated/shared/clinical/questions.json';
+import abuKhalid from '../../supabase/seed/fake-risk-answers.json';
+import { fastingWindow, openCase } from '../lib/engine';
+import { answerForValue, loadIdfDar, riskScore, type RiskAnswers } from '../lib/engine/risk';
+import { loadQuestions, redFlags } from '../lib/engine/red-flags';
+import { renderTemplate } from '../lib/messages';
+import type { Patient, RiskAssessment } from '../lib/contracts/model';
+import { compareWithFacts, type IdfDarJson } from './idf-dar-facts';
+
+const facts = readFileSync(new URL('../../docs/verified-facts.md', import.meta.url), 'utf8');
+
+// Every element answered with its 0-point answer (Fig. 1, page 5). The pregnancy "no"
+// answer is a plan default: Fig. 1 lists only "Yes", and its caption sums the points.
+const zero: RiskAnswers = {
+  'pregnancy': 'no',
+  'diabetes-type': 'type-2-or-other',
+  'duration': 'less-than-10-years',
+  'treatment': ['nutrition-or-monotherapy'],
+  'hypoglycemia': 'none-in-4-weeks',
+  'a1c': 'below-7.5',
+  'glucose-monitoring': 'as-indicated',
+  'hyperglycemic-emergencies': 'none-in-6-months',
+  'macrovascular': 'none',
+  'nephropathy': 'egfr-above-60',
+  'other-microvascular': 'zero',
+  'cognition-frailty': 'normal',
+  'physical-labor': 'low',
+  'fasting-education': 'yes',
+  'fasting-hours': 'less-than-16',
+};
+
+const scored = (answers: RiskAnswers) => {
+  const result = riskScore(answers);
+  return { score: result.score, category: result.category };
+};
+
+test('Abu Khalid with the D23 answers scores 7.0, high (Fig. 1 p. 5, Fig. 2 p. 6)', () => {
+  expect(abuKhalid.fake).toBe(true);
+  const result = riskScore(abuKhalid.answers as RiskAnswers);
+  expect(result).toMatchObject({ score: 7, category: 'high' });
+  if (result.category === 'incomplete') throw new Error('expected a complete score');
+  const points = Object.fromEntries(result.factors.map((factor) => [factor.id, factor.points]));
+  expect(points).toEqual({
+    'pregnancy': 0, 'diabetes-type': 0, 'duration': 0.5, 'treatment': 1.5,
+    'hypoglycemia': 0.5, 'a1c': 0.5, 'glucose-monitoring': 1,
+    'hyperglycemic-emergencies': 0, 'macrovascular': 0, 'nephropathy': 2,
+    'other-microvascular': 0, 'cognition-frailty': 0, 'physical-labor': 0,
+    'fasting-education': 1, 'fasting-hours': 0,
+  });
+});
+
+test('every 0-point answer totals 0, low (Fig. 2 p. 6), as a shared RiskAssessment', () => {
+  const assessment: RiskAssessment = riskScore(zero);
+  expect(assessment).toMatchObject({ score: 0, category: 'low' });
+});
+
+test('3 is low (Fig. 2 p. 6: low is 0 to 3)', () => {
+  // 3 microvascular complications: 3 points (Fig. 1 p. 5).
+  expect(scored({ ...zero, 'other-microvascular': 'three' })).toEqual({ score: 3, category: 'low' });
+});
+
+test('3.25 is moderate (D22: Fig. 2 p. 6 places 3.25 in no category)', () => {
+  // 3 microvascular complications (3) + 2 or more non-insulin, non-sulfonylurea drugs (0.25).
+  expect(scored({
+    ...zero, 'other-microvascular': 'three', 'treatment': ['two-or-more-non-insulin-non-su'],
+  })).toEqual({ score: 3.25, category: 'moderate' });
+});
+
+test('3.5 is moderate (Fig. 2 p. 6: moderate is 3.5 to 6)', () => {
+  // DKA or HHS in the last month: 3.5 (Fig. 1 p. 5).
+  expect(scored({ ...zero, 'hyperglycemic-emergencies': 'last-month' }))
+    .toEqual({ score: 3.5, category: 'moderate' });
+});
+
+test('6 is moderate (Fig. 2 p. 6: moderate is 3.5 to 6)', () => {
+  // Mild to moderate frailty (4) + 2 microvascular complications (2), Fig. 1 p. 5.
+  expect(scored({ ...zero, 'cognition-frailty': 'mild-to-moderate-frailty', 'other-microvascular': 'two' }))
+    .toEqual({ score: 6, category: 'moderate' });
+});
+
+test('6.25 is high (Fig. 2 p. 6: high is above 6)', () => {
+  expect(scored({
+    ...zero, 'cognition-frailty': 'mild-to-moderate-frailty', 'other-microvascular': 'two',
+    'treatment': ['two-or-more-non-insulin-non-su'],
+  })).toEqual({ score: 6.25, category: 'high' });
+});
+
+test('CGM with nothing else scores -0.5, low (Fig. 1 p. 5; D22: below 0 is low)', () => {
+  expect(scored({ ...zero, 'glucose-monitoring': 'cgm' })).toEqual({ score: -0.5, category: 'low' });
+});
+
+test('treatment answers add up (Fig. 1 p. 5: select all that are relevant)', () => {
+  // Standard basal insulin (1) + modern sulfonylurea (0.5).
+  expect(scored({ ...zero, 'treatment': ['standard-basal-insulin', 'modern-sulfonylurea'] }))
+    .toEqual({ score: 1.5, category: 'low' });
+});
+
+test('a missing HbA1c gives incomplete, even when the partial total is 1', () => {
+  // Type 1 diabetes: 1 point (Fig. 1 p. 5). Every other element is 0.
+  const answers: RiskAnswers = { ...zero, 'diabetes-type': 'type-1-or-lada' };
+  delete (answers as Record<string, unknown>)['a1c'];
+  const result = riskScore(answers);
+  expect(result.category).toBe('incomplete');
+  expect(result.score).toBeNull();
+  if (result.category !== 'incomplete') throw new Error('expected incomplete');
+  expect(result.missing).toEqual(['a1c']);
+  expect(result.factors.reduce((sum, factor) => sum + factor.points, 0)).toBe(1);
+});
+
+test('an empty treatment list counts as missing', () => {
+  expect(riskScore({ ...zero, 'treatment': [] }).category).toBe('incomplete');
+});
+
+test('an unknown element or answer fails loudly', () => {
+  expect(() => riskScore({ ...zero, 'a1c': 'below-7' })).toThrow(/a1c/);
+  expect(() => riskScore({ ...zero, 'ramadan-experience': 'yes' })).toThrow(/ramadan-experience/);
+  expect(() => riskScore({ ...zero, 'a1c': ['below-7.5'] })).toThrow(/a1c/);
+});
+
+test('a value on a shared band edge takes the band with more points (D22)', () => {
+  // eGFR 45 sits in "30 to 45" (4) and "45 to 60" (2), Fig. 1 p. 5.
+  expect(answerForValue('nephropathy', 45)).toBe('egfr-30-to-45');
+  expect(answerForValue('nephropathy', 50)).toBe('egfr-45-to-60');
+  expect(answerForValue('nephropathy', 29.9)).toBe('egfr-below-30');
+  expect(answerForValue('nephropathy', 60.1)).toBe('egfr-above-60');
+  expect(answerForValue('a1c', 9)).toBe('7.5-to-9');
+  expect(answerForValue('duration', 20)).toBe('10-to-20-years');
+  expect(answerForValue('fasting-hours', 16)).toBe('16-or-more');
+  expect(() => answerForValue('a1c', Number.NaN)).toThrow();
+  expect(() => answerForValue('macrovascular', 1)).toThrow();
+});
+
+test('shared/clinical/idf-dar.json matches docs/verified-facts.md', () => {
+  expect(loadIdfDar(idfDar).success).toBe(true);
+  expect(compareWithFacts(idfDar as IdfDarJson, facts)).toEqual([]);
+});
+
+test('a JSON value that differs from docs/verified-facts.md fails', () => {
+  const changedPoints = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  const nephropathy = changedPoints.elements.find((element) => element.id === 'nephropathy')!;
+  nephropathy.answers.find((answer) => answer.id === 'egfr-45-to-60')!.points = 1.5;
+  expect(compareWithFacts(changedPoints, facts))
+    .toEqual(['points differ for 10a / eGFR 45 to 60 mL/min: facts 2, JSON 1.5']);
+
+  const changedCategory = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  changedCategory.categories.find((category) => category.id === 'moderate')!.min = 3.25;
+  expect(compareWithFacts(changedCategory, facts)).toEqual(['category differs: moderate']);
+
+  const changedSelect = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  changedSelect.elements.find((element) => element.id === 'hypoglycemia')!.select = 'many';
+  expect(compareWithFacts(changedSelect, facts)).toEqual(['select differs for element 5']);
+
+  const extraAnswer = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  extraAnswer.elements[0].answers.push({ id: 'x', text: 'Ramadan experience', points: 1, page: 5 } as never);
+  expect(compareWithFacts(extraAnswer, facts)).toEqual(['not in verified-facts.md: 1 / Ramadan experience']);
+});
+
+test('the loader rejects a 2021 point, an unknown field, and a default without a reason', () => {
+  const clone = () => structuredClone(idfDar) as typeof idfDar;
+  const wrongVersion = { ...clone(), version: '2021' };
+  expect(loadIdfDar(wrongVersion).success).toBe(false);
+  expect(loadIdfDar({ ...clone(), unknown: true }).success).toBe(false);
+  const noReason = clone();
+  const pregnancyNo = noReason.elements[0].answers.find((answer) => answer.id === 'no') as Record<string, unknown>;
+  delete pregnancyNo.reason;
+  expect(loadIdfDar(noReason).success).toBe(false);
+});
+
+const patient = (conditions: readonly string[]): Patient => ({
+  id: 'synthetic-patient',
+  language: 'en',
+  city: 'Doha',
+  conditions,
+  ageYears: { value: null, reason: 'synthetic test input' },
+  weightKg: { value: null, reason: 'synthetic test input' },
+  caregiverId: { value: null, reason: 'synthetic test input' },
+  consents: [],
+  fake: true,
+});
+
+test('redFlags reads the red-flag conditions the patient answered', () => {
+  expect(redFlags(patient(['pregnancy', 'type-2-diabetes']), [])).toEqual(['pregnancy']);
+  expect(redFlags(patient(['uncontrolled-epilepsy', 'severe-kidney-disease']), []))
+    .toEqual(['uncontrolled-epilepsy', 'severe-kidney-disease']);
+  expect(redFlags(patient([]), [])).toEqual([]);
+});
+
+test('a red flag opens a review case and yields no draft plan', () => {
+  const window = fastingWindow('Doha', '2027-02-10');
+  const flagged = openCase(patient(['advanced-parkinsons-frequent-doses']), [], window);
+  expect(flagged).toEqual({
+    kind: 'review-case', redFlags: ['advanced-parkinsons-frequent-doses'], draft: null,
+  });
+  const clear = openCase(patient([]), [], window);
+  expect(clear.kind).toBe('draft');
+  expect(clear.draft?.status).toBe('draft');
+});
+
+test('the health questions load, number 8 to 14, and map onto the IDF-DAR answers', () => {
+  const loaded = loadQuestions(questions);
+  expect(loaded.success).toBe(true);
+  if (!loaded.success) return;
+  const { data } = loaded;
+  expect(data.questions.length).toBeGreaterThanOrEqual(8);
+  expect(data.questions.length).toBeLessThanOrEqual(14);
+
+  const elements = new Map(idfDar.elements.map((element) => [element.id, element]));
+  const asked = new Set<string>();
+  for (const question of data.questions) {
+    if (question.idfDarElement === null) continue;
+    const element = elements.get(question.idfDarElement);
+    expect(element, question.id).toBeDefined();
+    asked.add(question.idfDarElement);
+    const offered = new Set<string>();
+    for (const answer of question.answers) {
+      if (answer.idfDarAnswer === undefined) continue;
+      if (typeof answer.idfDarAnswer === 'string') {
+        expect(element!.answers.map((option) => option.id), answer.id).toContain(answer.idfDarAnswer);
+        offered.add(answer.idfDarAnswer);
+      }
+    }
+    // The patient can pick every answer of the element.
+    expect([...offered].sort(), question.id).toEqual(element!.answers.map((option) => option.id).sort());
+  }
+  // Treatment comes from the confirmed medicines, fasting hours from the fasting window.
+  const derived = data.derivedElements.map((entry) => entry.element);
+  expect([...asked, ...derived].sort()).toEqual([...elements.keys()].sort());
+
+  const flagIds = data.redFlags.map((flag) => flag.id);
+  const flagAnswers = data.questions.flatMap((question) => question.answers)
+    .flatMap((answer) => answer.condition ?? []);
+  expect([...new Set(flagAnswers)].sort()).toEqual([...flagIds].sort());
+  for (const flag of data.redFlags) expect(flag).toMatchObject({ status: 'clinical-draft', reviewer: null });
+});
+
+test('the question loader rejects an unmapped answer on an IDF-DAR question', () => {
+  const unmapped = structuredClone(questions);
+  const nephropathy = unmapped.questions.find((question) => question.id === 'nephropathy')!;
+  nephropathy.answers.push({ id: 'other', templateId: 'questions.nephropathy.other' } as never);
+  expect(loadQuestions(unmapped).success).toBe(false);
+});
+
+test('"none" is the only exclusive answer of the red-flag question', () => {
+  const flags = questions.questions.find((question) => question.id === 'red-flags')!;
+  expect(flags.answers.filter((answer) => 'exclusive' in answer).map((answer) => answer.id)).toEqual(['none']);
+});
+
+test('every question and answer template exists in English and Arabic', () => {
+  const ids = [
+    ...questions.questions.map((question) => question.templateId),
+    ...questions.questions.flatMap((question) => question.answers.map((answer) => answer.templateId)),
+  ];
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const id of ids) {
+    expect(renderTemplate(id, {}, 'en').length, id).toBeGreaterThan(0);
+    expect(renderTemplate(id, {}, 'ar').length, id).toBeGreaterThan(0);
+  }
+});

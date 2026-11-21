@@ -1,0 +1,614 @@
+{
+  "calculator": "IDF-DAR risk calculator",
+  "version": "2026",
+  "status": "verified",
+  "source": "Afandi B, Suliman M, Shaikh S, Beshyah SA, Hasannien M. The 2026 Update of the IDF-DAR Risk Calculator for Fasting in People with Diabetes. J Diabetes Endocr Pract, published online 21 Nov 2025. DOI 10.1055/s-0045-1813010. Copy in docs/sources/idf-dar-risk-calculator-2026.pdf. Text copy in docs/verified-facts.md.",
+  "scoring": {
+    "rule": "sum",
+    "text": "The total risk score for a given patient is the sum of the individual risk points.",
+    "figure": "Fig. 1",
+    "page": 5
+  },
+  "rangeNote": "Each range follows the symbol printed in Fig. 1, page 5: \">\" and \"<\" exclude the edge, \"≥\" and a range such as \"10-20\" include both edges. A value that two ranges include takes the range with more points, by D22.",
+  "elements": [
+    {
+      "id": "pregnancy",
+      "number": "1",
+      "name": "Pregnancy with any type of diabetes",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "yes",
+          "text": "Yes",
+          "points": 6.5,
+          "page": 5
+        },
+        {
+          "id": "no",
+          "text": "No",
+          "points": 0,
+          "status": "default",
+          "reason": "Fig. 1 lists only \"Yes\" for this element, and its caption says the total is the sum of the points. A patient who is not pregnant adds 0. The repo owner chose this reading for U12 on 2026-11-21."
+        }
+      ]
+    },
+    {
+      "id": "diabetes-type",
+      "number": "2",
+      "name": "Diabetes type",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "type-1-or-lada",
+          "text": "Type 1 diabetes or LADA",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "type-2-or-other",
+          "text": "Type 2 diabetes or any other type of diabetes",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "number": "3",
+      "name": "Duration of diabetes",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "more-than-20-years",
+          "text": "More than 20 years",
+          "points": 1,
+          "page": 5,
+          "range": {
+            "min": 20,
+            "minInclusive": false
+          }
+        },
+        {
+          "id": "10-to-20-years",
+          "text": "10 to 20 years",
+          "points": 0.5,
+          "page": 5,
+          "range": {
+            "min": 10,
+            "minInclusive": true,
+            "max": 20,
+            "maxInclusive": true
+          }
+        },
+        {
+          "id": "less-than-10-years",
+          "text": "Less than 10 years",
+          "points": 0,
+          "page": 5,
+          "range": {
+            "max": 10,
+            "maxInclusive": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "treatment",
+      "number": "4",
+      "name": "Type of diabetes treatment (select all that are relevant)",
+      "select": "many",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "multiple-daily-premixed",
+          "text": "Multiple daily premixed insulin injections",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "once-daily-premixed",
+          "text": "Once daily premixed insulin",
+          "points": 1.5,
+          "page": 5
+        },
+        {
+          "id": "open-loop-pump",
+          "text": "Open loop insulin pump",
+          "points": 1.5,
+          "page": 5
+        },
+        {
+          "id": "automated-insulin-delivery",
+          "text": "Automated insulin delivery system",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "standard-basal-insulin",
+          "text": "Standard basal insulin (NPH, Detemir or Glargine 100)",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "ultra-long-basal-insulin",
+          "text": "Ultra long-acting basal insulin (Glargine 300 or Degludec)",
+          "points": 0.75,
+          "page": 5
+        },
+        {
+          "id": "short-acting-insulin",
+          "text": "Short acting insulin",
+          "points": 0.75,
+          "page": 5
+        },
+        {
+          "id": "glibenclamide-or-glipizide",
+          "text": "Glibenclamide or Glipizide",
+          "points": 0.75,
+          "page": 5
+        },
+        {
+          "id": "modern-sulfonylurea",
+          "text": "Modern sulfonylurea (Gliclazide, Gliclazide MR, Glimepiride) or Repaglinide",
+          "points": 0.5,
+          "page": 5
+        },
+        {
+          "id": "two-or-more-non-insulin-non-su",
+          "text": "2 or more glucose-lowering medications excluding insulin or sulfonylurea",
+          "points": 0.25,
+          "page": 5
+        },
+        {
+          "id": "nutrition-or-monotherapy",
+          "text": "Nutrition modification only or monotherapy (excluding insulin or sulfonylurea)",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "hypoglycemia",
+      "number": "5",
+      "name": "Presence of hypoglycemia",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "impaired-awareness",
+          "text": "Impaired hypoglycemia awareness",
+          "points": 6.5,
+          "page": 5
+        },
+        {
+          "id": "severe-in-4-weeks",
+          "text": "Severe hypoglycemia during last 4 weeks",
+          "points": 5,
+          "page": 5
+        },
+        {
+          "id": "more-than-once-daily",
+          "text": "Hypoglycemia more than once daily",
+          "points": 4,
+          "page": 5
+        },
+        {
+          "id": "6-to-7-per-week",
+          "text": "6 to 7 episodes of hypoglycemia per week",
+          "points": 3,
+          "page": 5
+        },
+        {
+          "id": "3-to-5-per-week",
+          "text": "3 to 5 episodes of hypoglycemia per week",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "1-to-2-per-week",
+          "text": "1 to 2 episodes of hypoglycemia per week",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "less-than-1-per-week",
+          "text": "Hypoglycemia less than 1 time per week",
+          "points": 0.5,
+          "page": 5
+        },
+        {
+          "id": "none-in-4-weeks",
+          "text": "No hypoglycemia in last 4 weeks",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "a1c",
+      "number": "6",
+      "name": "Level of A1c",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "above-9",
+          "text": "More than 9% (more than 75 mmol/mol)",
+          "points": 1,
+          "page": 5,
+          "range": {
+            "min": 9,
+            "minInclusive": false
+          }
+        },
+        {
+          "id": "7.5-to-9",
+          "text": "7.5 to 9% (58 to 75 mmol/mol)",
+          "points": 0.5,
+          "page": 5,
+          "range": {
+            "min": 7.5,
+            "minInclusive": true,
+            "max": 9,
+            "maxInclusive": true
+          }
+        },
+        {
+          "id": "below-7.5",
+          "text": "Less than 7.5% (less than 58 mmol/mol)",
+          "points": 0,
+          "page": 5,
+          "range": {
+            "max": 7.5,
+            "maxInclusive": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "glucose-monitoring",
+      "number": "7",
+      "name": "Glucose monitoring",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "not-done",
+          "text": "Not done",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "suboptimal",
+          "text": "Suboptimally done",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "as-indicated",
+          "text": "Done as indicated",
+          "points": 0,
+          "page": 5
+        },
+        {
+          "id": "cgm",
+          "text": "Any type of CGM",
+          "points": -0.5,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "hyperglycemic-emergencies",
+      "number": "8",
+      "name": "Hyperglycemic emergencies",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "last-month",
+          "text": "DKA or HHS in the last month",
+          "points": 3.5,
+          "page": 5
+        },
+        {
+          "id": "last-2-to-3-months",
+          "text": "DKA or HHS in last 2 to 3 months",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "last-4-to-6-months",
+          "text": "DKA or HHS in last 4 to 6 months",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "none-in-6-months",
+          "text": "No DKA or HHS in the last 6 months",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "macrovascular",
+      "number": "9",
+      "name": "Macrovascular complications",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "unstable",
+          "text": "Unstable macrovascular disease",
+          "points": 6.5,
+          "page": 5
+        },
+        {
+          "id": "stable",
+          "text": "Stable macrovascular disease",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "none",
+          "text": "No macrovascular disease",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "nephropathy",
+      "number": "10a",
+      "name": "Microvascular complications: nephropathy",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "egfr-below-30",
+          "text": "eGFR below 30 mL/min",
+          "points": 6.5,
+          "page": 5,
+          "range": {
+            "max": 30,
+            "maxInclusive": false
+          }
+        },
+        {
+          "id": "egfr-30-to-45",
+          "text": "eGFR 30 to 45 mL/min",
+          "points": 4,
+          "page": 5,
+          "range": {
+            "min": 30,
+            "minInclusive": true,
+            "max": 45,
+            "maxInclusive": true
+          }
+        },
+        {
+          "id": "egfr-45-to-60",
+          "text": "eGFR 45 to 60 mL/min",
+          "points": 2,
+          "page": 5,
+          "range": {
+            "min": 45,
+            "minInclusive": true,
+            "max": 60,
+            "maxInclusive": true
+          }
+        },
+        {
+          "id": "egfr-above-60",
+          "text": "eGFR above 60 mL/min",
+          "points": 0,
+          "page": 5,
+          "range": {
+            "min": 60,
+            "minInclusive": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-microvascular",
+      "number": "10b",
+      "name": "Neuropathy, foot complications, or diabetic retinopathy",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "three",
+          "text": "3 microvascular complications",
+          "points": 3,
+          "page": 5
+        },
+        {
+          "id": "two",
+          "text": "2 microvascular complications",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "one",
+          "text": "1 microvascular complication",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "zero",
+          "text": "0 microvascular complications",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "cognition-frailty",
+      "number": "11",
+      "name": "Cognitive function, frailty, and age",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "impaired-cognition",
+          "text": "Impaired cognitive function",
+          "points": 6.5,
+          "page": 5
+        },
+        {
+          "id": "advanced-frailty",
+          "text": "Advanced frailty",
+          "points": 6.5,
+          "page": 5
+        },
+        {
+          "id": "mild-to-moderate-frailty",
+          "text": "Mild to moderate frailty",
+          "points": 4,
+          "page": 5
+        },
+        {
+          "id": "over-70-no-home-support",
+          "text": "Age above 70 years with no home support",
+          "points": 1,
+          "page": 5
+        },
+        {
+          "id": "normal",
+          "text": "Normal cognitive function and no frailty",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "physical-labor",
+      "number": "12",
+      "name": "Physical labor",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "high",
+          "text": "High intensity",
+          "points": 4,
+          "page": 5
+        },
+        {
+          "id": "moderate",
+          "text": "Moderate intensity",
+          "points": 2,
+          "page": 5
+        },
+        {
+          "id": "low",
+          "text": "Low intensity",
+          "points": 0,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "fasting-education",
+      "number": "13",
+      "name": "Fasting focused education",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "yes",
+          "text": "Yes",
+          "points": 0,
+          "page": 5
+        },
+        {
+          "id": "no",
+          "text": "No",
+          "points": 1,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "fasting-hours",
+      "number": "14",
+      "name": "Fasting hours",
+      "select": "one",
+      "figure": "Fig. 1",
+      "page": 5,
+      "answers": [
+        {
+          "id": "16-or-more",
+          "text": "16 hours or more",
+          "points": 1,
+          "page": 5,
+          "range": {
+            "min": 16,
+            "minInclusive": true
+          }
+        },
+        {
+          "id": "less-than-16",
+          "text": "Less than 16 hours",
+          "points": 0,
+          "page": 5,
+          "range": {
+            "max": 16,
+            "maxInclusive": false
+          }
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "low",
+      "min": 0,
+      "max": 3,
+      "figure": "Fig. 2",
+      "page": 6
+    },
+    {
+      "id": "moderate",
+      "min": 3.5,
+      "max": 6,
+      "figure": "Fig. 2",
+      "page": 6
+    },
+    {
+      "id": "high",
+      "above": 6,
+      "figure": "Fig. 2",
+      "page": 6
+    }
+  ],
+  "edgeCases": {
+    "id": "D22",
+    "status": "default",
+    "value": {
+      "sharedBandEdge": "more-points",
+      "betweenLowAndModerate": "moderate",
+      "belowZero": "low"
+    },
+    "reason": "The paper leaves these cases open. Plan default D22 in docs/software-plan.md. A pharmacist confirms it."
+  }
+}

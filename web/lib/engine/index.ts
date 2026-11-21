@@ -3,6 +3,7 @@ import draftSeed from '../../generated/seed/fake-plan.json';
 import windowSeed from '../../generated/seed/fake-window.json';
 import { missingSchema, utcTimeSchema, type Missing, type UtcTime } from '../contracts';
 import type { Medicine, Patient, PlanLine } from '../contracts/model';
+import { redFlags, type RedFlagId } from './red-flags';
 
 export type FastingWindow = {
   city: string;
@@ -50,3 +51,19 @@ export const draftPlan: DraftPlanService = (patient) => {
   if (!patient.fake) throw new Error('The draft stub requires a fake patient.');
   return fixturePlan.parse(draftSeed);
 };
+
+export type CaseStart =
+  | { kind: 'review-case'; redFlags: readonly [RedFlagId, ...RedFlagId[]]; draft: null }
+  | { kind: 'draft'; redFlags: readonly []; draft: DraftPlan };
+
+// A red flag opens a review case with no draft. The pharmacist starts the draft
+// from the console. Every other case gets a draft from draftPlan.
+export function openCase(
+  patient: Patient,
+  medicines: readonly Medicine[],
+  window: FastingWindow,
+): CaseStart {
+  const [first, ...rest] = redFlags(patient, medicines);
+  if (first !== undefined) return { kind: 'review-case', redFlags: [first, ...rest], draft: null };
+  return { kind: 'draft', redFlags: [], draft: draftPlan(patient, medicines, window) };
+}

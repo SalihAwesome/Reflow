@@ -1,0 +1,452 @@
+{
+  "questions.pregnancy": {
+    "text": "هل أنتِ حامل؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.pregnancy.yes": {
+    "text": "نعم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.pregnancy.no": {
+    "text": "لا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.diabetes-type": {
+    "text": "ما نوع السكري لديك؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.diabetes-type.type-1-or-lada": {
+    "text": "السكري من النوع الأول أو سكري المناعة الذاتية الكامن لدى البالغين (LADA)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.diabetes-type.type-2-or-other": {
+    "text": "السكري من النوع الثاني أو نوع آخر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.diabetes-type.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.duration": {
+    "text": "منذ متى وأنت مصاب بالسكري؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.duration.more-than-20-years": {
+    "text": "أكثر من ٢٠ سنة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.duration.10-to-20-years": {
+    "text": "من ١٠ إلى ٢٠ سنة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.duration.less-than-10-years": {
+    "text": "أقل من ١٠ سنوات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.duration.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia": {
+    "text": "أيّ مما يلي يصف انخفاض السكر في الدم لديك خلال الأسابيع الأربعة الماضية؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.impaired-awareness": {
+    "text": "لا أشعر دائمًا بانخفاض السكر عندما يحدث (ضعف الإحساس بالانخفاض)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.severe-in-4-weeks": {
+    "text": "نوبة انخفاض شديدة خلال الأسابيع الأربعة الماضية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.more-than-once-daily": {
+    "text": "أكثر من مرة في اليوم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.6-to-7-per-week": {
+    "text": "من ٦ إلى ٧ مرات في الأسبوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.3-to-5-per-week": {
+    "text": "من ٣ إلى ٥ مرات في الأسبوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.1-to-2-per-week": {
+    "text": "مرة إلى مرتين في الأسبوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.less-than-1-per-week": {
+    "text": "أقل من مرة في الأسبوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.none-in-4-weeks": {
+    "text": "لم يحدث خلال الأسابيع الأربعة الماضية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hypoglycemia.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.a1c": {
+    "text": "ما نتيجة آخر تحليل للسكر التراكمي (HbA1c) لديك؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.a1c.above-9": {
+    "text": "أكثر من ٩٪ (أكثر من ٧٥ mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.a1c.7.5-to-9": {
+    "text": "من ٧٫٥ إلى ٩٪ (من ٥٨ إلى ٧٥ mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.a1c.below-7.5": {
+    "text": "أقل من ٧٫٥٪ (أقل من ٥٨ mmol/mol)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.a1c.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring": {
+    "text": "كيف تقيس السكر في الدم؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.not-done": {
+    "text": "لا أقيسه",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.suboptimal": {
+    "text": "أقل مما نصحني به الطبيب",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.as-indicated": {
+    "text": "بالقدر الذي نصحني به الطبيب",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.glucose-monitoring.cgm": {
+    "text": "بجهاز استشعار مستمر للسكر (CGM)",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies": {
+    "text": "متى أصبت آخر مرة بالحماض الكيتوني السكري (DKA) أو بفرط الأسمولية (HHS)، وهي حالة طارئة بسبب ارتفاع شديد في السكر؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-month": {
+    "text": "خلال الشهر الماضي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-2-to-3-months": {
+    "text": "قبل ٢ إلى ٣ أشهر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.last-4-to-6-months": {
+    "text": "قبل ٤ إلى ٦ أشهر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.none-in-6-months": {
+    "text": "لم يحدث خلال الأشهر الستة الماضية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.hyperglycemic-emergencies.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.macrovascular": {
+    "text": "هل لديك مرض في الأوعية الدموية الكبيرة؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.macrovascular.unstable": {
+    "text": "نعم، وهو غير مستقر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.macrovascular.stable": {
+    "text": "نعم، وهو مستقر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.macrovascular.none": {
+    "text": "لا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.macrovascular.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy": {
+    "text": "ما نتيجة آخر تحليل لوظائف الكلى (eGFR) لديك؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-below-30": {
+    "text": "أقل من ٣٠ mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-30-to-45": {
+    "text": "من ٣٠ إلى ٤٥ mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-45-to-60": {
+    "text": "من ٤٥ إلى ٦٠ mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy.egfr-above-60": {
+    "text": "أكثر من ٦٠ mL/min",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.nephropathy.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular": {
+    "text": "كم واحدة من هذه لديك: اعتلال الأعصاب، مضاعفات القدم، اعتلال الشبكية السكري؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular.zero": {
+    "text": "لا شيء منها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular.one": {
+    "text": "واحدة منها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular.two": {
+    "text": "اثنتان منها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular.three": {
+    "text": "الثلاث كلها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.other-microvascular.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty": {
+    "text": "أيّ مما يلي يصفك؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.impaired-cognition": {
+    "text": "لدي ضعف في الذاكرة أو التفكير",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.advanced-frailty": {
+    "text": "وهن متقدم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.mild-to-moderate-frailty": {
+    "text": "وهن خفيف إلى متوسط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.over-70-no-home-support": {
+    "text": "عمري أكثر من ٧٠ سنة ولا يوجد من يساعدني في المنزل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.normal": {
+    "text": "ذاكرة وتفكير طبيعيان، ولا يوجد وهن",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.cognition-frailty.dont-know": {
+    "text": "لا أعرف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.physical-labor": {
+    "text": "ما مقدار الجهد البدني في عملك اليومي؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.physical-labor.high": {
+    "text": "جهد عالٍ",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.physical-labor.moderate": {
+    "text": "جهد متوسط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.physical-labor.low": {
+    "text": "جهد منخفض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.fasting-education": {
+    "text": "هل تلقيت تثقيفًا خاصًا بالصيام مع السكري؟",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.fasting-education.yes": {
+    "text": "نعم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.fasting-education.no": {
+    "text": "لا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags": {
+    "text": "هل ينطبق عليك أي مما يلي؟ اختر كل ما ينطبق.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags.uncontrolled-epilepsy": {
+    "text": "صرع غير مسيطر عليه",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags.advanced-parkinsons-frequent-doses": {
+    "text": "مرض باركنسون متقدم مع جرعات متكررة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags.severe-kidney-disease": {
+    "text": "مرض شديد في الكلى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags.short-antibiotic-course": {
+    "text": "دورة قصيرة من مضاد حيوي تؤخذ ٣ أو ٤ مرات في اليوم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "questions.red-flags.none": {
+    "text": "لا شيء مما سبق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  }
+}

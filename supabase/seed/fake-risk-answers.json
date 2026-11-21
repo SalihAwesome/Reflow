@@ -1,0 +1,24 @@
+{
+  "fake": true,
+  "status": "default",
+  "default": "D23",
+  "patient": "Abu Khalid",
+  "source": "Plan default D23 in docs/software-plan.md: a fictional profile built from the brief's story. Element 1 (pregnancy) and element 8 (DKA or HHS) are not in D23. The repo owner chose on 2026-11-21 to answer both with their 0-point answer, so the total stays 7.0.",
+  "answers": {
+    "pregnancy": "no",
+    "diabetes-type": "type-2-or-other",
+    "duration": "10-to-20-years",
+    "treatment": ["standard-basal-insulin", "modern-sulfonylurea"],
+    "hypoglycemia": "less-than-1-per-week",
+    "a1c": "7.5-to-9",
+    "glucose-monitoring": "suboptimal",
+    "hyperglycemic-emergencies": "none-in-6-months",
+    "macrovascular": "none",
+    "nephropathy": "egfr-45-to-60",
+    "other-microvascular": "zero",
+    "cognition-frailty": "normal",
+    "physical-labor": "low",
+    "fasting-education": "no",
+    "fasting-hours": "less-than-16"
+  }
+}
