@@ -1,0 +1,46 @@
+# CLINICAL DRAFT from the brief's Step 3 table, row "Basal insulin". Label: Adjust + Prescriber.
+# The brief's demo table says "Adjust" and its rule table says "Adjust + Prescriber".
+# The plan (What the team must supply) chooses the stricter one until the team decides.
+# The brief says the dose is "often reduced" and gives no number, so the rule holds none.
+id: basal-insulin
+version: 1
+drugClass: basalInsulin
+briefRow: "Basal insulin"
+# The long-acting insulins of WHO group A10AE, one active ingredient each: human, beef,
+# and pork insulin, glargine, detemir, degludec. Left out, so the pharmacist decides (D17):
+# A10AE07 insulin icodec, and the fixed combinations A10AE30, A10AE54, A10AE56, A10AE57.
+atcPrefixes: [A10AE01, A10AE02, A10AE03, A10AE04, A10AE05, A10AE06]
+atcSource: "docs/verified-facts.md, WHO ATC group A10AE, https://atcddd.fhi.no/atc_ddd_index/?code=A10AE"
+slots:
+  - timesPerDay: 1
+    doses:
+      - { slot: iftar, prescribedDoses: 1 }
+    briefText: "Dose taken at iftar, often reduced"
+minGapHours:
+  value: null
+  reason: "The brief's Step 3 row gives no minimum gap for this class. The pharmacist sets it."
+food:
+  value: null
+  reason: "The brief's Step 3 row gives no food rule for this class. The pharmacist sets it."
+labels: [adjust, prescriber]
+warnings:
+  - id: dose-often-reduced
+    when: always
+    audience: pharmacist
+    templateId: console.rule.basal-insulin.dose-often-reduced
+    briefText: "often reduced"
+escalate:
+  - to: pharmacist
+    when: always
+    briefText: "Adjust: a dose change, which only a pharmacist can approve."
+  - to: prescriber
+    when: always
+    briefText: "Adjust + Prescriber"
+templateIds:
+  - plan.line.adjust
+  - plan.line.waiting-for-doctor
+  - console.rule.basal-insulin.dose-often-reduced
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3: Apply a rule to each medicine, row \"Basal insulin\""
+status: clinical-draft
+reviewer: null
+reason: "No pharmacist has checked this rule against IDF-DAR 2026 and pharmacy references yet. The brief says every rule in its Step 3 table is a draft. Only fake patients get approvable plans from it."

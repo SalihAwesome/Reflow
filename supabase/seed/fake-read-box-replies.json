@@ -1,0 +1,150 @@
+{
+  "fake": true,
+  "note": "Synthetic Messages API replies, written by hand to the SDK's Message shape. No model was called and no box was read. Replace with real recordings when the API key and the demo photos are in.",
+  "replies": {
+    "read": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
+          "citations": null
+        }
+      ]
+    },
+    "missingField": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}}",
+          "citations": null
+        }
+      ]
+    },
+    "nullStrength": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
+          "citations": null
+        }
+      ]
+    },
+    "modelSaysUnreadable": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": false, \"brand\": {\"value\": null, \"confidence\": 0}, \"activeIngredient\": {\"value\": null, \"confidence\": 0}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": null, \"confidence\": 0}}",
+          "citations": null
+        }
+      ]
+    },
+    "extraDoseField": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}, \"dose\": {\"value\": \"synthetic-dose\", \"confidence\": 0.9}}",
+          "citations": null
+        }
+      ]
+    },
+    "confidenceAboveOne": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 1.5}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
+          "citations": null
+        }
+      ]
+    },
+    "notJson": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "I could not read the box.",
+          "citations": null
+        }
+      ]
+    },
+    "refusal": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "refusal",
+      "content": []
+    },
+    "truncated": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "max_tokens",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        },
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYN",
+          "citations": null
+        }
+      ]
+    },
+    "noTextBlock": {
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "synthetic"
+        }
+      ]
+    }
+  }
+}
