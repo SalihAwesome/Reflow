@@ -14,6 +14,7 @@ Reflow has five parts. The patient app and the pharmacist console are one Next.j
 - A line marked HUMAN TASK is work for a person. An agent does not attempt it. A unit merges when its agent check passes. The HUMAN TASK closes later, when a person writes `HUMAN DONE` on the pull request with the evidence.
 - The brief says the team has 5 people. This plan has 3 builders and 1 reviewer. The reviewer is Claude, running on the repo owner's computer.
 - This is a hackathon prototype with fictional patients. Every safety rule below still applies, because the demo shows how the real product behaves.
+- Every unit with a screen follows "Design", and its pull request holds the screenshots that rule 9 of "Design" asks for.
 
 ## Decisions that shape every unit
 
@@ -38,7 +39,8 @@ Reflow has five parts. The patient app and the pharmacist console are one Next.j
 | FFT | A small radix-2 FFT in `reflow_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
 | Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/reflow_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
 | Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band or tag data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
-| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, a prayer-time library chosen in U07, and a server canvas library chosen in U27. A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
+| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, a prayer-time library chosen in U07, and a server canvas library chosen in U27. The UI packages in "Design". A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
+| UI kit | Tailwind CSS 4 and shadcn/ui, with the rest of the UI packages in "Design". U05 sets them up once. Every later screen uses them. | Judges see the screens first. One kit and one set of tokens keep 14 screen units built by 3 people looking like one product. |
 | Team document | A unit may use text and values from `docs/project-brief.md` with that file as the source. A clinical value from the brief carries the tag CLINICAL DRAFT until a named reviewer confirms it. | The brief says of its own drug table: "Every rule in this table is a draft." |
 
 ## The clock
@@ -107,6 +109,37 @@ The plan chose these values. None has a clinical or scientific source. Each one 
 | D22 | IDF-DAR edge cases that the paper leaves open. A value on a shared band edge, such as eGFR 45, takes the band with more points. A total of 3.25 counts as moderate, and a total below 0, possible with CGM, counts as low. The first two choices are the more cautious reading. A pharmacist confirms them. | `shared/clinical/idf-dar.json` |
 | D23 | Abu Khalid's answers for the demo, a fictional profile built from the brief's story: type 2 diabetes (0), 15 years (0.5), standard basal insulin Glargine 100 and gliclazide MR (1 + 0.5), hypoglycemia less than once a week (0.5), A1c 7.5 to 9% (0.5), glucose monitoring suboptimal (1), no macrovascular disease (0), eGFR 45 to 60 for "mild kidney problems" (2), no other microvascular complication (0), normal cognition and no frailty (0), low-intensity labour (0), no fasting-focused education (1), fasting under 16 hours (0). The total is 7.0, high risk. | `supabase/seed/` |
 
+## Design
+
+Reflow must look like a finished product in the demo. Many patients are older, read Arabic first, and use the app on a phone. The pharmacist uses the console on a laptop and reviews many cases in a row. The patient screens use large type, one main action per screen, and plain words. The console shows more on one screen.
+
+### UI packages
+
+Each package below existed on npm on 21 November 2026, as `docs/verified-facts.md` records. Read the installed version and its real exports before you call it.
+
+| Package | Use it for |
+|---|---|
+| `tailwindcss` 4 and `@tailwindcss/postcss` | All styling. The tokens live in one `@theme` block in `web/app/globals.css`. |
+| shadcn/ui, through the `shadcn` CLI | Buttons, dialogs, sheets, tabs, forms, and other parts. The CLI copies each component into `web/components/ui/`. Restyle those files with the tokens. Do not leave them in the default shadcn look. |
+| `clsx`, `tailwind-merge`, and `class-variance-authority` | One `cn()` helper, and typed variants for components that have them. shadcn installs these. |
+| `lucide-react` | Every icon. No other icon set. |
+| `motion` | Enter and exit animations, layout changes, and the dose moment. Use plain CSS transitions for hover and fades. |
+| `sonner` | Short confirmations, such as "Plan saved". |
+| `recharts` | Every chart: the heart-rate and tremor trend, the wearing-off curve, and the console figures. |
+| `@number-flow/react` | The countdown digits on screen 6. |
+
+### Design rules
+
+1. U05 writes `web/DESIGN.md` and the tokens. No later unit adds a color, a font size, a radius, or a shadow of its own. A unit that needs a new token adds it to `DESIGN.md` and `globals.css` in the same pull request and says why.
+2. No arbitrary Tailwind values, such as `text-[13px]` or `bg-[#1a2b3c]`. A test in U05 fails on them anywhere in `web/app/` and `web/components/`.
+3. Arabic mirrors the layout. Use logical classes only: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`. A test in U05 fails on `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, and `text-right`. Arrows and chevrons flip in Arabic.
+4. A label, an alert level, or a traffic-light state never relies on color alone. Each one also has its word and its icon.
+5. A safety alert is never only a toast. A red or amber alert is a screen or a banner that stays until the patient acknowledges it. Sonner is for confirmations only.
+6. Every animation has a purpose: it shows where something came from, what changed, or that the dose moment arrived. Under `prefers-reduced-motion`, motion becomes a fade or nothing. Load `animate` before you add one.
+7. Patient screens use a body size of at least 18 px and tap targets of at least 48 by 48 px [DEFAULT]. U05 writes both into `DESIGN.md`, marked as plan defaults with no cited source.
+8. Every screen has a loading state, an empty state, and an error state, and the error state says what the patient can do next, from a template.
+9. Before you open the pull request, run the `impeccable` critique on each screen you built and fix what it finds. Then take screenshots with the `run` skill at 412 by 915 px [DEFAULT], in English and in Arabic, and paste them in the pull request. The console screens also get one screenshot at 1440 by 900 px.
+
 ## Skills
 
 Load the skills a unit names before you write code. If your tool cannot load a skill, say so in the pull request and continue. Do not imitate a skill from memory.
@@ -123,12 +156,15 @@ Load the skills a unit names before you write code. If your tool cannot load a s
 | `backend-design:auth-and-authorization` and `backend-design:security-discipline` | Roles, row-level security, plan functions, device tokens, secrets. | U03, U04, U10, U20, U28 |
 | `backend-design:idempotency-and-side-effects` | Events that a device may send twice. | U24, U28, U35 |
 | `claude-api` | The box-reading call. | U10 |
-| `impeccable` | The design of every screen. | U05, U17 to U22, U24 |
-| `design-taste-frontend` | The app shell and the working screens. | U05 |
-| `mobile-native` | The installed web app on Android. | U05, U17, U18, U21 |
-| `dataviz` | Every chart and the traffic light. | U24, U35, U36 |
-| `break-ui` | Stress the plan view and the console with long names and missing values. | U20, U21 |
-| `emil-design-eng` | The last polish on the screens the demo shows. | U40 |
+| `impeccable` | The design of every screen, and the critique before each pull request. | U05, U06, U17 to U22, U24 to U26, U35, U36, U40 |
+| `design-taste-frontend` | The look of the app shell, the patient screens, and the console. | U05, U20, U21, U24 |
+| `frontend-design:frontend-design` | Turning the tokens into finished screens that do not look like a template. | U05, U17 to U22, U24, U35 |
+| `mobile-native` | The installed web app on Android: safe areas, tap feedback, no zoom on inputs, the 100vh bug. | U05, U17, U18, U21, U22, U35 |
+| `animate` | Every animation: what moves, its curve, and its length. | U05, U21, U22, U24, U35, U40 |
+| `ask-sonner` | Setting up the toasts once. | U05 |
+| `dataviz` | Every chart and the traffic light. | U24, U26, U35, U36 |
+| `break-ui` | Stress the screens with long names, Arabic text, and missing values. | U18, U20, U21, U24 |
+| `emil-design-eng` | The last polish on the screens the demo shows. | U21, U40 |
 | `run` | Start the app and see the change work. | Every unit with a screen |
 | `pstack:technical-writing` and `pstack:unslop` | Every document and every pull request text. | U02, U30, U39, U41 |
 | `pstack:interrogate` | A second opinion from other models on a risky unit. | U11, U12, U15, U20, U32 |
@@ -311,22 +347,26 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U01.
 
-**Skills.** `impeccable`, `design-taste-frontend`, `mobile-native`, `coding-skills:unicode-pitfalls`, `pstack:typescript-best-practices`.
+**Skills.** `impeccable`, `design-taste-frontend`, `frontend-design:frontend-design`, `mobile-native`, `animate`, `ask-sonner`, `coding-skills:unicode-pitfalls`, `pstack:typescript-best-practices`, `run`.
+
+**Inputs.** The UI packages and the design rules in "Design".
 
 **Build.**
-- [ ] Write `web/DESIGN.md` with the type scale, the spacing scale, and the color tokens. Include one color each for the four labels, the unscheduled state, the three traffic-light states, and the "fake" and "simulated" tags.
-- [ ] Write the tokens as CSS variables. No later unit adds a color or a font size of its own.
+- [ ] Choose the look with `design-taste-frontend` and `impeccable`: calm, clear, and readable for an older patient at iftar. Write it in `web/DESIGN.md` with the type scale, the spacing scale, the radii, the shadows, and the color tokens, in light mode. Include one color each for the four labels, the unscheduled state, the three traffic-light states, and the "fake" and "simulated" tags. Write rule 7 of "Design" there, marked as a plan default.
+- [ ] Set up Tailwind CSS 4 and shadcn/ui. Write the tokens in one `@theme` block in `web/app/globals.css`. Restyle each shadcn component you add with the tokens.
+- [ ] Add `lucide-react`, `motion`, `sonner`, `recharts`, and `@number-flow/react`. Mount one `Toaster`. Write one `cn()` helper.
 - [ ] Make the app installable: `app/manifest.ts`, icons, a hand-written `public/sw.js`, and full-screen display on Android.
-- [ ] Add Arabic and English with `dir="rtl"` for Arabic. Choose a font that covers both scripts and ships with the build.
+- [ ] Add Arabic and English with `dir="rtl"` for Arabic. Choose a font that covers both scripts, load it with `next/font` so that it ships with the build, and name it in `DESIGN.md`.
+- [ ] Build the app shell: the header, the bottom navigation of the patient app, the console's side navigation, and the "fake" and "simulated" tags. Build one sample screen, the home screen with fake data, to show the look.
 - [ ] Add one placeholder route per screen: the eight patient screens in the brief and `/console`.
 
-**Check.** A test renders each route in both languages and finds its heading. A test finds `dir="rtl"` on the Arabic pages. A test computes the contrast of the text color on the background color and finds at least 4.5 to 1. HUMAN TASK: install the app from the production URL on the Android phone, and paste the Installability section of Chrome DevTools, Application, Manifest, with a screenshot of the installed app.
+**Check.** A test renders each route in both languages and finds its heading. A test finds `dir="rtl"` on the Arabic pages. A test computes the contrast of the text color on the background color and finds at least 4.5 to 1. A test fails on an arbitrary Tailwind value and on a physical direction class, by rules 2 and 3 of "Design", and passes on the current code. The pull request holds the screenshots of the sample screen by rule 9. HUMAN TASK: install the app from the production URL on the Android phone, and paste the Installability section of Chrome DevTools, Application, Manifest, with a screenshot of the installed app.
 
 ### U06. Build one clock and the demo clock
 
 **Lane.** A. **Depends on.** U02, U03.
 
-**Skills.** `coding-skills:clocks-and-time`, `pstack:tdd`.
+**Skills.** `coding-skills:clocks-and-time`, `impeccable`, `run`, `pstack:tdd`.
 
 **Inputs.** The demo date [DEFAULT D13], taken from `fake-window.json` until U07 merges. The hidden demo controls in the brief: jump to "5 min before iftar", and "reset demo".
 
@@ -521,7 +561,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U03, U05.
 
-**Skills.** `impeccable`, `mobile-native`, `run`, `pstack:tdd`.
+**Skills.** `impeccable`, `frontend-design:frontend-design`, `mobile-native`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] Screen 1 in the brief: language, age, weight, and city, with Doha as the only city. Load the fasting window through `fastingWindow`, which is the stub until U07 merges.
@@ -534,7 +574,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** B. **Depends on.** U17.
 
-**Skills.** `impeccable`, `mobile-native`, `run`, `pstack:tdd`.
+**Skills.** `impeccable`, `frontend-design:frontend-design`, `mobile-native`, `break-ui`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] Screen 2 in the brief. Open the back camera, take a photo, shrink it, and call `readBox`, which is the stub until U11 merges.
@@ -548,7 +588,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** B. **Depends on.** U18.
 
-**Skills.** `impeccable`, `run`, `pstack:tdd`.
+**Skills.** `impeccable`, `frontend-design:frontend-design`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] Screen 3: the questions from `shared/clinical/questions.json`. Until U12 merges, use the brief's factors with the stub engine.
@@ -562,7 +602,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U19.
 
-**Skills.** `impeccable`, `break-ui`, `run`, `backend-design:auth-and-authorization`, `security-review`, `pstack:interrogate`, `pstack:tdd`.
+**Skills.** `impeccable`, `design-taste-frontend`, `frontend-design:frontend-design`, `break-ui`, `run`, `backend-design:auth-and-authorization`, `security-review`, `pstack:interrogate`, `pstack:tdd`.
 
 **Build.**
 - [ ] `/console`: new cases sorted by risk, with high, incomplete, red-flag, and "unconfirmed medicine" cases first.
@@ -577,7 +617,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U06, U20.
 
-**Skills.** `coding-skills:clocks-and-time`, `impeccable`, `break-ui`, `mobile-native`, `run`, `pstack:tdd`.
+**Skills.** `coding-skills:clocks-and-time`, `impeccable`, `design-taste-frontend`, `frontend-design:frontend-design`, `animate`, `emil-design-eng`, `break-ui`, `mobile-native`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] The patient sees a new approved version and accepts it through `accept_plan_version`. Until then, the old version stays active.
@@ -590,7 +630,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U14, U21.
 
-**Skills.** `impeccable`, `run`, `pstack:tdd`.
+**Skills.** `impeccable`, `frontend-design:frontend-design`, `mobile-native`, `animate`, `run`, `pstack:tdd`.
 
 **Inputs.**
 - The brief's key safety features. The thresholds 70 mg/dL (3.9 mmol/L) and 300 mg/dL (16.7 mmol/L) [CLINICAL DRAFT]. The brief says to confirm them against the current IDF-DAR guideline.
@@ -628,7 +668,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U20, U22, U23.
 
-**Skills.** `impeccable`, `dataviz`, `backend-design:idempotency-and-side-effects`, `run`, `pstack:tdd`.
+**Skills.** `impeccable`, `design-taste-frontend`, `frontend-design:frontend-design`, `dataviz`, `animate`, `break-ui`, `backend-design:idempotency-and-side-effects`, `run`, `pstack:tdd`.
 
 **Inputs.** The brief's monitoring board and "Who gets alerts first". Defaults D10 and D11.
 
@@ -645,6 +685,8 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U24.
 
+**Skills.** `impeccable`, `run`, `pstack:tdd`.
+
 **Build.**
 - [ ] A patient invites a caregiver with a link. The caregiver sees the plan read only, and gets the alerts that U24 routes to the seeded caregiver.
 
@@ -653,6 +695,8 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 ### U26. Build reports, preparation mode, and the switch back (cut first in lane A)
 
 **Lane.** A. **Depends on.** U21.
+
+**Skills.** `impeccable`, `dataviz`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] The brief's reports: a summary per patient after Ramadan, and the pharmacy figures: plans approved, time per review, and alerts handled.
@@ -811,7 +855,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** C. **Depends on.** U03, U05, U06, U30.
 
-**Skills.** `backend-design:idempotency-and-side-effects`, `dataviz`, `run`, `pstack:tdd`.
+**Skills.** `backend-design:idempotency-and-side-effects`, `impeccable`, `frontend-design:frontend-design`, `mobile-native`, `animate`, `dataviz`, `run`, `pstack:tdd`.
 
 **Build.**
 - [ ] Screen 8 in the brief: pair the band with `navigator.bluetooth.requestDevice` from a button tap, filtered on the Reflow service.
@@ -828,7 +872,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** C. **Depends on.** U21, U35.
 
-**Skills.** `dataviz`, `pstack:tdd`.
+**Skills.** `dataviz`, `impeccable`, `run`, `pstack:tdd`.
 
 **Inputs.** The brief's wearing-off rule: rest-tremor share plotted against hours since the last dose, with the dose time from the tag pickup, and amber when the rise comes at the same hours on 2 or more days.
 
@@ -889,11 +933,12 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** A. **Depends on.** U24, U36, U38, U39.
 
-**Skills.** `emil-design-eng`, `run`, `pstack:technical-writing`, `pstack:unslop`.
+**Skills.** `emil-design-eng`, `impeccable`, `animate`, `run`, `pstack:technical-writing`, `pstack:unslop`.
 
 **Inputs.** The brief's demo script, "On the table", and "Show the extra screens".
 
 **Build.**
+- [ ] Run `impeccable` and `emil-design-eng` over every screen the demo shows, in both languages, and fix what they find. Paste the before and after screenshots.
 - [ ] Seed Abu Khalid's demo as the brief's demo table says. "Reset demo" returns every row, every tag image, and the band config to that seed, without a reload.
 - [ ] A Playwright test that walks the demo with the band and tag simulators and a fake camera file: scan, risk, approve with an edited insulin dose, accept, plan lands in Arabic, jump to iftar, wrong box, right box with "Taken" in the app and the console, the wearing-off scene, amber.
 - [ ] Write `docs/demo-script.md` with each step, the screen, the device, what the audience sees, such as "Band: 78 · Oximeter: 77", and the fallback when it fails. Add the table setup, the extra screens, and the closing line.

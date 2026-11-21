@@ -14,6 +14,7 @@ Add one row per fact. Give the exact value, the source you opened, the date, and
 | IDF-DAR 2026 guidance per risk level | See "IDF-DAR 2026 guidance per risk level" below. | Same paper, Fig. 3, page 7 | 2026-11-20 | U19, U22 |
 | Voltaat, an electronics shop in Qatar | Duhail, near Landmark Mall. Phone +974 5034 8228. Open Saturday to Thursday, 10am to 7pm. Stock of the band and tag parts not checked. | Homepage, https://www.voltaat.com/ | 2026-11-20 | Shopping list |
 | SMARTQAT, an electronics shop in Qatar | Gulf Market, Gharrafa, 1st floor, office 112. Phone +974 5994 8356. Open Sunday to Thursday 7am to 3pm, Saturday 8am to 3pm, closed Friday. Stock of the band and tag parts not checked. | Homepage, https://smartqat.com/ | 2026-11-20 | Shopping list |
+| UI packages on npm | Latest versions on 2026-11-21: `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5, `shadcn` 4.23.0, `lucide-react` 1.77.0, `motion` 14.14.0, `sonner` 2.0.8, `recharts` 3.11.0, `@number-flow/react` 0.6.2, `clsx` 2.1.1, `tailwind-merge` 3.7.1, `class-variance-authority` 0.7.1. Only the names and versions are checked. Read the installed exports before use. | `npm view <package> version` | 2026-11-21 | U05 |
 
 ## IDF-DAR 2026 point table
 

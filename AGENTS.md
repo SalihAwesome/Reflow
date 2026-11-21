@@ -73,6 +73,7 @@ graph LR
    - Every new clinical value, URL, library export, GTIN, prayer time, and citation is in `docs/verified-facts.md`, or carries the CLINICAL DRAFT tag with the brief as its source, or the pull request records the call that returned it.
    - The code obeys every status tag and rules 1 to 18.
    - No test was weakened, skipped, or edited to match the output.
+   - A unit with a screen follows "Design" in `docs/software-plan.md`, uses only its tokens and UI packages, and its pull request holds the screenshots that rule 9 asks for, in English and in Arabic.
    - The code has no bug that changes a plan line, a label, an alert level, a dose time, or a result the unit's check depends on.
 3. For U11, U12, U15, U20, U28, and U32, and for any pull request that changes rule logic or a clinical value, get two second opinions. Stubs and scaffolding are exempt before you post. Send the diff and the unit text to Codex in read-only mode with the `codex-delegate` skill, and to one Claude subagent. Give each the same brief: find bugs that change a plan line, an alert, or a security boundary. Check each finding yourself. Post only the ones you confirm, and say which reviewer found each.
 4. Post one comment per review. Start it with `REVIEW <first 7 characters of the commit>: changes needed` or `REVIEW <first 7 characters of the commit>: pass`. Number the blocking issues. Give the file and line, what is wrong, and what would fix it. Put style notes under a separate heading, and never block on them.
