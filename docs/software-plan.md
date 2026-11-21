@@ -1,8 +1,8 @@
-# Sa'im software plan
+# Reflow software plan
 
-This plan splits the software work of Sa'im into 41 units. A unit is one change that ends in a check you can run. `docs/project-brief.md` holds the product, the clinical rules, the hardware, and the demo script, in the team's words. `docs/brief-review.md` checks the brief's facts and lists what this plan changed. `docs/verified-facts.md` holds every fact someone confirmed from a real source in a session. This file says how to build the software side, who builds which part, and in what order.
+This plan splits the software work of Reflow into 41 units. A unit is one change that ends in a check you can run. `docs/project-brief.md` holds the product, the clinical rules, the hardware, and the demo script, in the team's words. `docs/brief-review.md` checks the brief's facts and lists what this plan changed. `docs/verified-facts.md` holds every fact someone confirmed from a real source in a session. This file says how to build the software side, who builds which part, and in what order.
 
-Sa'im has five parts. The patient app and the pharmacist console are one Next.js web app. The backend is Supabase. The Sa'im Band talks to the patient app over Bluetooth. The Sa'im Tags talk to the backend over Wi-Fi.
+Reflow has five parts. The patient app and the pharmacist console are one Next.js web app. The backend is Supabase. The Reflow Band talks to the patient app over Bluetooth. The Reflow Tags talk to the backend over Wi-Fi.
 
 ## How to read this
 
@@ -25,7 +25,7 @@ Sa'im has five parts. The patient app and the pharmacist console are one Next.js
 | Writes that matter go through functions | Approving, editing, accepting, and activating a plan are Postgres functions that check the caller's role and pharmacy. No client writes those tables directly. | The brief: "A named pharmacist approves every plan." A hidden button is not a permission. |
 | AI never decides | Code under `web/lib/engine/` is pure TypeScript. ESLint's `import/no-restricted-paths` bans imports from `web/lib/ai/` and any network package, and `no-restricted-globals` bans `fetch`, `XMLHttpRequest`, and `WebSocket` there. A permanent test lints a forbidden snippet and expects the error. | The brief: "The AI reads, but never decides." The rule makes the boundary a CI failure. |
 | Rules | One YAML file per drug class in `rules/`. A prebuild script checks each file against a schema and compiles it to JSON in `web/generated/`. | The brief asks for YAML rules with an id, a version, a source, and a reviewer. Next.js does not load YAML or files outside `web/` without help. |
-| Unsigned rules | A rule with `reviewer: null` can produce an approvable plan line only for a patient marked fake. For any other patient, the console blocks approval. | The brief: every rule "must be checked against IDF-DAR 2021 and pharmacy references before it is used." This plan uses the 2026 update of IDF-DAR. The demo can run on draft rules. A real patient cannot. |
+| Unsigned rules | A rule with `reviewer: null` can produce an approvable plan line only for a patient marked fake. For any other patient, the console blocks approval. | The brief: every rule "must be checked against IDF-DAR 2026 and pharmacy references before it is used." The demo can run on draft rules. A real patient cannot. |
 | Patient text | Every dosing, alert, and safety string comes from a template file in `shared/templates/<lang>/<feature>.json`. The `Message` component takes a template id and typed parameters: numbers, slot ids, medicine ids, and times. No parameter is free text. Pharmacist notes stay in the console. | The brief: "No AI-written dosing text." One file per feature lets lanes edit templates in parallel. |
 | Only the accepted plan runs | The countdown, reminders, tags, and band read only the active version, which the patient accepted. A draft shows "waiting for pharmacist" and a list of medicines, with no time and no dose. | The brief: "Every change creates a new version the patient must accept." No plan reaches the patient before a pharmacist approves it. |
 | One clock | The server's time is the reference. `web/lib/clock/` estimates the phone's skew from `/api/clock` and adds the demo offset. The tags do the same. The phone writes skew-corrected time to the band. Every time is stored in UTC and shown in `Asia/Qatar`. | A phone's own clock can be seconds off. The demo jumps to 5 minutes before iftar, and every device must jump together. |
@@ -35,8 +35,8 @@ Sa'im has five parts. The patient app and the pharmacist console are one Next.js
 | Wearing-off runs in the app | The band sends the tremor share per minute. The app computes the wearing-off curve against the real dose times from `DoseLog`. | The brief compares signals "with the real dose, not the planned one". The real dose time lives in the database, not on the band. |
 | Push | Web Push with VAPID keys from a Next.js route, sent with high urgency. While the app is open, the app shows the dose notification at the countdown's zero. During the demo, the app holds a screen wake lock. | Chrome on Android delivers Web Push through FCM already, so a Firebase account adds nothing. A push from a per-minute job can land up to a minute late. A local notification at zero does not. |
 | Firmware | PlatformIO with the Arduino framework, in `firmware/`, with the platform version pinned. The band uses a Seeed XIAO ESP32-S3, the tags an ESP32-C3 SuperMini. Signal processing, detection, and the tag's due-window logic live in plain C++ libraries with no Arduino include. | One build tool for both boards and for host tests. `pio test -e native` runs the detection code on a laptop and in CI. |
-| FFT | A small radix-2 FFT in `saim_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
-| Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/saim_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
+| FFT | A small radix-2 FFT in `reflow_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
+| Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/reflow_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
 | Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band or tag data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
 | Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, a prayer-time library chosen in U07, and a server canvas library chosen in U27. A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
 | Team document | A unit may use text and values from `docs/project-brief.md` with that file as the source. A clinical value from the brief carries the tag CLINICAL DRAFT until a named reviewer confirms it. | The brief says of its own drug table: "Every rule in this table is a draft." |
@@ -212,8 +212,8 @@ graph LR
 | Foundation | U01 to U06 | System architecture, Tech stack |
 | Plan: medicines and rules | U07 to U16 | AI medicine identification, Fasting rules engine |
 | Patient app and console | U17 to U26 | Patient app, Pharmacist console |
-| Take: tags | U27 to U29 | Sa'im Tags hardware |
-| Check: band | U30 to U37 | Sa'im Band hardware, Band firmware |
+| Take: tags | U27 to U29 | Reflow Tags hardware |
+| Check: band | U30 to U37 | Reflow Band hardware, Band firmware |
 | Integration and demo | U38 to U41 | How the app, band and tags work together, Evidence, Demo script, Required outputs |
 
 ## Who does what
@@ -244,7 +244,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Create `web/` with Next.js, React, TypeScript, Vitest, Testing Library, and ESLint run directly, not through `next lint`. Read the installed version of each package before you call it.
 - [ ] Make `npm test` run Vitest once and exit. It must not start watch mode.
 - [ ] Create `rules/`, `shared/`, `shared/templates/en/`, `shared/templates/ar/`, `supabase/`, and `tools/`. Write a prebuild script that validates `rules/*.yaml` and copies the compiled rules and the shared JSON into `web/generated/`. Set `turbopack.root` and `outputFileTracingRoot` if the build needs files outside `web/`.
-- [ ] Create `firmware/platformio.ini` with environments `band`, `tag`, `rig`, and `native`. Pin the platform version and the board ids, and record them in `docs/verified-facts.md`. Add `firmware/lib/saim_dsp/` with one trivial test.
+- [ ] Create `firmware/platformio.ini` with environments `band`, `tag`, `rig`, and `native`. Pin the platform version and the board ids, and record them in `docs/verified-facts.md`. Add `firmware/lib/reflow_dsp/` with one trivial test.
 - [ ] Add `.gitignore` entries for `node_modules/`, `.next/`, `web/generated/`, `.env*.local`, `firmware/.pio/`, and `firmware/**/secrets.h`.
 - [ ] Add `.github/workflows/ci.yml` with three jobs: `web` runs `npm ci`, `npm run lint`, `npm test`, and `npm run build`. `firmware` runs `pio test -e native` and `pio run -e band -e tag -e rig`, with `~/.platformio` cached. `db` runs `supabase start` without the services the tests do not need, then the policy tests. Each job skips with success when its folder did not change, so required checks never stay pending.
 - [ ] Add the engine boundary rules from "Decisions" and a permanent test that lints a forbidden snippet in `web/lib/engine/` and expects each error.
@@ -415,7 +415,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Log every extraction with its confidence per field, the model name, and the time.
 - [ ] The model returns the box's printed strength only, never a dose.
 
-**Check.** A test with a recorded reply proves the parse. A test proves that a reply with a missing field becomes "unreadable". CI builds with the fake key `SAIM_SENTINEL_KEY_0000`, and a test searches `web/.next/static/` and finds neither that string nor an import of `web/lib/ai/`. A run on the five demo photos prints each result. Paste it.
+**Check.** A test with a recorded reply proves the parse. A test proves that a reply with a missing field becomes "unreadable". CI builds with the fake key `REFLOW_SENTINEL_KEY_0000`, and a test searches `web/.next/static/` and finds neither that string nor an import of `web/lib/ai/`. A run on the five demo photos prints each result. Paste it.
 
 ### U11. Match, cross-check, and record the confirmation
 
@@ -440,7 +440,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `pstack:interrogate`, `pstack:tdd`.
 
 **Inputs.**
-- The IDF-DAR 2026 point table, categories, and guidance per risk level [VERIFIED], in `docs/verified-facts.md`. They replace the 2021 factors and treatment points in the brief's Step 1. The source PDF is in `docs/sources/`.
+- The IDF-DAR 2026 point table, categories, and guidance per risk level [VERIFIED], in `docs/verified-facts.md`. The brief's Step 1 summarizes them. Never use the 2021 points. The source PDF is in `docs/sources/`.
 - The edge cases [DEFAULT D22] and Abu Khalid's answers [DEFAULT D23].
 - The red-flag list in the brief [CLINICAL DRAFT].
 
@@ -735,7 +735,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Write `docs/band-protocol.md` and `shared/band-protocol.json`. Generate the service and characteristic UUIDs once with a UUID tool, and record them. Put the device name in the scan response, because a 128-bit UUID fills most of the advertisement.
 - [ ] Give the byte layout of each record, each at most 20 bytes: the summary (time, tremor share, tremor minutes, heart rate, skin-conductance response count, activity, battery), the event (type, time, confidence, short feature snapshot), and the config (active modes, dose times, thresholds, corrected time, demo offset), which the app sends with a long write.
 - [ ] Event types include `doseFired`, with the time the band buzzed, and `longBuzz`.
-- [ ] Write the encoder and decoder in TypeScript, and the same in C++ in `firmware/lib/saim_dsp/`, both from `shared/band-protocol.json`.
+- [ ] Write the encoder and decoder in TypeScript, and the same in C++ in `firmware/lib/reflow_dsp/`, both from `shared/band-protocol.json`.
 - [ ] Write a band simulator in `web/lib/band/sim.ts` that sends the same bytes and plays scripted scenes: rest, a low-sugar warning, a fall, three taps, and a wearing-off rise. Every record it sends is marked simulated.
 
 **Check.** A round-trip test encodes and decodes each record in TypeScript, and the native C++ test decodes the bytes that TypeScript wrote. A test proves that every record is at most 20 bytes and that a short record is a typed error.
@@ -749,7 +749,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Inputs.** The brief's feature settings: 256-sample windows at 52 Hz, a Hann window, 50% overlap, about 0.2 Hz resolution. The bands 3.5 to 7.5 Hz and 8 to 12 Hz.
 
 **Build.**
-- [ ] Write the FFT, the Hann window, and band power in `firmware/lib/saim_dsp/`, with no Arduino include.
+- [ ] Write the FFT, the Hann window, and band power in `firmware/lib/reflow_dsp/`, with no Arduino include.
 - [ ] Write heart rate from PPG samples, the skin-conductance response count, and an activity count from the IMU.
 
 **Check.** Native tests feed a 5 Hz sine at 52 Hz and find the peak within 0.2 Hz, feed a 10 Hz sine and find its power in the 8 to 12 Hz band, and feed a synthetic PPG at 72 beats per minute and find 72 within 2.
@@ -814,7 +814,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `backend-design:idempotency-and-side-effects`, `dataviz`, `run`, `pstack:tdd`.
 
 **Build.**
-- [ ] Screen 8 in the brief: pair the band with `navigator.bluetooth.requestDevice` from a button tap, filtered on the Sa'im service.
+- [ ] Screen 8 in the brief: pair the band with `navigator.bluetooth.requestDevice` from a button tap, filtered on the Reflow service.
 - [ ] A `BandSource` interface with three sources: Bluetooth, the simulator, and a replay of a recording. The screen says "simulated band" for the second and third.
 - [ ] Write the config from the active version's medicines by D18, with the dose times and the corrected `now()`. Write it again on every reconnect and every change of the demo offset.
 - [ ] On a disconnect, reconnect through the held device without a new chooser. Demo reset never reloads the page.

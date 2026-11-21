@@ -1,6 +1,6 @@
-# Sa'im (صائم)
+# Reflow
 
-Sa'im turns a patient's full medicine list into a pharmacist-approved fasting schedule for Ramadan, helps the patient take it at the right time, and checks live that it is working. It works in three steps: Plan, Take, Check.
+Reflow turns a patient's full medicine list into a pharmacist-approved fasting schedule for Ramadan, helps the patient take it at the right time, and checks live that it is working. It works in three steps: Plan, Take, Check.
 
 Built for the QU HealthTech Hackathon 2026, Launchpad track, 26 to 28 November.
 

@@ -5,7 +5,7 @@ Read this file before you do any work. `CLAUDE.md` points here.
 ## What to read
 
 1. `docs/software-plan.md` holds the units. Do one unit at a time.
-2. `docs/verified-facts.md` holds every endpoint, library export, clinical value, timetable, and code that someone confirmed from a real source. Where it differs from the brief, it wins. The IDF-DAR 2026 risk table there replaces the 2021 points in the brief.
+2. `docs/verified-facts.md` holds every endpoint, library export, clinical value, timetable, and code that someone confirmed from a real source. Where it differs from the brief, it wins. The project uses the IDF-DAR 2026 risk calculator, never the 2021 version. Its full point table is there.
 3. `docs/project-brief.md` holds the product, the clinical rules, the hardware, and the demo script, in the team's words. Where the plan and the brief differ, the plan wins for how to build, and the brief wins for what the product does.
 
 ## Status tags

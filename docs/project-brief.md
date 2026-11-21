@@ -1,20 +1,20 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except the hardware parts, the battery target, and the shopping list, which were updated on 2026-11-20 to match the team's decisions in docs/brief-review.md. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. Edit this file, not the docx. -->
 
-# Sa'im (صائم) — Full Software & Hardware Plan
+# Reflow — Full Software & Hardware Plan
 
 Nov 20, 2026 · @Us · Final version for the QU HealthTech Hackathon 2026 (Launchpad track, 26–28 Nov)
 
 ## Summary
 
-Sa'im turns a patient's full medicine list into a pharmacist-approved fasting schedule for Ramadan, helps the patient take it at the right time, and checks live that it is working. A Ramadan plan is written from tests done weeks before Ramadan, but fasting changes the body every day. Sa'im checks the plan every minute.
+Reflow turns a patient's full medicine list into a pharmacist-approved fasting schedule for Ramadan, helps the patient take it at the right time, and checks live that it is working. A Ramadan plan is written from tests done weeks before Ramadan, but fasting changes the body every day. Reflow checks the plan every minute.
 
-Sa'im works in three steps: Plan → Take → Check.
+Reflow works in three steps: Plan → Take → Check.
 
 - Plan: the web app reads the medicine boxes, the rules engine drafts the fasting schedule, and a pharmacist approves it.
-- Take: Sa'im Tags on each medicine box show the dose, light up at the right time and buzz if the wrong box is picked up.
-- Check: the Sa'im Band watches the body during the fasting day and alerts the patient, the caregiver and the pharmacist when the plan may not be holding.
+- Take: Reflow Tags on each medicine box show the dose, light up at the right time and buzz if the wrong box is picked up.
+- Check: the Reflow Band watches the body during the fasting day and alerts the patient, the caregiver and the pharmacist when the plan may not be holding.
 
-Ramadan is the main focus and where Sa'im starts. The same engine works all year, whenever a patient's day flips: night shifts, voluntary fasts, travel. Ramadan is our launch, not our limit.
+Ramadan is the main focus and where Reflow starts. The same engine works all year, whenever a patient's day flips: night shifts, voluntary fasts, travel. Ramadan is our launch, not our limit.
 
 ### Who it serves
 
@@ -35,9 +35,9 @@ Ramadan is the main focus and where Sa'im starts. The same engine works all year
 
 ## System architecture
 
-Sa'im has five parts: the patient web app, the backend, the pharmacist console, the Sa'im Band and Sa'im Tags. Every plan goes from box photos to fixed rules to a pharmacist, and only then to the patient and the tags.
+Reflow has five parts: the patient web app, the backend, the pharmacist console, the Reflow Band and Reflow Tags. Every plan goes from box photos to fixed rules to a pharmacist, and only then to the patient and the tags.
 
-![Sa'im architecture · web app, backend, console, band, tags](brief/architecture.png)
+![Reflow architecture · web app, backend, console, band, tags](brief/architecture.png)
 
 The band sends events to the app over Bluetooth. The tags talk to the backend over Wi-Fi. Both reach the console, so the pharmacist sees when an approved plan stops working.
 
@@ -49,12 +49,12 @@ The patient app is a web app (PWA). It installs to the Android home screen and o
 |---|---|---|
 | 1. Language and profile | Picks Arabic or English; enters age, weight, city | Sets language and loads the city's daily iftar and suhoor times |
 | 2. Scan medicines | Photographs the front of each medicine box | AI reads the box; a barcode or QR code, if visible, is used directly and cross-checked; the patient confirms each one |
-| 3. Health questions | Answers 8–12 short questions (conditions, past hypos, kidney problems, pregnancy, work hours) | Runs the IDF-DAR risk score for diabetes and flags other high-risk conditions |
+| 3. Health questions | Answers 8–12 short questions (conditions, past hypos, kidney problems, pregnancy, work hours) | Runs the IDF-DAR 2026 risk score for diabetes and flags other high-risk conditions |
 | 4. Draft plan | Sees the draft plan, marked "waiting for pharmacist" | Sends the plan to the patient's chosen pharmacy |
 | 5. Approved plan | Gets the final plan with the pharmacist's name | A day view: Suhoor, Iftar and Night slots, each medicine with a picture of its box |
 | 6. Home: next-dose countdown | Sees "Next: Metformin · 2 tablets · Iftar — in 1 h 23 min" | Counts down to the next dose using the real iftar and suhoor times, which change every day |
 | 7. Daily use | Taps "taken" (or a tag logs it); logs symptoms and glucose readings from their own meter | Sends reminders and the suhoor-deadline warning; checks when to break the fast |
-| 8. Band and tags | Pairs the Sa'im Band; links a tag to each box | Shows alerts and a simple daily trend; sends events to the pharmacist |
+| 8. Band and tags | Pairs the Reflow Band; links a tag to each box | Shows alerts and a simple daily trend; sends events to the pharmacist |
 
 ### Countdown and notifications
 
@@ -65,7 +65,7 @@ The patient app is a web app (PWA). It installs to the Android home screen and o
 
 ### Key safety features
 
-- "Break your fast" screen. One tap opens clear instructions for when to break the fast: glucose below 70 mg/dL (3.9 mmol/L) or above 300 mg/dL (16.7 mmol/L), or symptoms such as shaking, sweating, confusion or fainting. It also shows the emergency number. Confirm the exact thresholds against the current IDF-DAR guideline.
+- "Break your fast" screen. One tap opens clear instructions for when to break the fast: glucose below 70 mg/dL (3.9 mmol/L) or above 300 mg/dL (16.7 mmol/L), or symptoms such as shaking, sweating, confusion or fainting. It also shows the emergency number. Confirm the exact thresholds against the IDF-DAR 2026 guideline.
 - Glucose check times. For patients on insulin or sulfonylureas, the app schedules checks across the fasting day, not only at iftar. The patient uses their own meter and enters the reading in the app.
 - A safer path for patients who fast anyway. When the risk score is high, the plan says "Fasting not advised. Pharmacist decides." Many high-risk patients still choose to fast, so the pharmacist can approve a safer plan: reduced doses where needed, extra glucose checks, band monitoring and clear rules for when to stop.
 - Caregiver mode. A family member follows an elderly parent's plan and receives missed-dose, band and SOS alerts.
@@ -100,7 +100,7 @@ The engine is deterministic: every plan line traces back to a written rule with 
 
 ### Step 1: Score the patient's risk
 
-- Diabetes: the IDF-DAR 2021 score. It adds points for diabetes type and duration, past hypoglycemia, HbA1c, treatment type, kidney function, complications, pregnancy, frailty, physical labour, past Ramadan experience and fasting hours. A total of 0–3 is low risk, 3.5–6 moderate and above 6 high (IDF-DAR tool). Treatment points include 3 for multiple daily mixed insulin, 1.5 for basal insulin, 1 for glibenclamide and 0.5 for gliclazide MR, glimepiride or repaglinide.
+- Diabetes: the IDF-DAR 2026 risk calculator (Afandi et al., J Diabetes Endocr Pract, 2025, DOI 10.1055/s-0045-1813010). It adds points for pregnancy, diabetes type and duration, treatment type, hypoglycemia in the last 4 weeks, HbA1c, glucose monitoring, hyperglycemic emergencies, macrovascular disease, kidney function (eGFR), other microvascular complications, cognitive function and frailty, physical labour, fasting-focused education and fasting hours. A total of 0–3 is low risk, 3.5–6 moderate and above 6 high. Treatment points add up when a patient takes more than one treatment. They include 2 for multiple daily premixed insulin, 1 for standard basal insulin, 0.75 for Glargine 300 or Degludec, 0.75 for glibenclamide or glipizide, and 0.5 for gliclazide, gliclazide MR, glimepiride or repaglinide. Any CGM takes off 0.5. The 2021 "past Ramadan experience" factor is gone. The full point table is in docs/verified-facts.md.
 - Other conditions: a red-flag checklist, for example uncontrolled epilepsy, advanced Parkinson's with frequent doses, severe kidney disease, pregnancy, or a short antibiotic course taken three or four times a day. Any red flag sends the case to a doctor or pharmacist before a plan is drafted.
 
 ### Step 2: Build the fasting window
@@ -134,7 +134,7 @@ Each drug class has a rule template: its allowed slots, the minimum gap between 
 | Paracetamol or other pain relief several times a day | Spread across the night window with minimum gaps; NSAIDs flagged for stomach and kidney risk | Move / Adjust |
 | Warfarin | One fixed time each day, INR check advised | Adjust |
 
-Every rule in this table is a draft. It must be checked against IDF-DAR 2021 and pharmacy references before it is used. Each rule stores its source and the name of the reviewer who signed it off.
+Every rule in this table is a draft. It must be checked against IDF-DAR 2026 and pharmacy references before it is used. Each rule stores its source and the name of the reviewer who signed it off.
 
 ### Step 4: Check the whole plan
 
@@ -179,7 +179,7 @@ The pharmacist approves a plan in one screen, aiming for under three minutes per
 
 When a line needs a prescriber, the console creates a short referral note the patient can show their doctor. Linking directly to HMC or PHCC records is a later step.
 
-## Sa'im Band hardware
+## Reflow Band hardware
 
 The band is a light wrist pod with no screen and no button: a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
 
@@ -250,9 +250,9 @@ Version 1 uses explainable rules and a 2–3 day personal baseline, so judges an
 
 ### How to say it in the pitch
 
-Wrist tremor and heart rate are well established. Detecting low blood sugar from wrist signals is still research, so it is presented as an early warning that prompts a glucose check: "Sa'im Band doesn't measure glucose. It notices the body's warning signs of a low (sweating, a racing heart, a shaky hand) and tells the patient to check before it becomes dangerous."
+Wrist tremor and heart rate are well established. Detecting low blood sugar from wrist signals is still research, so it is presented as an early warning that prompts a glucose check: "Reflow Band doesn't measure glucose. It notices the body's warning signs of a low (sweating, a racing heart, a shaky hand) and tells the patient to check before it becomes dangerous."
 
-## Sa'im Tags hardware
+## Reflow Tags hardware
 
 Each medicine box slides into a small tag holder with an e-ink screen, an LED, a motion sensor and a buzzer. The tags connect to the backend over Wi-Fi. They put the approved plan on the box itself, where the patient is when they take the pill.
 
@@ -278,7 +278,7 @@ Each medicine box slides into a small tag holder with an e-ink screen, an LED, a
 
 - E-paper libraries can't shape Arabic text, so the server draws each tag's screen as an image and sends the bitmap.
 - Build one design and copy it: one tag per demo box (5) plus a spare. If the team is behind by day 3, cut to 2 tags; the demo still works.
-- If a judge asks "isn't this a reminder device?": "A reminder follows a fixed schedule. Sa'im Tags show a schedule that changed for fasting and was approved by a pharmacist, and they stop the wrong medicine at the wrong time."
+- If a judge asks "isn't this a reminder device?": "A reminder follows a fixed schedule. Reflow Tags show a schedule that changed for fasting and was approved by a pharmacist, and they stop the wrong medicine at the wrong time."
 
 ## How the app, band and tags work together
 
@@ -323,7 +323,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 
 ### Ethics by design
 
-- A named pharmacist approves every plan. Sa'im is decision support for the pharmacist, not a replacement.
+- A named pharmacist approves every plan. Reflow is decision support for the pharmacist, not a replacement.
 - Fixed templates for every dosing instruction; no AI-written text.
 - Religious wording cites a recognised authority and is reviewed by a scholar, especially the "break your fast" messages.
 - A safer path for high-risk patients who fast anyway, instead of only saying no.
@@ -335,7 +335,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 
 Small, real numbers beat big promises. These three can be done during the build week:
 
-- Plan check: 10–20 realistic medicine lists; a pharmacist or pharmacy student checks Sa'im's plans line by line. Report the share of lines in agreement and any dangerous errors.
+- Plan check: 10–20 realistic medicine lists; a pharmacist or pharmacy student checks Reflow's plans line by line. Report the share of lines in agreement and any dangerous errors.
 - Box-reading accuracy: photograph 30 different boxes and report how many were identified correctly by barcode, by the AI and overall, and how often a wrong match was caught at the confirmation step.
 - Band checks: heart rate against a finger pulse oximeter, and tremor frequency on the vibration rig (a small motor with an off-centre weight at a known speed, 3–12 Hz). Report the error.
 
@@ -349,9 +349,9 @@ Larger studies (a blind comparison with several pharmacists, and a Ramadan pilot
 
 ## Competition and business model
 
-Sa'im is the only product found so far that re-plans a patient's full medicine list for fasting, has a pharmacist approve it, helps the patient take it, and checks live that it is working. In the pitch, competitors are described by category, not by name.
+Reflow is the only product found so far that re-plans a patient's full medicine list for fasting, has a pharmacist approve it, helps the patient take it, and checks live that it is working. In the pitch, competitors are described by category, not by name.
 
-| Category | What they do | Gap Sa'im fills |
+| Category | What they do | Gap Reflow fills |
 |---|---|---|
 | Medication reminder and adherence apps or dispensers | Remind or dispense on a fixed schedule | Don't rebuild the schedule for fasting; no pharmacist approval; don't check the body |
 | Diabetes apps with a Ramadan mode | Diabetes screening, coaching, food guidance | Diabetes only; don't re-plan all medicines |
@@ -363,10 +363,10 @@ Search the app stores for any newer product before finalising this table.
 
 ### Q&A preparation only: do not present unless asked
 
-- "How is this different from PillPal?" → "PillPal helps you follow a schedule. Sa'im rebuilds the schedule when fasting changes it, has a pharmacist approve it, and checks live that it's working."
-- "Why wouldn't an existing app just add a Ramadan mode?" → A Ramadan mode is a screen. Sa'im is a pharmacist-validated rules library for fasting across all drug classes, a pharmacy workflow, hardware that puts the plan on the boxes and checks the body, and a dataset of plans, pharmacist edits and band signals collected every Ramadan.
+- "How is this different from PillPal?" → "PillPal helps you follow a schedule. Reflow rebuilds the schedule when fasting changes it, has a pharmacist approve it, and checks live that it's working."
+- "Why wouldn't an existing app just add a Ramadan mode?" → A Ramadan mode is a screen. Reflow is a pharmacist-validated rules library for fasting across all drug classes, a pharmacy workflow, hardware that puts the plan on the boxes and checks the body, and a dataset of plans, pharmacist edits and band signals collected every Ramadan.
 
-### How Sa'im makes money
+### How Reflow makes money
 
 Patients never pay for safety. Families pay for peace of mind, and pharmacies pay for the workflow.
 
@@ -374,7 +374,7 @@ Patients never pay for safety. Families pay for peace of mind, and pharmacies pa
 |---|---|---|
 | Patients | App, pharmacist-approved plan, reminders and countdown, "break your fast" screen | Free. This is what brings patients and pharmacies on board |
 | Families (optional premium) | Caregiver dashboard, alerts on their phone, several family members, history and reports | Monthly, or a cheaper "Ramadan pass" for the season |
-| Hardware buyers | Sa'im Band, Tag pack (4 tags), or a Sa'im Care Kit (band + tags) at a bundle price | One-time purchase at pharmacies or online; works fully with the free app |
+| Hardware buyers | Reflow Band, Tag pack (4 tags), or a Reflow Care Kit (band + tags) at a bundle price | One-time purchase at pharmacies or online; works fully with the free app |
 | Pharmacies | Pharmacist console: review queue, monitoring board, reports | Monthly fee per branch + a small fee per approved plan; the pharmacy can charge for a "Ramadan medicine review" service |
 | Health system (later) | PHCC, HMC, insurers | Licences for pre-Ramadan reviews across a whole population |
 
@@ -384,10 +384,10 @@ Patients never pay for safety. Families pay for peace of mind, and pharmacies pa
 
 ## Using it all year
 
-"Your day flipped, your medicine didn't." Ramadan is the biggest and hardest case of that problem, which is why Sa'im starts there. The same engine and the same pharmacist approval work whenever a patient's eating and sleeping window shifts:
+"Your day flipped, your medicine didn't." Ramadan is the biggest and hardest case of that problem, which is why Reflow starts there. The same engine and the same pharmacist approval work whenever a patient's eating and sleeping window shifts:
 
 - Shift workers: nurses, security staff and industrial workers on rotating nights. It happens every week, and it includes patients of every background in Qatar.
-- Voluntary fasts: Shawwal, Mondays and Thursdays. The same patients keep using Sa'im after Ramadan.
+- Voluntary fasts: Shawwal, Mondays and Thursdays. The same patients keep using Reflow after Ramadan.
 - Travel, Umrah and Hajj: time zones and changed routines.
 - Fasting before a procedure (roadmap): some medicines must be held before surgery; this needs a hospital partner and its own rules library.
 
@@ -396,8 +396,8 @@ Before and after Ramadan, the preparation mode and the switch back to normal tim
 ### Pitch lines
 
 - Slide title: "Ramadan is our launch, not our limit."
-- "Fasting is the hardest test for a medication schedule. If Sa'im can handle Ramadan, it can handle a night shift."
-- 20-second version: "We built Sa'im for Ramadan first, because it's when the most patients change their medicine times at once, and the hardest test of any schedule. But the problem isn't only Ramadan. A nurse on night shifts, a pilgrim at Umrah, a patient fasting on Mondays and Thursdays: their day flips too. Same engine, same pharmacist approval. Ramadan is our launch, not our limit."
+- "Fasting is the hardest test for a medication schedule. If Reflow can handle Ramadan, it can handle a night shift."
+- 20-second version: "We built Reflow for Ramadan first, because it's when the most patients change their medicine times at once, and the hardest test of any schedule. But the problem isn't only Ramadan. A nurse on night shifts, a pilgrim at Umrah, a patient fasting on Mondays and Thursdays: their day flips too. Same engine, same pharmacist approval. Ramadan is our launch, not our limit."
 
 Place it right after the demo, or as the first point on the business slide. Growth path: Qatar first, then the other GCC countries, then large Muslim populations (Malaysia, Indonesia, Pakistan, Egypt) and pharmacies serving Muslim communities in the UK and Europe.
 
@@ -405,7 +405,7 @@ Place it right after the demo, or as the first point on the business slide. Grow
 
 ### The demo patient: Abu Khalid, 62
 
-Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney problems, high blood pressure and Parkinson's. A pharmacist would score him high risk. Sa'im says "Fasting not advised. Pharmacist decides." He insists, as many patients do, so the pharmacist approves a safer plan.
+Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney problems, high blood pressure and Parkinson's. A pharmacist would score him high risk. Reflow says "Fasting not advised. Pharmacist decides." He insists, as many patients do, so the pharmacist approves a safer plan.
 
 | Medicine | Plan line | What it shows in the demo |
 |---|---|---|
@@ -434,7 +434,7 @@ Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney 
 - Wrong box: pick up the suhoor box; it buzzes "Not now". Pick up the right one; the app and console show "Taken 18:05".
 - Live data: the screen shows "Band: 78 · Oximeter: 77".
 - Check: run the vibration rig at a tremor frequency. The spectrum spikes, the app links it to "3 h after the suhoor levodopa dose", and the console turns Abu Khalid amber: "Plan may not be holding: review timing."
-- Close: "Your Ramadan plan was written from last month's tests. Sa'im checks it every minute."
+- Close: "Your Ramadan plan was written from last month's tests. Reflow checks it every minute."
 
 Show the extra screens after the main flow or in Q&A: caregiver mode, the "break your fast" screen, the monitoring board, fall and SOS alerts, the low heart-rate alert, and the shift-worker example. Keep a recorded video of the whole demo in case the live one fails.
 
@@ -457,7 +457,7 @@ Show the extra screens after the main flow or in Q&A: caregiver mode, the "break
 ### Prepare answers for these questions
 
 - What happens if the AI misreads a medicine?
-- Who is responsible for the plan? (The approving pharmacist; Sa'im is decision support.)
+- Who is responsible for the plan? (The approving pharmacist; Reflow is decision support.)
 - How is this different from the DaR Alliance tools?
 - Can the band measure glucose? (No: it notices the warning signs and prompts a check.)
 - Is the band's live data real? (Band vs. oximeter on stage.)
@@ -474,8 +474,8 @@ The team is 5 people, all able to work on hardware (the hackathon allows teams o
 |---|---|
 | Patient app + console | Web app screens, countdown and notifications, pharmacist console, live sync, Arabic/English |
 | Rules engine + data | Demo drug database, IDF-DAR score, rules for the demo drug classes, plan labels, message templates |
-| Sa'im Band | Electronics, case, firmware, signal processing, detection modes, Web Bluetooth link, vibration rig |
-| Sa'im Tags | Tag electronics and holder, e-ink screens, pickup detection, Wi-Fi link |
+| Reflow Band | Electronics, case, firmware, signal processing, detection modes, Web Bluetooth link, vibration rig |
+| Reflow Tags | Tag electronics and holder, e-ink screens, pickup detection, Wi-Fi link |
 | Integration, demo and pitch | Connecting everything, demo clock and reset, rehearsals, backup video, deck, business numbers |
 
 Priority if time runs short: the band is the main device and the tags are supporting.
