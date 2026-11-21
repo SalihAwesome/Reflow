@@ -1,0 +1,35 @@
+{
+  "photo": {
+    "status": "default",
+    "id": "D12",
+    "value": {
+      "maxWidthPx": 1000,
+      "mimeType": "image/jpeg",
+      "jpegQuality": 0.8
+    }
+  },
+  "model": {
+    "status": "default",
+    "id": "D14",
+    "value": {
+      "name": "claude-sonnet-5-5",
+      "output": "json-schema"
+    }
+  },
+  "maxUploadBytes": {
+    "status": "verified",
+    "value": 7500000,
+    "source": "https://platform.claude.com/docs/en/build-with-claude/vision, Image limits and costs: 10 MB per image, base64-encoded, on the Claude API. 7,500,000 raw bytes encode to 10,000,000 base64 bytes."
+  },
+  "call": {
+    "status": "default",
+    "note": "Chosen in U10. Not in the plan's Defaults table. Two attempts of 25 seconds each fit inside the route's 60 second maxDuration.",
+    "value": {
+      "maxDurationSeconds": 60,
+      "requestTimeoutMs": 25000,
+      "maxRetries": 1,
+      "maxTokens": 16000,
+      "effort": "high"
+    }
+  }
+}
