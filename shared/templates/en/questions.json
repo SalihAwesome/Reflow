@@ -72,7 +72,7 @@
     "reviewReason": "No reviewer yet. U14's check lists every open review."
   },
   "questions.hypoglycemia": {
-    "text": "Which best describes your low blood sugar (hypoglycemia) in the last 4 weeks?",
+    "text": "Think about low blood sugar (hypoglycemia) in the last 4 weeks. Choose the first answer that applies to you.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer yet. U14's check lists every open review."
@@ -276,7 +276,7 @@
     "reviewReason": "No reviewer yet. U14's check lists every open review."
   },
   "questions.nephropathy.egfr-45-to-60": {
-    "text": "45 to 60 mL/min",
+    "text": "More than 45, up to 60 mL/min",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer yet. U14's check lists every open review."
@@ -330,7 +330,7 @@
     "reviewReason": "No reviewer yet. U14's check lists every open review."
   },
   "questions.cognition-frailty": {
-    "text": "Which best describes you?",
+    "text": "Choose the first answer that applies to you.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer yet. U14's check lists every open review."

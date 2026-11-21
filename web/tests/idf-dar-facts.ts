@@ -52,7 +52,12 @@ export function compareWithFacts(json: IdfDarJson, markdown: string): string[] {
   const fromJson = new Map<string, number>();
   for (const element of json.elements) {
     for (const answer of element.answers) {
-      if (answer.status === 'default') continue;
+      if (answer.status === 'default') {
+        // The one default the repo owner chose: pregnancy "no" adds 0 points.
+        const allowed = element.number === '1' && answer.text === 'No' && answer.points === 0;
+        if (!allowed) problems.push('unexpected default answer: ' + key(element.number, answer.text));
+        continue;
+      }
       fromJson.set(key(element.number, answer.text), answer.points);
     }
   }
@@ -66,6 +71,18 @@ export function compareWithFacts(json: IdfDarJson, markdown: string): string[] {
   for (const name of fromJson.keys()) {
     if (!fromFacts.has(name)) problems.push('not in verified-facts.md: ' + name);
   }
+
+  // The engine and the questions key answers by element id. Pin each id to its number.
+  const ids: Record<string, string> = {
+    'pregnancy': '1', 'diabetes-type': '2', 'duration': '3', 'treatment': '4', 'hypoglycemia': '5',
+    'a1c': '6', 'glucose-monitoring': '7', 'hyperglycemic-emergencies': '8', 'macrovascular': '9',
+    'nephropathy': '10a', 'other-microvascular': '10b', 'cognition-frailty': '11',
+    'physical-labor': '12', 'fasting-education': '13', 'fasting-hours': '14',
+  };
+  for (const element of json.elements) {
+    if (ids[element.id] !== element.number) problems.push('element id differs: ' + element.id);
+  }
+  if (json.elements.length !== Object.keys(ids).length) problems.push('element count differs');
 
   // verified-facts.md: element 4 takes several answers, every other element one.
   for (const element of json.elements) {

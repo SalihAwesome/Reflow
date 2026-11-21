@@ -63,6 +63,7 @@
       "select": "one",
       "figure": "Fig. 1",
       "page": 5,
+      "unit": "years",
       "answers": [
         {
           "id": "more-than-20-years",
@@ -239,6 +240,7 @@
       "select": "one",
       "figure": "Fig. 1",
       "page": 5,
+      "unit": "%",
       "answers": [
         {
           "id": "above-9",
@@ -377,6 +379,7 @@
       "select": "one",
       "figure": "Fig. 1",
       "page": 5,
+      "unit": "mL/min",
       "answers": [
         {
           "id": "egfr-below-30",
@@ -555,6 +558,7 @@
       "select": "one",
       "figure": "Fig. 1",
       "page": 5,
+      "unit": "hours",
       "answers": [
         {
           "id": "16-or-more",

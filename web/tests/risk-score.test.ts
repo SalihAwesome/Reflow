@@ -10,7 +10,7 @@ import questions from '../generated/shared/clinical/questions.json';
 import abuKhalid from '../../supabase/seed/fake-risk-answers.json';
 import { fastingWindow, openCase } from '../lib/engine';
 import { answerForValue, loadIdfDar, riskScore, type RiskAnswers } from '../lib/engine/risk';
-import { loadQuestions, redFlags } from '../lib/engine/red-flags';
+import { fromQuestionAnswers, healthQuestions, loadQuestions, redFlags } from '../lib/engine/red-flags';
 import { renderTemplate } from '../lib/messages';
 import type { Patient, RiskAssessment } from '../lib/contracts/model';
 import { compareWithFacts, type IdfDarJson } from './idf-dar-facts';
@@ -126,16 +126,43 @@ test('an unknown element or answer fails loudly', () => {
 });
 
 test('a value on a shared band edge takes the band with more points (D22)', () => {
-  // eGFR 45 sits in "30 to 45" (4) and "45 to 60" (2), Fig. 1 p. 5.
-  expect(answerForValue('nephropathy', 45)).toBe('egfr-30-to-45');
-  expect(answerForValue('nephropathy', 50)).toBe('egfr-45-to-60');
-  expect(answerForValue('nephropathy', 29.9)).toBe('egfr-below-30');
-  expect(answerForValue('nephropathy', 60.1)).toBe('egfr-above-60');
-  expect(answerForValue('a1c', 9)).toBe('7.5-to-9');
-  expect(answerForValue('duration', 20)).toBe('10-to-20-years');
-  expect(answerForValue('fasting-hours', 16)).toBe('16-or-more');
-  expect(() => answerForValue('a1c', Number.NaN)).toThrow();
-  expect(() => answerForValue('macrovascular', 1)).toThrow();
+  // eGFR 45 sits in "30-45" (4) and "45-60" (2), Fig. 1 p. 5.
+  expect(answerForValue('nephropathy', 45, 'mL/min')).toBe('egfr-30-to-45');
+});
+
+test('every printed band edge follows its symbol in Fig. 1 p. 5', () => {
+  const cases: [string, number, string, string][] = [
+    ['nephropathy', 29.9, 'mL/min', 'egfr-below-30'],
+    ['nephropathy', 30, 'mL/min', 'egfr-30-to-45'],
+    ['nephropathy', 45.1, 'mL/min', 'egfr-45-to-60'],
+    ['nephropathy', 60, 'mL/min', 'egfr-45-to-60'],
+    ['nephropathy', 60.1, 'mL/min', 'egfr-above-60'],
+    ['a1c', 7.4, '%', 'below-7.5'],
+    ['a1c', 7.5, '%', '7.5-to-9'],
+    ['a1c', 9, '%', '7.5-to-9'],
+    ['a1c', 9.1, '%', 'above-9'],
+    ['duration', 9.9, 'years', 'less-than-10-years'],
+    ['duration', 10, 'years', '10-to-20-years'],
+    ['duration', 20, 'years', '10-to-20-years'],
+    ['duration', 20.1, 'years', 'more-than-20-years'],
+    ['fasting-hours', 15.9, 'hours', 'less-than-16'],
+    ['fasting-hours', 16, 'hours', '16-or-more'],
+  ];
+  for (const [element, value, unit, answer] of cases) {
+    expect(answerForValue(element, value, unit), element + ' ' + value).toBe(answer);
+  }
+});
+
+test('a measured value needs its unit and a real, non-negative number', () => {
+  expect(() => answerForValue('a1c', 64, 'mmol/mol')).toThrow(/takes %/);
+  expect(() => answerForValue('nephropathy', -5, 'mL/min')).toThrow();
+  expect(() => answerForValue('a1c', Number.NaN, '%')).toThrow();
+  expect(() => answerForValue('macrovascular', 1, 'mL/min')).toThrow(/no measured value/);
+});
+
+test('a null answer, as "I don\'t know" gives, counts as missing', () => {
+  const result = riskScore({ ...zero, 'nephropathy': null, 'treatment': null });
+  expect(result).toMatchObject({ category: 'incomplete', score: null, missing: ['treatment', 'nephropathy'] });
 });
 
 test('shared/clinical/idf-dar.json matches docs/verified-facts.md', () => {
@@ -161,6 +188,17 @@ test('a JSON value that differs from docs/verified-facts.md fails', () => {
   const extraAnswer = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
   extraAnswer.elements[0].answers.push({ id: 'x', text: 'Ramadan experience', points: 1, page: 5 } as never);
   expect(compareWithFacts(extraAnswer, facts)).toEqual(['not in verified-facts.md: 1 / Ramadan experience']);
+
+  const extraDefault = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  extraDefault.elements[9].answers.push(
+    { id: 'unsure', text: 'Unsure', points: -2, status: 'default', reason: 'x' } as never,
+  );
+  expect(compareWithFacts(extraDefault, facts)).toEqual(['unexpected default answer: 10a / Unsure']);
+
+  const swappedIds = structuredClone(idfDar) as IdfDarJson & typeof idfDar;
+  [swappedIds.elements[0].id, swappedIds.elements[1].id] = [swappedIds.elements[1].id, swappedIds.elements[0].id];
+  expect(compareWithFacts(swappedIds, facts))
+    .toEqual(['element id differs: diabetes-type', 'element id differs: pregnancy']);
 });
 
 test('the loader rejects a 2021 point, an unknown field, and a default without a reason', () => {
@@ -172,6 +210,9 @@ test('the loader rejects a 2021 point, an unknown field, and a default without a
   const pregnancyNo = noReason.elements[0].answers.find((answer) => answer.id === 'no') as Record<string, unknown>;
   delete pregnancyNo.reason;
   expect(loadIdfDar(noReason).success).toBe(false);
+  const gap = clone();
+  gap.categories[2].above = 6.5;
+  expect(loadIdfDar(gap).success).toBe(false);
 });
 
 const patient = (conditions: readonly string[]): Patient => ({
@@ -186,6 +227,8 @@ const patient = (conditions: readonly string[]): Patient => ({
   fake: true,
 });
 
+const answered = 'red-flags-answered';
+
 test('redFlags reads the red-flag conditions the patient answered', () => {
   expect(redFlags(patient(['pregnancy', 'type-2-diabetes']), [])).toEqual(['pregnancy']);
   expect(redFlags(patient(['uncontrolled-epilepsy', 'severe-kidney-disease']), []))
@@ -197,20 +240,68 @@ test('a red flag opens a review case and yields no draft plan', () => {
   const window = fastingWindow('Doha', '2027-02-10');
   const flagged = openCase(patient(['advanced-parkinsons-frequent-doses']), [], window);
   expect(flagged).toEqual({
-    kind: 'review-case', redFlags: ['advanced-parkinsons-frequent-doses'], draft: null,
+    kind: 'review-case', reason: 'red-flag', redFlags: ['advanced-parkinsons-frequent-doses'], draft: null,
   });
-  const clear = openCase(patient([]), [], window);
+  const clear = openCase(patient([answered]), [], window);
   expect(clear.kind).toBe('draft');
   expect(clear.draft?.status).toBe('draft');
 });
 
-test('the health questions load, number 8 to 14, and map onto the IDF-DAR answers', () => {
+test('an unanswered red-flag question opens a review case, not a draft', () => {
+  const window = fastingWindow('Doha', '2027-02-10');
+  expect(openCase(patient([]), [], window)).toEqual({
+    kind: 'review-case', reason: 'red-flags-unanswered', redFlags: [], draft: null,
+  });
+});
+
+test('the picked answers become IDF-DAR answers and conditions', () => {
+  const none = fromQuestionAnswers({ 'pregnancy': 'no', 'nephropathy': 'egfr-45-to-60', 'red-flags': ['none'] });
+  expect(none).toEqual({
+    riskAnswers: { 'pregnancy': 'no', 'nephropathy': 'egfr-45-to-60' },
+    conditions: [answered],
+  });
+
+  const flagged = fromQuestionAnswers({
+    'pregnancy': 'yes', 'a1c': 'dont-know', 'red-flags': ['uncontrolled-epilepsy'],
+  });
+  expect(flagged).toEqual({
+    riskAnswers: { 'pregnancy': 'yes', 'a1c': null },
+    conditions: ['pregnancy', 'uncontrolled-epilepsy', answered],
+  });
+  expect(redFlags(patient(flagged.conditions), [])).toEqual(['pregnancy', 'uncontrolled-epilepsy']);
+  expect(riskScore({ ...zero, ...flagged.riskAnswers }).category).toBe('incomplete');
+
+  // The red-flag question left out: no answered marker, so openCase sends it to the pharmacist.
+  expect(fromQuestionAnswers({ 'pregnancy': 'no' }).conditions).toEqual([]);
+});
+
+test('the answer mapping rejects contradictions and unknown ids', () => {
+  expect(() => fromQuestionAnswers({ 'red-flags': ['none', 'severe-kidney-disease'] })).toThrow(/exclusive/);
+  expect(() => fromQuestionAnswers({ 'a1c': ['below-7.5'] })).toThrow(/one answer/);
+  expect(() => fromQuestionAnswers({ 'a1c': 'below-7' })).toThrow(/below-7/);
+  expect(() => fromQuestionAnswers({ 'ramadan-experience': 'yes' })).toThrow(/ramadan-experience/);
+});
+
+test('"first that applies" questions list their answers from most to fewest points', () => {
+  for (const id of ['hypoglycemia', 'cognition-frailty']) {
+    const question = healthQuestions.questions.find((entry) => entry.id === id)!;
+    const element = idfDar.elements.find((entry) => entry.id === id)!;
+    const points = question.answers.flatMap((answer) => {
+      const option = element.answers.find((entry) => entry.id === answer.idfDarAnswer);
+      return option ? [option.points] : [];
+    });
+    expect(points, id).toEqual([...points].sort((a, b) => b - a));
+    expect(renderTemplate('questions.' + id, {}, 'en'), id).toMatch(/first answer that applies/);
+  }
+});
+
+test('the 14 health questions load and map onto the IDF-DAR answers', () => {
   const loaded = loadQuestions(questions);
   expect(loaded.success).toBe(true);
   if (!loaded.success) return;
   const { data } = loaded;
-  expect(data.questions.length).toBeGreaterThanOrEqual(8);
-  expect(data.questions.length).toBeLessThanOrEqual(14);
+  // The brief asks 8 to 12. The repo owner chose 14 on 2026-11-21.
+  expect(data.questions.length).toBe(14);
 
   const elements = new Map(idfDar.elements.map((element) => [element.id, element]));
   const asked = new Set<string>();

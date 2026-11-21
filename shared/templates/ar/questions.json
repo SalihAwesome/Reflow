@@ -72,7 +72,7 @@
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
   },
   "questions.hypoglycemia": {
-    "text": "أيّ مما يلي يصف انخفاض السكر في الدم لديك خلال الأسابيع الأربعة الماضية؟",
+    "text": "فكّر في انخفاض السكر في الدم خلال الأسابيع الأربعة الماضية. اختر أول إجابة تنطبق عليك.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
@@ -276,7 +276,7 @@
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
   },
   "questions.nephropathy.egfr-45-to-60": {
-    "text": "من ٤٥ إلى ٦٠ mL/min",
+    "text": "أكثر من ٤٥ وحتى ٦٠ mL/min",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
@@ -330,7 +330,7 @@
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
   },
   "questions.cognition-frailty": {
-    "text": "أيّ مما يلي يصفك؟",
+    "text": "اختر أول إجابة تنطبق عليك.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."

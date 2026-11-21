@@ -13,6 +13,11 @@
       "from": "The fasting window for the patient's city and date (U07). The patient does not answer this element."
     }
   ],
+  "answeredCondition": {
+    "id": "red-flags-answered",
+    "question": "red-flags",
+    "reason": "Answering the red-flag question, even with \"None of these\", adds this condition. Without it, an empty red-flag list is a missing answer, and the case goes to the pharmacist."
+  },
   "questions": [
     {
       "id": "pregnancy",
@@ -473,7 +478,8 @@
       "status": "clinical-draft",
       "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
       "reviewer": null,
-      "reason": "No pharmacist has reviewed the red-flag list yet."
+      "reason": "No pharmacist has reviewed the red-flag list yet.",
+      "note": "The nephropathy answer \"eGFR below 30\" does not set this flag. The brief gives no eGFR value for \"severe\", so the repo owner chose on 2026-11-21 to keep them separate. That answer scores 6.5, which is high, so the plan still says \"Fasting not advised. Pharmacist decides.\" The pharmacist's review confirms or changes this."
     },
     {
       "id": "short-antibiotic-course",
