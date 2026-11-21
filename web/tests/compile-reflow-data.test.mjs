@@ -22,9 +22,18 @@ afterEach(async () => {
   await rm(temp, { recursive: true, force: true });
 });
 
+// A complete rule by the U13 schema. YAML reads JSON, so the fixture is written as JSON.
+const exampleRule = {
+  id: 'example', version: 1, drugClass: 'example', briefRow: 'Fixture', atcPrefixes: ['A10BA02'],
+  atcSource: 'Fixture',
+  slots: [{ timesPerDay: 1, doses: [{ slot: 'iftar', prescribedDoses: 1 }], briefText: 'Fixture' }],
+  minGapHours: { value: null, reason: 'Fixture' }, food: { value: null, reason: 'Fixture' },
+  labels: ['move'], warnings: [], escalate: [], templateIds: ['plan.line.move'],
+  source: 'Fixture', status: 'clinical-draft', reviewer: null, reason: 'Fixture',
+};
+
 test('compiles YAML and preserves the shared template path and text', async () => {
-  await writeFile(join(paths.rulesDir, 'example.yaml'),
-    'id: example\nversion: 1\nsource: Fixture\nreviewer: null\n');
+  await writeFile(join(paths.rulesDir, 'example.yaml'), JSON.stringify(exampleRule));
   await writeFile(join(paths.rulesDir, 'interactions.yaml'), '');
   const json = '{"heading":"ريفلو"}\n';
   await writeFile(join(paths.sharedDir, 'templates', 'ar', 'example.json'), json);
@@ -32,7 +41,7 @@ test('compiles YAML and preserves the shared template path and text', async () =
   await compileReflowData(paths);
 
   expect(JSON.parse(await readFile(join(paths.outputDir, 'rules', 'example.json'), 'utf8')))
-    .toEqual({ id: 'example', version: 1, source: 'Fixture', reviewer: null });
+    .toEqual(exampleRule);
   expect(JSON.parse(await readFile(join(paths.outputDir, 'rules', 'interactions.json'), 'utf8')))
     .toEqual([]);
   expect(await readFile(join(paths.outputDir, 'shared', 'templates', 'ar', 'example.json'), 'utf8'))

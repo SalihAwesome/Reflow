@@ -1,0 +1,51 @@
+# CLINICAL DRAFT from the brief's Step 3 table, row "Sulfonylureas (gliclazide, glimepiride)".
+# Label: Adjust. The brief gives no number for the suhoor reduction, so the rule holds none.
+# The pharmacist sets the dose.
+id: sulfonylurea
+version: 1
+drugClass: sulfonylurea
+briefRow: "Sulfonylureas (gliclazide, glimepiride)"
+# A10BB is the WHO group "Sulfonylureas". Combinations (A10BD) have no rule yet.
+atcPrefixes: [A10BB]
+atcSource: "docs/verified-facts.md, WHO ATC codes of gliclazide and glibenclamide, https://atcddd.fhi.no/atc_ddd_index/?code=A10BB"
+slots:
+  - timesPerDay: 1
+    doses:
+      - { slot: iftar, prescribedDoses: 1 }
+    briefText: "Main dose at iftar"
+  - timesPerDay: 2
+    doses:
+      - { slot: iftar, prescribedDoses: 1 }
+      - { slot: suhoor, prescribedDoses: 1 }
+    briefText: "Main dose at iftar; a suhoor dose may need reducing"
+minGapHours:
+  value: null
+  reason: "The brief's Step 3 row gives no minimum gap for this class. The pharmacist sets it."
+food:
+  value: null
+  reason: "The brief's Step 3 row gives no food rule for this class. The pharmacist sets it."
+labels: [adjust]
+warnings:
+  - id: suhoor-dose-review
+    when: { slot: suhoor }
+    audience: pharmacist
+    templateId: console.rule.sulfonylurea.suhoor-dose
+    briefText: "a suhoor dose may need reducing"
+  - id: glibenclamide-higher-risk
+    # A10BB01 is glibenclamide in the WHO ATC index.
+    when: { atcCodes: [A10BB01] }
+    audience: pharmacist
+    templateId: console.rule.sulfonylurea.glibenclamide
+    briefText: "Glibenclamide flagged as higher risk"
+escalate:
+  - to: pharmacist
+    when: always
+    briefText: "Adjust: a dose change, which only a pharmacist can approve."
+templateIds:
+  - plan.line.adjust
+  - console.rule.sulfonylurea.suhoor-dose
+  - console.rule.sulfonylurea.glibenclamide
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3: Apply a rule to each medicine, row \"Sulfonylureas (gliclazide, glimepiride)\""
+status: clinical-draft
+reviewer: null
+reason: "No pharmacist has checked this rule against IDF-DAR 2026 and pharmacy references yet. The brief says every rule in its Step 3 table is a draft. Only fake patients get approvable plans from it."
