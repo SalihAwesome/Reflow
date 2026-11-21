@@ -1,0 +1,44 @@
+{
+  "summaryMinutes": {
+    "status": "default",
+    "value": 1
+  },
+  "eventBufferHours": {
+    "status": "default",
+    "value": 48
+  },
+  "rawStreamEnabled": {
+    "status": "default",
+    "value": false
+  },
+  "alwaysOn": {
+    "status": "default",
+    "value": [
+      "sleep",
+      "sos",
+      "fall",
+      "doseBuzz"
+    ]
+  },
+  "classModes": {
+    "status": "default",
+    "value": {
+      "betaBlocker": [
+        "heartRateTooLow"
+      ],
+      "insulin": [
+        "lowSugarWarning"
+      ],
+      "sulfonylurea": [
+        "lowSugarWarning"
+      ],
+      "levodopa": [
+        "wearingOff"
+      ],
+      "antiepileptic": [
+        "seizure",
+        "shortSleep"
+      ]
+    }
+  }
+}

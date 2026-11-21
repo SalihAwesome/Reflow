@@ -1,0 +1,10 @@
+{
+  "format.minutes": {
+    "text": "{{minutes}} د",
+    "params": {
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Arabic template review is pending U14."
+  }
+}

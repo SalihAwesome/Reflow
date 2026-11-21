@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
@@ -47,8 +47,9 @@ async function compileRule(path, name) {
   }
 }
 
-export async function compileReflowData({ rulesDir, sharedDir, outputDir }) {
+export async function compileReflowData({ rulesDir, sharedDir, outputDir, seedDir }) {
   const files = new Map();
+  const catalogs = { en: [], ar: [] };
   const rules = await readdir(rulesDir, { withFileTypes: true });
   for (const entry of rules) {
     const { name } = entry;
@@ -59,12 +60,28 @@ export async function compileReflowData({ rulesDir, sharedDir, outputDir }) {
 
   for (const path of await findJsonFiles(sharedDir)) {
     const content = await readFile(path, 'utf8');
+    let data;
     try {
-      JSON.parse(content);
+      data = JSON.parse(content);
     } catch (error) {
       throw new Error(path + ': ' + error.message, { cause: error });
     }
-    files.set(join(outputDir, 'shared', relative(sharedDir, path)), content);
+    const name = relative(sharedDir, path);
+    const [directory, lang] = name.split(sep);
+    if (directory === 'templates' && (lang === 'en' || lang === 'ar')) {
+      catalogs[lang].push(data);
+    }
+    files.set(join(outputDir, 'shared', name), content);
+  }
+  files.set(join(outputDir, 'templates.json'), JSON.stringify(catalogs) + '\n');
+
+  if (seedDir) {
+    for (const name of ['fake-reading.json', 'fake-window.json', 'fake-plan.json']) {
+      const source = join(seedDir, name);
+      const content = await readFile(source, 'utf8');
+      if (JSON.parse(content)?.fake !== true) throw new Error(source + ': expected fake: true');
+      files.set(join(outputDir, 'seed', name), content);
+    }
   }
 
   for (const [path, content] of files) {
@@ -84,6 +101,7 @@ if (import.meta.main) {
   await compileReflowData({
     rulesDir: fileURLToPath(new URL('../../rules/', import.meta.url)),
     sharedDir: fileURLToPath(new URL('../../shared/', import.meta.url)),
+    seedDir: fileURLToPath(new URL('../../supabase/seed/', import.meta.url)),
     outputDir: fileURLToPath(new URL('../generated/', import.meta.url)),
   });
 }

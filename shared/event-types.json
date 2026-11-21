@@ -1,0 +1,34 @@
+{
+  "levels": {
+    "status": "default",
+    "value": {
+      "sos": "red",
+      "fall": "red",
+      "seizure": "red",
+      "glucoseOutOfRange": "red",
+      "breakFastOutOfRange": "red",
+      "lowSugarWarning": "amber",
+      "heartRateTooLow": "amber",
+      "wearingOff": "amber",
+      "missedDose": "amber",
+      "breakFastNoReading": "amber",
+      "wrongBoxPickup": "green",
+      "lateDose": "green"
+    }
+  },
+  "trafficLight": {
+    "status": "default",
+    "value": {
+      "priority": [
+        "red",
+        "amber",
+        "green"
+      ],
+      "fallback": "green",
+      "closeByPharmacist": [
+        "red",
+        "amber"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "pollSeconds": {
+    "status": "default",
+    "value": 5
+  },
+  "lightStopsOn": {
+    "status": "default",
+    "value": [
+      "pickup",
+      "window-end"
+    ]
+  },
+  "pollPath": "/api/tags/<id>",
+  "eventPath": "/api/tags/<id>/events",
+  "transport": "https",
+  "keepAlive": true
+}
