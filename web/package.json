@@ -13,13 +13,16 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "pretest": "node scripts/compile-reflow-data.mjs",
-    "test": "vitest run && tsc --noEmit"
+    "test": "vitest run --exclude \"tests/after-build/**\" && tsc --noEmit",
+    "test:bundle": "vitest run tests/after-build"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
     "@zxing/library": "0.23.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
@@ -27,6 +30,7 @@
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "adhan": "4.4.6",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "jpeg-js": "0.4.4",

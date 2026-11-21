@@ -1,0 +1,15 @@
+# Pairs of medicines that must be spaced apart (brief, Step 4).
+# Add a pair only with a source someone opened in a session, and record it in
+# docs/verified-facts.md. No source opened for U13 names a pair among the five demo
+# classes that must be spaced apart, so the list is empty. The plan allows an empty file.
+#
+# Shape of one pair:
+#   - id: example-pair
+#     first: [ATC prefix, ...]
+#     second: [ATC prefix, ...]
+#     minGapHours: <number from the source>
+#     source: <the document and page>
+#     status: clinical-draft
+#     reviewer: null
+#     reason: <why no reviewer yet>
+[]

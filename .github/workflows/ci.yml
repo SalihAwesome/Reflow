@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: changes
-        run: bash .github/scripts/changed.sh web rules shared supabase/seed
+        run: bash .github/scripts/changed.sh web rules shared supabase/seed docs/verified-facts.md
       - if: steps.changes.outputs.run == 'true'
         uses: actions/setup-node@v7.1.0
         with:
@@ -30,11 +30,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - if: steps.changes.outputs.run == 'true'
         working-directory: web
+        env:
+          # A fake key. test:bundle fails if it, or any code from web/lib/ai/, reaches web/.next/static/.
+          ANTHROPIC_API_KEY: REFLOW_SENTINEL_KEY_0000
         run: |
           npm ci
           npm run lint
           npm test
           npm run build
+          npm run test:bundle
 
   firmware:
     runs-on: ubuntu-latest

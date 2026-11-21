@@ -3,6 +3,7 @@ import draftSeed from '../../generated/seed/fake-plan.json';
 import windowSeed from '../../generated/seed/fake-window.json';
 import { missingSchema, utcTimeSchema, type Missing, type UtcTime } from '../contracts';
 import type { Medicine, Patient, PlanLine } from '../contracts/model';
+import { redFlags, redFlagsAnswered, type RedFlagId } from './red-flags';
 
 export type FastingWindow = {
   city: string;
@@ -45,8 +46,34 @@ const fixturePlan = z.strictObject({
   lines: z.tuple([]),
 });
 
-export const fastingWindow: FastingWindowService = () => fixtureWindow.parse(windowSeed);
+// U07 replaced the fasting-window stub. The seed fixture stays for tests and
+// the demo clock, which read it until the team names the demo date.
+export { fastingWindow } from './fasting-window';
+export const fixtureFastingWindow = (): FastingWindow => fixtureWindow.parse(windowSeed);
 export const draftPlan: DraftPlanService = (patient) => {
   if (!patient.fake) throw new Error('The draft stub requires a fake patient.');
   return fixturePlan.parse(draftSeed);
 };
+
+export type CaseStart =
+  | { kind: 'review-case'; reason: 'red-flag'; redFlags: readonly [RedFlagId, ...RedFlagId[]]; draft: null }
+  | { kind: 'review-case'; reason: 'red-flags-unanswered'; redFlags: readonly []; draft: null }
+  | { kind: 'draft'; redFlags: readonly []; draft: DraftPlan };
+
+// A red flag opens a review case with no draft. So does an unanswered red-flag
+// question, because a missing answer is not "none". The pharmacist starts the
+// draft from the console. Every other case gets a draft from draftPlan.
+export function openCase(
+  patient: Patient,
+  medicines: readonly Medicine[],
+  window: FastingWindow,
+): CaseStart {
+  const [first, ...rest] = redFlags(patient, medicines);
+  if (first !== undefined) {
+    return { kind: 'review-case', reason: 'red-flag', redFlags: [first, ...rest], draft: null };
+  }
+  if (!redFlagsAnswered(patient)) {
+    return { kind: 'review-case', reason: 'red-flags-unanswered', redFlags: [], draft: null };
+  }
+  return { kind: 'draft', redFlags: [], draft: draftPlan(patient, medicines, window) };
+}

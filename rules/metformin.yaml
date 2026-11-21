@@ -1,0 +1,40 @@
+# CLINICAL DRAFT from the brief's Step 3 table, row "Metformin". Label: Move.
+# A rule moves doses between slots. It never changes the dose amount.
+id: metformin
+version: 1
+drugClass: metformin
+briefRow: "Metformin"
+# A10BA02 is metformin alone. Metformin in a fixed combination (A10BD) has no rule yet,
+# so it gets "unscheduled, pharmacist decides" (D17).
+atcPrefixes: [A10BA02]
+atcSource: "docs/verified-facts.md, WHO ATC code of metformin, https://atcddd.fhi.no/atc_ddd_index/?code=A10BA"
+slots:
+  - timesPerDay: 1
+    doses:
+      - { slot: iftar, prescribedDoses: 1 }
+    briefText: "Once daily at iftar"
+  - timesPerDay: 2
+    doses:
+      - { slot: iftar, prescribedDoses: 1 }
+      - { slot: suhoor, prescribedDoses: 1 }
+    briefText: "twice daily at iftar and suhoor"
+  - timesPerDay: 3
+    doses:
+      - { slot: iftar, prescribedDoses: 2 }
+      - { slot: suhoor, prescribedDoses: 1 }
+    briefText: "three times daily: two doses' worth at iftar, one at suhoor"
+minGapHours:
+  value: null
+  reason: "The brief's Step 3 row gives no minimum gap for this class. The pharmacist sets it."
+food:
+  value: null
+  reason: "The brief's Step 3 row gives no food rule for this class. The pharmacist sets it."
+labels: [move]
+warnings: []
+escalate: []
+templateIds:
+  - plan.line.move
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3: Apply a rule to each medicine, row \"Metformin\""
+status: clinical-draft
+reviewer: null
+reason: "No pharmacist has checked this rule against IDF-DAR 2026 and pharmacy references yet. The brief says every rule in its Step 3 table is a draft. Only fake patients get approvable plans from it."

@@ -1,6 +1,6 @@
 import { topics, loadSlots } from '../lib/contracts';
 import { parsePickup, parseTagPoll } from '../lib/contracts/tag';
-import { draftPlan, fastingWindow } from '../lib/engine';
+import { draftPlan, fixtureFastingWindow } from '../lib/engine';
 import { readBox } from '../lib/reading';
 import { expect, test } from 'vitest';
 
@@ -45,7 +45,7 @@ test('rejects a default without its status and a null without its reason', () =>
 
 test('serves deterministic synthetic stubs and never drafts for a real patient', async () => {
   const reading = await readBox(new Blob(), null);
-  const window = fastingWindow('Doha', '2027-02-10');
+  const window = fixtureFastingWindow();
   const patient = {
     id: 'synthetic-patient',
     language: 'en',

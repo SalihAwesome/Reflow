@@ -1,0 +1,492 @@
+{
+  "status": "clinical-draft",
+  "source": "docs/project-brief.md, Patient app, screen 3: 8 to 12 short questions on conditions, past hypos, kidney problems, pregnancy, and work hours. The answers follow the IDF-DAR 2026 elements in shared/clinical/idf-dar.json. The repo owner chose 14 questions on 2026-11-21, one per element the patient can answer plus one red-flag question.",
+  "reviewer": null,
+  "reason": "No pharmacist has reviewed the questions yet.",
+  "derivedElements": [
+    {
+      "element": "treatment",
+      "from": "The patient's confirmed medicines. The patient does not answer this element."
+    },
+    {
+      "element": "fasting-hours",
+      "from": "The fasting window for the patient's city and date (U07). The patient does not answer this element."
+    }
+  ],
+  "answeredMarker": {
+    "prefix": "answered:",
+    "reason": "Answering a question that can set a red flag adds \"answered:\" plus the question id to the conditions, even when the answer sets no flag. Without that marker the answer is missing, not \"none\", and the case goes to the pharmacist."
+  },
+  "questions": [
+    {
+      "id": "pregnancy",
+      "templateId": "questions.pregnancy",
+      "select": "one",
+      "idfDarElement": "pregnancy",
+      "answers": [
+        {
+          "id": "yes",
+          "templateId": "questions.pregnancy.yes",
+          "idfDarAnswer": "yes",
+          "condition": "pregnancy"
+        },
+        {
+          "id": "no",
+          "templateId": "questions.pregnancy.no",
+          "idfDarAnswer": "no"
+        }
+      ]
+    },
+    {
+      "id": "diabetes-type",
+      "templateId": "questions.diabetes-type",
+      "select": "one",
+      "idfDarElement": "diabetes-type",
+      "answers": [
+        {
+          "id": "type-1-or-lada",
+          "templateId": "questions.diabetes-type.type-1-or-lada",
+          "idfDarAnswer": "type-1-or-lada"
+        },
+        {
+          "id": "type-2-or-other",
+          "templateId": "questions.diabetes-type.type-2-or-other",
+          "idfDarAnswer": "type-2-or-other"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.diabetes-type.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "templateId": "questions.duration",
+      "select": "one",
+      "idfDarElement": "duration",
+      "answers": [
+        {
+          "id": "more-than-20-years",
+          "templateId": "questions.duration.more-than-20-years",
+          "idfDarAnswer": "more-than-20-years"
+        },
+        {
+          "id": "10-to-20-years",
+          "templateId": "questions.duration.10-to-20-years",
+          "idfDarAnswer": "10-to-20-years"
+        },
+        {
+          "id": "less-than-10-years",
+          "templateId": "questions.duration.less-than-10-years",
+          "idfDarAnswer": "less-than-10-years"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.duration.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "hypoglycemia",
+      "templateId": "questions.hypoglycemia",
+      "select": "one",
+      "idfDarElement": "hypoglycemia",
+      "answers": [
+        {
+          "id": "impaired-awareness",
+          "templateId": "questions.hypoglycemia.impaired-awareness",
+          "idfDarAnswer": "impaired-awareness"
+        },
+        {
+          "id": "severe-in-4-weeks",
+          "templateId": "questions.hypoglycemia.severe-in-4-weeks",
+          "idfDarAnswer": "severe-in-4-weeks"
+        },
+        {
+          "id": "more-than-once-daily",
+          "templateId": "questions.hypoglycemia.more-than-once-daily",
+          "idfDarAnswer": "more-than-once-daily"
+        },
+        {
+          "id": "6-to-7-per-week",
+          "templateId": "questions.hypoglycemia.6-to-7-per-week",
+          "idfDarAnswer": "6-to-7-per-week"
+        },
+        {
+          "id": "3-to-5-per-week",
+          "templateId": "questions.hypoglycemia.3-to-5-per-week",
+          "idfDarAnswer": "3-to-5-per-week"
+        },
+        {
+          "id": "1-to-2-per-week",
+          "templateId": "questions.hypoglycemia.1-to-2-per-week",
+          "idfDarAnswer": "1-to-2-per-week"
+        },
+        {
+          "id": "less-than-1-per-week",
+          "templateId": "questions.hypoglycemia.less-than-1-per-week",
+          "idfDarAnswer": "less-than-1-per-week"
+        },
+        {
+          "id": "none-in-4-weeks",
+          "templateId": "questions.hypoglycemia.none-in-4-weeks",
+          "idfDarAnswer": "none-in-4-weeks"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.hypoglycemia.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "a1c",
+      "templateId": "questions.a1c",
+      "select": "one",
+      "idfDarElement": "a1c",
+      "answers": [
+        {
+          "id": "above-9",
+          "templateId": "questions.a1c.above-9",
+          "idfDarAnswer": "above-9"
+        },
+        {
+          "id": "7.5-to-9",
+          "templateId": "questions.a1c.7.5-to-9",
+          "idfDarAnswer": "7.5-to-9"
+        },
+        {
+          "id": "below-7.5",
+          "templateId": "questions.a1c.below-7.5",
+          "idfDarAnswer": "below-7.5"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.a1c.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "glucose-monitoring",
+      "templateId": "questions.glucose-monitoring",
+      "select": "one",
+      "idfDarElement": "glucose-monitoring",
+      "answers": [
+        {
+          "id": "not-done",
+          "templateId": "questions.glucose-monitoring.not-done",
+          "idfDarAnswer": "not-done"
+        },
+        {
+          "id": "suboptimal",
+          "templateId": "questions.glucose-monitoring.suboptimal",
+          "idfDarAnswer": "suboptimal"
+        },
+        {
+          "id": "as-indicated",
+          "templateId": "questions.glucose-monitoring.as-indicated",
+          "idfDarAnswer": "as-indicated"
+        },
+        {
+          "id": "cgm",
+          "templateId": "questions.glucose-monitoring.cgm",
+          "idfDarAnswer": "cgm"
+        }
+      ]
+    },
+    {
+      "id": "hyperglycemic-emergencies",
+      "templateId": "questions.hyperglycemic-emergencies",
+      "select": "one",
+      "idfDarElement": "hyperglycemic-emergencies",
+      "answers": [
+        {
+          "id": "last-month",
+          "templateId": "questions.hyperglycemic-emergencies.last-month",
+          "idfDarAnswer": "last-month"
+        },
+        {
+          "id": "last-2-to-3-months",
+          "templateId": "questions.hyperglycemic-emergencies.last-2-to-3-months",
+          "idfDarAnswer": "last-2-to-3-months"
+        },
+        {
+          "id": "last-4-to-6-months",
+          "templateId": "questions.hyperglycemic-emergencies.last-4-to-6-months",
+          "idfDarAnswer": "last-4-to-6-months"
+        },
+        {
+          "id": "none-in-6-months",
+          "templateId": "questions.hyperglycemic-emergencies.none-in-6-months",
+          "idfDarAnswer": "none-in-6-months"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.hyperglycemic-emergencies.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "macrovascular",
+      "templateId": "questions.macrovascular",
+      "select": "one",
+      "idfDarElement": "macrovascular",
+      "answers": [
+        {
+          "id": "unstable",
+          "templateId": "questions.macrovascular.unstable",
+          "idfDarAnswer": "unstable"
+        },
+        {
+          "id": "stable",
+          "templateId": "questions.macrovascular.stable",
+          "idfDarAnswer": "stable"
+        },
+        {
+          "id": "none",
+          "templateId": "questions.macrovascular.none",
+          "idfDarAnswer": "none"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.macrovascular.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "nephropathy",
+      "templateId": "questions.nephropathy",
+      "select": "one",
+      "idfDarElement": "nephropathy",
+      "answers": [
+        {
+          "id": "egfr-below-30",
+          "templateId": "questions.nephropathy.egfr-below-30",
+          "idfDarAnswer": "egfr-below-30"
+        },
+        {
+          "id": "egfr-30-to-45",
+          "templateId": "questions.nephropathy.egfr-30-to-45",
+          "idfDarAnswer": "egfr-30-to-45"
+        },
+        {
+          "id": "egfr-45-to-60",
+          "templateId": "questions.nephropathy.egfr-45-to-60",
+          "idfDarAnswer": "egfr-45-to-60"
+        },
+        {
+          "id": "egfr-above-60",
+          "templateId": "questions.nephropathy.egfr-above-60",
+          "idfDarAnswer": "egfr-above-60"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.nephropathy.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "other-microvascular",
+      "templateId": "questions.other-microvascular",
+      "select": "one",
+      "idfDarElement": "other-microvascular",
+      "answers": [
+        {
+          "id": "zero",
+          "templateId": "questions.other-microvascular.zero",
+          "idfDarAnswer": "zero"
+        },
+        {
+          "id": "one",
+          "templateId": "questions.other-microvascular.one",
+          "idfDarAnswer": "one"
+        },
+        {
+          "id": "two",
+          "templateId": "questions.other-microvascular.two",
+          "idfDarAnswer": "two"
+        },
+        {
+          "id": "three",
+          "templateId": "questions.other-microvascular.three",
+          "idfDarAnswer": "three"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.other-microvascular.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "cognition-frailty",
+      "templateId": "questions.cognition-frailty",
+      "select": "one",
+      "idfDarElement": "cognition-frailty",
+      "answers": [
+        {
+          "id": "impaired-cognition",
+          "templateId": "questions.cognition-frailty.impaired-cognition",
+          "idfDarAnswer": "impaired-cognition"
+        },
+        {
+          "id": "advanced-frailty",
+          "templateId": "questions.cognition-frailty.advanced-frailty",
+          "idfDarAnswer": "advanced-frailty"
+        },
+        {
+          "id": "mild-to-moderate-frailty",
+          "templateId": "questions.cognition-frailty.mild-to-moderate-frailty",
+          "idfDarAnswer": "mild-to-moderate-frailty"
+        },
+        {
+          "id": "over-70-no-home-support",
+          "templateId": "questions.cognition-frailty.over-70-no-home-support",
+          "idfDarAnswer": "over-70-no-home-support"
+        },
+        {
+          "id": "normal",
+          "templateId": "questions.cognition-frailty.normal",
+          "idfDarAnswer": "normal"
+        },
+        {
+          "id": "dont-know",
+          "templateId": "questions.cognition-frailty.dont-know",
+          "idfDarAnswer": null,
+          "reason": "The patient does not know. The score stays incomplete until the pharmacist enters the answer."
+        }
+      ]
+    },
+    {
+      "id": "physical-labor",
+      "templateId": "questions.physical-labor",
+      "select": "one",
+      "idfDarElement": "physical-labor",
+      "answers": [
+        {
+          "id": "high",
+          "templateId": "questions.physical-labor.high",
+          "idfDarAnswer": "high"
+        },
+        {
+          "id": "moderate",
+          "templateId": "questions.physical-labor.moderate",
+          "idfDarAnswer": "moderate"
+        },
+        {
+          "id": "low",
+          "templateId": "questions.physical-labor.low",
+          "idfDarAnswer": "low"
+        }
+      ]
+    },
+    {
+      "id": "fasting-education",
+      "templateId": "questions.fasting-education",
+      "select": "one",
+      "idfDarElement": "fasting-education",
+      "answers": [
+        {
+          "id": "yes",
+          "templateId": "questions.fasting-education.yes",
+          "idfDarAnswer": "yes"
+        },
+        {
+          "id": "no",
+          "templateId": "questions.fasting-education.no",
+          "idfDarAnswer": "no"
+        }
+      ]
+    },
+    {
+      "id": "red-flags",
+      "templateId": "questions.red-flags",
+      "select": "many",
+      "idfDarElement": null,
+      "answers": [
+        {
+          "id": "uncontrolled-epilepsy",
+          "templateId": "questions.red-flags.uncontrolled-epilepsy",
+          "condition": "uncontrolled-epilepsy"
+        },
+        {
+          "id": "advanced-parkinsons-frequent-doses",
+          "templateId": "questions.red-flags.advanced-parkinsons-frequent-doses",
+          "condition": "advanced-parkinsons-frequent-doses"
+        },
+        {
+          "id": "severe-kidney-disease",
+          "templateId": "questions.red-flags.severe-kidney-disease",
+          "condition": "severe-kidney-disease"
+        },
+        {
+          "id": "short-antibiotic-course",
+          "templateId": "questions.red-flags.short-antibiotic-course",
+          "condition": "short-antibiotic-course"
+        },
+        {
+          "id": "none",
+          "templateId": "questions.red-flags.none",
+          "exclusive": true
+        }
+      ]
+    }
+  ],
+  "redFlags": [
+    {
+      "id": "pregnancy",
+      "text": "Pregnancy",
+      "status": "clinical-draft",
+      "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
+      "reviewer": null,
+      "reason": "No pharmacist has reviewed the red-flag list yet."
+    },
+    {
+      "id": "uncontrolled-epilepsy",
+      "text": "Uncontrolled epilepsy",
+      "status": "clinical-draft",
+      "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
+      "reviewer": null,
+      "reason": "No pharmacist has reviewed the red-flag list yet."
+    },
+    {
+      "id": "advanced-parkinsons-frequent-doses",
+      "text": "Advanced Parkinson's with frequent doses",
+      "status": "clinical-draft",
+      "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
+      "reviewer": null,
+      "reason": "No pharmacist has reviewed the red-flag list yet."
+    },
+    {
+      "id": "severe-kidney-disease",
+      "text": "Severe kidney disease",
+      "status": "clinical-draft",
+      "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
+      "reviewer": null,
+      "reason": "No pharmacist has reviewed the red-flag list yet.",
+      "note": "The nephropathy answer \"eGFR below 30\" does not set this flag. The brief gives no eGFR value for \"severe\", so the repo owner chose on 2026-11-21 to keep them separate. That answer scores 6.5, which is high, so the plan still says \"Fasting not advised. Pharmacist decides.\" The pharmacist's review confirms or changes this."
+    },
+    {
+      "id": "short-antibiotic-course",
+      "text": "A short antibiotic course taken three or four times a day",
+      "status": "clinical-draft",
+      "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 1: the red-flag checklist.",
+      "reviewer": null,
+      "reason": "No pharmacist has reviewed the red-flag list yet."
+    }
+  ]
+}
