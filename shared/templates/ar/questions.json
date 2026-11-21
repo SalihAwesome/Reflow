@@ -1,6 +1,6 @@
 {
   "questions.pregnancy": {
-    "text": "هل أنتِ حامل؟",
+    "text": "هل يوجد حمل حاليًا؟",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review."

@@ -13,10 +13,9 @@
       "from": "The fasting window for the patient's city and date (U07). The patient does not answer this element."
     }
   ],
-  "answeredCondition": {
-    "id": "red-flags-answered",
-    "question": "red-flags",
-    "reason": "Answering the red-flag question, even with \"None of these\", adds this condition. Without it, an empty red-flag list is a missing answer, and the case goes to the pharmacist."
+  "answeredMarker": {
+    "prefix": "answered:",
+    "reason": "Answering a question that can set a red flag adds \"answered:\" plus the question id to the conditions, even when the answer sets no flag. Without that marker the answer is missing, not \"none\", and the case goes to the pharmacist."
   },
   "questions": [
     {

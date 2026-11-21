@@ -227,7 +227,7 @@ const patient = (conditions: readonly string[]): Patient => ({
   fake: true,
 });
 
-const answered = 'red-flags-answered';
+const answered = ['answered:pregnancy', 'answered:red-flags'];
 
 test('redFlags reads the red-flag conditions the patient answered', () => {
   expect(redFlags(patient(['pregnancy', 'type-2-diabetes']), [])).toEqual(['pregnancy']);
@@ -242,23 +242,27 @@ test('a red flag opens a review case and yields no draft plan', () => {
   expect(flagged).toEqual({
     kind: 'review-case', reason: 'red-flag', redFlags: ['advanced-parkinsons-frequent-doses'], draft: null,
   });
-  const clear = openCase(patient([answered]), [], window);
+  const clear = openCase(patient(answered), [], window);
   expect(clear.kind).toBe('draft');
   expect(clear.draft?.status).toBe('draft');
 });
 
-test('an unanswered red-flag question opens a review case, not a draft', () => {
+test('an unanswered question that can set a red flag opens a review case, not a draft', () => {
   const window = fastingWindow('Doha', '2027-02-10');
-  expect(openCase(patient([]), [], window)).toEqual({
-    kind: 'review-case', reason: 'red-flags-unanswered', redFlags: [], draft: null,
-  });
+  const unanswered = { kind: 'review-case', reason: 'red-flags-unanswered', redFlags: [], draft: null };
+  expect(openCase(patient([]), [], window)).toEqual(unanswered);
+  // "None of these" on the checklist, but the pregnancy question left out.
+  const noPregnancy = fromQuestionAnswers({ 'red-flags': ['none'] });
+  expect(openCase(patient(noPregnancy.conditions), [], window)).toEqual(unanswered);
+  const noChecklist = fromQuestionAnswers({ 'pregnancy': 'no', 'red-flags': null });
+  expect(openCase(patient(noChecklist.conditions), [], window)).toEqual(unanswered);
 });
 
 test('the picked answers become IDF-DAR answers and conditions', () => {
   const none = fromQuestionAnswers({ 'pregnancy': 'no', 'nephropathy': 'egfr-45-to-60', 'red-flags': ['none'] });
   expect(none).toEqual({
     riskAnswers: { 'pregnancy': 'no', 'nephropathy': 'egfr-45-to-60' },
-    conditions: [answered],
+    conditions: ['answered:pregnancy', 'answered:red-flags'],
   });
 
   const flagged = fromQuestionAnswers({
@@ -266,13 +270,13 @@ test('the picked answers become IDF-DAR answers and conditions', () => {
   });
   expect(flagged).toEqual({
     riskAnswers: { 'pregnancy': 'yes', 'a1c': null },
-    conditions: ['pregnancy', 'uncontrolled-epilepsy', answered],
+    conditions: ['pregnancy', 'answered:pregnancy', 'uncontrolled-epilepsy', 'answered:red-flags'],
   });
   expect(redFlags(patient(flagged.conditions), [])).toEqual(['pregnancy', 'uncontrolled-epilepsy']);
   expect(riskScore({ ...zero, ...flagged.riskAnswers }).category).toBe('incomplete');
 
-  // The red-flag question left out: no answered marker, so openCase sends it to the pharmacist.
-  expect(fromQuestionAnswers({ 'pregnancy': 'no' }).conditions).toEqual([]);
+  // The red-flag question left out: no marker for it, so openCase sends the case to the pharmacist.
+  expect(fromQuestionAnswers({ 'pregnancy': 'no' }).conditions).toEqual(['answered:pregnancy']);
 });
 
 test('the answer mapping rejects contradictions and unknown ids', () => {
@@ -330,6 +334,12 @@ test('the 14 health questions load and map onto the IDF-DAR answers', () => {
     .flatMap((answer) => answer.condition ?? []);
   expect([...new Set(flagAnswers)].sort()).toEqual([...flagIds].sort());
   for (const flag of data.redFlags) expect(flag).toMatchObject({ status: 'clinical-draft', reviewer: null });
+});
+
+test('the question loader rejects a multi-answer question on an IDF-DAR element', () => {
+  const many = structuredClone(questions);
+  many.questions.find((question) => question.id === 'a1c')!.select = 'many';
+  expect(loadQuestions(many).success).toBe(false);
 });
 
 test('the question loader rejects an unmapped answer on an IDF-DAR question', () => {

@@ -23,6 +23,10 @@ const question = z.strictObject({
   idfDarElement: nonempty.nullable(),
   answers: z.array(answer).min(2),
 }).refine(
+  // riskScore takes one answer for every element but treatment, which is not asked.
+  ({ select, idfDarElement }) => select === 'one' || idfDarElement === null,
+  'A question that maps to an IDF-DAR element takes one answer.',
+).refine(
   // On an IDF-DAR question, every answer maps to an IDF-DAR answer, or to null with a reason.
   ({ idfDarElement, answers }) => idfDarElement === null
     || answers.every((option) => option.idfDarAnswer !== undefined),
@@ -43,7 +47,7 @@ const questionsSchema = z.strictObject({
   reviewer: z.null(),
   reason: nonempty,
   derivedElements: z.array(z.strictObject({ element: nonempty, from: nonempty })),
-  answeredCondition: z.strictObject({ id: nonempty, question: nonempty, reason: nonempty }),
+  answeredMarker: z.strictObject({ prefix: nonempty, reason: nonempty }),
   questions: z.array(question).min(1),
   redFlags: z.array(redFlag).min(1),
 }).refine(
@@ -54,9 +58,6 @@ const questionsSchema = z.strictObject({
     ));
   },
   'Every answer condition must be a listed red flag.',
-).refine(
-  ({ questions, answeredCondition }) => questions.some((entry) => entry.id === answeredCondition.question),
-  'The answered condition must name a question.',
 );
 
 export type HealthQuestions = z.infer<typeof questionsSchema>;
@@ -83,13 +84,21 @@ export const redFlags: RedFlagService = (patient) => {
   return healthQuestions.redFlags.map((flag) => flag.id).filter((id) => conditions.has(id));
 };
 
-// An empty list of red flags means "none" only when the patient answered the
-// red-flag question. Otherwise the answer is missing, and the pharmacist decides.
+// The questions with an answer that sets a red flag, such as pregnancy and the
+// red-flag checklist.
+const flagQuestions = healthQuestions.questions
+  .filter((entry) => entry.answers.some((option) => option.condition !== undefined))
+  .map((entry) => entry.id);
+const answeredMarker = (questionId: string) => healthQuestions.answeredMarker.prefix + questionId;
+
+// An empty list of red flags means "none" only when the patient answered every
+// question that can set one. Otherwise an answer is missing, and the pharmacist decides.
 export const redFlagsAnswered = (patient: Pick<Patient, 'conditions'>) =>
-  patient.conditions.includes(healthQuestions.answeredCondition.id);
+  flagQuestions.every((id) => patient.conditions.includes(answeredMarker(id)));
 
 // Question id to the picked answer id, or a list for a "many" question.
-export type PickedAnswers = Readonly<Partial<Record<string, string | readonly string[]>>>;
+// null and an empty list mean the question is not answered.
+export type PickedAnswers = Readonly<Partial<Record<string, string | readonly string[] | null>>>;
 
 // Turns the picked answers into IDF-DAR answers and the patient's conditions. This
 // is the one path from the health questions to riskScore and redFlags. Treatment
@@ -103,7 +112,7 @@ export function fromQuestionAnswers(picked: PickedAnswers): {
   for (const [questionId, value] of Object.entries(picked)) {
     const entry = byId.get(questionId);
     if (!entry) throw new Error('Unknown health question ' + questionId);
-    if (value === undefined) continue;
+    if (value === undefined || value === null) continue;
     if (entry.select === 'one' && typeof value !== 'string') {
       throw new Error('Health question ' + questionId + ' takes one answer.');
     }
@@ -123,9 +132,7 @@ export function fromQuestionAnswers(picked: PickedAnswers): {
       riskAnswers[entry.idfDarElement] = option.idfDarAnswer ?? null;
     }
     for (const option of options) if (option.condition) conditions.push(option.condition);
-    if (questionId === healthQuestions.answeredCondition.question) {
-      conditions.push(healthQuestions.answeredCondition.id);
-    }
+    if (flagQuestions.includes(questionId)) conditions.push(answeredMarker(questionId));
   }
   return { riskAnswers, conditions };
 }
