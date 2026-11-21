@@ -1,0 +1,15 @@
+{
+  "fake": false,
+  "city": "Doha",
+  "timeZone": "Asia/Qatar",
+  "source": "https://prayers.qa/, the official Qatar prayer times site, read on 2026-11-21. The site says its times come from Qatar Calendar House (دار التقويم القطري). It shows only the current day.",
+  "note": "The site shows 12-hour times with no AM or PM. Maghrib 4:46 is in the afternoon, so it is stored as 16:46.",
+  "days": [
+    {
+      "date": "2026-11-21",
+      "fajr": "04:34",
+      "maghrib": "16:46",
+      "shown": { "fajr": "4:34", "maghrib": "4:46" }
+    }
+  ]
+}

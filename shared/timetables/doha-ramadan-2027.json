@@ -1,0 +1,328 @@
+{
+  "fake": false,
+  "city": "Doha",
+  "timeZone": "Asia/Qatar",
+  "status": "unverified",
+  "source": "Computed with adhan 4.4.6, CalculationMethod.Qatar (fajr angle 18 degrees), at 25°17'N 51°32'E from tzdata 2026e zone.tab for Asia/Qatar.",
+  "officialCheck": {
+    "value": null,
+    "reason": "Not checked against the official timetable. prayers.qa shows only the current day, so the Ramadan 2027 days cannot be compared until they are published there."
+  },
+  "ramadanStart": {
+    "value": null,
+    "reason": "The first day of Ramadan 1448 is not confirmed. Qatar announces it after the moon sighting."
+  },
+  "coverage": {
+    "from": "2027-02-06",
+    "to": "2027-03-11",
+    "reason": "Covers 7 and 8 February 2027, the candidate first days from the Hijri calendars in Node ICU 78.3. A 30-day Ramadan from 8 February ends on 9 March, and its dose window needs the fajr of 10 March. The range adds one day on each side."
+  },
+  "days": [
+    {
+      "date": "2027-02-06",
+      "fajr": "2027-02-06T01:57:00Z",
+      "maghrib": "2027-02-06T14:22:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-07",
+      "fajr": "2027-02-07T01:56:00Z",
+      "maghrib": "2027-02-07T14:22:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-08",
+      "fajr": "2027-02-08T01:56:00Z",
+      "maghrib": "2027-02-08T14:23:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-09",
+      "fajr": "2027-02-09T01:55:00Z",
+      "maghrib": "2027-02-09T14:24:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-10",
+      "fajr": "2027-02-10T01:55:00Z",
+      "maghrib": "2027-02-10T14:24:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-11",
+      "fajr": "2027-02-11T01:54:00Z",
+      "maghrib": "2027-02-11T14:25:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-12",
+      "fajr": "2027-02-12T01:54:00Z",
+      "maghrib": "2027-02-12T14:26:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-13",
+      "fajr": "2027-02-13T01:53:00Z",
+      "maghrib": "2027-02-13T14:26:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-14",
+      "fajr": "2027-02-14T01:52:00Z",
+      "maghrib": "2027-02-14T14:27:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-15",
+      "fajr": "2027-02-15T01:52:00Z",
+      "maghrib": "2027-02-15T14:27:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-16",
+      "fajr": "2027-02-16T01:51:00Z",
+      "maghrib": "2027-02-16T14:28:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-17",
+      "fajr": "2027-02-17T01:50:00Z",
+      "maghrib": "2027-02-17T14:29:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-18",
+      "fajr": "2027-02-18T01:50:00Z",
+      "maghrib": "2027-02-18T14:29:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-19",
+      "fajr": "2027-02-19T01:49:00Z",
+      "maghrib": "2027-02-19T14:30:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-20",
+      "fajr": "2027-02-20T01:48:00Z",
+      "maghrib": "2027-02-20T14:31:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-21",
+      "fajr": "2027-02-21T01:48:00Z",
+      "maghrib": "2027-02-21T14:31:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-22",
+      "fajr": "2027-02-22T01:47:00Z",
+      "maghrib": "2027-02-22T14:32:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-23",
+      "fajr": "2027-02-23T01:46:00Z",
+      "maghrib": "2027-02-23T14:32:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-24",
+      "fajr": "2027-02-24T01:45:00Z",
+      "maghrib": "2027-02-24T14:33:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-25",
+      "fajr": "2027-02-25T01:44:00Z",
+      "maghrib": "2027-02-25T14:33:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-26",
+      "fajr": "2027-02-26T01:44:00Z",
+      "maghrib": "2027-02-26T14:34:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-27",
+      "fajr": "2027-02-27T01:43:00Z",
+      "maghrib": "2027-02-27T14:35:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-02-28",
+      "fajr": "2027-02-28T01:42:00Z",
+      "maghrib": "2027-02-28T14:35:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-01",
+      "fajr": "2027-03-01T01:41:00Z",
+      "maghrib": "2027-03-01T14:36:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-02",
+      "fajr": "2027-03-02T01:40:00Z",
+      "maghrib": "2027-03-02T14:36:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-03",
+      "fajr": "2027-03-03T01:39:00Z",
+      "maghrib": "2027-03-03T14:37:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-04",
+      "fajr": "2027-03-04T01:38:00Z",
+      "maghrib": "2027-03-04T14:37:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-05",
+      "fajr": "2027-03-05T01:37:00Z",
+      "maghrib": "2027-03-05T14:38:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-06",
+      "fajr": "2027-03-06T01:37:00Z",
+      "maghrib": "2027-03-06T14:38:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-07",
+      "fajr": "2027-03-07T01:36:00Z",
+      "maghrib": "2027-03-07T14:39:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-08",
+      "fajr": "2027-03-08T01:35:00Z",
+      "maghrib": "2027-03-08T14:39:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-09",
+      "fajr": "2027-03-09T01:34:00Z",
+      "maghrib": "2027-03-09T14:40:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-10",
+      "fajr": "2027-03-10T01:33:00Z",
+      "maghrib": "2027-03-10T14:40:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    },
+    {
+      "date": "2027-03-11",
+      "fajr": "2027-03-11T01:32:00Z",
+      "maghrib": "2027-03-11T14:41:00Z",
+      "officialCheck": {
+        "value": null,
+        "reason": "Not checked against the official timetable."
+      }
+    }
+  ]
+}

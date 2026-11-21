@@ -45,7 +45,10 @@ const fixturePlan = z.strictObject({
   lines: z.tuple([]),
 });
 
-export const fastingWindow: FastingWindowService = () => fixtureWindow.parse(windowSeed);
+// U07 replaced the fasting-window stub. The seed fixture stays for tests and
+// the demo clock, which read it until the team names the demo date.
+export { fastingWindow } from './fasting-window';
+export const fixtureFastingWindow = (): FastingWindow => fixtureWindow.parse(windowSeed);
 export const draftPlan: DraftPlanService = (patient) => {
   if (!patient.fake) throw new Error('The draft stub requires a fake patient.');
   return fixturePlan.parse(draftSeed);
