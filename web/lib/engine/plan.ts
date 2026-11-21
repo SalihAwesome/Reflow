@@ -1,0 +1,202 @@
+import { labelIdSchema, slotIdSchema, topics, type BandMode, type LabelId } from '../contracts';
+import { drugCatalog, type Drug } from '../contracts/drugs';
+import type {
+  Confirmation, FastAnywaySafety, FastingAdvice, Medicine, Patient, PlanLine,
+} from '../contracts/model';
+import { rulesForAtc, type DrugRule } from '../contracts/rules';
+import type { FastingWindow } from './index';
+import type { RiskScore } from './risk';
+
+// U15: the plan engine. A pure function: no clock, no random, no network. The same
+// inputs always give the same plan. Every rule it applies is a clinical draft from
+// rules/, and every line keeps its rule id and version so a pharmacist sees why.
+
+// Patient and console text for the plan comes from these template ids (U14 writes them).
+export const planTemplateIds = {
+  fastingNotAdvised: 'plan.fasting-not-advised',
+  glucoseChecks: 'plan.fast-anyway.glucose-checks',
+  breakFastRules: 'plan.fast-anyway.break-fast-rules',
+} as const;
+
+export type DraftContext = {
+  // The patient's answers to "Is this your medicine?" (U11). Only a medicine with a
+  // confirmed row for its exact product is planned.
+  confirmations: readonly Confirmation[];
+  risk: RiskScore;
+  // The patient chose to fast although fasting is not advised.
+  fastAnyway: boolean;
+};
+export type DraftPlan = {
+  status: 'draft';
+  fake: boolean;
+  lines: readonly PlanLine[];
+  fasting: FastingAdvice;
+};
+
+const doseUnit = 'prescribed-dose';
+const drugs = new Map(drugCatalog.drugs.map((drug) => [drug.id, drug]));
+export const findDrug = (productId: string): Drug | undefined => drugs.get(productId);
+
+// A rule's drug class, in the class names of shared/band-modes.json (D18).
+const bandClasses: Readonly<Record<string, keyof typeof topics.band.classModes.value>> = {
+  basalInsulin: 'insulin',
+  sulfonylurea: 'sulfonylurea',
+  betaBlocker: 'betaBlocker',
+  levodopa: 'levodopa',
+};
+
+type Placement =
+  | { kind: 'unscheduled'; reason: Extract<PlanLine, { kind: 'unscheduled' }>['reason'] }
+  | { kind: 'rule'; drug: Drug; rule: DrugRule };
+
+// Which rule applies to a medicine, or why none does. Missing data stays missing:
+// the line becomes "unscheduled, pharmacist decides" (D17).
+function placement(medicine: Medicine, confirmations: readonly Confirmation[]): Placement {
+  const productId = medicine.productId;
+  if (typeof productId !== 'string') return { kind: 'unscheduled', reason: 'no-product' };
+  // The confirmation names the exact product, so it confirms identity and strength (U11).
+  // The patient's latest answer counts, so "not my medicine" after "yes" revokes it.
+  const latest = confirmations.filter((entry) => entry.medicineId === medicine.id).at(-1);
+  const confirmed = latest?.kind === 'confirmed' && latest.productId === productId;
+  if (!confirmed) return { kind: 'unscheduled', reason: 'not-confirmed' };
+  const drug = findDrug(productId);
+  if (!drug) return { kind: 'unscheduled', reason: 'unknown-product' };
+  const [rule, ...others] = rulesForAtc(drug.atc.code);
+  if (!rule) return { kind: 'unscheduled', reason: 'no-rule' };
+  if (others.length > 0) throw new Error('Two rules claim ATC code ' + drug.atc.code);
+  return { kind: 'rule', drug, rule };
+}
+
+// The rule's pharmacist warnings that apply to this drug in this slot.
+function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] {
+  return rule.warnings.filter(({ when }) => {
+    if (when === 'always') return true;
+    if ('slot' in when) return when.slot === slot;
+    return when.atcCodes.includes(drug.atc.code);
+  }).map((entry) => entry.templateId);
+}
+
+function linesFor(medicine: Medicine, confirmations: readonly Confirmation[]): PlanLine[] {
+  const found = placement(medicine, confirmations);
+  if (found.kind === 'unscheduled') {
+    return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: found.reason }];
+  }
+  const { drug, rule } = found;
+  // rules/ is checked against the same ids at build time. Parsing here gives them their types.
+  const labels: LabelId[] = rule.labels.map((label) => labelIdSchema.parse(label));
+  const source = { ruleId: rule.id, ruleVersion: rule.version };
+
+  // A Prescriber line waits for the doctor with no slot. Sending it does not schedule it.
+  if (labels.includes('prescriber')) {
+    return [{
+      kind: 'waiting-for-prescriber', medicineId: medicine.id, slot: null, dose: null,
+      labels: ['prescriber', ...labels.filter((label) => label !== 'prescriber')],
+      reason: 'rule-escalates-to-prescriber', rule: source, warnings: warningsFor(rule, drug, null),
+    }];
+  }
+  if (rule.slots.length === 0) {
+    return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: 'rule-not-advised' }];
+  }
+
+  const frequency = medicine.frequency;
+  if (!('timesPerDay' in frequency)) {
+    return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: 'no-frequency' }];
+  }
+  const pattern = rule.slots.find((entry) => entry.timesPerDay === frequency.timesPerDay);
+  if (!pattern) {
+    return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: 'no-pattern' }];
+  }
+  const [first, ...rest] = labels;
+  return pattern.doses.map((entry): PlanLine => ({
+    kind: 'scheduled',
+    medicineId: medicine.id,
+    slot: slotIdSchema.parse(entry.slot),
+    dose: { quantity: entry.prescribedDoses, unit: doseUnit },
+    labels: [first, ...rest],
+    rule: source,
+    warnings: warningsFor(rule, drug, entry.slot),
+    frequencySource: frequency.source,
+    signOff: null,
+    prescriberDecision: null,
+  }));
+}
+
+// The band modes for the plan: the modes every patient gets, then the modes of each
+// medicine's class (D18), in a fixed order with no repeats.
+function bandModesFor(medicines: readonly Medicine[], confirmations: readonly Confirmation[]): BandMode[] {
+  const modes: BandMode[] = [...topics.band.alwaysOn.value];
+  for (const medicine of medicines) {
+    const found = placement(medicine, confirmations);
+    if (found.kind !== 'rule') continue;
+    const bandClass = bandClasses[found.rule.drugClass];
+    if (bandClass === undefined) continue;
+    for (const mode of topics.band.classModes.value[bandClass]) {
+      if (!modes.includes(mode)) modes.push(mode);
+    }
+  }
+  return modes;
+}
+
+const safetySource = 'docs/project-brief.md, Patient app, Key safety features: "Glucose check times" and "A safer path for patients who fast anyway"';
+
+function fastAnywaySafety(
+  medicines: readonly Medicine[], confirmations: readonly Confirmation[], window: FastingWindow,
+): FastAnywaySafety {
+  return {
+    // Across the fasting day, from fajr to maghrib. No source in the repo gives the
+    // check times, so none is written: the pharmacist sets them.
+    glucoseChecks: {
+      from: window.fajr,
+      until: window.maghrib,
+      times: {
+        value: null,
+        reason: 'No reviewed source gives the glucose check times. The pharmacist sets them.',
+      },
+      templateId: planTemplateIds.glucoseChecks,
+      status: 'clinical-draft',
+      source: safetySource,
+    },
+    bandModes: bandModesFor(medicines, confirmations),
+    breakFastRules: {
+      templateId: planTemplateIds.breakFastRules,
+      status: 'clinical-draft',
+      source: 'docs/project-brief.md, Patient app, Key safety features: "Break your fast" screen',
+    },
+  };
+}
+
+function fastingAdvice(
+  context: DraftContext, medicines: readonly Medicine[], window: FastingWindow,
+): FastingAdvice {
+  const { risk } = context;
+  if (risk.category === 'low' || risk.category === 'moderate') {
+    return { kind: 'assessed', risk: risk.category, score: risk.score };
+  }
+  // A high score or "incomplete" gives "Fasting not advised. Pharmacist decides."
+  return {
+    kind: 'not-advised',
+    risk: risk.category,
+    score: risk.score,
+    label: 'not-advised',
+    templateId: planTemplateIds.fastingNotAdvised,
+    fastAnyway: context.fastAnyway ? fastAnywaySafety(medicines, context.confirmations, window) : null,
+    signOff: null,
+  };
+}
+
+// Drafts the plan for one day's window. Every line needs a pharmacist before the
+// patient sees a time or a dose. Drafting is allowed for any patient: approval of a
+// line from an unsigned rule is blocked by checkPlan unless the patient is fake.
+export function draftPlan(
+  patient: Pick<Patient, 'fake'>,
+  medicines: readonly Medicine[],
+  window: FastingWindow,
+  context: DraftContext,
+): DraftPlan {
+  return {
+    status: 'draft',
+    fake: patient.fake,
+    lines: medicines.flatMap((medicine) => linesFor(medicine, context.confirmations)),
+    fasting: fastingAdvice(context, medicines, window),
+  };
+}

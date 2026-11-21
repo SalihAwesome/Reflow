@@ -1,0 +1,12 @@
+{
+  "maxTabletsPerSlot": {
+    "status": "default",
+    "id": "D6",
+    "value": 6
+  },
+  "tabletCount": {
+    "status": "default",
+    "value": "one-per-prescribed-dose",
+    "reason": "The drug database holds no tablets per dose. The check counts each prescribed dose of a medicine that is not an injection as one tablet, which is the lowest possible count."
+  }
+}
