@@ -46,11 +46,11 @@ const minutes = z.int().positive();
 
 const slotsSchema = z.strictObject({
   ids: z.tuple([z.literal('suhoor'), z.literal('iftar'), z.literal('night')]),
-  anchors: z.strictObject({
+  anchors: defaultValue(z.strictObject({
     suhoor: z.literal('profile-meal-time'),
     iftar: z.literal('maghrib'),
     night: z.literal('after-iftar'),
-  }),
+  })),
   suhoorFallbackMinutes: defaultValue(minutes),
   nightOffsetMinutes: defaultValue(minutes),
   ordinaryDueMinutes: defaultValue(minutes),

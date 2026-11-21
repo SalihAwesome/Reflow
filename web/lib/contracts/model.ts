@@ -44,15 +44,16 @@ export type RuleSource = { ruleId: string; ruleVersion: string | number };
 export type PlanLine =
   | {
       kind: 'scheduled'; medicineId: MedicineId; slot: SlotId; dose: Dose;
-      label: LabelId; rule: RuleSource;
+      labels: readonly [LabelId, ...LabelId[]]; rule: RuleSource;
     }
   | {
       kind: 'unscheduled'; medicineId: MedicineId;
-      slot: null; dose: null; label: null; reason: string;
+      slot: null; dose: null; labels: null; reason: string;
     }
   | {
       kind: 'waiting-for-prescriber'; medicineId: MedicineId;
-      slot: null; dose: null; label: 'prescriber'; reason: string; rule: RuleSource;
+      slot: null; dose: null; labels: readonly ['prescriber', ...LabelId[]];
+      reason: string; rule: RuleSource;
     };
 
 type Approval = { pharmacistId: string; licenceNumber: string; approvedAt: UtcTime };

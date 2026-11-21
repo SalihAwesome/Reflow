@@ -5,9 +5,12 @@
     "night"
   ],
   "anchors": {
-    "suhoor": "profile-meal-time",
-    "iftar": "maghrib",
-    "night": "after-iftar"
+    "status": "default",
+    "value": {
+      "suhoor": "profile-meal-time",
+      "iftar": "maghrib",
+      "night": "after-iftar"
+    }
   },
   "suhoorFallbackMinutes": {
     "status": "default",
