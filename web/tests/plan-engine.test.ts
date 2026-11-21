@@ -4,6 +4,7 @@ import type {
   Confirmation, Medicine, Patient, PharmacistSignOff, PlanLine, PlanVersion,
 } from '../lib/contracts/model';
 import { ruleBook, type Interaction, type RuleBook } from '../lib/contracts/rules';
+import { bandClasses, noBandClass } from '../lib/engine/plan';
 import {
   checkPlan, draftPlan, fastingWindow, openCase, patientFastingWindow, planTemplateIds,
   riskScore, slotTimes, type DraftContext, type FastingWindow, type PlanCheckContext,
@@ -65,6 +66,7 @@ const checkContext: PlanCheckContext = {
   suhoorMealTime: null,
   wakeTime: parseUtcTime('2027-02-11T00:30:00Z'),
   risk,
+  confirmations,
 };
 const version = (lines: readonly PlanLine[], fasting = draft().fasting): PlanVersion => ({
   id: 'fake-version', planId: 'fake-plan', version: 1, status: 'draft', lines, fasting,
@@ -438,6 +440,103 @@ describe('checkPlan against adversarial console edits', () => {
     const edited = checkPlan(version(draft().lines, { kind: 'assessed', risk: 'low', score: 0 }), checkContext);
     expect(codes(edited, 'block')).toContain('fasting-advice-mismatch');
     expect(codes(checkPlan(version(draft().lines), checkContext))).not.toContain('fasting-advice-mismatch');
+  });
+});
+
+describe('REVIEW e39deea', () => {
+  const confirmedFrequency = (medicine: Medicine, timesPerDay: number): Medicine => ({
+    ...medicine, frequency: { timesPerDay, source: 'pharmacist-confirmed' },
+  });
+  const scheduled = (medicine: Medicine, slot: 'iftar' | 'night' | 'suhoor', quantity: number, ruleId: string): PlanLine => ({
+    kind: 'scheduled', medicineId: medicine.id, slot, dose: { quantity, unit: 'prescribed-dose' },
+    labels: ['move'], rule: { ruleId, ruleVersion: 1 }, warnings: [],
+    frequencySource: 'pharmacist-confirmed', signOff: null, prescriberDecision: null,
+  });
+  const signedFasting = () => {
+    const fasting = draft().fasting;
+    if (fasting.kind !== 'not-advised') throw new Error('expected not-advised');
+    return { ...fasting, signOff };
+  };
+
+  test('issue 1: an edit that replaces a D17 line needs a named pharmacist', () => {
+    // Metformin 3 times daily, and the patient answered "not my medicine" after "yes".
+    const disowned = confirmedFrequency(metformin, 3);
+    const answers: Confirmation[] = [
+      ...confirmations.filter((entry) => entry.medicineId !== metformin.id),
+      { kind: 'confirmed', medicineId: metformin.id, productId: 'metformin', confirmedAt },
+      { kind: 'unconfirmed', medicineId: metformin.id, reason: 'patient said no' },
+    ];
+    expect(draftPlan(patient, [disowned], window, { ...context, confirmations: answers }).lines)
+      .toMatchObject([{ kind: 'unscheduled', reason: 'not-confirmed' }]);
+    const edited = [scheduled(disowned, 'iftar', 2, 'metformin'), scheduled(disowned, 'suhoor', 1, 'metformin')];
+    const notConfirmed = { ...checkContext, medicines: [disowned], confirmations: answers };
+    const unsigned = checkPlan(version(edited, signedFasting()), notConfirmed);
+    expect(unsigned.approvable).toBe(false);
+    expect(unsigned.issues).toContainEqual({
+      code: 'unscheduled-resolved-unsigned', severity: 'block', medicineIds: [disowned.id],
+    });
+    const signed = edited.map(resolveLine);
+    expect(codes(checkPlan(version(signed, signedFasting()), notConfirmed))).not.toContain('unscheduled-resolved-unsigned');
+
+    // Bisoprolol 2 times daily: the beta-blocker rule has no pattern for it.
+    const twice = confirmedFrequency(bisoprolol, 2);
+    expect(draftPlan(patient, [twice], window, context).lines).toMatchObject([{ kind: 'unscheduled', reason: 'no-pattern' }]);
+    const noPattern = [scheduled(twice, 'iftar', 1, 'beta-blocker'), scheduled(twice, 'night', 1, 'beta-blocker')];
+    const result = checkPlan(version(noPattern, signedFasting()), { ...checkContext, medicines: [twice] });
+    expect(result.approvable).toBe(false);
+    expect(codes(result, 'block')).toContain('unscheduled-resolved-unsigned');
+  });
+
+  test('issue 2: only the slots of the pattern for this frequency are allowed', () => {
+    // Once-daily metformin moved from iftar to suhoor, which only the twice-daily pattern uses.
+    const once = confirmedFrequency(metformin, 1);
+    const moved = checkPlan(version([scheduled(once, 'suhoor', 1, 'metformin')], signedFasting()), { ...checkContext, medicines: [once] });
+    expect(moved.approvable).toBe(false);
+    expect(moved.issues.filter((issue) => issue.code === 'slot-not-in-rule')).toEqual([
+      { code: 'slot-not-in-rule', severity: 'block', medicineIds: [once.id], slot: 'suhoor', ruleId: 'metformin' },
+      { code: 'slot-not-in-rule', severity: 'block', medicineIds: [once.id], slot: 'iftar', ruleId: 'metformin' },
+    ]);
+    // Twice-daily metformin with both doses at iftar.
+    const twice = confirmedFrequency(metformin, 2);
+    const bothAtIftar = [scheduled(twice, 'iftar', 1, 'metformin'), scheduled(twice, 'iftar', 1, 'metformin')];
+    const merged = checkPlan(version(bothAtIftar, signedFasting()), { ...checkContext, medicines: [twice] });
+    expect(merged.approvable).toBe(false);
+    expect(codes(merged, 'block')).toEqual(['slot-not-in-rule']);
+    // Signed by a named pharmacist, the same edit stands as a warning.
+    const signed = checkPlan(version(bothAtIftar.map(resolveLine), signedFasting()), { ...checkContext, medicines: [twice] });
+    expect(signed.approvable).toBe(true);
+    expect(codes(signed, 'warn')).toContain('slot-not-in-rule');
+    // The draft itself matches its pattern.
+    expect(codes(checkPlan(version(draft().lines), checkContext))).not.toContain('slot-not-in-rule');
+  });
+
+  test('issue 3: a patient who is not fake gets no approvable plan while the health questions are unsigned', () => {
+    const real = { ...patient, fake: false };
+    const high = checkPlan(version([], signedFasting()), { ...checkContext, patient: real, medicines: [] });
+    expect(high.approvable).toBe(false);
+    expect(high.issues).toContainEqual({
+      code: 'unsigned-clinical-input', severity: 'block', medicineIds: [], input: 'health-questions',
+    });
+    const low = riskScore({
+      ...riskSeed.answers, treatment: ['nutrition-or-monotherapy'], nephropathy: 'egfr-above-60',
+      'glucose-monitoring': 'as-indicated',
+    });
+    if (low.category !== 'low') throw new Error('expected low');
+    const assessed = { kind: 'assessed', risk: 'low', score: low.score } as const;
+    const lowReal = checkPlan(version([], assessed), { ...checkContext, patient: real, medicines: [], risk: low });
+    expect(codes(lowReal, 'block')).toEqual(['unsigned-clinical-input']);
+    expect(checkPlan(version([], assessed), { ...checkContext, medicines: [], risk: low }).approvable).toBe(true);
+  });
+
+  test('note: the fasting advice keeps its template id and label', () => {
+    const edited = { ...signedFasting(), templateId: 'plan.line.move' };
+    expect(codes(checkPlan(version(draft().lines, edited), checkContext), 'block')).toContain('fasting-advice-mismatch');
+  });
+
+  test('note: every rule class maps to band modes or is listed as having none', () => {
+    for (const rule of ruleBook.rules) {
+      expect(rule.drugClass in bandClasses || noBandClass.has(rule.drugClass), rule.drugClass).toBe(true);
+    }
   });
 });
 

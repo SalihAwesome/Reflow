@@ -30,6 +30,8 @@ export type Medicine = {
   tagId: string | Missing;
 };
 
+// The engine reads the latest answer per medicine as the last entry in the list,
+// because 'unconfirmed' has no time. U11 passes the answers in the order given.
 export type Confirmation =
   | { kind: 'confirmed'; medicineId: MedicineId; productId: string; confirmedAt: UtcTime }
   | { kind: 'unconfirmed'; medicineId: MedicineId; reason: string };

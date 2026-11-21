@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import planCheckJson from '../../generated/shared/plan-check.json';
-import { parseUtcTime, topics, type MedicineId, type Missing, type SlotId, type UtcTime } from '../contracts';
-import type { Medicine, Patient, PharmacistSignOff, PlanLine, PlanVersion } from '../contracts/model';
+import { parseUtcTime, slotIdSchema, topics, type MedicineId, type Missing, type SlotId, type UtcTime } from '../contracts';
+import type { Confirmation, Medicine, Patient, PharmacistSignOff, PlanLine, PlanVersion } from '../contracts/model';
 import { rulesForAtc } from '../contracts/rules';
 import { ruleBook as defaultRuleBook, type DrugRule, type Interaction, type RuleBook } from '../contracts/rules';
 import type { FastingWindow } from './index';
 import type { RiskScore } from './risk';
-import { findDrug } from './plan';
+import { draftLinesFor, findDrug, planTemplateIds } from './plan';
+import { healthQuestions } from './red-flags';
 
 // U15: the whole-plan check. The console runs it on every edit and again before
 // approval. A "block" issue stops approval. A "warn" issue is for the pharmacist.
@@ -30,6 +31,9 @@ export type PlanCheckContext = {
   wakeTime: UtcTime | Missing;
   // The patient's IDF-DAR score. The plan's fasting advice must match it.
   risk: RiskScore;
+  // The patient's answers to "Is this your medicine?", as draftPlan got them, so the
+  // check knows which medicines the engine could not place (D17).
+  confirmations: readonly Confirmation[];
   // Defaults to rules/interactions.yaml and the compiled rules.
   interactions?: readonly Interaction[];
   ruleBook?: RuleBook;
@@ -38,7 +42,8 @@ export type PlanCheckContext = {
 type Base = { severity: 'block' | 'warn'; medicineIds: readonly MedicineId[] };
 export type PlanIssue = Base & (
   | { code: 'unscheduled' | 'waiting-for-prescriber' | 'prescriber-decision-missing' | 'needs-pharmacist' | 'patient-entered' }
-  | { code: 'unknown-medicine' | 'medicine-missing' | 'rule-mismatch' }
+  | { code: 'unknown-medicine' | 'medicine-missing' | 'rule-mismatch' | 'unscheduled-resolved-unsigned' }
+  | { code: 'unsigned-clinical-input'; input: 'health-questions' }
   | { code: 'unknown-slot'; slot: string }
   | { code: 'fasting-not-advised' | 'fasting-advice-mismatch' }
   | { code: 'dose-count'; prescribed: number | null; scheduled: number }
@@ -156,8 +161,14 @@ export function checkPlan(
   const advice = version.fasting;
   const adviceMatches = risk.category === 'high' || risk.category === 'incomplete'
     ? advice.kind === 'not-advised' && advice.risk === risk.category && advice.score === risk.score
+      && advice.label === 'not-advised' && advice.templateId === planTemplateIds.fastingNotAdvised
     : advice.kind === 'assessed' && advice.risk === risk.category && advice.score === risk.score;
   if (!adviceMatches) issues.push({ code: 'fasting-advice-mismatch', severity: 'block', medicineIds: [] });
+  // The score comes from health questions that no pharmacist has signed. Until one
+  // does, only a fake patient can get an approvable plan, with or without medicines.
+  if (!context.patient.fake && healthQuestions.reviewer === null) {
+    issues.push({ code: 'unsigned-clinical-input', severity: 'block', medicineIds: [], input: 'health-questions' });
+  }
 
   const dosed: Dosed[] = [];
   for (const line of version.lines) {
@@ -204,12 +215,6 @@ export function checkPlan(
       }
     }
     if (rule) {
-      const allowed = rule.slots.flatMap((pattern) =>
-        pattern.doses.flatMap((entry) => [entry.slot, ...(entry.alternatives ?? [])]));
-      // A slot the rule does not allow is a pharmacist's choice, and needs their name.
-      if (!allowed.includes(line.slot)) {
-        issues.push({ code: 'slot-not-in-rule', severity: named(line.signOff) ? 'warn' : 'block', medicineIds: ids, slot: line.slot, ruleId: rule.id });
-      }
       // The slots are meals except night (D1). A food rule that the slot breaks is a warning.
       const meal = line.slot !== 'night';
       if (typeof rule.food === 'string' && (rule.food === 'with-meal') !== meal) {
@@ -226,9 +231,53 @@ export function checkPlan(
     }
   }
 
-  // Minimum gaps between doses of one medicine, across slots and into the next day.
+  // A medicine the engine could not place (D17) stays the pharmacist's decision. Any
+  // line an edit gives it in place of the D17 line needs a named pharmacist.
+  for (const medicine of context.medicines) {
+    if (!draftLinesFor(medicine, context.confirmations).some((line) => line.kind === 'unscheduled')) continue;
+    const replaced = version.lines.filter((line) => line.medicineId === medicine.id && line.kind !== 'unscheduled');
+    if (replaced.some((line) => line.kind !== 'scheduled' || !named(line.signOff))) {
+      issues.push({ code: 'unscheduled-resolved-unsigned', severity: 'block', medicineIds: [medicine.id] });
+    }
+  }
+
   const byMedicine = new Map<MedicineId, Dosed[]>();
   for (const entry of dosed) byMedicine.set(entry.line.medicineId, [...(byMedicine.get(entry.line.medicineId) ?? []), entry]);
+
+  // Each medicine's slots and quantities must match the rule's pattern for its
+  // frequency: each pattern dose's count in its slot or that slot's alternatives,
+  // and nothing in any other slot. A difference is a pharmacist's choice, and needs
+  // their name on every line of the medicine.
+  for (const [medicineId, entries] of byMedicine) {
+    const rule = entries[0].rule;
+    if (!rule) continue;
+    const frequency = entries[0].medicine.frequency;
+    const pattern = 'timesPerDay' in frequency
+      ? rule.slots.find((entry) => entry.timesPerDay === frequency.timesPerDay) : undefined;
+    const groups = (pattern?.doses ?? []).map((dose) => ({
+      slot: slotIdSchema.parse(dose.slot),
+      slots: [dose.slot, ...(dose.alternatives ?? [])],
+      expected: dose.prescribedDoses,
+    }));
+    const severity = entries.every((entry) => named(entry.line.signOff)) ? 'warn' : 'block';
+    const offSlots = new Set<SlotId>();
+    for (const { line } of entries) {
+      if (!groups.some((group) => group.slots.includes(line.slot))) offSlots.add(line.slot);
+    }
+    for (const group of groups) {
+      const count = entries.filter(({ line }) => group.slots.includes(line.slot))
+        .reduce((sum, { line }) => sum + line.dose.quantity, 0);
+      if (count !== group.expected) offSlots.add(group.slot);
+    }
+    for (const slot of topics.slots.ids.filter((id) => offSlots.has(id))) {
+      issues.push({ code: 'slot-not-in-rule', severity, medicineIds: [medicineId], slot, ruleId: rule.id });
+    }
+  }
+
+  // Minimum gaps between doses of one medicine, across slots and into the next day.
+  // TODO when a rule first sets minGapHours: one line of quantity 2 is one time here,
+  // so a merged dose passes the gap that two lines in the same slot would break.
+  // The 3-times-daily metformin pattern puts 2 at iftar, so this needs a decision.
   // A rule moves doses and never changes how many. A count that differs from the
   // frequency is a dose change, which needs a named pharmacist on every line of it.
   for (const [medicineId, entries] of byMedicine) {

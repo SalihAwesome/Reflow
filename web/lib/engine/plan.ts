@@ -37,13 +37,16 @@ const doseUnit = 'prescribed-dose';
 const drugs = new Map(drugCatalog.drugs.map((drug) => [drug.id, drug]));
 export const findDrug = (productId: string): Drug | undefined => drugs.get(productId);
 
-// A rule's drug class, in the class names of shared/band-modes.json (D18).
-const bandClasses: Readonly<Record<string, keyof typeof topics.band.classModes.value>> = {
+// A rule's drug class, in the class names of shared/band-modes.json (D18). A class
+// with no band mode of its own is listed in noBandClass. A test fails on a rule
+// class that is in neither, so a new class (U16) cannot silently get no modes.
+export const bandClasses: Readonly<Record<string, keyof typeof topics.band.classModes.value>> = {
   basalInsulin: 'insulin',
   sulfonylurea: 'sulfonylurea',
   betaBlocker: 'betaBlocker',
   levodopa: 'levodopa',
 };
+export const noBandClass: ReadonlySet<string> = new Set(['metformin']);
 
 type Placement =
   | { kind: 'unscheduled'; reason: Extract<PlanLine, { kind: 'unscheduled' }>['reason'] }
@@ -76,7 +79,9 @@ function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] 
   }).map((entry) => entry.templateId);
 }
 
-function linesFor(medicine: Medicine, confirmations: readonly Confirmation[]): PlanLine[] {
+// The lines the engine drafts for one medicine. checkPlan reads them to know which
+// medicines got the D17 line.
+export function draftLinesFor(medicine: Medicine, confirmations: readonly Confirmation[]): PlanLine[] {
   const found = placement(medicine, confirmations);
   if (found.kind === 'unscheduled') {
     return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: found.reason }];
@@ -196,7 +201,7 @@ export function draftPlan(
   return {
     status: 'draft',
     fake: patient.fake,
-    lines: medicines.flatMap((medicine) => linesFor(medicine, context.confirmations)),
+    lines: medicines.flatMap((medicine) => draftLinesFor(medicine, context.confirmations)),
     fasting: fastingAdvice(context, medicines, window),
   };
 }
