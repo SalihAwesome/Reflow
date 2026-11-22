@@ -1,0 +1,31 @@
+id: bolus-insulin
+version: 1
+drugClass: bolusInsulin
+briefRow: "Premixed or bolus insulin"
+atcPrefixes: [A10AB05]
+atcSource: "docs/verified-facts.md, WHO ATC code of insulin aspart, fast-acting"
+slots: []
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [prescriber]
+warnings:
+  - id: meal-review
+    when: always
+    audience: pharmacist
+    templateId: console.rule.mealtime-insulin.prescriber
+    briefText: "Re-planned around iftar and suhoor meals"
+escalate:
+  - to: prescriber
+    when: always
+    briefText: "Re-planned around iftar and suhoor meals"
+templateIds:
+  - plan.line.waiting-for-doctor
+  - console.rule.mealtime-insulin.prescriber
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Premixed or bolus insulin\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

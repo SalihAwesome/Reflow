@@ -1,0 +1,46 @@
+{
+  "plan.line.before-suhoor": {
+    "text": "قبل السحور بـ {{minutes}} دقيقة · عدد الجرعات: {{count}}",
+    "params": {
+      "minutes": "number",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, rows \"Levothyroxine\" and \"Proton pump inhibitors\""
+  },
+  "plan.line.before-suhoor.empty-stomach": {
+    "text": "قبل السحور بـ {{minutes}} دقيقة، على معدة فارغة · عدد الجرعات: {{count}}",
+    "params": {
+      "minutes": "number",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
+  },
+  "plan.line.empty-stomach": {
+    "text": "{{slot}}، على معدة فارغة · عدد الجرعات: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
+  },
+  "plan.line.fixed-clock": {
+    "text": "{{time}} · عدد الجرعات: {{count}} · حدّد الصيدلي وقت الجرعة",
+    "params": {
+      "time": "time",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
+  }
+}

@@ -116,6 +116,16 @@ describe('every id the code and the rules name has a template', () => {
     }
   });
 
+  test('both levothyroxine timing templates say to take it on an empty stomach', async () => {
+    const book = await loadRuleBook(rulesDir);
+    const rule = book.rules.find(({ id }) => id === 'levothyroxine');
+    expect(rule?.templateIds).toEqual(['plan.line.empty-stomach', 'plan.line.before-suhoor.empty-stomach']);
+    for (const id of rule?.templateIds ?? []) {
+      expect(all.en.get(id)?.text, id).toContain('empty stomach');
+      expect(all.ar.get(id)?.text, id).toContain('معدة فارغة');
+    }
+  });
+
   test('every template id of the plan engine has a template in both languages', () => {
     for (const id of Object.values(planTemplateIds)) {
       for (const lang of langs) expect(all[lang].has(id), lang + ' ' + id).toBe(true);

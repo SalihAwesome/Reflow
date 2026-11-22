@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import planCheckJson from '../../generated/shared/plan-check.json';
 import { parseUtcTime, slotIdSchema, topics, type MedicineId, type Missing, type SlotId, type UtcTime } from '../contracts';
-import type { Confirmation, Medicine, Patient, PharmacistSignOff, PlanLine, PlanVersion } from '../contracts/model';
-import { rulesForAtc } from '../contracts/rules';
+import type { Confirmation, Medicine, Patient, PharmacistSignOff, PlanLine, PlanVersion, UnscheduledReason } from '../contracts/model';
+import { rulesForAtc, rulesForMedicine } from '../contracts/rules';
 import { ruleBook as defaultRuleBook, type DrugRule, type Interaction, type RuleBook } from '../contracts/rules';
 import type { FastingWindow } from './index';
+import { firstFastingDateForClock, fixedTimeInWindow, timetableTimeZone } from './fasting-window';
 import type { RiskScore } from './risk';
 import { draftLinesFor, findDrug, planTemplateIds } from './plan';
 import { healthQuestions } from './red-flags';
@@ -48,12 +49,18 @@ export type PlanIssue = Base & (
   | { code: 'fasting-not-advised' | 'fasting-advice-mismatch' }
   | { code: 'dose-count'; prescribed: number | null; scheduled: number }
   | { code: 'unsigned-rule' | 'unknown-rule' | 'min-gap-unset'; ruleId: string }
+  | { code: 'pharmacist-timing-unset' | 'fixed-clock-timing-unset' | 'before-meal-timing-unset' }
+  | { code: 'fixed-clock-outside-window'; date: string }
+  | { code: 'timing-not-in-rule'; slot: SlotId | null }
   | { code: 'slot-not-in-rule'; slot: SlotId; ruleId: string }
   | { code: 'food-rule'; slot: SlotId; ruleId: string; food: 'with-meal' | 'empty-stomach' }
   | { code: 'min-gap'; gapMinutes: number; minGapMinutes: number }
   | { code: 'interaction-gap'; interactionId: string; gapMinutes: number; minGapMinutes: number }
   | { code: 'pill-burden'; slot: SlotId; count: number; max: number }
-  | { code: 'no-split' | 'suhoor-before-wake' | 'slot-outside-window' | 'invalid-dose'; slot: SlotId; quantity?: number }
+  | { code: 'suhoor-before-wake' | 'slot-outside-window' | 'invalid-dose'; slot: SlotId; quantity?: number }
+  | { code: 'no-split'; slot: SlotId | null; quantity: number }
+  | { code: 'invalid-fixed-dose' }
+  | { code: 'once-daily-dose' | 'doses-must-be-spread' }
   | { code: 'wake-time-unknown'; slot: SlotId }
 );
 export type PlanCheck = { approvable: boolean; issues: readonly PlanIssue[] };
@@ -95,6 +102,11 @@ function approvalIssues(line: PlanLine, rule: DrugRule | undefined, fake: boolea
     issues.push({ code: 'waiting-for-prescriber', severity: 'block', medicineIds: ids });
     return issues;
   }
+  if (line.kind === 'waiting-for-pharmacist') {
+    const code = rule?.pharmacistTiming === 'fixed-clock' ? 'fixed-clock-timing-unset' : 'pharmacist-timing-unset';
+    issues.push({ code, severity: 'block', medicineIds: ids });
+    return issues;
+  }
   const decision = line.prescriberDecision;
   // The rule's labels count as well as the line's, so an edit that drops a label
   // does not drop the review it needs.
@@ -103,7 +115,8 @@ function approvalIssues(line: PlanLine, rule: DrugRule | undefined, fake: boolea
     && (decision === null || !hasName(decision.prescriberName) || !named(decision.recordedBy))) {
     issues.push({ code: 'prescriber-decision-missing', severity: 'block', medicineIds: ids });
   }
-  if (reviewLabels.some((label) => labels.has(label)) && !named(line.signOff)) {
+  if ((reviewLabels.some((label) => labels.has(label)) || rule?.pharmacistTiming || line.timing)
+    && !named(line.signOff)) {
     issues.push({ code: 'needs-pharmacist', severity: 'block', medicineIds: ids });
   }
   // The medicine's own record decides, not the line's copy.
@@ -116,13 +129,16 @@ function approvalIssues(line: PlanLine, rule: DrugRule | undefined, fake: boolea
   return issues;
 }
 
-type Dosed = { line: Scheduled; medicine: Medicine; atc: string | null; rule: DrugRule | undefined };
+type Dosed = {
+  line: Scheduled; medicine: Medicine; atc: string | null; rule: DrugRule | undefined;
+  times: UtcTime[]; frequencyOverride: boolean;
+};
 
 const gapMinutes = (from: UtcTime, to: UtcTime) => Math.abs(Date.parse(to) - Date.parse(from)) / minute;
 
 // The dose times of a medicine today and tomorrow, so a gap into the next day counts.
-function doseTimes(entries: readonly Dosed[], today: Record<SlotId, UtcTime>, tomorrow: Record<SlotId, UtcTime>) {
-  return entries.flatMap(({ line }) => [today[line.slot], tomorrow[line.slot]])
+function doseTimes(entries: readonly Dosed[]) {
+  return entries.flatMap(({ times }) => times)
     .sort((left, right) => Date.parse(left) - Date.parse(right));
 }
 
@@ -137,6 +153,78 @@ function smallestGap(times: readonly UtcTime[]): number {
 const matches = (atc: string | null, prefixes: readonly string[]) =>
   atc !== null && prefixes.some((prefix) => atc.startsWith(prefix));
 
+function patternFor(rule: DrugRule | undefined, medicine: Medicine) {
+  const frequency = medicine.frequency;
+  return rule?.slots.find((entry) => 'timesPerDay' in frequency && entry.timesPerDay === frequency.timesPerDay);
+}
+
+function checkedDoseTimes(
+  line: Scheduled, medicine: Medicine, rule: DrugRule | undefined, context: PlanCheckContext,
+  today: Record<SlotId, UtcTime>, tomorrow: Record<SlotId, UtcTime>, issues: PlanIssue[],
+): UtcTime[] {
+  const block = { severity: 'block', medicineIds: [line.medicineId] } as const;
+  if (line.slot === null) {
+    const policy = rule?.pharmacistTiming;
+    if ((policy !== 'fixed-clock' && policy !== 'spread-doses') || line.timing?.kind !== 'fixed-clock') {
+      issues.push({ ...block, code: 'timing-not-in-rule', slot: null });
+      return [];
+    }
+    const { localTime, timeZone } = line.timing;
+    if (typeof localTime !== 'string') {
+      issues.push({ ...block, code: 'fixed-clock-timing-unset' });
+      return [];
+    }
+    const { window, nextWindow } = context;
+    if (timeZone !== timetableTimeZone(window.city)) {
+      issues.push({ ...block, code: 'timing-not-in-rule', slot: null });
+      return [];
+    }
+    const times: UtcTime[] = [];
+    for (const day of [window, nextWindow]) {
+      const time = fixedTimeInWindow(day, localTime, timeZone);
+      if (time === null) {
+        issues.push({ ...block, code: 'fixed-clock-outside-window', date: day.date });
+        return [];
+      }
+      times.push(time);
+    }
+    const fastingDate = window.provenance === 'timetable' ? firstFastingDateForClock(window.city, localTime) : undefined;
+    if (fastingDate) {
+      issues.push({ ...block, code: 'fixed-clock-outside-window', date: fastingDate });
+      return [];
+    }
+    return times;
+  }
+
+  const slot = line.slot;
+  const beforeMeal = patternFor(rule, medicine)?.doses.find((dose) => dose.beforeMeal !== undefined);
+  if (rule?.pharmacistTiming === 'fixed-clock' || rule?.forbiddenSlots?.includes(slot)
+    || (beforeMeal && slot !== beforeMeal.slot && !beforeMeal.alternatives?.includes(slot))) {
+    issues.push({ ...block, code: 'timing-not-in-rule', slot });
+    return [];
+  }
+  if (slot !== beforeMeal?.slot) {
+    if (line.timing) {
+      issues.push({ ...block, code: 'timing-not-in-rule', slot });
+      return [];
+    }
+    return [today[slot], tomorrow[slot]];
+  }
+
+  const minutes = line.timing?.kind === 'before-meal' ? line.timing.minutes : null;
+  if (typeof minutes !== 'number' || !Number.isSafeInteger(minutes) || minutes <= 0) {
+    issues.push({ ...block, code: 'before-meal-timing-unset' });
+    return [];
+  }
+  const offsets = [today[slot], tomorrow[slot]].map((time) => Date.parse(time) - minutes * minute);
+  if ([context.window, context.nextWindow].some(({ doseWindow: { start, end } }, index) =>
+    offsets[index] < Date.parse(start) || offsets[index] >= Date.parse(end))) {
+    issues.push({ ...block, code: 'slot-outside-window', slot });
+    return [];
+  }
+  return [addMinutes(today[slot], -minutes), addMinutes(tomorrow[slot], -minutes)];
+}
+
 export function checkPlan(
   version: Pick<PlanVersion, 'lines' | 'fasting'>,
   context: PlanCheckContext,
@@ -147,6 +235,12 @@ export function checkPlan(
   const ruleOf = (line: Exclude<PlanLine, { kind: 'unscheduled' }>) =>
     rules.get(line.rule.ruleId + '@' + line.rule.ruleVersion);
   const medicines = new Map(context.medicines.map((medicine) => [medicine.id, medicine]));
+  const unscheduledDrafts = new Map<MedicineId, UnscheduledReason>();
+  for (const medicine of medicines.values()) {
+    const unscheduled = draftLinesFor(medicine, context.confirmations, context.window)
+      .find((line) => line.kind === 'unscheduled');
+    if (unscheduled) unscheduledDrafts.set(medicine.id, unscheduled.reason);
+  }
   const today = slotTimes(context.window, context.suhoorMealTime);
   const tomorrowMeal = context.suhoorMealTime === null ? null : addMinutes(context.suhoorMealTime, 24 * 60);
   const tomorrow = slotTimes(context.nextWindow, tomorrowMeal);
@@ -182,29 +276,44 @@ export function checkPlan(
     const productId = medicine.productId;
     const drug = typeof productId === 'string' ? findDrug(productId) : undefined;
     const ids = [line.medicineId];
-    // The line's rule must be the rule for the medicine's ATC code.
-    if (rule && !(drug && rulesForAtc(drug.atc.code, book).some((entry) => entry.id === rule.id))) {
+    const frequency = 'timesPerDay' in medicine.frequency ? medicine.frequency.timesPerDay : undefined;
+    const matchesRule = rule !== undefined && drug !== undefined
+      && rulesForMedicine(drug.atc.code, frequency, book).includes(rule);
+    const draftReason = unscheduledDrafts.get(line.medicineId);
+    // Only a signed D17 frequency resolution can use an ATC rule outside its selector.
+    const frequencyOverride = !matchesRule && rule !== undefined && drug !== undefined
+      && (draftReason === 'no-pattern' || draftReason === 'no-frequency')
+      && line.kind === 'scheduled' && named(line.signOff) && rulesForAtc(drug.atc.code, book).includes(rule);
+    if (rule && !matchesRule && !frequencyOverride) {
       issues.push({ code: 'rule-mismatch', severity: 'block', medicineIds: ids });
     }
     if (line.kind !== 'scheduled') continue;
-    if (!(topics.slots.ids as readonly string[]).includes(line.slot)) {
+    if (line.slot !== null && !(topics.slots.ids as readonly string[]).includes(line.slot)) {
       issues.push({ code: 'unknown-slot', severity: 'block', medicineIds: ids, slot: line.slot });
       continue;
     }
-    dosed.push({ line, medicine, atc: drug?.atc.code ?? null, rule });
+    const times = checkedDoseTimes(line, medicine, rule, context, today, tomorrow, issues);
+    dosed.push({ line, medicine, atc: drug?.atc.code ?? null, rule, times, frequencyOverride });
 
-    const time = today[line.slot];
+    if (drug?.noSplit === true && !Number.isInteger(line.dose.quantity)) {
+      issues.push({ code: 'no-split', severity: 'block', medicineIds: ids, slot: line.slot, quantity: line.dose.quantity });
+    }
+    if (line.slot === null) {
+      if (!Number.isFinite(line.dose.quantity) || line.dose.quantity <= 0
+        || (rule?.pharmacistTiming === 'fixed-clock' && line.dose.quantity !== 1)) {
+        issues.push({ code: 'invalid-fixed-dose', severity: 'block', medicineIds: ids });
+      }
+      continue;
+    }
+    const time = times[0];
     const { start, end } = context.window.doseWindow;
-    if (Date.parse(time) < Date.parse(start) || Date.parse(time) >= Date.parse(end)) {
+    if (time && (Date.parse(time) < Date.parse(start) || Date.parse(time) >= Date.parse(end))) {
       issues.push({ code: 'slot-outside-window', severity: 'block', medicineIds: ids, slot: line.slot });
     }
     if (!Number.isFinite(line.dose.quantity) || line.dose.quantity <= 0) {
       issues.push({ code: 'invalid-dose', severity: 'block', medicineIds: ids, slot: line.slot, quantity: line.dose.quantity });
     }
-    if (drug?.noSplit === true && !Number.isInteger(line.dose.quantity)) {
-      issues.push({ code: 'no-split', severity: 'block', medicineIds: ids, slot: line.slot, quantity: line.dose.quantity });
-    }
-    if (line.slot === 'suhoor') {
+    if (line.slot === 'suhoor' && time) {
       const wake = context.wakeTime;
       if (typeof wake === 'string') {
         if (Date.parse(time) < Date.parse(wake)) {
@@ -216,7 +325,7 @@ export function checkPlan(
     }
     if (rule) {
       // The slots are meals except night (D1). A food rule that the slot breaks is a warning.
-      const meal = line.slot !== 'night';
+      const meal = line.slot !== 'night' && line.timing?.kind !== 'before-meal';
       if (typeof rule.food === 'string' && (rule.food === 'with-meal') !== meal) {
         issues.push({ code: 'food-rule', severity: 'warn', medicineIds: ids, slot: line.slot, ruleId: rule.id, food: rule.food });
       }
@@ -233,11 +342,10 @@ export function checkPlan(
 
   // A medicine the engine could not place (D17) stays the pharmacist's decision. Any
   // line an edit gives it in place of the D17 line needs a named pharmacist.
-  for (const medicine of context.medicines) {
-    if (!draftLinesFor(medicine, context.confirmations).some((line) => line.kind === 'unscheduled')) continue;
-    const replaced = version.lines.filter((line) => line.medicineId === medicine.id && line.kind !== 'unscheduled');
+  for (const medicineId of unscheduledDrafts.keys()) {
+    const replaced = version.lines.filter((line) => line.medicineId === medicineId && line.kind !== 'unscheduled');
     if (replaced.some((line) => line.kind !== 'scheduled' || !named(line.signOff))) {
-      issues.push({ code: 'unscheduled-resolved-unsigned', severity: 'block', medicineIds: [medicine.id] });
+      issues.push({ code: 'unscheduled-resolved-unsigned', severity: 'block', medicineIds: [medicineId] });
     }
   }
 
@@ -250,10 +358,8 @@ export function checkPlan(
   // their name on every line of the medicine.
   for (const [medicineId, entries] of byMedicine) {
     const rule = entries[0].rule;
-    if (!rule) continue;
-    const frequency = entries[0].medicine.frequency;
-    const pattern = 'timesPerDay' in frequency
-      ? rule.slots.find((entry) => entry.timesPerDay === frequency.timesPerDay) : undefined;
+    if (!rule || rule.pharmacistTiming) continue;
+    const pattern = patternFor(rule, entries[0].medicine);
     const groups = (pattern?.doses ?? []).map((dose) => ({
       slot: slotIdSchema.parse(dose.slot),
       slots: [dose.slot, ...(dose.alternatives ?? [])],
@@ -262,10 +368,10 @@ export function checkPlan(
     const severity = entries.every((entry) => named(entry.line.signOff)) ? 'warn' : 'block';
     const offSlots = new Set<SlotId>();
     for (const { line } of entries) {
-      if (!groups.some((group) => group.slots.includes(line.slot))) offSlots.add(line.slot);
+      if (line.slot !== null && !groups.some((group) => group.slots.includes(line.slot))) offSlots.add(line.slot);
     }
     for (const group of groups) {
-      const count = entries.filter(({ line }) => group.slots.includes(line.slot))
+      const count = entries.filter(({ line }) => line.slot !== null && group.slots.includes(line.slot))
         .reduce((sum, { line }) => sum + line.dose.quantity, 0);
       if (count !== group.expected) offSlots.add(group.slot);
     }
@@ -281,10 +387,31 @@ export function checkPlan(
   // A rule moves doses and never changes how many. A count that differs from the
   // frequency is a dose change, which needs a named pharmacist on every line of it.
   for (const [medicineId, entries] of byMedicine) {
-    const frequency = entries[0].medicine.frequency;
+    const [first] = entries;
+    const frequency = first.medicine.frequency;
     const prescribed = 'timesPerDay' in frequency ? frequency.timesPerDay : null;
     const scheduled = entries.reduce((sum, entry) => sum + entry.line.dose.quantity, 0);
-    if (scheduled !== prescribed && !entries.every((entry) => named(entry.line.signOff))) {
+    const fixed = first.rule?.pharmacistTiming === 'fixed-clock';
+    const spread = first.rule?.pharmacistTiming === 'spread-doses';
+    const times = fixed || spread ? doseTimes(entries) : [];
+    const repeatedTimes = new Set(times).size !== times.length;
+    const expectedFixedCount = first.frequencyOverride ? prescribed : 1;
+    if (fixed && (repeatedTimes || (expectedFixedCount !== null && entries.length !== expectedFixedCount))) {
+      issues.push({ code: 'invalid-fixed-dose', severity: 'block', medicineIds: [medicineId] });
+    }
+    const manualMove = first.rule?.pharmacistTiming !== undefined && first.rule.labels.includes('move');
+    if (manualMove && prescribed === 1 && (entries.length !== 1 || scheduled !== 1 || first.line.dose.unit !== 'prescribed-dose')) {
+      issues.push({ code: 'once-daily-dose', severity: 'block', medicineIds: [medicineId] });
+    }
+    if (spread) {
+      const grouped = entries.some(({ line: { dose } }) => dose.quantity > 1
+        || (manualMove && (dose.quantity !== 1 || dose.unit !== 'prescribed-dose')));
+      if (grouped || repeatedTimes) {
+        issues.push({ code: 'doses-must-be-spread', severity: 'block', medicineIds: [medicineId] });
+      }
+    }
+    const enforceMoveCount = manualMove && !(first.frequencyOverride && prescribed === null);
+    if (scheduled !== prescribed && (enforceMoveCount || !entries.every((entry) => named(entry.line.signOff)))) {
       issues.push({ code: 'dose-count', severity: 'block', medicineIds: [medicineId], prescribed, scheduled });
     }
   }
@@ -297,7 +424,7 @@ export function checkPlan(
       }
       continue;
     }
-    const gap = smallestGap(doseTimes(entries, today, tomorrow));
+    const gap = smallestGap(doseTimes(entries));
     const minGapMinutes = rule.minGapHours * 60;
     if (gap < minGapMinutes) {
       issues.push({ code: 'min-gap', severity: 'block', medicineIds: [medicineId], gapMinutes: gap, minGapMinutes });
@@ -316,8 +443,8 @@ export function checkPlan(
         const key = [firstId, secondId].sort().join(' ');
         if (firstId === secondId || reported.has(key)) continue;
         reported.add(key);
-        const secondTimes = doseTimes(secondEntries, today, tomorrow);
-        const gap = Math.min(...doseTimes(firstEntries, today, tomorrow)
+        const secondTimes = doseTimes(secondEntries);
+        const gap = Math.min(...doseTimes(firstEntries)
           .flatMap((left) => secondTimes.map((right) => gapMinutes(left, right))));
         if (gap < minGapMinutes) {
           issues.push({

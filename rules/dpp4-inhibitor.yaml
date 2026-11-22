@@ -1,0 +1,24 @@
+id: dpp4-inhibitor
+version: 1
+drugClass: dpp4Inhibitor
+briefRow: "DPP-4 inhibitors"
+atcPrefixes: [A10BH01]
+atcSource: "docs/verified-facts.md, WHO ATC code of sitagliptin"
+frequency: { min: 1, max: 1 }
+pharmacistTiming: pick-slots
+slots: []
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [move]
+warnings: []
+escalate: []
+templateIds:
+  - plan.line.pharmacist-decides
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"DPP-4 inhibitors\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

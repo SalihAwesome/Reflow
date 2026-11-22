@@ -3,7 +3,8 @@ import { drugCatalog, type Drug } from '../contracts/drugs';
 import type {
   Confirmation, FastAnywaySafety, FastingAdvice, Medicine, Patient, PlanLine,
 } from '../contracts/model';
-import { rulesForAtc, type DrugRule } from '../contracts/rules';
+import { rulesForAtc, rulesForMedicine, type DrugRule } from '../contracts/rules';
+import { timetableTimeZone } from './fasting-window';
 import type { FastingWindow } from './index';
 import type { RiskScore } from './risk';
 
@@ -42,14 +43,21 @@ export const findDrug = (productId: string): Drug | undefined => drugs.get(produ
 // class that is in neither, so a new class (U16) cannot silently get no modes.
 export const bandClasses: Readonly<Record<string, keyof typeof topics.band.classModes.value>> = {
   basalInsulin: 'insulin',
+  premixedInsulin: 'insulin',
+  bolusInsulin: 'insulin',
   sulfonylurea: 'sulfonylurea',
   betaBlocker: 'betaBlocker',
   levodopa: 'levodopa',
+  antiepilepticTwiceDaily: 'antiepileptic',
+  antiepilepticFrequent: 'antiepileptic',
 };
-export const noBandClass: ReadonlySet<string> = new Set(['metformin']);
+export const noBandClass: ReadonlySet<string> = new Set([
+  'metformin', 'sglt2Inhibitor', 'dpp4Inhibitor', 'diuretic', 'bloodPressure', 'statin',
+  'levothyroxine', 'protonPumpInhibitor', 'paracetamol', 'nsaid', 'warfarin',
+]);
 
 type Placement =
-  | { kind: 'unscheduled'; reason: Extract<PlanLine, { kind: 'unscheduled' }>['reason'] }
+  | { kind: 'unscheduled'; reason: Extract<PlanLine, { kind: 'unscheduled' }>['reason']; drug?: Drug }
   | { kind: 'rule'; drug: Drug; rule: DrugRule };
 
 // Which rule applies to a medicine, or why none does. Missing data stays missing:
@@ -64,9 +72,12 @@ function placement(medicine: Medicine, confirmations: readonly Confirmation[]): 
   if (!confirmed) return { kind: 'unscheduled', reason: 'not-confirmed' };
   const drug = findDrug(productId);
   if (!drug) return { kind: 'unscheduled', reason: 'unknown-product' };
-  const [rule, ...others] = rulesForAtc(drug.atc.code);
-  if (!rule) return { kind: 'unscheduled', reason: 'no-rule' };
-  if (others.length > 0) throw new Error('Two rules claim ATC code ' + drug.atc.code);
+  const count = 'timesPerDay' in medicine.frequency ? medicine.frequency.timesPerDay : undefined;
+  const [rule] = rulesForMedicine(drug.atc.code, count);
+  if (!rule) {
+    if (rulesForAtc(drug.atc.code).length === 0) return { kind: 'unscheduled', reason: 'no-rule' };
+    return { kind: 'unscheduled', reason: count === undefined ? 'no-frequency' : 'no-pattern', drug };
+  }
   return { kind: 'rule', drug, rule };
 }
 
@@ -81,7 +92,7 @@ function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] 
 
 // The lines the engine drafts for one medicine. checkPlan reads them to know which
 // medicines got the D17 line.
-export function draftLinesFor(medicine: Medicine, confirmations: readonly Confirmation[]): PlanLine[] {
+export function draftLinesFor(medicine: Medicine, confirmations: readonly Confirmation[], window: FastingWindow): PlanLine[] {
   const found = placement(medicine, confirmations);
   if (found.kind === 'unscheduled') {
     return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: found.reason }];
@@ -89,6 +100,7 @@ export function draftLinesFor(medicine: Medicine, confirmations: readonly Confir
   const { drug, rule } = found;
   // rules/ is checked against the same ids at build time. Parsing here gives them their types.
   const labels: LabelId[] = rule.labels.map((label) => labelIdSchema.parse(label));
+  const [first, ...rest] = labels;
   const source = { ruleId: rule.id, ruleVersion: rule.version };
 
   // A Prescriber line waits for the doctor with no slot. Sending it does not schedule it.
@@ -97,6 +109,17 @@ export function draftLinesFor(medicine: Medicine, confirmations: readonly Confir
       kind: 'waiting-for-prescriber', medicineId: medicine.id, slot: null, dose: null,
       labels: ['prescriber', ...labels.filter((label) => label !== 'prescriber')],
       reason: 'rule-escalates-to-prescriber', rule: source, warnings: warningsFor(rule, drug, null),
+    }];
+  }
+  if (rule.pharmacistTiming) {
+    return [{
+      kind: 'waiting-for-pharmacist', medicineId: medicine.id, slot: null, dose: null,
+      labels: [first, ...rest], rule: source, warnings: warningsFor(rule, drug, null),
+      reason: 'rule-leaves-timing-to-pharmacist',
+      ...(rule.pharmacistTiming === 'fixed-clock' && { timing: {
+        kind: 'fixed-clock', timeZone: timetableTimeZone(window.city),
+        localTime: { value: null, reason: 'The pharmacist sets the fixed clock time.' },
+      } }),
     }];
   }
   if (rule.slots.length === 0) {
@@ -111,13 +134,13 @@ export function draftLinesFor(medicine: Medicine, confirmations: readonly Confir
   if (!pattern) {
     return [{ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason: 'no-pattern' }];
   }
-  const [first, ...rest] = labels;
   return pattern.doses.map((entry): PlanLine => ({
     kind: 'scheduled',
     medicineId: medicine.id,
     slot: slotIdSchema.parse(entry.slot),
     dose: { quantity: entry.prescribedDoses, unit: doseUnit },
     labels: [first, ...rest],
+    ...(entry.beforeMeal && { timing: { kind: 'before-meal', minutes: entry.beforeMeal } }),
     rule: source,
     warnings: warningsFor(rule, drug, entry.slot),
     frequencySource: frequency.source,
@@ -132,11 +155,14 @@ function bandModesFor(medicines: readonly Medicine[], confirmations: readonly Co
   const modes: BandMode[] = [...topics.band.alwaysOn.value];
   for (const medicine of medicines) {
     const found = placement(medicine, confirmations);
-    if (found.kind !== 'rule') continue;
-    const bandClass = bandClasses[found.rule.drugClass];
-    if (bandClass === undefined) continue;
-    for (const mode of topics.band.classModes.value[bandClass]) {
-      if (!modes.includes(mode)) modes.push(mode);
+    if (!found.drug) continue;
+    // Frequency can prevent scheduling, while monitoring still follows the confirmed ATC class (D18).
+    for (const rule of rulesForAtc(found.drug.atc.code)) {
+      const bandClass = bandClasses[rule.drugClass];
+      if (bandClass === undefined) continue;
+      for (const mode of topics.band.classModes.value[bandClass]) {
+        if (!modes.includes(mode)) modes.push(mode);
+      }
     }
   }
   return modes;
@@ -201,7 +227,7 @@ export function draftPlan(
   return {
     status: 'draft',
     fake: patient.fake,
-    lines: medicines.flatMap((medicine) => draftLinesFor(medicine, context.confirmations)),
+    lines: medicines.flatMap((medicine) => draftLinesFor(medicine, context.confirmations, window)),
     fasting: fastingAdvice(context, medicines, window),
   };
 }

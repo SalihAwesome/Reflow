@@ -1,0 +1,34 @@
+id: warfarin
+version: 1
+drugClass: warfarin
+briefRow: "Warfarin"
+atcPrefixes: [B01AA03]
+atcSource: "docs/verified-facts.md, WHO ATC code of warfarin"
+frequency: { min: 1, max: 1 }
+pharmacistTiming: fixed-clock
+slots: []
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [adjust]
+warnings:
+  - id: inr-check
+    when: always
+    audience: pharmacist
+    templateId: console.rule.warfarin.inr-check
+    briefText: "INR check advised"
+escalate:
+  - to: pharmacist
+    when: always
+    briefText: "One fixed time each day, INR check advised"
+templateIds:
+  - plan.line.pharmacist-decides
+  - plan.line.fixed-clock
+  - console.rule.warfarin.inr-check
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

@@ -385,6 +385,1044 @@
           "reason": "Not stated in the brief or the WHO ATC index for this product. The box in hand decides, and the pharmacist confirms."
         }
       }
+    },
+    {
+      "id": "premixed-human-insulin",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "insulin (human)",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AD"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10AD01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AD",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "status": "verified",
+          "value": true,
+          "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AD, group heading for injection"
+        }
+      }
+    },
+    {
+      "id": "insulin-aspart",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "insulin aspart",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AB"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10AB05",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AB",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "status": "verified",
+          "value": true,
+          "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10AB, group heading for injection"
+        }
+      }
+    },
+    {
+      "id": "dapagliflozin",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "dapagliflozin",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BK"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10BK01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BK",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "sitagliptin",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "sitagliptin",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BH"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A10BH01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A10BH",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "hydrochlorothiazide",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C03AA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "C03AA03",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C03AA",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "amlodipine",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "amlodipine",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C08CA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "C08CA01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C08CA",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "atorvastatin",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "atorvastatin",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C10AA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "C10AA05",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=C10AA",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "levothyroxine",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": "Levothyroxine",
+        "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "levothyroxine sodium",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=H03AA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "H03AA01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=H03AA",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "omeprazole",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "omeprazole",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A02BC"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "A02BC01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=A02BC",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "levetiracetam",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "levetiracetam",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N03AX"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "N03AX14",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N03AX",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "carbamazepine",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "carbamazepine",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N03AF"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "N03AF01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N03AF",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "paracetamol",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": "Paracetamol",
+        "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Paracetamol or other pain relief several times a day\""
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "paracetamol",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N02BE"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "N02BE01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N02BE",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "ibuprofen",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "The brief names the class. The WHO index supplies the representative ingredient."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "ibuprofen",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=M01AE"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "M01AE01",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=M01AE",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "warfarin",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": "Warfarin",
+        "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "warfarin",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B01AA"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "B01AA03",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B01AA",
+        "checkedOn": "2026-11-22"
+      },
+      "brand": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "strength": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "form": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "The pharmacist verifies the actual product release type."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The patient's confirmed prescription supplies the frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "The pharmacist verifies storage from the actual product leaflet."
+      },
+      "gtin": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "photo": {
+        "value": null,
+        "reason": "NEEDS HUMAN: a pharmacist must verify this field from the product packaging."
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
     }
   ]
 }

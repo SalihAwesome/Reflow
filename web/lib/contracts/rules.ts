@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import bundle from '../../generated/rules.json';
-import { ruleBookSchema } from './rule-schema.mjs';
+import { matchesFrequency, ruleBookSchema } from './rule-schema.mjs';
 
 // U13: the rules in rules/*.yaml, compiled by the build into generated/rules.json.
 export type RuleBook = z.infer<typeof ruleBookSchema>;
@@ -16,6 +16,9 @@ function requireRuleBook(result: ReturnType<typeof loadRuleBook>): RuleBook {
 
 export const ruleBook = requireRuleBook(loadRuleBook());
 
-// The rules whose ATC prefix matches a full ATC code. The schema allows at most one.
+// An ATC code can have different rules at disjoint frequencies.
 export const rulesForAtc = (atcCode: string, book: RuleBook = ruleBook): readonly DrugRule[] =>
   book.rules.filter((rule) => rule.atcPrefixes.some((prefix) => atcCode.startsWith(prefix)));
+
+export const rulesForMedicine = (atcCode: string, timesPerDay: number | undefined, book: RuleBook = ruleBook) =>
+  rulesForAtc(atcCode, book).filter((rule) => matchesFrequency(rule.frequency, timesPerDay));

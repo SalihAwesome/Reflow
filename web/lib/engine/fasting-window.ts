@@ -7,6 +7,7 @@ import type { FastingWindow, FastingWindowService } from './index';
 export const supportedCities = ['Doha'] as const;
 export type SupportedCity = (typeof supportedCities)[number];
 const timeZones: Record<SupportedCity, string> = { Doha: 'Asia/Qatar' };
+export const timetableTimeZone = (city: string): string => timeZones[requireCity(city)];
 
 const unchecked = z.strictObject({
   value: z.null(),
@@ -65,6 +66,7 @@ export const fastingWindow: FastingWindowService = (city, date) => {
     fastingMinutes: minutesBetween(today.fajr, today.maghrib),
     doseWindow: { start: today.maghrib, end: tomorrow.fajr },
     source: `${dohaTimetable.source} This day is not checked against the official timetable.`,
+    provenance: 'timetable',
     fake: false,
     status: 'unverified',
   };
@@ -102,6 +104,24 @@ function zonedTime(date: string, time: string, dayOffset: number, timeZone: stri
   return parseUtcTime(new Date(instant).toISOString().replace(/\.000Z$/, 'Z'));
 }
 
+export function fixedTimeInWindow(window: FastingWindow, localTime: string, timeZone: string): UtcTime | null {
+  if (timeZone !== timetableTimeZone(window.city) || !clockTime.safeParse(localTime).success) return null;
+  const start = Date.parse(window.doseWindow.start);
+  const end = Date.parse(window.doseWindow.end);
+  return [0, 1].map((offset) => zonedTime(window.date, localTime, offset, timeZone))
+    .find((time) => Date.parse(time) >= start && Date.parse(time) < end) ?? null;
+}
+
+// Use the full table, including its boundary dates, while the Ramadan start is unconfirmed.
+// Checking local days also covers the end rows, which lack a complete overnight window.
+export function firstFastingDateForClock(city: string, localTime: string): string | undefined {
+  const timeZone = timetableTimeZone(city);
+  return dohaTimetable.days.find(({ date, fajr, maghrib }) => {
+    const time = zonedTime(date, localTime, 0, timeZone);
+    return Date.parse(time) >= Date.parse(fajr) && Date.parse(time) < Date.parse(maghrib);
+  })?.date;
+}
+
 // A window that the patient gives, for a night shift. The brief says it comes
 // from the patient's own sleep and meal times: the fast starts at fastStart on
 // the date and ends at the next fastEnd, which may fall after midnight. The
@@ -123,6 +143,7 @@ export function patientFastingWindow(input: PatientWindowInput): FastingWindow {
     fastingMinutes: minutesBetween(start, end),
     doseWindow: { start: end, end: nextStart },
     source: 'patient-entered sleep and meal times, not confirmed by a pharmacist',
+    provenance: 'patient-entered',
     fake: false,
     status: 'unverified',
   };

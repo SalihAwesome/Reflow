@@ -26,7 +26,10 @@ const requiredFields = [
 
 describe('every rule file loads and fails on a missing field, a missing source, or an unknown label', () => {
   test('loads the five demo classes as clinical drafts with no reviewer and a reason', () => {
-    expect(loaded.rules.map((rule) => rule.id).sort())
+    const demoCodes = drugCatalog.drugs.filter((drug) => drug.demo).map((drug) => drug.atc.code);
+    const demoRules = loaded.rules.filter((rule) => rule.atcPrefixes.some((prefix) =>
+      demoCodes.some((code) => code.startsWith(prefix))));
+    expect(demoRules.map((rule) => rule.id).sort())
       .toEqual(['basal-insulin', 'beta-blocker', 'levodopa', 'metformin', 'sulfonylurea']);
     for (const rule of loaded.rules) {
       expect(rule.status).toBe('clinical-draft');
@@ -98,6 +101,27 @@ const expectedPatterns: Record<string, { brief: string; patterns: Record<number,
     brief: 'Doses compressed into the night window; long-acting options considered; band monitoring advised',
     patterns: {},
   },
+  'premixed-insulin': { brief: 'Re-planned around iftar and suhoor meals', patterns: {} },
+  'bolus-insulin': { brief: 'Re-planned around iftar and suhoor meals', patterns: {} },
+  'sglt2-inhibitor': { brief: 'At iftar; hydration warning', patterns: { 1: { iftar: 1 } } },
+  'dpp4-inhibitor': { brief: 'Once daily, no dose change', patterns: {} },
+  diuretic: {
+    brief: 'At iftar, never at suhoor (avoids dehydration during the day)', patterns: { 1: { iftar: 1 } },
+  },
+  'once-daily-blood-pressure': { brief: 'At iftar or late night', patterns: { 1: { iftar: 1 } } },
+  statin: { brief: 'At iftar or late night', patterns: { 1: { iftar: 1 } } },
+  levothyroxine: {
+    brief: 'One fixed slot on an empty stomach (before suhoor, or late night after iftar)',
+    patterns: { 1: { suhoor: 1 } },
+  },
+  'proton-pump-inhibitor': { brief: 'Before suhoor', patterns: { 1: { suhoor: 1 } } },
+  'antiepileptic-twice-daily': {
+    brief: 'At iftar and suhoor, about 12 h apart where possible', patterns: { 2: { iftar: 1, suhoor: 1 } },
+  },
+  'antiepileptic-frequent': { brief: 'Possible switch to an extended-release form; never stop suddenly', patterns: {} },
+  paracetamol: { brief: 'Spread across the night window with minimum gaps', patterns: {} },
+  nsaid: { brief: 'Spread across the night window with minimum gaps', patterns: {} },
+  warfarin: { brief: 'One fixed time each day, INR check advised', patterns: {} },
 };
 
 const numericLeaves = (value: Json, path: string[] = []): string[] => {
@@ -107,8 +131,8 @@ const numericLeaves = (value: Json, path: string[] = []): string[] => {
 };
 
 describe('no rule holds a dose number the brief does not give', () => {
-  test('holds numbers only in version, timesPerDay, and prescribedDoses', () => {
-    const allowed = /^(?:version|slots\.\d+\.timesPerDay|slots\.\d+\.doses\.\d+\.prescribedDoses)$/;
+  test('holds numbers only in versions, frequency selectors, and prescribed-dose patterns', () => {
+    const allowed = /^(?:version|frequency\.(?:min|max)|slots\.\d+\.timesPerDay|slots\.\d+\.doses\.\d+\.prescribedDoses)$/;
     for (const rule of rawRules()) {
       const stray = numericLeaves(rule).filter((path) => !allowed.test(path));
       expect(stray, String(rule.id)).toEqual([]);
@@ -137,10 +161,11 @@ describe('no rule holds a dose number the brief does not give', () => {
     }
   });
 
-  test('leaves the gap and the food rule null with a reason, as the brief gives neither', () => {
+  test('leaves unsourced gaps and food rules null with a reason', () => {
     for (const rule of loaded.rules) {
       expect(rule.minGapHours, rule.id).toMatchObject({ value: null, reason: expect.stringMatching(/\S/) });
-      expect(rule.food, rule.id).toMatchObject({ value: null, reason: expect.stringMatching(/\S/) });
+      if (rule.id === 'levothyroxine') expect(rule.food).toBe('empty-stomach');
+      else expect(rule.food, rule.id).toMatchObject({ value: null, reason: expect.stringMatching(/\S/) });
     }
   });
 
@@ -212,6 +237,17 @@ describe('ATC prefixes', () => {
     const metformin = rules.find((rule) => rule.id === 'metformin') as RawRule;
     metformin.atcPrefixes = ['A10B'];
     expect(ruleBookSchema.safeParse({ rules, interactions: [] }).success).toBe(false);
+  });
+
+  test('allows a shared ATC code only with disjoint frequency selectors', () => {
+    const twice = loaded.rules.find((rule) => rule.id === 'antiepileptic-twice-daily');
+    const frequent = loaded.rules.find((rule) => rule.id === 'antiepileptic-frequent');
+    expect(twice?.frequency).toEqual({ min: 2, max: 2 });
+    expect(frequent?.frequency).toEqual({ min: 3 });
+    expect(ruleBookSchema.safeParse({ rules: [twice, frequent], interactions: [] }).success).toBe(true);
+    expect(ruleBookSchema.safeParse({
+      rules: [twice, { ...frequent, frequency: { min: 2 } }], interactions: [],
+    }).success).toBe(false);
   });
 
   test('rejects two prefixes of one rule that overlap', () => {
