@@ -1,0 +1,59 @@
+# Reflow design system
+
+Patients read the day in order from suhoor to iftar to night. The home screen puts the next dose above that sequence and keeps the plan one tap away. The pharmacist console uses the same light palette with a wider workspace and a side navigation.
+
+## Color
+
+Use the named Tailwind tokens in `app/globals.css`. Apply text and icons together for plan labels, traffic-light states, demo data, and simulated readings.
+
+| Token | Light mode value | Use |
+|---|---|---|
+| `canvas` | `#f1f4ed` | App canvas, browser chrome, and splash background |
+| `surface` | `#fdfefa` | Header, navigation, and content panels |
+| `paper` | `#ffffff` | Text on dark green and inverse controls |
+| `ink` | `#182e28` | Headings and primary text |
+| `muted-ink` | `#4b6056` | Secondary body text and inactive navigation |
+| `line` | `#c8d4c9` | Panel borders and dividers |
+| `brand` | `#28614e` | Primary action and focus indicator |
+| `brand-deep` | `#183d33` | Next-dose panel, brand mark, and active navigation text |
+| `brand-soft` | `#dfeee2` | Selected and pressed surfaces |
+| `brand-on-dark` | `#c5ded0` | Secondary text on the next-dose panel |
+
+| State | Ink | Surface |
+|---|---|---|
+| Keep | `keep-ink` `#245447` | `keep-surface` `#dff0e5` |
+| Move | `move-ink` `#28486b` | `move-surface` `#e4eef9` |
+| Adjust | `adjust-ink` `#704112` | `adjust-surface` `#f7ecd6` |
+| Prescriber | `prescriber-ink` `#683c4f` | `prescriber-surface` `#f5e8ee` |
+| Unscheduled | `unscheduled-ink` `#424c58` | `unscheduled-surface` `#e9edf0` |
+| Green | `green-ink` `#1e6135` | `green-surface` `#e2f1e4` |
+| Amber | `amber-ink` `#714707` | `amber-surface` `#fbefc8` |
+| Red | `red-ink` `#8b292b` | `red-surface` `#fce8e5` |
+| Fake data | `fake-ink` `#6a481b` | `fake-surface` `#f6ecd9` |
+| Simulated | `simulated-ink` `#315669` | `simulated-surface` `#e3eff4` |
+
+## Type and spacing
+
+Noto Sans Arabic covers Arabic and Latin. `next/font/local` bundles the variable font with the app. The WOFF2 font and its SIL Open Font License are in `app/fonts/`. Use localized digits for durations and tabular digits for countdowns. [Noto Sans Arabic upstream information](https://github.com/google/fonts/blob/main/ofl/notosansarabic/upstream_info.md)
+
+| Type token | Size | Line height | Use |
+|---|---|---|---|
+| `caption` | 14 px | 1.5 | Navigation labels and tags |
+| `ui` | 16 px | 1.5 | Compact controls and console navigation |
+| `body` | 18 px | 1.65 | Patient text |
+| `section` | 22 px | 1.45 | Section headings and wordmark |
+| `title` | 32 px | 1.3 | Page titles |
+| `countdown` | 34–56 px | 1.25 | Time remaining |
+
+Spacing uses a 4 px grid. Use 4–8 px within a label or icon group, 12–16 px between related controls, 20 px at phone edges, and 24–28 px between sections. Patient content is at most 608 px wide. The console workspace is at most 1280 px wide. The compact breakpoint is 384 px and gives the header space to show the Profile label. Respect browser safe-area insets at the header, content edges, and bottom navigation.
+
+Patient body text is at least **18 px** and patient tap targets are at least **48 × 48 px**. Both are **plan defaults** with no cited source.
+
+## Components
+
+- Use `control` for 10 px corners on buttons and navigation, `panel` for 16 px content corners, and `pill` for compact status tags.
+- Use the `panel` shadow (`0 6px 16px #183d3311`) on the next-dose panel. Separate other surfaces with the `line` border.
+- Mirror placement with logical utilities and flip directional icons in Arabic. Keep symbols such as the clock and watch in their standard orientation.
+- Use the shared Sonner toaster for short confirmations. Keep safety alerts in a persistent screen or banner.
+- Keep pressed feedback visible. Use the short color transition only where it helps the user follow an interaction and disable it under reduced-motion preferences.
+- Verify screens at the plan’s 412 × 915 px mobile viewport in both languages. Verify console layouts at 1440 × 900 px as well.

@@ -88,7 +88,7 @@ export async function compileReflowData({ rulesDir, sharedDir, outputDir, seedDi
   files.set(join(outputDir, 'templates.json'), JSON.stringify(catalogs) + '\n');
 
   if (seedDir) {
-    for (const name of ['fake-reading.json', 'fake-window.json']) {
+    for (const name of ['fake-reading.json', 'fake-window.json', 'fake-shell-preview.json']) {
       const source = join(seedDir, name);
       const content = await readFile(source, 'utf8');
       if (JSON.parse(content)?.fake !== true) throw new Error(source + ': expected fake: true');
