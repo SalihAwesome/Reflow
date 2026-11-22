@@ -8,6 +8,7 @@ Add one row per fact. Give the exact value, the source you opened, the date, and
 
 | Fact | Value | Source | Date | Unit |
 |---|---|---|---|---|
+| Supabase hosted encryption at rest | Supabase encrypts customer data in hosted projects at rest by default with AES-256. | [Supabase Security, Data Encryption](https://supabase.com/security#data-encryption) and [Supabase project encryption documentation](https://supabase.com/docs/guides/database/extensions/pgsodium) | 2026-11-21 | U03 |
 | IDF-DAR risk calculator version in use | The 2026 update. It replaces the 2021 version that the first draft of the brief cited. Never use the 2021 points. | Afandi B, Suliman M, Shaikh S, Beshyah SA, Hasannien M. "The 2026 Update of the IDF-DAR Risk Calculator for Fasting in People with Diabetes." J Diabetes Endocr Pract, published online 21 Nov 2025. DOI 10.1055/s-0045-1813010. CC BY 4.0. Copy in `docs/sources/idf-dar-risk-calculator-2026.pdf`. | 2026-11-20 | U12 |
 | IDF-DAR 2026 risk categories | Low: score 0 to 3. Moderate: score 3.5 to 6. High: score above 6. | Same paper, Fig. 2, page 6, and the abstract, page 1 | 2026-11-20 | U12 |
 | IDF-DAR 2026 point table | See "IDF-DAR 2026 point table" below. | Same paper, Fig. 1, page 5 | 2026-11-20 | U12 |
