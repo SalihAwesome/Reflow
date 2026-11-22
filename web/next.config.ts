@@ -1,9 +1,9 @@
 import type { NextConfig } from 'next';
-import { screenPaths } from './lib/shell/routes';
+import { demoClockHref, screenPaths } from './lib/shell/routes';
 
 const config: NextConfig = {
   rewrites() {
-    return Object.values(screenPaths).map((path) => ({
+    return [...Object.values(screenPaths), demoClockHref('en')].map((path) => ({
       source: path || '/',
       destination: '/en' + path,
     }));

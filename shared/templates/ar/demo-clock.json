@@ -1,0 +1,26 @@
+{
+  "demoClock.retry": {
+    "text": "تعذّر تغيير ساعة العرض. تحقّق من الاتصال وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.signInError": {
+    "text": "تعذّر تسجيل الدخول. تحقّق من البريد الإلكتروني وكلمة المرور وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.invalidMinutes": {
+    "text": "أدخل عددًا صحيحًا من الدقائق، صفرًا أو أكثر.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.unavailable": {
+    "text": "تعذّر تحميل ساعة العرض. أعد تحميل الصفحة للمحاولة مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

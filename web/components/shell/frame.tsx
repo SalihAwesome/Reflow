@@ -17,10 +17,11 @@ const patientNav = [
 type FrameProps = {
   lang: ShellLanguage;
   screen: ScreenId;
+  consoleSubpage?: { alternateHref: string };
   children: ReactNode;
 };
 
-export function ShellFrame({ lang, screen, children }: FrameProps) {
+export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProps) {
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
@@ -51,7 +52,7 @@ export function ShellFrame({ lang, screen, children }: FrameProps) {
           </Link>
           <div className="flex items-center gap-1">
             <Link
-              href={screenHref(screen, otherLanguage)}
+              href={consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage)}
               lang={otherLanguage}
               className="flex min-h-tap items-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
             >
@@ -77,20 +78,29 @@ export function ShellFrame({ lang, screen, children }: FrameProps) {
       </header>
       {isConsole ? (
         <div className="shell-gutter mx-auto grid w-full max-w-console flex-1 content-start gap-6 py-6 md:grid-cols-4 md:py-10">
-          <nav aria-label={copy.consoleNavigation} className="rounded-panel border border-line bg-surface p-3 md:self-start">
+          <nav aria-label={copy.consoleNavigation} className={cn(
+            'rounded-panel border border-line bg-surface p-3 md:self-start',
+            consoleSubpage && 'order-last grid grid-cols-2 gap-1 md:order-none md:grid-cols-1',
+          )}>
             <Link
               href={screenHref('console', lang)}
-              aria-current="page"
-              className="flex min-h-tap items-center gap-3 rounded-control bg-brand-soft px-3 text-ui font-semibold text-brand-deep"
+              aria-current={consoleSubpage ? undefined : 'page'}
+              className={cn(
+                'flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-brand-soft active:bg-brand-soft',
+                consoleSubpage ? 'text-muted-ink' : 'bg-brand-soft font-semibold text-brand-deep',
+              )}
             >
-              <ClipboardList size={20} aria-hidden="true" />
+              <ClipboardList size={20} aria-hidden="true" className="shrink-0" />
               {copy.reviewQueue}
             </Link>
             <Link
               href={screenHref('home', lang)}
-              className="mt-1 flex min-h-tap items-center gap-3 rounded-control px-3 text-ui text-muted-ink hover:bg-brand-soft active:bg-brand-soft"
+              className={cn(
+                'flex min-h-tap items-center gap-3 rounded-control px-3 text-ui text-muted-ink hover:bg-brand-soft active:bg-brand-soft',
+                !consoleSubpage && 'mt-1',
+              )}
             >
-              <Stethoscope size={20} aria-hidden="true" />
+              <Stethoscope size={20} aria-hidden="true" className="shrink-0" />
               {copy.patientApp}
             </Link>
           </nav>

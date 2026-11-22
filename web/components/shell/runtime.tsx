@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { Toaster } from 'sonner';
 import { direction, type ShellLanguage } from '../../lib/shell/routes';
+import { ClockRuntime } from './clock-runtime';
 
 const ShellLocale = createContext<ShellLanguage>('en');
 
@@ -21,6 +22,7 @@ export function ShellRuntime({ lang, children }: { lang: ShellLanguage; children
 
   return (
     <ShellLocale.Provider value={lang}>
+      <ClockRuntime />
       {children}
       <Toaster
         theme="light"
