@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-reflow);
+  --color-*: initial;
+  --color-canvas: #f1f4ed;
+  --color-surface: #fdfefa;
+  --color-paper: #ffffff;
+  --color-ink: #182e28;
+  --color-muted-ink: #4b6056;
+  --color-line: #c8d4c9;
+  --color-brand: #28614e;
+  --color-brand-deep: #183d33;
+  --color-brand-soft: #dfeee2;
+  --color-brand-on-dark: #c5ded0;
+  --color-keep-ink: #245447;
+  --color-keep-surface: #dff0e5;
+  --color-move-ink: #28486b;
+  --color-move-surface: #e4eef9;
+  --color-adjust-ink: #704112;
+  --color-adjust-surface: #f7ecd6;
+  --color-prescriber-ink: #683c4f;
+  --color-prescriber-surface: #f5e8ee;
+  --color-unscheduled-ink: #424c58;
+  --color-unscheduled-surface: #e9edf0;
+  --color-green-ink: #1e6135;
+  --color-green-surface: #e2f1e4;
+  --color-amber-ink: #714707;
+  --color-amber-surface: #fbefc8;
+  --color-red-ink: #8b292b;
+  --color-red-surface: #fce8e5;
+  --color-fake-ink: #6a481b;
+  --color-fake-surface: #f6ecd9;
+  --color-simulated-ink: #315669;
+  --color-simulated-surface: #e3eff4;
+  --text-*: initial;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.5;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.65;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.45;
+  --text-title: 2rem;
+  --text-title--line-height: 1.3;
+  --text-countdown: clamp(2.125rem, 10vw, 3.5rem);
+  --text-countdown--line-height: 1.25;
+  --spacing: 0.25rem;
+  --spacing-tap: 3rem;
+  --radius-*: initial;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+  --radius-pill: 999rem;
+  --shadow-*: initial;
+  --shadow-panel: 0 0.375rem 1rem #183d3311;
+  --container-patient: 38rem;
+  --container-console: 80rem;
+  --breakpoint-compact: 24rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-block: calc(var(--spacing) * 4);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-reflow), sans-serif;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-brand-deep);
+  }
+}
+
+@layer components {
+  .shell-header {
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  .shell-gutter {
+    padding-inline: max(calc(var(--spacing) * 5), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  .patient-nav {
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+
+  .shell-divider + .shell-divider {
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  [dir="rtl"] .directional-icon {
+    transform: scaleX(-1);
+  }
+}

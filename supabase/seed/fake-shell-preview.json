@@ -1,0 +1,6 @@
+{
+  "fake": true,
+  "patient": { "en": "Abu Khalid", "ar": "أبو خالد" },
+  "nextSlot": "iftar",
+  "countdown": { "hours": 1, "minutes": 23 }
+}
