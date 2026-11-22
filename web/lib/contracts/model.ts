@@ -56,16 +56,18 @@ export type PrescriberDecision = { prescriberName: string; recordedBy: Pharmacis
 export type UnscheduledReason =
   | 'no-product' | 'not-confirmed' | 'unknown-product' | 'no-rule'
   | 'no-frequency' | 'no-pattern' | 'rule-not-advised';
+type BeforeMealTiming = { kind: 'before-meal'; minutes: number | Missing };
+export type FixedClockTiming = { kind: 'fixed-clock'; localTime: string | Missing; timeZone: string };
 export type PlanLine =
-  | {
-      kind: 'scheduled'; medicineId: MedicineId; slot: SlotId; dose: Dose;
+  | ({
+      kind: 'scheduled'; medicineId: MedicineId; dose: Dose;
       labels: readonly [LabelId, ...LabelId[]]; rule: RuleSource;
       // Pharmacist-facing warning template ids from the rule.
       warnings: readonly string[];
       frequencySource: Frequency['source'];
       signOff: PharmacistSignOff | null;
       prescriberDecision: PrescriberDecision | null;
-    }
+    } & ({ slot: SlotId; timing?: BeforeMealTiming } | { slot: null; timing: FixedClockTiming }))
   | {
       // D17: unscheduled, pharmacist decides. No slot, no dose, no label.
       kind: 'unscheduled'; medicineId: MedicineId;
@@ -75,6 +77,12 @@ export type PlanLine =
       kind: 'waiting-for-prescriber'; medicineId: MedicineId;
       slot: null; dose: null; labels: readonly ['prescriber', ...LabelId[]];
       reason: 'rule-escalates-to-prescriber'; rule: RuleSource; warnings: readonly string[];
+    }
+  | {
+      kind: 'waiting-for-pharmacist'; medicineId: MedicineId; slot: null; dose: null;
+      labels: readonly [LabelId, ...LabelId[]]; rule: RuleSource; warnings: readonly string[];
+      timing?: FixedClockTiming;
+      reason: string;
     };
 
 // What the plan says about fasting, from the IDF-DAR category. A high or

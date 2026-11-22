@@ -7,6 +7,7 @@ import type { FastingWindow, FastingWindowService } from './index';
 export const supportedCities = ['Doha'] as const;
 export type SupportedCity = (typeof supportedCities)[number];
 const timeZones: Record<SupportedCity, string> = { Doha: 'Asia/Qatar' };
+export const timetableTimeZone = (city: string): string => timeZones[requireCity(city)];
 
 const unchecked = z.strictObject({
   value: z.null(),
@@ -100,6 +101,23 @@ function zonedTime(date: string, time: string, dayOffset: number, timeZone: stri
   const first = wall - zoneOffset(wall, timeZone);
   const instant = wall - zoneOffset(first, timeZone);
   return parseUtcTime(new Date(instant).toISOString().replace(/\.000Z$/, 'Z'));
+}
+
+export function fixedTimeInWindow(window: FastingWindow, localTime: string, timeZone: string): UtcTime | null {
+  if (timeZone !== timetableTimeZone(window.city) || !clockTime.safeParse(localTime).success) return null;
+  const start = Date.parse(window.doseWindow.start);
+  const end = Date.parse(window.doseWindow.end);
+  return [0, 1].map((offset) => zonedTime(window.date, localTime, offset, timeZone))
+    .find((time) => Date.parse(time) >= start && Date.parse(time) < end) ?? null;
+}
+
+// Checking local days catches both end rows, which lack a complete overnight window.
+export function firstFastingDateForClock(city: string, localTime: string): string | undefined {
+  const timeZone = timetableTimeZone(city);
+  return dohaTimetable.days.find(({ date, fajr, maghrib }) => {
+    const time = zonedTime(date, localTime, 0, timeZone);
+    return Date.parse(time) >= Date.parse(fajr) && Date.parse(time) < Date.parse(maghrib);
+  })?.date;
 }
 
 // A window that the patient gives, for a night shift. The brief says it comes

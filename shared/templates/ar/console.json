@@ -38,5 +38,53 @@
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levodopa (several doses a day)\""
+  },
+  "console.rule.mealtime-insulin.prescriber": {
+    "text": "قاعدة مسودة لم تُراجع. راجع كيفية جدولة الإنسولين حول وجبتي الإفطار والسحور.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Premixed or bolus insulin\""
+  },
+  "console.rule.sglt2.hydration": {
+    "text": "قاعدة مسودة لم تُراجع. راجع الترطيب.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"SGLT2 inhibitors\""
+  },
+  "console.rule.antiepileptic.review-gap": {
+    "text": "قاعدة مسودة لم تُراجع. راجع إمكانية الفصل بين الجرعتين بنحو ١٢ ساعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Antiepileptics twice daily\""
+  },
+  "console.rule.antiepileptic.extended-release": {
+    "text": "قاعدة مسودة لم تُراجع. قد ينظر الطبيب في استخدام صيغة ممتدة المفعول. تجنّب الإيقاف المفاجئ.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Antiepileptics three or more times daily\""
+  },
+  "console.rule.nsaid.stomach-kidney-risk": {
+    "text": "قاعدة مسودة لم تُراجع. انتبه إلى مخاطر مضادات الالتهاب غير الستيرويدية على المعدة والكلى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Paracetamol or other pain relief several times a day\""
+  },
+  "console.rule.warfarin.inr-check": {
+    "text": "قاعدة مسودة لم تُراجع. يُنصح بفحص النسبة المعيارية الدولية (INR).",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review and pharmacist review are pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
   }
 }

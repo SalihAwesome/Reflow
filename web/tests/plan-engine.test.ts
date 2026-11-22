@@ -237,7 +237,8 @@ describe('checkPlan', () => {
     });
     // Moved to the night slot, 3 hours after iftar, the pair is far enough apart.
     const moved = lines.map((line) =>
-      line.medicineId === bisoprolol.id && line.kind === 'scheduled' ? { ...line, slot: 'night' as const } : line);
+      line.medicineId === bisoprolol.id && line.kind === 'scheduled' && line.slot !== null
+        ? { ...line, slot: 'night' as const } : line);
     expect(codes(checkPlan(version(moved), { ...checkContext, interactions: [pair] }))).not.toContain('interaction-gap');
   });
 
@@ -374,7 +375,8 @@ describe('checkPlan', () => {
 
   test('flags a slot the rule does not allow and a slot outside the dose window', () => {
     const lines = draft().lines.map((line) =>
-      line.medicineId === gliclazide.id && line.kind === 'scheduled' ? { ...line, slot: 'night' as const } : line);
+      line.medicineId === gliclazide.id && line.kind === 'scheduled' && line.slot !== null
+        ? { ...line, slot: 'night' as const } : line);
     expect(checkPlan(version(lines), checkContext).issues).toContainEqual({
       code: 'slot-not-in-rule', severity: 'block', medicineIds: [gliclazide.id], slot: 'night', ruleId: 'sulfonylurea',
     });

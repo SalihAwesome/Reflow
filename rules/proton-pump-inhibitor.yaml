@@ -1,0 +1,32 @@
+id: proton-pump-inhibitor
+version: 1
+drugClass: protonPumpInhibitor
+briefRow: "Proton pump inhibitors"
+atcPrefixes: [A02BC01]
+atcSource: "docs/verified-facts.md, WHO ATC code of omeprazole"
+frequency: { min: 1, max: 1 }
+slots:
+  - timesPerDay: 1
+    doses:
+      - slot: suhoor
+        prescribedDoses: 1
+        beforeMeal:
+          value: null
+          reason: The pharmacist sets the minutes before suhoor. The brief gives no interval.
+    briefText: "Before suhoor"
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [move]
+warnings: []
+escalate: []
+templateIds:
+  - plan.line.move
+  - plan.line.before-suhoor
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Proton pump inhibitors\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

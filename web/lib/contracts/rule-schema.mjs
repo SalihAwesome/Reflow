@@ -24,10 +24,12 @@ const dose = z.strictObject({
   slot,
   // Other slots the pharmacist may pick instead. The draft uses `slot`.
   alternatives: z.array(slot).min(1).optional(),
+  beforeMeal: missing.optional(),
   // How many of the patient's prescribed doses this slot takes, as in
   // "two doses' worth at iftar". A count of doses, never an amount.
   prescribedDoses: z.int().positive(),
-});
+}).refine((entry) => entry.beforeMeal === undefined || entry.slot === 'suhoor',
+  'A before-meal offset uses the suhoor slot.');
 
 const slotPattern = z.strictObject({
   timesPerDay: z.int().positive(),
@@ -73,6 +75,13 @@ const review = z.union([
   z.strictObject({ status: z.literal('verified'), reviewer: nonempty }),
 ]);
 
+const frequency = z.strictObject({ min: z.int().positive(), max: z.int().positive().optional() })
+  .refine(({ min, max }) => max === undefined || min <= max, 'Frequency bounds must be in order.');
+const upperFrequency = (selector) => selector?.max ?? Infinity;
+const lowerFrequency = (selector) => selector?.min ?? 1;
+export const matchesFrequency = (selector, count) => selector === undefined
+  || (Number.isSafeInteger(count) && count >= lowerFrequency(selector) && count <= upperFrequency(selector));
+
 const ruleFields = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   version: z.int().positive(),
@@ -80,7 +89,10 @@ const ruleFields = z.strictObject({
   briefRow: briefText,
   atcPrefixes: z.array(atcPrefix).min(1),
   atcSource: nonempty,
+  frequency: frequency.optional(),
   slots: z.array(slotPattern),
+  pharmacistTiming: z.enum(['pick-slots', 'spread-doses', 'fixed-clock']).optional(),
+  forbiddenSlots: z.array(slot).min(1).optional(),
   minGapHours: z.union([z.number().positive(), missing]),
   food: z.union([z.enum(['with-meal', 'empty-stomach']), missing]),
   labels: z.array(label).min(1),
@@ -111,6 +123,9 @@ export const ruleSchema = ruleFields.superRefine((rule, context) => {
   if (new Set(rule.labels).size !== rule.labels.length) issue(['labels'], 'A label appears twice.');
   const times = rule.slots.map((pattern) => pattern.timesPerDay);
   if (new Set(times).size !== times.length) issue(['slots'], 'Two patterns share a timesPerDay.');
+  if (times.some((count) => !matchesFrequency(rule.frequency, count))) {
+    issue(['slots'], 'A slot pattern falls outside the frequency selector.');
+  }
 
   const escalatesTo = new Set(rule.escalate.map((entry) => entry.to));
   if (rule.labels.includes('adjust') !== escalatesTo.has('pharmacist')) {
@@ -119,8 +134,15 @@ export const ruleSchema = ruleFields.superRefine((rule, context) => {
   if (rule.labels.includes('prescriber') !== escalatesTo.has('prescriber')) {
     issue(['escalate'], 'A Prescriber label and an escalation to the prescriber go together.');
   }
-  if (rule.slots.length === 0 && !escalatesTo.has('prescriber') && !rule.labels.includes('not-advised')) {
-    issue(['slots'], 'A rule with no slot pattern must send the line to the prescriber or mark it Not advised.');
+  if (rule.slots.length === 0 && !rule.pharmacistTiming
+    && !escalatesTo.has('prescriber') && !rule.labels.includes('not-advised')) {
+    issue(['slots'], 'A rule with no slot pattern must leave timing to a pharmacist, send the line to a prescriber, or mark it Not advised.');
+  }
+  if (rule.pharmacistTiming && (rule.slots.length > 0 || escalatesTo.has('prescriber') || rule.labels.includes('not-advised'))) {
+    issue(['pharmacistTiming'], 'Pharmacist timing is for a Move or Adjust rule with no slot pattern.');
+  }
+  if (rule.pharmacistTiming === 'fixed-clock' && (rule.frequency?.min !== 1 || rule.frequency.max !== 1)) {
+    issue(['frequency'], 'A fixed clock time requires once-daily dosing.');
   }
 
   rule.atcPrefixes.forEach((prefix, index) => {
@@ -130,6 +152,9 @@ export const ruleSchema = ruleFields.superRefine((rule, context) => {
   });
   const usedSlots = new Set(rule.slots.flatMap((pattern) =>
     pattern.doses.flatMap((entry) => [entry.slot, ...(entry.alternatives ?? [])])));
+  if (rule.forbiddenSlots?.some((entry) => usedSlots.has(entry))) {
+    issue(['forbiddenSlots'], 'A forbidden slot is also used by a pattern.');
+  }
   rule.warnings.forEach((entry, index) => {
     if (!rule.templateIds.includes(entry.templateId)) {
       issue(['warnings', index, 'templateId'], 'A warning template must be listed in templateIds.');
@@ -163,7 +188,7 @@ const interaction = z.strictObject({
 export const interactionsSchema = z.array(interaction);
 
 // Checks that need every rule at once: one id per file, one class per rule,
-// and no ATC code that two rules would both claim.
+// and no two rules that could claim the same ATC code at the same frequency.
 export const ruleBookSchema = z.strictObject({
   rules: z.array(ruleSchema),
   interactions: interactionsSchema,
@@ -177,11 +202,13 @@ export const ruleBookSchema = z.strictObject({
     ids.add(rule.id);
     classes.add(rule.drugClass);
     rules.slice(0, index).forEach((earlier) => {
+      if (upperFrequency(earlier.frequency) < lowerFrequency(rule.frequency)
+        || upperFrequency(rule.frequency) < lowerFrequency(earlier.frequency)) return;
       for (const prefix of rule.atcPrefixes) {
         const clash = earlier.atcPrefixes.find((other) => overlaps(prefix, other));
         if (clash) {
           issue(['rules', index, 'atcPrefixes'],
-            prefix + ' overlaps ' + clash + ' in ' + earlier.id + '. One ATC code gets one rule.');
+            prefix + ' overlaps ' + clash + ' in ' + earlier.id + ' at the same frequency.');
         }
       }
     });
