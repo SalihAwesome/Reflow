@@ -26,6 +26,7 @@ escalate:
     briefText: "Spread across the night window with minimum gaps; NSAIDs flagged for stomach and kidney risk"
 templateIds:
   - plan.line.pharmacist-decides
+  - plan.line.fixed-clock
   - console.rule.nsaid.stomach-kidney-risk
 source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Paracetamol or other pain relief several times a day\""
 status: clinical-draft

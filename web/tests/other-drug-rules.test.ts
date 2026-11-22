@@ -179,13 +179,36 @@ test('checks a signed warfarin clock time across the timetable', () => {
   expect(at('22:00', 'UTC').approvable).toBe(false);
 });
 
-function clockLine(line: Extract<PlanLine, { kind: 'waiting-for-pharmacist' }>, localTime: string): PlanLine {
+type ClockLineSource = Pick<Extract<PlanLine, { kind: 'waiting-for-pharmacist' }>,
+  'medicineId' | 'labels' | 'rule' | 'warnings'>;
+
+function clockLine({ medicineId, labels, rule, warnings }: ClockLineSource, localTime: string): PlanLine {
   return {
-    ...line, kind: 'scheduled', slot: null, dose: { quantity: 1, unit: 'prescribed-dose' },
+    medicineId, labels, rule, warnings, kind: 'scheduled', slot: null, dose: { quantity: 1, unit: 'prescribed-dose' },
     timing: { kind: 'fixed-clock', localTime, timeZone: 'Asia/Qatar' },
     frequencySource: 'pharmacist-confirmed', signOff, prescriberDecision: null,
   };
 }
+
+test.each([
+  { productId: 'paracetamol', labels: ['move'], invalidCount: 4, code: 'dose-count' },
+  { productId: 'warfarin', labels: ['adjust'], invalidCount: 3, code: 'invalid-fixed-dose' },
+] as const)('resolving D17 preserves the known dose count for $productId', ({ productId, labels, invalidCount, code }) => {
+  const times = ['18:30', '22:00', '01:00', '04:00'];
+  const check = (frequency: number | null, count: number) => {
+    const { draft, context } = planFor(productId, frequency);
+    const [line] = draft.lines;
+    expect(line).toMatchObject({ kind: 'unscheduled', reason: frequency === null ? 'no-frequency' : 'no-pattern' });
+    const source = { medicineId: line.medicineId, labels, rule: { ruleId: productId, ruleVersion: 1 }, warnings: [] };
+    const lines = times.slice(0, count).map((time) => clockLine(source, time));
+    return checkPlan({ ...draft, lines }, context);
+  };
+  expect(check(2, 2).approvable).toBe(true);
+  for (const count of [1, invalidCount]) {
+    expect(check(2, count).issues).toContainEqual(expect.objectContaining({ code, severity: 'block' }));
+  }
+  expect(check(null, 2).approvable).toBe(true);
+});
 
 test('checks warfarin against the patient’s night-shift windows', () => {
   const { draft, context } = planFor('warfarin', 1);

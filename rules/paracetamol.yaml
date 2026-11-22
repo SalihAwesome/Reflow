@@ -18,6 +18,7 @@ warnings: []
 escalate: []
 templateIds:
   - plan.line.pharmacist-decides
+  - plan.line.fixed-clock
 source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Paracetamol or other pain relief several times a day\""
 status: clinical-draft
 reviewer: null

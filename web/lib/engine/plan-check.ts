@@ -395,7 +395,8 @@ export function checkPlan(
     const spread = first.rule?.pharmacistTiming === 'spread-doses';
     const times = fixed || spread ? doseTimes(entries) : [];
     const repeatedTimes = new Set(times).size !== times.length;
-    if (fixed && (repeatedTimes || (!first.frequencyOverride && entries.length !== 1))) {
+    const expectedFixedCount = first.frequencyOverride ? prescribed : 1;
+    if (fixed && (repeatedTimes || (expectedFixedCount !== null && entries.length !== expectedFixedCount))) {
       issues.push({ code: 'invalid-fixed-dose', severity: 'block', medicineIds: [medicineId] });
     }
     const manualMove = first.rule?.pharmacistTiming !== undefined && first.rule.labels.includes('move');
@@ -409,8 +410,8 @@ export function checkPlan(
         issues.push({ code: 'doses-must-be-spread', severity: 'block', medicineIds: [medicineId] });
       }
     }
-    if (scheduled !== prescribed
-      && ((manualMove && !first.frequencyOverride) || !entries.every((entry) => named(entry.line.signOff)))) {
+    const enforceMoveCount = manualMove && !(first.frequencyOverride && prescribed === null);
+    if (scheduled !== prescribed && (enforceMoveCount || !entries.every((entry) => named(entry.line.signOff)))) {
       issues.push({ code: 'dose-count', severity: 'block', medicineIds: [medicineId], prescribed, scheduled });
     }
   }
