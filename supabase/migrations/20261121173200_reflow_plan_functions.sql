@@ -149,6 +149,30 @@ begin
 end;
 $$;
 
+create function public.sign_fasting_advice(version_id uuid) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  draft public.plan_versions;
+  signer public.app_users;
+begin
+  draft := reflow_private.lock_pharmacist_draft(version_id);
+  if draft.fasting ->> 'kind' is distinct from 'not-advised' then
+    raise exception 'Only not-advised fasting advice can be signed' using errcode = '55000';
+  end if;
+  select * into strict signer from public.app_users where id = auth.uid();
+
+  update public.plan_versions
+  set fasting = jsonb_set(draft.fasting, '{signOff}', jsonb_build_object(
+    'pharmacistId', signer.id,
+    'pharmacistName', signer.display_name,
+    'signedAt', to_char(clock_timestamp() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+  ))
+  where id = draft.id;
+  return draft.id;
+end;
+$$;
+
 create function public.approve_plan_version(version_id uuid, pharmacist_name text, licence_number text)
 returns uuid
 language plpgsql security definer set search_path = ''
@@ -158,6 +182,17 @@ declare
   approver public.app_users;
   is_fake boolean;
 begin
+  -- Lock the same plan row as acceptance before locking the draft version.
+  perform 1
+  from public.plan_versions as version
+  join public.plans as plan on plan.id = version.plan_id
+  join public.patients as patient on patient.id = plan.patient_id
+  where version.id = version_id and reflow_private.at_pharmacy(patient.pharmacy_id)
+  for no key update of plan;
+  if not found then
+    raise exception 'Plan version is not available' using errcode = '42501';
+  end if;
+
   draft := reflow_private.lock_pharmacist_draft(version_id);
   select * into strict approver from public.app_users where id = auth.uid();
   if btrim(pharmacist_name) is distinct from approver.display_name
@@ -169,7 +204,9 @@ begin
   from public.plans as plan join public.patients as patient on patient.id = plan.patient_id
   where plan.id = draft.plan_id;
 
-  if not exists (select from public.plan_lines as line where line.plan_version_id = draft.id)
+  if (draft.fasting ->> 'kind' = 'not-advised'
+      and jsonb_typeof(draft.fasting -> 'signOff') is distinct from 'object')
+    or not exists (select from public.plan_lines as line where line.plan_version_id = draft.id)
     or exists (
       select from public.plan_lines as line
       join public.medicines as medicine on medicine.id = line.medicine_id
@@ -212,14 +249,14 @@ declare
   accepted public.plan_versions;
   activated_at timestamptz;
 begin
-  -- Serialize acceptances of sibling versions on the plan row.
+  -- Serialize approvals and acceptances of sibling versions on the plan row.
   select plan.id, patient.pharmacy_id into target_plan, patient_pharmacy
   from public.plan_versions as version
   join public.plans as plan on plan.id = version.plan_id
   join public.patients as patient on patient.id = plan.patient_id
   join public.app_users as actor on actor.id = patient.id and actor.role = 'patient'
   where version.id = version_id and patient.id = auth.uid() and patient.pharmacy_id is not null
-  for update of plan for share of patient, actor;
+  for no key update of plan for share of patient, actor;
 
   if not found then
     raise exception 'Plan version is not available' using errcode = '42501';
@@ -230,7 +267,8 @@ begin
   end if;
   if accepted.status <> 'approved' or accepted.approving_pharmacy_id is distinct from patient_pharmacy
     or exists (select from public.plan_versions as newer
-      where newer.plan_id = target_plan and newer.version > accepted.version and newer.status = 'active') then
+      where newer.plan_id = target_plan and newer.version > accepted.version
+        and newer.status in ('approved', 'active')) then
     raise exception 'Plan version is not available for acceptance' using errcode = '55000';
   end if;
 
@@ -244,7 +282,7 @@ end;
 $$;
 
 revoke execute on function public.view_plan(uuid), public.edit_plan_line(uuid, uuid, jsonb),
-  public.approve_plan_version(uuid, text, text), public.accept_plan_version(uuid)
+  public.sign_fasting_advice(uuid), public.approve_plan_version(uuid, text, text), public.accept_plan_version(uuid)
   from public, anon, authenticated, service_role;
 grant execute on function public.view_plan(uuid), public.edit_plan_line(uuid, uuid, jsonb),
-  public.approve_plan_version(uuid, text, text), public.accept_plan_version(uuid) to authenticated;
+  public.sign_fasting_advice(uuid), public.approve_plan_version(uuid, text, text), public.accept_plan_version(uuid) to authenticated;

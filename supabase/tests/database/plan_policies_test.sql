@@ -27,7 +27,8 @@ insert into public.plans (id, patient_id) values
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002');
 insert into public.plan_versions (id, plan_id, version, fasting) values
   ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 1, '{"kind":"assessed","risk":"low","score":0}'),
-  ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 2, '{"kind":"assessed","risk":"low","score":0}');
+  ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 2, '{"kind":"assessed","risk":"low","score":0}'),
+  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000001', 3, '{"kind":"assessed","risk":"low","score":0}');
 insert into public.medicines (id, patient_id, product_id, active_ingredient, strength, form, times_per_day, frequency_source, missing_reasons) values
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
     'test-product', 'test-ingredient', 'test-strength', 'test-form', 1, 'pharmacist-confirmed',
@@ -98,6 +99,7 @@ select is((select status::text from public.plan_versions), 'active', 'patient ac
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
 select lives_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000002', 'Test pharmacist A', 'test-A')$$, 'pharmacist approves a replacement');
+select is(public.view_plan('30000000-0000-0000-0000-000000000003') ->> 'status', 'draft', 'a newer draft exists before the patient accepts the replacement');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select is((select version from public.plan_versions where status = 'active'), 1, 'old version remains active while replacement awaits acceptance');
 select lives_ok($$select public.accept_plan_version('30000000-0000-0000-0000-000000000002')$$, 'patient accepts the replacement');
@@ -106,8 +108,6 @@ select is((select version from public.plan_versions where status = 'ended'), 1, 
 
 reset role;
 set local request.jwt.claim.sub = '';
-insert into public.plan_versions (id, plan_id, version, fasting) values
-  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000001', 3, '{"kind":"assessed","risk":"low","score":0}');
 insert into public.plan_lines (id, patient_id, plan_version_id, medicine_id, kind, labels, rule_id, rule_version, reason) values
   ('50000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001',
    '30000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-000000000001',
@@ -144,6 +144,65 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
 select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000004', 'Test pharmacist A', 'test-A')$$,
   '55000', 'Plan version has unresolved lines', 'latest confirmation controls whether a medicine is approvable');
+
+reset role;
+set local request.jwt.claim.sub = '';
+insert into public.medicine_confirmations (medicine_id, patient_id, product_id, confirmed_at) values
+  ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'test-product', clock_timestamp());
+insert into public.plan_versions (id, plan_id, version, fasting) values
+  ('30000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000001', 5,
+    '{"kind":"not-advised","risk":"incomplete","score":null,"label":"not-advised","templateId":"test-advice","fastAnyway":null,"signOff":null}'),
+  ('30000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000001', 6,
+    '{"kind":"assessed","risk":"low","score":0}');
+insert into public.plan_lines (patient_id, plan_version_id, medicine_id, kind, slot, dose_quantity, dose_unit, labels, rule_id, rule_version, frequency_source)
+select patient_id, version.id, medicine_id, kind, slot, dose_quantity, dose_unit, labels, rule_id, rule_version, frequency_source
+from public.plan_lines
+cross join (values
+  ('30000000-0000-0000-0000-000000000005'::uuid),
+  ('30000000-0000-0000-0000-000000000006'::uuid)
+) as version(id)
+where plan_lines.id = '50000000-0000-0000-0000-000000000002';
+
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select throws_ok($$select public.sign_fasting_advice('30000000-0000-0000-0000-000000000005')$$,
+  '42501', 'Plan version is not available', 'patient cannot sign fasting advice');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select throws_ok($$select public.sign_fasting_advice('30000000-0000-0000-0000-000000000005')$$,
+  '42501', 'Plan version is not available', 'caregiver cannot sign fasting advice');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
+select throws_ok($$select public.sign_fasting_advice('30000000-0000-0000-0000-000000000005')$$,
+  '42501', 'Plan version is not available', 'pharmacist at another pharmacy cannot sign fasting advice');
+
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000005', 'Test pharmacist A', 'test-A')$$,
+  '55000', 'Plan version has unresolved lines', 'not-advised fasting advice blocks approval until signed');
+select throws_ok($$select public.sign_fasting_advice('30000000-0000-0000-0000-000000000006')$$,
+  '55000', null, 'assessed fasting advice cannot be signed');
+select lives_ok($$select public.sign_fasting_advice('30000000-0000-0000-0000-000000000005')$$,
+  'the pharmacist at the patient pharmacy can sign fasting advice');
+select is(
+  (public.view_plan('30000000-0000-0000-0000-000000000005') -> 'fasting') #- '{signOff,signedAt}',
+  '{"kind":"not-advised","risk":"incomplete","score":null,"label":"not-advised","templateId":"test-advice","fastAnyway":null,
+    "signOff":{"pharmacistId":"00000000-0000-0000-0000-000000000004","pharmacistName":"Test pharmacist A"}}'::jsonb,
+  'sign-off uses the authenticated pharmacist and preserves the advice'
+);
+select matches(public.view_plan('30000000-0000-0000-0000-000000000005') #>> '{fasting,signOff,signedAt}',
+  '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$', 'sign-off records a UTC timestamp');
+select is((select count(*) from public.audit_log where action = 'update' and table_name = 'plan_versions'
+  and plan_version_id = '30000000-0000-0000-0000-000000000005' and actor_id = '00000000-0000-0000-0000-000000000004'),
+  1::bigint, 'sign-off created a plan-version audit row');
+select lives_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000005', 'Test pharmacist A', 'test-A')$$,
+  'the draft can be approved after the pharmacist signs');
+select lives_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000006', 'Test pharmacist A', 'test-A')$$,
+  'pharmacist approves a newer version before the earlier replacement is accepted');
+
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select throws_ok($$select public.accept_plan_version('30000000-0000-0000-0000-000000000005')$$,
+  '55000', 'Plan version is not available for acceptance', 'patient cannot accept a superseded approval');
+select is((select version from public.plan_versions where status = 'active'), 2, 'rejecting the superseded approval leaves the active version in place');
+select lives_ok($$select public.accept_plan_version('30000000-0000-0000-0000-000000000006')$$,
+  'patient can accept the newest approval');
 
 reset role;
 select * from finish();
