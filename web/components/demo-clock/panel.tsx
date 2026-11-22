@@ -125,6 +125,7 @@ export function DemoClockPanel({ lang, date, initialOffsetMs, dateMissing }: {
             <span className="rounded-pill bg-fake-surface px-2 py-1 text-caption text-fake-ink">{copy.data}</span>
           </dd>
           {dateMissing && <dd className="mt-1 text-caption text-brand-on-dark">{copy.noDate}</dd>}
+          <dd className="mt-1 text-caption text-brand-on-dark">{copy.timetablePending}</dd>
         </div>
       </dl>
 

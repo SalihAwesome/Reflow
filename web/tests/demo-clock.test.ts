@@ -3,8 +3,10 @@ import fixture from '../../supabase/seed/fake-window.json';
 import { createClock } from '../lib/clock';
 import { createClockHandlers } from '../lib/clock/handlers';
 import type { ClockAccount } from '../lib/clock/types';
+import { fastingWindow } from '../lib/engine/fasting-window';
 
-const serverTimeMs = Date.parse(fixture.fajr);
+const demoFastingWindow = fastingWindow('Doha', fixture.date);
+const serverTimeMs = Date.parse(demoFastingWindow.fajr);
 const demoAdmin: ClockAccount = { role: 'admin', demo: { pharmacyId: 'demo', offsetMs: 0 } };
 
 function setup(account: ClockAccount | null) {
@@ -47,14 +49,17 @@ test('corrects a phone clock seven seconds behind the server within 100 ms', asy
   expect(Math.abs(clock.now().getTime() - (serverTimeMs + elapsed))).toBeLessThanOrEqual(100);
 });
 
-test('jumping five minutes before iftar syncs to 300 seconds before fixture maghrib', async () => {
+test.each([
+  ['iftar', Date.parse(demoFastingWindow.maghrib)],
+  ['suhoor', Date.parse(demoFastingWindow.nextFajr) - 45 * 60_000],
+] as const)('jumping five minutes before %s syncs to 300 seconds before its U07 slot', async (slot, slotMs) => {
   const handlers = setup(demoAdmin);
-  const jump = await handlers.POST(action({ kind: 'jump', slot: 'iftar', minutes: 5 }));
+  const jump = await handlers.POST(action({ kind: 'jump', slot, minutes: 5 }));
   expect(jump.status).toBe(200);
   const clock = createClock({ wallTime: () => serverTimeMs, monotonicTime: () => 0 });
   const patientRequest = new Request('http://localhost/api/clock', { headers: { 'X-Test-Role': 'patient' } });
   await clock.sync(async () => (await handlers.GET(patientRequest)).json());
-  expect(Math.abs(clock.now().getTime() - (Date.parse(fixture.maghrib) - 300_000))).toBeLessThanOrEqual(1_000);
+  expect(Math.abs(clock.now().getTime() - (slotMs - 300_000))).toBeLessThanOrEqual(1_000);
   expect(await (await handlers.GET()).json()).toMatchObject({ offsetMs: 0 });
   expect((await handlers.POST(action({ kind: 'reset' }))).status).toBe(200);
   expect(handlers.resets()).toBe(1);

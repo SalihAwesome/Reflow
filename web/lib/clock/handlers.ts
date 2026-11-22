@@ -1,14 +1,14 @@
 import fixture from '../../generated/seed/fake-window.json';
 import slots from '../../generated/shared/slots.json';
+import { fastingWindow } from '../engine/fasting-window';
 import { demoActionSchema, type ClockAccount, type RealtimeClock } from './types';
 
-export const demoWindow = fixture;
+export const demoDay = {
+  date: fixture.demoDate.value ?? fixture.date,
+  dateMissing: fixture.demoDate.value === null,
+};
 
 const minuteMs = 60_000;
-const targetTimes = {
-  iftar: Date.parse(demoWindow.maghrib),
-  suhoor: Date.parse(demoWindow.nextFajr) - slots.suhoorFallbackMinutes.value * minuteMs,
-};
 
 type ClockDependencies = {
   wallTime: () => number;
@@ -66,7 +66,11 @@ export function createClockHandlers(deps: ClockDependencies) {
           return reply({ offsetMs: 0 });
         }
 
-        const targetMs = targetTimes[action.data.slot] - action.data.minutes * minuteMs;
+        const { maghrib, nextFajr } = fastingWindow(fixture.city, demoDay.date);
+        const slotMs = action.data.slot === 'iftar'
+          ? Date.parse(maghrib)
+          : Date.parse(nextFajr) - slots.suhoorFallbackMinutes.value * minuteMs;
+        const targetMs = slotMs - action.data.minutes * minuteMs;
         const offsetMs = targetMs - deps.wallTime();
         if (!Number.isSafeInteger(offsetMs) || !Number.isFinite(new Date(targetMs).getTime())) {
           return reply({ error: 'invalid-action' }, 400);

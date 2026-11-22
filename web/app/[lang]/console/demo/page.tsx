@@ -3,7 +3,7 @@ import { demoCopy } from '../../../../components/demo-clock/copy';
 import { DemoClockPanel } from '../../../../components/demo-clock/panel';
 import { DemoSignIn } from '../../../../components/demo-clock/sign-in';
 import { ShellFrame } from '../../../../components/shell/frame';
-import { demoWindow } from '../../../../lib/clock/handlers';
+import { demoDay } from '../../../../lib/clock/handlers';
 import { clockHandlers, signInToDemo } from '../../../../lib/clock/server';
 import { Message } from '../../../../lib/messages';
 import { demoClockHref, isShellLanguage, screenHref } from '../../../../lib/shell/routes';
@@ -35,8 +35,7 @@ export default async function DemoClockPage({ params }: { params: Promise<{ lang
       {context.kind === 'ready' && <p className="mt-1 text-ui text-muted-ink">{copy.description}</p>}
       <div className="mt-5">
         {context.kind === 'ready' && (
-          <DemoClockPanel lang={lang} date={demoWindow.date} initialOffsetMs={context.demo.offsetMs}
-            dateMissing={demoWindow.demoDate.value === null} />
+          <DemoClockPanel lang={lang} initialOffsetMs={context.demo.offsetMs} {...demoDay} />
         )}
         {context.kind === 'sign-in' && <DemoSignIn lang={lang} signIn={signIn} />}
         {context.kind === 'empty' && (
