@@ -25,10 +25,11 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
+  const isProfile = screen === 'profile';
   const width = isConsole ? 'max-w-console' : 'max-w-patient';
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn('flex min-h-dvh flex-col', isProfile && 'patient-nav')}>
       <a
         href="#content"
         className="sr-only rounded-control bg-surface px-4 py-2 focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20"
@@ -52,22 +53,19 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
           </Link>
           <div className="flex items-center gap-1">
             <Link
-              href={consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage)}
+              href={(consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage)) + '?language=' + otherLanguage}
+              prefetch={false}
               lang={otherLanguage}
               className="flex min-h-tap items-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
             >
               <Globe2 size={18} aria-hidden="true" />
               {copy.switchLanguage}
             </Link>
-            {!isConsole && (
+            {!isConsole && !isProfile && (
               <Link
                 href={screenHref('profile', lang)}
                 aria-label={copy.editProfile}
-                aria-current={screen === 'profile' ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft',
-                  screen === 'profile' && 'bg-brand-soft',
-                )}
+                className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
               >
                 <UserRound size={21} aria-hidden="true" />
                 <span className="hidden compact:inline">{copy.editProfile}</span>
@@ -113,7 +111,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
           <main id="content" tabIndex={-1} className="shell-gutter mx-auto w-full max-w-patient flex-1 py-6">
             {children}
           </main>
-          <nav aria-label={copy.patientNavigation} className="patient-nav sticky bottom-0 z-10 border-t border-line bg-surface">
+          {!isProfile && <nav aria-label={copy.patientNavigation} className="patient-nav sticky bottom-0 z-10 border-t border-line bg-surface">
             <ul className="shell-gutter mx-auto grid max-w-patient grid-cols-4 gap-1 py-2">
               {patientNav.map(({ screen: item, Icon }) => (
                 <li key={item} className="min-w-0">
@@ -131,7 +129,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
                 </li>
               ))}
             </ul>
-          </nav>
+          </nav>}
         </>
       )}
     </div>

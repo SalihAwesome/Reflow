@@ -1,0 +1,86 @@
+{
+  "onboarding.loadError": {
+    "text": "We couldn’t load your profile. Check your connection and reload this page.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.saveError": {
+    "text": "We couldn’t save your profile. Check your connection and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.invalidProfile": {
+    "text": "Check your age, weight, and pharmacy and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.ageYears": {
+    "text": "Enter your age in whole years.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.weightKg": {
+    "text": "Enter your weight in kilograms, greater than zero.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.pharmacyId": {
+    "text": "Choose a pharmacy from the list.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.signInError": {
+    "text": "Sign-in failed. Check your patient email and password and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.sessionExpired": {
+    "text": "Your session expired. Reload this page and sign in again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.consentConflict": {
+    "text": "Your photo choice changed in another session. Reload the page to review your choice before saving.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.wrongAccount": {
+    "text": "You’re signed in with a different account. Use your patient account to continue.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.noPharmacies": {
+    "text": "There are no pharmacies to choose from. Ask your demo team to set up the pharmacy, then reload this page.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.windowUnavailable": {
+    "text": "Meal times are unavailable for this date. You can still complete your profile.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.scanBlocked": {
+    "text": "Complete your profile and consent before scanning any medicines.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "onboarding.scanError": {
+    "text": "We couldn’t check your consent. Check your connection and reload this page.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

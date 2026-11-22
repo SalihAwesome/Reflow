@@ -1,0 +1,86 @@
+{
+  "onboarding.loadError": {
+    "text": "تعذر تحميل ملفك الشخصي. تحقق من اتصالك وأعد تحميل الصفحة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.saveError": {
+    "text": "تعذر حفظ ملفك الشخصي. تحقق من اتصالك وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.invalidProfile": {
+    "text": "تحقق من العمر والوزن والصيدلية، ثم حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.ageYears": {
+    "text": "أدخل عمرك بالسنوات دون كسور.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.weightKg": {
+    "text": "أدخل وزنك بالكيلوغرام بقيمة أكبر من صفر.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.pharmacyId": {
+    "text": "اختر صيدلية من القائمة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.signInError": {
+    "text": "تعذر تسجيل الدخول. تحقق من بريد حساب المريض وكلمة المرور وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.sessionExpired": {
+    "text": "انتهت جلسة تسجيل الدخول. أعد تحميل الصفحة وسجّل الدخول مجددًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.consentConflict": {
+    "text": "تغيّر اختيارك بشأن الصور في جلسة أخرى. أعد تحميل الصفحة لمراجعة اختيارك قبل الحفظ.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.wrongAccount": {
+    "text": "أنت مسجّل الدخول بحساب آخر. استخدم حساب المريض للمتابعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.noPharmacies": {
+    "text": "لا توجد صيدليات للاختيار. اطلب من فريق العرض إعداد الصيدلية، ثم أعد تحميل الصفحة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.windowUnavailable": {
+    "text": "أوقات الوجبات غير متاحة لهذا التاريخ. يمكنك إكمال ملفك الشخصي.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.scanBlocked": {
+    "text": "أكمل ملفك الشخصي وخطوة الموافقة قبل مسح أي دواء.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "onboarding.scanError": {
+    "text": "تعذر التحقق من موافقتك. تحقق من اتصالك وأعد تحميل الصفحة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  }
+}
