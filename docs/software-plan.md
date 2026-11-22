@@ -985,7 +985,7 @@ These parts of the brief are not in any unit. The pitch must not show them as bu
 ## Open questions
 
 - [ ] Supply every input in "What the team must supply".
-- [ ] The brief says box photos are "deleted after reading", and also that the pharmacist sees "the box photos next to what was read". D19 keeps them until approval. Confirm.
+- [x] D19 keeps box photos available for pharmacist review until approval. At approval, delete the photos unless the patient chose to keep them.
 - [ ] D17 gives an unconfirmed medicine an unscheduled line with no label, outside the brief's four labels. Confirm.
 - [ ] The wearing-off rule needs 2 days, and the demo has 1. Decide whether the demo shows a recorded earlier day, labelled as recorded, or drops the amber step.
 - [ ] If no shop in Qatar has a MAX30101 by Saturday 21 November, decide whether to wait for a delivery or to use the MAX30102, which reads worse at the wrist.
