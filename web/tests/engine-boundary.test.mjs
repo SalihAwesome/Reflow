@@ -45,3 +45,11 @@ test('allows a pure dependency in the engine and fetch elsewhere', async () => {
   expect(engine.messages).toEqual([]);
   expect(app.messages).toEqual([]);
 });
+
+test('only the clock module may read the wall clock directly', async () => {
+  const code = 'void Date.now(); void new Date(); void new Date(0);';
+  const [app] = await eslint.lintText(code, { filePath: 'app/clock-check.ts' });
+  const [clock] = await eslint.lintText(code, { filePath: 'lib/clock/clock-check.ts' });
+  expect(app.messages.map(({ ruleId }) => ruleId)).toEqual(['no-restricted-properties', 'no-restricted-syntax']);
+  expect(clock.messages).toEqual([]);
+});

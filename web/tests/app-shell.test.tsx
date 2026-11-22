@@ -17,6 +17,11 @@ vi.mock('next/font/local', () => ({
   default: () => ({ variable: 'reflow-font' }),
 }));
 
+vi.mock('../lib/clock/server', () => ({
+  clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),
+  signInToDemo: vi.fn(),
+}));
+
 const pages = import.meta.glob<Route>('../app/**/page.tsx', { eager: true });
 const layouts = import.meta.glob<Layout>('../app/**/layout.tsx', { eager: true });
 const routes = [
@@ -29,6 +34,7 @@ const routes = [
   ['daily', 'Daily log', 'السجل اليومي'],
   ['devices', 'Band and tags', 'السوار والملصقات'],
   ['console', 'Pharmacist console', 'لوحة الصيدلي'],
+  ['console/demo', 'Demo clock', 'ساعة العرض التجريبي'],
 ] as const;
 
 afterEach(cleanup);

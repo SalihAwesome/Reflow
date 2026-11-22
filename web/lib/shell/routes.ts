@@ -27,3 +27,7 @@ export function screenHref(screen: ScreenId, lang: ShellLanguage) {
   const prefix = lang === 'ar' ? '/ar' : '';
   return prefix + screenPaths[screen] || '/';
 }
+
+export function demoClockHref(lang: ShellLanguage) {
+  return screenHref('console', lang) + '/demo';
+}
