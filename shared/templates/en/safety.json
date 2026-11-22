@@ -38,7 +38,7 @@
     "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
   },
   "safety.break-fast.symptoms": {
-    "text": "You are shaking, sweating, confused, or fainting.",
+    "text": "You have symptoms such as shaking, sweating, confusion or fainting.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer yet. U14's check lists every open review.",

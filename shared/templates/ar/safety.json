@@ -38,7 +38,7 @@
     "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
   },
   "safety.break-fast.symptoms": {
-    "text": "ترتجف، أو تتعرق، أو تشعر بالارتباك، أو بالإغماء.",
+    "text": "ظهرت عليك أعراض مثل الارتجاف أو التعرق أو الارتباك أو الإغماء.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",

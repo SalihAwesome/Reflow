@@ -159,6 +159,15 @@ describe('every id the code and the rules name has a template', () => {
       .toBe('Suhoor ends in {{minutes}} min. Take your suhoor medicines now.');
   });
 
+  test('the break-the-fast symptoms use the brief\'s words, as examples', async () => {
+    const brief = await readFile(fileURLToPath(new URL('../../docs/project-brief.md', import.meta.url)), 'utf8');
+    const symptoms = 'symptoms such as shaking, sweating, confusion or fainting';
+    expect(brief).toContain(symptoms);
+    for (const id of ['plan.fast-anyway.break-fast-rules', 'safety.break-fast.symptoms']) {
+      expect(all.en.get(id)?.text, id).toContain(symptoms);
+    }
+  });
+
   test('the break-the-fast thresholds are parameters, never typed into a template', () => {
     for (const lang of langs) {
       for (const id of ['safety.break-fast.low', 'safety.break-fast.high']) {

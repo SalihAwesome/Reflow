@@ -109,7 +109,7 @@
     "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
   },
   "plan.fast-anyway.break-fast-rules": {
-    "text": "إذا كان السكر منخفضًا جدًا أو مرتفعًا جدًا، أو شعرت بتعب، فأفطِر. شاشة «أفطِر» تبيّن لك متى.",
+    "text": "إذا كان السكر منخفضًا جدًا أو مرتفعًا جدًا، أو ظهرت عليك أعراض مثل الارتجاف أو التعرق أو الارتباك أو الإغماء، فأفطِر. شاشة «أفطِر» تبيّن لك متى.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",

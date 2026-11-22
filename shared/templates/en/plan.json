@@ -109,7 +109,7 @@
     "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
   },
   "plan.fast-anyway.break-fast-rules": {
-    "text": "If your glucose is too low or too high, or you feel unwell, break your fast. The \"Break your fast\" screen shows when.",
+    "text": "If your glucose is too low or too high, or you have symptoms such as shaking, sweating, confusion or fainting, break your fast. The \"Break your fast\" screen shows when.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer yet. U14's check lists every open review.",
