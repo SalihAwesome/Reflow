@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { parseMedicineId, parseUtcTime } from '../lib/contracts';
-import type { Confirmation, Medicine, PharmacistSignOff } from '../lib/contracts/model';
+import type { Confirmation, Medicine, PharmacistSignOff, PlanLine } from '../lib/contracts/model';
 import { ruleBook } from '../lib/contracts/rules';
 import { checkPlan, draftPlan, fastingWindow, patientFastingWindow } from '../lib/engine';
 import type { DraftContext, PlanCheckContext } from '../lib/engine';
@@ -15,11 +15,11 @@ const signOff: PharmacistSignOff = {
   pharmacistId: 'fake-pharmacist', pharmacistName: 'Fake Pharmacist', signedAt: window.maghrib,
 };
 
-function planFor(productId: string, timesPerDay: number) {
+function planFor(productId: string, timesPerDay: number | null) {
   const medicine: Medicine = {
     id: parseMedicineId('00000000-0000-4000-8000-000000000016'), productId,
     activeIngredient: missing, strength: missing, form: missing,
-    frequency: { timesPerDay, source: 'pharmacist-confirmed' },
+    frequency: timesPerDay === null ? missing : { timesPerDay, source: 'pharmacist-confirmed' },
     photo: missing, matchConfidence: missing, tagId: missing,
   };
   const confirmations: Confirmation[] = [{
@@ -98,7 +98,10 @@ test.each([
 ] as const)('leaves placement to the pharmacist for %s', (productId, frequency, label, warnings) => {
   const { draft, context } = planFor(productId, frequency);
   expect(draft.lines).toMatchObject([
-    { kind: 'waiting-for-pharmacist', slot: null, dose: null, labels: [label], warnings },
+    {
+      kind: 'waiting-for-pharmacist', slot: null, dose: null, labels: [label], warnings,
+      reason: 'rule-leaves-timing-to-pharmacist',
+    },
   ]);
   expect(checkPlan(draft, context).approvable).toBe(false);
 });
@@ -174,4 +177,68 @@ test('checks a signed warfarin clock time across the timetable', () => {
     code: 'fixed-clock-outside-window', severity: 'block', date: '2027-03-11',
   }));
   expect(at('22:00', 'UTC').approvable).toBe(false);
+});
+
+function clockLine(line: Extract<PlanLine, { kind: 'waiting-for-pharmacist' }>, localTime: string): PlanLine {
+  return {
+    ...line, kind: 'scheduled', slot: null, dose: { quantity: 1, unit: 'prescribed-dose' },
+    timing: { kind: 'fixed-clock', localTime, timeZone: 'Asia/Qatar' },
+    frequencySource: 'pharmacist-confirmed', signOff, prescriberDecision: null,
+  };
+}
+
+test('checks warfarin against the patient’s night-shift windows', () => {
+  const { draft, context } = planFor('warfarin', 1);
+  const [line] = draft.lines;
+  if (line.kind !== 'waiting-for-pharmacist') throw new Error('Expected pharmacist placement');
+  const shifted = (date: string) => patientFastingWindow({ city: 'Doha', date, fastStart: '20:00', fastEnd: '08:00' });
+  const shiftContext = { ...context, window: shifted(window.date), nextWindow: shifted(nextWindow.date) };
+  const at = (time: string) => checkPlan({ ...draft, lines: [clockLine(line, time)] }, shiftContext);
+  expect(at('13:00').approvable).toBe(true);
+  expect(at('22:00').issues).toContainEqual(expect.objectContaining({
+    code: 'fixed-clock-outside-window', date: window.date, severity: 'block',
+  }));
+});
+
+test.each(['paracetamol', 'ibuprofen'])('checks four pharmacist-set times for %s', (productId) => {
+  const { draft, context } = planFor(productId, 4);
+  const [line] = draft.lines;
+  if (line.kind !== 'waiting-for-pharmacist') throw new Error('Expected pharmacist placement');
+  const at = (times: readonly string[]) => checkPlan({ ...draft, lines: times.map((time) => clockLine(line, time)) }, context);
+  expect(at(['18:30', '22:00', '01:00', '04:00']).approvable).toBe(true);
+  expect(at(['18:30', '22:00', '01:00', '01:00']).issues).toContainEqual(expect.objectContaining({
+    code: 'doses-must-be-spread', severity: 'block',
+  }));
+  expect(at(['18:30', '22:00', '01:00', '06:00']).issues).toContainEqual(expect.objectContaining({
+    code: 'fixed-clock-outside-window', severity: 'block',
+  }));
+});
+
+test.each([[2, 'no-pattern'], [null, 'no-frequency']] as const)(
+  'lets a named pharmacist resolve D17 frequency %s using the matching ATC rule', (frequency, reason) => {
+    const { draft, context } = planFor('omeprazole', frequency);
+    const [line] = draft.lines;
+    expect(line).toMatchObject({ kind: 'unscheduled', reason });
+    const placed = {
+      kind: 'scheduled', medicineId: line.medicineId, slot: 'iftar', dose: { quantity: 1, unit: 'prescribed-dose' },
+      labels: ['move'], rule: { ruleId: 'proton-pump-inhibitor', ruleVersion: 1 }, warnings: [],
+      frequencySource: 'pharmacist-confirmed', signOff, prescriberDecision: null,
+    } as const;
+    const check = (lines: readonly PlanLine[]) => checkPlan({ ...draft, lines }, context);
+    expect(check([placed, { ...placed, slot: 'suhoor' }]).approvable).toBe(true);
+    expect(check([{ ...placed, signOff: null }, { ...placed, slot: 'suhoor', signOff: null }]).issues)
+      .toContainEqual(expect.objectContaining({ code: 'unscheduled-resolved-unsigned', severity: 'block' }));
+    expect(check([{ ...placed, rule: { ruleId: 'antiepileptic-twice-daily', ruleVersion: 1 } }]).issues)
+      .toContainEqual(expect.objectContaining({ code: 'rule-mismatch', severity: 'block' }));
+  },
+);
+
+test('keeps the matching frequency selector on a scheduled antiepileptic draft', () => {
+  const { draft, context } = planFor('carbamazepine', 2);
+  const lines = draft.lines.map((line): PlanLine => line.kind !== 'scheduled' ? line : ({
+    ...line, signOff, rule: { ruleId: 'antiepileptic-frequent', ruleVersion: 1 },
+    prescriberDecision: { prescriberName: 'Fake Prescriber', recordedBy: signOff },
+  }));
+  expect(checkPlan({ ...draft, lines }, context).issues)
+    .toContainEqual(expect.objectContaining({ code: 'rule-mismatch', severity: 'block' }));
 });

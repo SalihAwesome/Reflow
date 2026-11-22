@@ -66,6 +66,7 @@ export const fastingWindow: FastingWindowService = (city, date) => {
     fastingMinutes: minutesBetween(today.fajr, today.maghrib),
     doseWindow: { start: today.maghrib, end: tomorrow.fajr },
     source: `${dohaTimetable.source} This day is not checked against the official timetable.`,
+    provenance: 'timetable',
     fake: false,
     status: 'unverified',
   };
@@ -111,7 +112,8 @@ export function fixedTimeInWindow(window: FastingWindow, localTime: string, time
     .find((time) => Date.parse(time) >= start && Date.parse(time) < end) ?? null;
 }
 
-// Checking local days catches both end rows, which lack a complete overnight window.
+// Use the full table, including its boundary dates, while the Ramadan start is unconfirmed.
+// Checking local days also covers the end rows, which lack a complete overnight window.
 export function firstFastingDateForClock(city: string, localTime: string): string | undefined {
   const timeZone = timetableTimeZone(city);
   return dohaTimetable.days.find(({ date, fajr, maghrib }) => {
@@ -141,6 +143,7 @@ export function patientFastingWindow(input: PatientWindowInput): FastingWindow {
     fastingMinutes: minutesBetween(start, end),
     doseWindow: { start: end, end: nextStart },
     source: 'patient-entered sleep and meal times, not confirmed by a pharmacist',
+    provenance: 'patient-entered',
     fake: false,
     status: 'unverified',
   };

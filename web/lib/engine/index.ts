@@ -15,8 +15,8 @@ export type FastingWindow = {
   doseWindow: { start: UtcTime; end: UtcTime };
   source: string;
 } & (
-  | { fake: true; status: 'default'; demoDate: Missing }
-  | { fake: false; status: 'verified' | 'unverified' }
+  | { fake: true; status: 'default'; provenance: 'fixture'; demoDate: Missing }
+  | { fake: false; status: 'verified' | 'unverified'; provenance: 'timetable' | 'patient-entered' }
 );
 
 export type FastingWindowService = (city: string, date: string) => FastingWindow;
@@ -44,7 +44,7 @@ const fixtureWindow = z.strictObject({
 // U07 replaced the fasting-window stub. The seed fixture stays for tests and
 // the demo clock, which read it until the team names the demo date.
 export { fastingWindow, patientFastingWindow } from './fasting-window';
-export const fixtureFastingWindow = (): FastingWindow => fixtureWindow.parse(windowSeed);
+export const fixtureFastingWindow = (): FastingWindow => ({ ...fixtureWindow.parse(windowSeed), provenance: 'fixture' });
 // U15 replaced the draft stub with the plan engine and the whole-plan check.
 export { draftPlan, planTemplateIds, type DraftContext, type DraftPlan } from './plan';
 export { checkPlan, slotTimes, type PlanCheck, type PlanCheckContext, type PlanIssue } from './plan-check';

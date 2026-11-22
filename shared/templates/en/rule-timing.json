@@ -10,6 +10,28 @@
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, rows \"Levothyroxine\" and \"Proton pump inhibitors\""
   },
+  "plan.line.before-suhoor.empty-stomach": {
+    "text": "{{minutes}} min before suhoor, on an empty stomach · Doses: {{count}}",
+    "params": {
+      "minutes": "number",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Pharmacist review is pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
+  },
+  "plan.line.empty-stomach": {
+    "text": "{{slot}}, on an empty stomach · Doses: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Pharmacist review is pending.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
+  },
   "plan.line.fixed-clock": {
     "text": "{{time}} · Doses: {{count}} · Timing set by your pharmacist",
     "params": {

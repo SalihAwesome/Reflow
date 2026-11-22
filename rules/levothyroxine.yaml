@@ -23,8 +23,8 @@ labels: [move]
 warnings: []
 escalate: []
 templateIds:
-  - plan.line.move
-  - plan.line.before-suhoor
+  - plan.line.empty-stomach
+  - plan.line.before-suhoor.empty-stomach
 source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levothyroxine\""
 status: clinical-draft
 reviewer: null

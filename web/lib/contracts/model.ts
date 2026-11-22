@@ -82,7 +82,7 @@ export type PlanLine =
       kind: 'waiting-for-pharmacist'; medicineId: MedicineId; slot: null; dose: null;
       labels: readonly [LabelId, ...LabelId[]]; rule: RuleSource; warnings: readonly string[];
       timing?: FixedClockTiming;
-      reason: string;
+      reason: 'rule-leaves-timing-to-pharmacist';
     };
 
 // What the plan says about fasting, from the IDF-DAR category. A high or

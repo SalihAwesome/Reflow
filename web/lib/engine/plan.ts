@@ -112,12 +112,13 @@ export function draftLinesFor(medicine: Medicine, confirmations: readonly Confir
     }];
   }
   if (rule.pharmacistTiming) {
-    const reason = 'The pharmacist sets the timing. The brief gives no time for this medicine.';
     return [{
       kind: 'waiting-for-pharmacist', medicineId: medicine.id, slot: null, dose: null,
-      labels: [first, ...rest], rule: source, warnings: warningsFor(rule, drug, null), reason,
+      labels: [first, ...rest], rule: source, warnings: warningsFor(rule, drug, null),
+      reason: 'rule-leaves-timing-to-pharmacist',
       ...(rule.pharmacistTiming === 'fixed-clock' && { timing: {
-        kind: 'fixed-clock', localTime: { value: null, reason }, timeZone: timetableTimeZone(window.city),
+        kind: 'fixed-clock', timeZone: timetableTimeZone(window.city),
+        localTime: { value: null, reason: 'The pharmacist sets the fixed clock time.' },
       } }),
     }];
   }
