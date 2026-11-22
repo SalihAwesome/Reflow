@@ -19,11 +19,18 @@ const parameterKind = z.enum(['number', 'slot', 'medicine', 'time']);
 const template = z.strictObject({
   text: z.string().min(1),
   params: z.record(z.string(), parameterKind),
-  reviewedBy: z.string().trim().min(1).nullable().optional(),
+  // Only a person writes a name here (U14).
+  reviewedBy: z.string().trim().min(1).nullable(),
   reviewReason: z.string().trim().min(1).optional(),
+  // A template that copies a clinical rule from the brief is a clinical draft and cites it.
+  status: z.literal('clinical-draft').optional(),
+  source: z.string().trim().min(1).optional(),
 }).refine(
   ({ reviewedBy, reviewReason }) => reviewedBy !== null || reviewReason !== undefined,
   { path: ['reviewReason'], message: 'A missing reviewer requires a reason.' },
+).refine(
+  ({ status, source }) => (status === undefined) === (source === undefined),
+  { path: ['source'], message: 'A clinical draft template needs a source, and a source needs the status.' },
 );
 const catalogFile = z.record(z.string(), template);
 const placeholders = /{{([A-Za-z][A-Za-z0-9_]*)}}/g;
@@ -67,6 +74,8 @@ export function renderTemplate(id: string, params: TemplateParams, lang: Languag
         .format(parsed.data);
     }
     if (kind === 'time') return new Intl.DateTimeFormat(lang, timeFormat).format(new Date(parsed.data));
+    // A slot shows as its name in the reader's language, from plan.json.
+    if (kind === 'slot') return renderTemplate('plan.slot.' + parsed.data, {}, lang);
     return parsed.data;
   });
 }

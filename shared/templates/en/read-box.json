@@ -1,6 +1,8 @@
 {
   "readBox.photoFront": {
     "text": "Photograph the front of the medicine box. Do not photograph the pharmacy sticker.",
-    "params": {}
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
   }
 }

@@ -1,0 +1,170 @@
+{
+  "alerts.sos.title": {
+    "text": "SOS sent",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.sos.next": {
+    "text": "If you are in danger, call the emergency number.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.fall.title": {
+    "text": "Possible fall",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.fall.next": {
+    "text": "If you are hurt, call the emergency number.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.seizure.title": {
+    "text": "Possible seizure",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.seizure.next": {
+    "text": "Call the emergency number if help is needed.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.glucose-out-of-range.title": {
+    "text": "Your glucose reading is outside the safe range for fasting",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "alerts.glucose-out-of-range.next": {
+    "text": "Break your fast now. Open the \"Break your fast\" screen.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "alerts.break-fast-out-of-range.title": {
+    "text": "You broke your fast with a glucose reading outside the safe range",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "alerts.break-fast-out-of-range.next": {
+    "text": "Contact your pharmacist.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.low-sugar-warning.title": {
+    "text": "Band warning: signs that can come with low sugar",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.low-sugar-warning.next": {
+    "text": "Check your glucose with your own meter.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.heart-rate-too-low.title": {
+    "text": "Your band recorded a low heart rate",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.heart-rate-too-low.next": {
+    "text": "Contact your pharmacist.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.wearing-off.title": {
+    "text": "Your band shows your medicine may be wearing off early",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.wearing-off.next": {
+    "text": "Contact your pharmacist.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.missed-dose.title": {
+    "text": "Dose not taken: {{slot}}",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.missed-dose.next": {
+    "text": "Contact your pharmacist.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.break-fast-no-reading.title": {
+    "text": "You broke your fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.break-fast-no-reading.next": {
+    "text": "Check your glucose with your own meter and enter the reading.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
+  },
+  "alerts.wrong-box-pickup.title": {
+    "text": "Not now: this one is for {{slot}}",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.wrong-box-pickup.next": {
+    "text": "Your next dose time is on the home screen.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.late-dose.title": {
+    "text": "Dose taken late: {{slot}}",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "alerts.late-dose.next": {
+    "text": "Contact your pharmacist if you have a question.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  }
+}
