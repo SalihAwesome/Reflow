@@ -1,0 +1,42 @@
+{
+  "console.rule.basal-insulin.dose-often-reduced": {
+    "text": "Draft rule: dose taken at iftar, often reduced. You set the dose.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Basal insulin\""
+  },
+  "console.rule.sulfonylurea.suhoor-dose": {
+    "text": "Draft rule: main dose at iftar; a suhoor dose may need reducing. You set the dose.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Sulfonylureas (gliclazide, glimepiride)\""
+  },
+  "console.rule.sulfonylurea.glibenclamide": {
+    "text": "Draft rule: glibenclamide is flagged as higher risk.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Sulfonylureas (gliclazide, glimepiride)\""
+  },
+  "console.rule.levodopa.long-acting-options": {
+    "text": "Draft rule: long-acting options considered. The prescriber decides.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levodopa (several doses a day)\""
+  },
+  "console.rule.levodopa.band-monitoring": {
+    "text": "Draft rule: band monitoring advised.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levodopa (several doses a day)\""
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "console.rule.basal-insulin.dose-often-reduced": {
+    "text": "قاعدة مسودة: تؤخذ الجرعة عند الإفطار، وغالبًا تُخفَّض. أنت تحدد الجرعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Basal insulin\""
+  },
+  "console.rule.sulfonylurea.suhoor-dose": {
+    "text": "قاعدة مسودة: الجرعة الرئيسية عند الإفطار، وقد تحتاج جرعة السحور إلى تخفيض. أنت تحدد الجرعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Sulfonylureas (gliclazide, glimepiride)\""
+  },
+  "console.rule.sulfonylurea.glibenclamide": {
+    "text": "قاعدة مسودة: الغليبنكلاميد مصنَّف أعلى خطورة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Sulfonylureas (gliclazide, glimepiride)\""
+  },
+  "console.rule.levodopa.long-acting-options": {
+    "text": "قاعدة مسودة: يُنظر في خيارات طويلة المفعول. القرار للطبيب.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levodopa (several doses a day)\""
+  },
+  "console.rule.levodopa.band-monitoring": {
+    "text": "قاعدة مسودة: يُنصح بالمراقبة بالسوار.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Levodopa (several doses a day)\""
+  }
+}

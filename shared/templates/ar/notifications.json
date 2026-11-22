@@ -1,0 +1,26 @@
+{
+  "notifications.dose-due.title": {
+    "text": "حان وقت أدويتك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "notifications.dose-due.body": {
+    "text": "تناول أدوية {{slot}} الآن.",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "notifications.suhoor-deadline": {
+    "text": "ينتهي السحور بعد {{minutes}} د. تناول أدوية السحور الآن.",
+    "params": {
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Countdown and notifications: suhoor deadline warning"
+  }
+}

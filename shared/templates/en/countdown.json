@@ -1,0 +1,48 @@
+{
+  "countdown.next": {
+    "text": "Next: {{slot}} · Doses: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "countdown.in-hours-minutes": {
+    "text": "in {{hours}} h {{minutes}} min",
+    "params": {
+      "hours": "number",
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "countdown.in-minutes": {
+    "text": "in {{minutes}} min",
+    "params": {
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "countdown.due-now": {
+    "text": "Time for your {{slot}} medicines",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "countdown.none-today": {
+    "text": "No more doses today",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "countdown.waiting-for-pharmacist": {
+    "text": "Your plan is waiting for your pharmacist. No dose times yet.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  }
+}

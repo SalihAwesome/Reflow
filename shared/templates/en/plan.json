@@ -1,0 +1,119 @@
+{
+  "plan.slot.suhoor": {
+    "text": "Suhoor",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.slot.iftar": {
+    "text": "Iftar",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.slot.night": {
+    "text": "Night",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.label.move": {
+    "text": "Move",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.label.adjust": {
+    "text": "Adjust",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.label.prescriber": {
+    "text": "Prescriber",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.label.not-advised": {
+    "text": "Not advised",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.status.waiting-for-pharmacist": {
+    "text": "Waiting for pharmacist",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.status.draft-no-times": {
+    "text": "Your pharmacist checks this plan first. Times and doses show after approval.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.status.approved": {
+    "text": "Approved by your pharmacist",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.line.move": {
+    "text": "{{slot}} · Doses: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.line.adjust": {
+    "text": "{{slot}} · Doses: {{count}} · Dose set by your pharmacist",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.line.waiting-for-doctor": {
+    "text": "Waiting for your doctor. Ask your pharmacist what to do with this medicine until then.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.line.pharmacist-decides": {
+    "text": "Pharmacist decides. Ask your pharmacist what to do with this medicine.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "plan.fasting-not-advised": {
+    "text": "Fasting not advised. Pharmacist decides.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
+  },
+  "plan.fast-anyway.glucose-checks": {
+    "text": "Check your glucose with your own meter during the fasting day, from {{from}} to {{until}}, at the times your pharmacist sets.",
+    "params": {
+      "from": "time",
+      "until": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
+  },
+  "plan.fast-anyway.break-fast-rules": {
+    "text": "If your glucose is too low or too high, or you feel unwell, break your fast. The \"Break your fast\" screen shows when.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  }
+}

@@ -3,6 +3,8 @@
     "text": "{{minutes}} min",
     "params": {
       "minutes": "number"
-    }
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
   }
 }
