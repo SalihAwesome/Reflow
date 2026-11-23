@@ -98,7 +98,7 @@ test('requires consent and a photo choice before saving or opening the scan step
   cleanup();
   render(await ScanPage(route));
   expect(screen.getByRole('link', { name: 'Complete profile and consent' }).getAttribute('href')).toBe('/profile');
-  expect(screen.queryByRole('link', { name: 'Preview health questions' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
 });
 
 test('opens the scan step after the patient row and consent have been saved', async () => {
@@ -107,7 +107,8 @@ test('opens the scan step after the patient row and consent have been saved', as
     consent: true, keepPhotos: false, photoConsentId: 'a5666581-75de-40db-acf6-b8914f9385cb',
   }));
   render(await ScanPage({ params: Promise.resolve({ lang: 'en' }) }));
-  expect(screen.getByRole('link', { name: 'Preview health questions' }).getAttribute('href')).toBe('/health');
+  expect(screen.getByRole('button', { name: 'Take a photo' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
 });
 
 test('identifies the first invalid profile field and names the recovery', async () => {
