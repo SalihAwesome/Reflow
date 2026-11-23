@@ -1,0 +1,44 @@
+{
+  "notifications.dose-due.fixed": {
+    "text": "Open your plan to see the medicine due now.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.enable": {
+    "text": "Enable dose notifications",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.saving": {
+    "text": "Enabling notifications…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.enabled": {
+    "text": "Dose notifications are enabled.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.blocked": {
+    "text": "Allow notifications in your browser settings, then try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.error": {
+    "text": "Notifications could not be enabled. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.unavailable": {
+    "text": "Push notifications are unavailable here. Open Reflow in Chrome on Android or try again later.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  }
+}

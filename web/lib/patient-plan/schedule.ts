@@ -4,7 +4,7 @@ import type { PatientLine, PatientPlan } from './model';
 
 export type { PatientPlan } from './model';
 export type ScheduledLine = Extract<PatientLine, { kind: 'scheduled' }>;
-export type ScheduledDose = { line: ScheduledLine; time: number };
+export type ScheduledDose = { line: ScheduledLine; time: number; fajr: number };
 const minuteMs = 60_000;
 
 function localDate(time: Date, timeZone: string) {
@@ -31,13 +31,14 @@ export function buildPatientDay(
   const doses = windows.flatMap((window) => {
     // Profiles currently collect no suhoor meal time. D1 uses the fajr fallback in that case.
     const times = slotTimes(window, null);
+    const fajr = Date.parse(window.nextFajr);
     return scheduled.flatMap((line): ScheduledDose[] => {
       if (line.slot === null) {
         const time = fixedTimeInWindow(window, line.timing.localTime, line.timing.timeZone);
-        return time ? [{ line, time: Date.parse(time) }] : [];
+        return time ? [{ line, time: Date.parse(time), fajr }] : [];
       }
       return [{
-        line,
+        line, fajr,
         time: Date.parse(times[line.slot]) - (line.timing?.minutes ?? 0) * minuteMs,
       }];
     });
