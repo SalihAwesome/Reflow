@@ -10,6 +10,7 @@ import { shrinkPhoto } from '../lib/reading/shrink-photo';
 
 const { loadOnboarding } = vi.hoisted(() => ({ loadOnboarding: vi.fn() }));
 vi.mock('../lib/onboarding/server', () => ({ loadOnboarding }));
+vi.mock('../lib/intake/actions', () => ({ saveScanSelection: vi.fn() }));
 vi.mock('../lib/reading/shrink-photo', () => ({ shrinkPhoto: vi.fn() }));
 
 afterEach(() => {

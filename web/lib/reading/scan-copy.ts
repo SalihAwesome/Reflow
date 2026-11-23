@@ -1,3 +1,10 @@
+import type { Drug } from '../contracts/drugs';
+
+export function productName(product: Drug) {
+  const ingredient = product.activeIngredient.value;
+  return product.brand.value ?? (ingredient ? ingredient.charAt(0).toUpperCase() + ingredient.slice(1) : product.id);
+}
+
 export const scanCopy = {
   en: {
     intro: 'Add one medicine at a time.',

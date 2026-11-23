@@ -5,13 +5,14 @@ import { ArrowRight, Camera, Check, FlaskConical, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { drugCatalog, type Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
+import { saveScanSelection } from '../../lib/intake/actions';
 import { readBox } from '../../lib/reading';
-import { scanCopy } from '../../lib/reading/scan-copy';
+import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import { shrinkPhoto } from '../../lib/reading/shrink-photo';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Button, buttonVariants } from '../ui/button';
-import { ConfirmMedicine, productName, scanInputClass, secondaryButton, type Candidate, type PatientAnswer } from './confirm-medicine';
+import { ConfirmMedicine, scanInputClass, secondaryButton, type Candidate, type PatientAnswer } from './confirm-medicine';
 
 type ScanState =
   | { kind: 'capture' | 'reading' | 'cache' | 'confirmed' }
@@ -22,10 +23,14 @@ function searchTerms(text: string) {
   return text.normalize('NFKC').toLowerCase().replaceAll('-', ' ').trim();
 }
 
-export function ScanScreen({ lang, cachedProductIds }: { lang: ShellLanguage; cachedProductIds: readonly string[] }) {
+export function ScanScreen({ lang, cachedProductIds, patientId }: {
+  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string;
+}) {
   const [state, setState] = useState<ScanState>({ kind: 'capture' });
   const [query, setQuery] = useState('');
   const [answers, setAnswers] = useState<PatientAnswer[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
   const captureButton = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -74,9 +79,29 @@ export function ScanScreen({ lang, cachedProductIds }: { lang: ShellLanguage; ca
   }
 
   function recordAnswer(answer: PatientAnswer) {
-    // This records the screen interaction. U11 owns server persistence and pharmacist review.
+    // This records the patient's selection. U11 owns durable medicine confirmations.
     setAnswers((previous) => [...previous, answer]);
     setState({ kind: 'confirmed' });
+  }
+
+  async function continueToHealth() {
+    if (saving) return;
+    setSaveError(false);
+    setSaving(true);
+    try {
+      const saved = await saveScanSelection({ patientId, selections: answers.map((answer) => ({
+        productId: answer.product.id, source: answer.source,
+        strength: answer.enteredStrength.value, frequency: answer.enteredFrequency.value,
+      })) });
+      if (saved) {
+        window.location.assign(screenHref('health', lang));
+        return;
+      }
+    } catch {
+      // Keep the selections on screen so the patient can retry.
+    }
+    setSaveError(true);
+    setSaving(false);
   }
 
   function removeAnswer(index: number) {
@@ -198,14 +223,20 @@ export function ScanScreen({ lang, cachedProductIds }: { lang: ShellLanguage; ca
                   ))}
                 </div>
                 <Button className={secondaryButton} aria-label={`${copy.remove} (${productName(product)})`}
-                  onClick={() => removeAnswer(index)}>{copy.remove}</Button>
+                  disabled={saving} onClick={() => removeAnswer(index)}>{copy.remove}</Button>
               </li>
             ))}
           </ul>
-          <Link href={screenHref('health', lang)} className={buttonVariants({ className: 'w-full gap-2 text-body' })}>
-            {copy.continue}<ArrowRight className="directional-icon shrink-0" size={20} aria-hidden="true" />
+          {saveError && (
+            <p role="alert" className="text-body text-red-ink"><Message id="intake.scanError" lang={lang} params={{}} /></p>
+          )}
+          <Link href={screenHref('health', lang)} prefetch={false} aria-disabled={saving}
+            onClick={(event) => { event.preventDefault(); void continueToHealth(); }}
+            className={buttonVariants({ className: 'w-full gap-2 text-body' })}>
+            {saving ? <Message id="intake.savingScan" lang={lang} params={{}} /> : copy.continue}
+            <ArrowRight className="directional-icon shrink-0" size={20} aria-hidden="true" />
           </Link>
-          <Button className={`${secondaryButton} w-full`} onClick={() => setState({ kind: 'capture' })}>
+          <Button className={`${secondaryButton} w-full`} disabled={saving} onClick={() => setState({ kind: 'capture' })}>
             <Camera size={20} aria-hidden="true" />{copy.addAnother}
           </Button>
         </section>
