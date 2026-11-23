@@ -1,0 +1,26 @@
+{
+  "scan.unreadable": {
+    "text": "We couldn’t identify this medicine from the photo. Search by name or try another photo.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.photoError": {
+    "text": "We couldn’t read the photo. Take another photo or search by name.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.noResults": {
+    "text": "No medicines found. Check the spelling on the box or try another photo.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.pharmacistReview": {
+    "text": "Your pharmacist needs to check any missing details and the information you enter.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

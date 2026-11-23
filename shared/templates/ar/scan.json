@@ -1,0 +1,26 @@
+{
+  "scan.unreadable": {
+    "text": "لم نتمكن من التعرّف على الدواء من الصورة. ابحث بالاسم أو التقط صورة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.photoError": {
+    "text": "تعذّرت قراءة الصورة. التقط صورة أخرى أو ابحث بالاسم.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.noResults": {
+    "text": "لم نجد دواءً بهذا الاسم. تحقّق من الاسم على العلبة أو التقط صورة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.pharmacistReview": {
+    "text": "يحتاج الصيدلي إلى التحقّق من التفاصيل الناقصة والمعلومات التي تدخلها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}
