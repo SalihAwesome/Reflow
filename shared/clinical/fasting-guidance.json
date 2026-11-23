@@ -1,7 +1,7 @@
 {
   "status": "verified",
   "source": "docs/verified-facts.md, IDF-DAR 2026 guidance per risk level; Afandi et al., Fig. 3, page 7",
-  "citation": "https://www.thieme-connect.de/products/ejournals/pdf/10.1055/s-0045-1813010.pdf",
+  "citation": "https://doi.org/10.1055/s-0045-1813010",
   "scholarReview": {
     "value": null,
     "reason": "A scholar has not reviewed the IDF-DAR religious guidance for Reflow."

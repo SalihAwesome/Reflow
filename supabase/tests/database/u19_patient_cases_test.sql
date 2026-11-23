@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(21);
 
 insert into auth.users (id) values
   ('19000000-0000-4000-8000-000000000001'),
@@ -49,6 +49,14 @@ select throws_ok($$select public.submit_patient_case(
   '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000012',
   current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb,
   current_setting('reflow.test_draft')::jsonb)$$, '23505', null, 'the case cannot be routed to a different pharmacy');
+select throws_ok($$select public.submit_patient_case(
+  '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
+  current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb - 'redFlags',
+  current_setting('reflow.test_draft')::jsonb)$$, '22023', null, 'a draft requires an explicit red-flag array');
+select throws_ok($$select public.submit_patient_case(
+  '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
+  current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb || '{"fastAnyway":null}',
+  current_setting('reflow.test_draft')::jsonb)$$, '22023', null, 'a draft requires a Boolean fast-anyway choice');
 select is(public.submit_patient_case(
   '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
   current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb,

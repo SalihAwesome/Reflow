@@ -96,6 +96,11 @@ declare
   next_version integer;
   draft_id uuid;
 begin
+  if jsonb_typeof(assessment -> 'redFlags') is distinct from 'array'
+    or jsonb_typeof(assessment -> 'fastAnyway') is distinct from 'boolean' then
+    raise exception 'A case requires red flags and a fast-anyway choice' using errcode = '22023';
+  end if;
+
   select * into patient from public.patients where id = expected_patient for update;
   if not found or not reflow_private.patient_can_submit_case(patient.id)
     or patient.pharmacy_id is distinct from expected_pharmacy then

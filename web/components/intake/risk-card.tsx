@@ -20,15 +20,16 @@ export function RiskCard({ lang, summary }: { lang: ShellLanguage; summary: Risk
           <Icon className="shrink-0" size={22} aria-hidden="true" />
           <Message id={`intake.risk.${category}`} lang={lang} params={{}} />
         </p>
-        {flagged ? (
+        {flagged && (
           <p className="text-body font-semibold"><Message id="intake.redFlag" lang={lang} params={{}} /></p>
-        ) : notAdvised && (
+        )}
+        {notAdvised && (
           <p className="text-body font-semibold"><Message id="plan.fasting-not-advised" lang={lang} params={{}} /></p>
         )}
       </div>
       {category !== 'incomplete' && (
         <>
-          {!flagged && (
+          {(!flagged || category === 'high') && (
             <p className="text-body"><Message id={`intake.risk.${category}.advice`} lang={lang} params={{}} /></p>
           )}
           <a className="inline-flex min-h-tap items-center text-body font-semibold text-brand underline underline-offset-4"

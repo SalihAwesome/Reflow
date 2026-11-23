@@ -74,6 +74,8 @@ test('a red flag requires pharmacist or doctor review and offers no fast-anyway 
   render(await HealthPage(en));
   answerQuestions('yes');
   expect(await screen.findByText('A pharmacist or doctor will review your case first.')).toBeTruthy();
+  expect(screen.getByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
+  expect(screen.getByText('Fasting is unsafe.')).toBeTruthy();
   expect(screen.queryByLabelText('I plan to fast anyway')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Send to my pharmacy' }));
   await waitFor(() => expect(service).toHaveBeenCalledWith('/rest/v1/rpc/submit_patient_case', expect.objectContaining({
