@@ -1,0 +1,56 @@
+{
+  "review.unavailable": {
+    "text": "The review console could not load. Refresh the page to try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.signInError": {
+    "text": "Sign-in failed. Check the pharmacist email and password and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.forbidden": {
+    "text": "This account cannot review pharmacy cases. Sign in with your pharmacist account.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.caseMissing": {
+    "text": "This case is unavailable. Choose another case from the review queue.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.blocked": {
+    "text": "The plan still needs review. Resolve the items listed below, then try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.changed": {
+    "text": "The case changed while this page was open. Refresh the page and review the latest version.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.actionError": {
+    "text": "The update could not be completed. Refresh the case and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.cleanupPending": {
+    "text": "The plan is approved. Retry photo cleanup to finish removing unkept photos.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.empty": {
+    "text": "No cases are waiting for review. New submissions appear here.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

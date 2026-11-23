@@ -82,7 +82,7 @@ function placement(medicine: Medicine, confirmations: readonly Confirmation[]): 
 }
 
 // The rule's pharmacist warnings that apply to this drug in this slot.
-function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] {
+export function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] {
   return rule.warnings.filter(({ when }) => {
     if (when === 'always') return true;
     if ('slot' in when) return when.slot === slot;

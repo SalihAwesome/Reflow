@@ -1,0 +1,56 @@
+{
+  "review.unavailable": {
+    "text": "تعذر تحميل لوحة المراجعة. أعد تحميل الصفحة وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.signInError": {
+    "text": "تعذر تسجيل الدخول. تحقق من بريد الصيدلي وكلمة المرور وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.forbidden": {
+    "text": "هذا الحساب لا يملك صلاحية مراجعة الحالات. سجّل الدخول بحساب الصيدلي.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.caseMissing": {
+    "text": "هذه الحالة غير متاحة. اختر حالة أخرى من قائمة المراجعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.blocked": {
+    "text": "لا تزال الخطة بحاجة إلى المراجعة. عالج البنود الموضحة أدناه ثم حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.changed": {
+    "text": "تغيّرت الحالة أثناء فتح الصفحة. أعد تحميلها وراجع أحدث نسخة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.actionError": {
+    "text": "تعذر إكمال التحديث. أعد تحميل الحالة وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.cleanupPending": {
+    "text": "اعتُمدت الخطة. أعد محاولة حذف الصور لإزالة الصور التي لم يختر المريض الاحتفاظ بها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.empty": {
+    "text": "لا توجد حالات تنتظر المراجعة. ستظهر الطلبات الجديدة هنا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  }
+}

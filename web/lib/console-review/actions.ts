@@ -1,0 +1,25 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { signInToDemo } from '../clock/server';
+import { isShellLanguage } from '../shell/routes';
+import { commitApproval, saveReview } from './server';
+import { reviewHref } from './routes';
+
+export async function signInPharmacist(lang: string, _error: string | null, form: FormData) {
+  if (!isShellLanguage(lang)) return 'review.signInError';
+  try {
+    if (!await signInToDemo(form, 'pharmacist')) return 'review.signInError';
+  } catch {
+    return 'review.unavailable';
+  }
+  redirect(reviewHref(lang));
+}
+
+export async function editReview(input: unknown) {
+  return saveReview(input);
+}
+
+export async function approveReview(input: unknown) {
+  return commitApproval(input);
+}
