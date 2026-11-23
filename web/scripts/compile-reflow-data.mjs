@@ -109,6 +109,23 @@ export async function compileReflowData({ rulesDir, sharedDir, outputDir, seedDi
   }
 }
 
+async function publishBoxPhotos(boxesDir, publicDir) {
+  const entries = await readdir(boxesDir, { withFileTypes: true });
+  const photos = new Set(entries
+    .filter((entry) => entry.isFile() && /\.jpe?g$/i.test(entry.name))
+    .map((entry) => entry.name));
+
+  await mkdir(publicDir, { recursive: true });
+  for (const name of photos) {
+    await writeFile(join(publicDir, name), await readFile(join(boxesDir, name)));
+  }
+  for (const entry of await readdir(publicDir, { withFileTypes: true })) {
+    if (entry.isFile() && /\.jpe?g$/i.test(entry.name) && !photos.has(entry.name)) {
+      await unlink(join(publicDir, entry.name));
+    }
+  }
+}
+
 if (import.meta.main) {
   await compileReflowData({
     rulesDir: fileURLToPath(new URL('../../rules/', import.meta.url)),
@@ -116,4 +133,8 @@ if (import.meta.main) {
     seedDir: fileURLToPath(new URL('../../supabase/seed/', import.meta.url)),
     outputDir: fileURLToPath(new URL('../generated/', import.meta.url)),
   });
+  await publishBoxPhotos(
+    fileURLToPath(new URL('../../data/boxes/', import.meta.url)),
+    fileURLToPath(new URL('../public/boxes/', import.meta.url)),
+  );
 }

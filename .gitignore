@@ -3,6 +3,7 @@
 node_modules/
 .next/
 web/generated/
+web/public/boxes/
 .env*.local
 firmware/.pio/
 firmware/**/secrets.h

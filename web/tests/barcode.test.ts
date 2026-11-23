@@ -101,7 +101,7 @@ test('looks the GTIN up in shared/drugs.json, by its GTIN-14 form', () => {
   expect(lookupGtin(exampleGtin!, parsed.data)).toMatchObject({ kind: 'match', drug: { id: 'metformin' } });
   expect(lookupGtin(parseGtin('12312312312333')!, parsed.data))
     .toEqual({ kind: 'not-in-database', gtin: '12312312312333' });
-  // No demo box has a GTIN yet (NEEDS HUMAN), so the real database matches nothing.
+  // The GS1 example GTIN is absent from the real package catalog.
   expect(lookupGtin(exampleGtin!)).toEqual({ kind: 'not-in-database', gtin: exampleGtin });
 });
 

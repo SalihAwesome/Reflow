@@ -61,6 +61,8 @@ test('the unchanged unreadable stub leads to manual search and a patient confirm
   fireEvent.click(screen.getByRole('button', { name: 'Gliclazide Extended release' }));
   expect(screen.getByRole('heading', { name: 'Is this your medicine?' })).toBeTruthy();
   expect(screen.getByText('Extended release')).toBeTruthy();
+  const photoSource = screen.getByRole('img', { name: 'Product box photo' }).getAttribute('src');
+  expect(new URL(photoSource ?? '', window.location.origin).pathname).toBe('/boxes/apo-gliclazide-mr.jpg');
   fireEvent.change(screen.getByLabelText('Strength printed on the box'), { target: { value: 'See box' } });
   fireEvent.change(screen.getByLabelText('How often do you take it?'), { target: { value: 'Unsure' } });
   fireEvent.click(screen.getByRole('button', { name: 'Yes, this is my medicine' }));
