@@ -1,0 +1,193 @@
+{
+  "patient-plan.active": {
+    "text": "الخطة الحالية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.loading": {
+    "text": "جارٍ تحميل خطتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.error": {
+    "text": "تعذّر تحميل خطتك. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.retry": {
+    "text": "حاول مرة أخرى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.signin": {
+    "text": "سجّل الدخول من ملفك الشخصي لعرض خطتك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.profile": {
+    "text": "فتح الملف الشخصي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.empty": {
+    "text": "لا توجد لديك خطة معتمدة بعد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.draft": {
+    "text": "عرض مسودة الخطة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.view": {
+    "text": "عرض خطتك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.approved": {
+    "text": "خطة جديدة من صيدليك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.review": {
+    "text": "راجع هذه النسخة واقبلها للبدء باستخدامها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.reviewUpdate": {
+    "text": "تبقى خطتك الحالية سارية إلى أن تقبل هذه النسخة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accept": {
+    "text": "قبول هذه الخطة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accepting": {
+    "text": "جارٍ قبول خطتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accepted": {
+    "text": "تم قبول الخطة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.stale": {
+    "text": "لم تعد هذه النسخة متاحة. راجع أحدث خطة وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.acceptError": {
+    "text": "تعذّر قبول هذه الخطة. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.next": {
+    "text": "الجرعة التالية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.fixed": {
+    "text": "أوقات أخرى للجرعات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.time": {
+    "text": "{{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.tablet": {
+    "text": "{{quantity}} قرص",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.tablets": {
+    "text": "عدد الأقراص: {{quantity}}",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.prescribed-dose": {
+    "text": "عدد الجرعات الموصوفة: {{quantity}}",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.clock-error": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "تعذّرت مزامنة الساعة. تحقّق من الاتصال بالإنترنت.",
+    "reviewedBy": null
+  },
+  "patient-plan.before-meal": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {
+      "slot": "slot",
+      "minutes": "number"
+    },
+    "text": "قبل {{slot}} بـ {{minutes}} دقيقة",
+    "reviewedBy": null
+  },
+  "patient-plan.timetable-unverified": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "لم تُطابق الأوقات مع التقويم الرسمي.",
+    "reviewedBy": null
+  },
+  "patient-plan.review-new": {
+    "reviewedBy": null,
+    "params": {},
+    "reviewReason": "Awaiting human template review.",
+    "text": "مراجعة الخطة الجديدة"
+  },
+  "patient-plan.schedule": {
+    "reviewedBy": null,
+    "params": {},
+    "text": "الجدول اليومي",
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.empty-slot": {
+    "text": "لا توجد أدوية مجدولة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.no-timetable": {
+    "text": "لا يوجد جدول أوقات لهذا اليوم. اسأل صيدليك عن أوقات جرعاتك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  }
+}

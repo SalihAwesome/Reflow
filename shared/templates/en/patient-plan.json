@@ -1,0 +1,193 @@
+{
+  "patient-plan.active": {
+    "text": "Active plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.loading": {
+    "text": "Loading your plan…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.error": {
+    "text": "Your plan could not load. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.retry": {
+    "text": "Try again",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.signin": {
+    "text": "Sign in from your profile to see your plan.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.profile": {
+    "text": "Open profile",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.empty": {
+    "text": "You do not have an approved plan yet.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.draft": {
+    "text": "View your draft",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.view": {
+    "text": "View your plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.approved": {
+    "text": "New plan from your pharmacist",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.review": {
+    "text": "Review and accept this version to start using it.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.reviewUpdate": {
+    "text": "Your current plan stays active until you accept this version.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accept": {
+    "text": "Accept this plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accepting": {
+    "text": "Accepting your plan…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.accepted": {
+    "text": "Plan accepted.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.stale": {
+    "text": "This version is no longer available. Review the latest plan and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.acceptError": {
+    "text": "We couldn’t accept this plan. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.next": {
+    "text": "Next dose",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.fixed": {
+    "text": "Other scheduled times",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.time": {
+    "text": "{{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.tablet": {
+    "text": "{{quantity}} tablet",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.tablets": {
+    "text": "{{quantity}} tablets",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.prescribed-dose": {
+    "text": "Prescribed doses: {{quantity}}",
+    "params": {
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.clock-error": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "The app could not sync its clock. Check your connection.",
+    "reviewedBy": null
+  },
+  "patient-plan.before-meal": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {
+      "slot": "slot",
+      "minutes": "number"
+    },
+    "text": "{{minutes}} min before {{slot}}",
+    "reviewedBy": null
+  },
+  "patient-plan.timetable-unverified": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "Not checked against the official timetable.",
+    "reviewedBy": null
+  },
+  "patient-plan.review-new": {
+    "reviewedBy": null,
+    "params": {},
+    "reviewReason": "Awaiting human template review.",
+    "text": "Review new plan"
+  },
+  "patient-plan.schedule": {
+    "reviewedBy": null,
+    "params": {},
+    "text": "Daily schedule",
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.empty-slot": {
+    "text": "No medicines scheduled",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.no-timetable": {
+    "text": "No timetable is available for today. Ask your pharmacist about your dose times.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  }
+}

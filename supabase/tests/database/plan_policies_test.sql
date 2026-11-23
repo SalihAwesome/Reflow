@@ -50,12 +50,15 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select is((select count(*) from public.plans), 1::bigint, 'patient sees only their own plan');
 select is((select count(*) from public.plan_lines), 0::bigint, 'patient cannot see draft doses');
+select is((public.patient_plan() ->> 'active'), null, 'patient plan has no active schedule before approval');
+select is((public.patient_plan() ->> 'approved'), null, 'patient plan does not expose the draft');
 select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000001', 'Test pharmacist A', 'test-A')$$,
   '42501', 'Plan version is not available', 'patient cannot approve');
 select throws_ok($$insert into public.plan_lines default values$$, '42501', 'permission denied for table plan_lines', 'patient cannot insert a plan line');
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 select is((select count(*) from public.plans), 1::bigint, 'caregiver sees only the linked plan');
+select is(public.patient_plan(), null::jsonb, 'the patient plan endpoint does not expose the linked plan to the caregiver');
 select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000001', 'Test pharmacist A', 'test-A')$$,
   '42501', 'Plan version is not available', 'caregiver cannot approve');
 select throws_ok($$insert into public.plan_lines default values$$, '42501', 'permission denied for table plan_lines', 'caregiver cannot insert a plan line');
@@ -102,8 +105,25 @@ select lives_ok($$select public.approve_plan_version('30000000-0000-0000-0000-00
 select is(public.view_plan('30000000-0000-0000-0000-000000000003') ->> 'status', 'draft', 'a newer draft exists before the patient accepts the replacement');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select is((select version from public.plan_versions where status = 'active'), 1, 'old version remains active while replacement awaits acceptance');
+select is(public.patient_plan() #>> '{active,version}', '1', 'patient plan returns version one as active');
+select is(public.patient_plan() #>> '{approved,version}', '2', 'patient plan puts the replacement in a separate approval');
 select lives_ok($$select public.accept_plan_version('30000000-0000-0000-0000-000000000002')$$, 'patient accepts the replacement');
 select is((select version from public.plan_versions where status = 'active'), 2, 'replacement is now the only active version');
+select is(public.patient_plan() #>> '{active,version}', '2', 'patient plan returns the newly accepted version');
+select is((public.patient_plan() ->> 'approved'), null, 'acceptance clears the pending version');
+reset role;
+set local request.jwt.claim.sub = '';
+update public.patients set pharmacy_id = '10000000-0000-0000-0000-000000000002'
+where id = '00000000-0000-0000-0000-000000000001';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select is(public.patient_plan() #>> '{active,version}', '2', 'changing pharmacies leaves the accepted plan available');
+reset role;
+set local request.jwt.claim.sub = '';
+update public.patients set pharmacy_id = '10000000-0000-0000-0000-000000000001'
+where id = '00000000-0000-0000-0000-000000000001';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select is((select version from public.plan_versions where status = 'ended'), 1, 'the earlier version is ended');
 
 reset role;

@@ -1,0 +1,61 @@
+import { dohaTimetable, fastingWindow, fixedTimeInWindow, timetableTimeZone } from '../engine/fasting-window';
+import { slotTimes } from '../engine/plan-check';
+import type { PatientLine, PatientPlan } from './model';
+
+export type { PatientPlan } from './model';
+export type ScheduledLine = Extract<PatientLine, { kind: 'scheduled' }>;
+export type ScheduledDose = { line: ScheduledLine; time: number };
+const minuteMs = 60_000;
+
+function localDate(time: Date, timeZone: string) {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(time);
+}
+
+export function buildPatientDay(
+  city: string,
+  [active]: readonly [active: PatientPlan | null, approved?: PatientPlan | null],
+  at: Date,
+) {
+  if (!active || city !== dohaTimetable.city) return null;
+  const timeZone = timetableTimeZone(city);
+  const date = localDate(at, timeZone);
+  const index = dohaTimetable.days.findIndex((day) => day.date === date);
+  if (index < 0) return null;
+
+  const windows = dohaTimetable.days
+    .slice(Math.max(0, index - 1), Math.min(index + 2, dohaTimetable.days.length - 1))
+    .map((day) => fastingWindow(city, day.date));
+  const scheduled = active.lines.filter((line) => line.kind === 'scheduled');
+  const doses = windows.flatMap((window) => {
+    // Profiles currently collect no suhoor meal time. D1 uses the fajr fallback in that case.
+    const times = slotTimes(window, null);
+    return scheduled.flatMap((line): ScheduledDose[] => {
+      if (line.slot === null) {
+        const time = fixedTimeInWindow(window, line.timing.localTime, line.timing.timeZone);
+        return time ? [{ line, time: Date.parse(time) }] : [];
+      }
+      return [{
+        line,
+        time: Date.parse(times[line.slot]) - (line.timing?.minutes ?? 0) * minuteMs,
+      }];
+    });
+  }).sort((left, right) => left.time - right.time);
+  return {
+    doses, date,
+    today: doses.filter(({ time }) => localDate(new Date(time), timeZone) === date),
+  };
+}
+
+export function nextPatientDose(day: ReturnType<typeof buildPatientDay>, at: Date) {
+  const time = at.getTime();
+  const next = day?.doses.find((dose) => dose.time >= time);
+  if (!next || !day) return null;
+  const lines = day.doses.filter((dose) => dose.time === next.time).map(({ line }) => line);
+  const slot = lines.every((line) => line.slot === next.line.slot) ? next.line.slot : null;
+  return {
+    slot, time: next.time, minutes: Math.ceil((next.time - time) / minuteMs),
+    lines,
+  };
+}
