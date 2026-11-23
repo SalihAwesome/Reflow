@@ -21,6 +21,10 @@ vi.mock('../lib/clock/server', () => ({
   clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),
   signInToDemo: vi.fn(),
 }));
+vi.mock('../lib/onboarding/server', () => ({
+  loadOnboarding: async () => ({ kind: 'sign-in' }),
+  saveOnboarding: vi.fn(),
+}));
 
 const pages = import.meta.glob<Route>('../app/**/page.tsx', { eager: true });
 const layouts = import.meta.glob<Layout>('../app/**/layout.tsx', { eager: true });
