@@ -10,6 +10,6 @@ Read [the software plan](docs/software-plan.md). It splits the software work int
 
 ## Run the demo clock locally
 
-Start local Supabase and load the [demo seed](supabase/README.md). Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the web server environment using the local Project URL and Publishable key from `supabase status`. Run `npm run dev` from `web/`.
+Start local Supabase and load the [demo seed](supabase/README.md). Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the web server environment using the local Project URL and Publishable key from `supabase status`. Set `SUPABASE_SERVICE_ROLE_KEY` in the server environment for case submission. Run `npm run dev` from `web/`.
 
 Open `/console/demo` or `/ar/console/demo` and sign in with a Supabase account that has the `admin` role in `public.app_users`. The seed supplies the demo pharmacy accounts. An admin account is provisioned separately. In a separate browser profile, sign in as a seeded demo account on the same route to open the patient app and see its clock follow jumps and resets.

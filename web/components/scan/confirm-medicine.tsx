@@ -5,7 +5,7 @@ import type { Missing } from '../../lib/contracts';
 import type { Drug } from '../../lib/contracts/drugs';
 import type { Medicine } from '../../lib/contracts/model';
 import { Message } from '../../lib/messages';
-import { scanCopy } from '../../lib/reading/scan-copy';
+import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 
@@ -24,11 +24,6 @@ export type PatientAnswer = {
 
 export const scanInputClass = 'min-h-tap w-full rounded-control border border-line bg-surface px-3 py-2 text-start text-body text-ink';
 export const secondaryButton = 'min-w-tap gap-2 border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft active:bg-brand-soft';
-
-export function productName(product: Drug) {
-  const ingredient = product.activeIngredient.value;
-  return product.brand.value ?? (ingredient ? ingredient.charAt(0).toUpperCase() + ingredient.slice(1) : product.id);
-}
 
 function typedField(value: string, reason: string): PatientField {
   const trimmed = value.trim();

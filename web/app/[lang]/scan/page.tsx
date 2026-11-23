@@ -15,13 +15,13 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadOnboarding();
-  if (state.kind === 'ready' && canScan(state)) {
+  if (state.kind === 'ready' && state.patient && canScan(state)) {
     const cachedProductIds = state.fake && demoMedicines.fake
       ? demoMedicines.medicines.map(({ productId }) => productId)
       : [];
     return (
       <ShellFrame lang={lang} screen="scan">
-        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} />
+        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} />
       </ShellFrame>
     );
   }

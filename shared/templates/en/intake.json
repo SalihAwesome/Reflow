@@ -1,0 +1,257 @@
+{
+  "intake.title": {
+    "text": "Health questions",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.progress": {
+    "text": "Question {{current}} of {{total}}",
+    "params": {
+      "current": "number",
+      "total": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.intro": {
+    "text": "Your answers help your pharmacist assess your fasting risk.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.next": {
+    "text": "Next question",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.back": {
+    "text": "Back",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.review": {
+    "text": "Review answers",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.edit": {
+    "text": "Back to questions",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submit": {
+    "text": "Send to my pharmacy",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.sending": {
+    "text": "Sending your case…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.assessing": {
+    "text": "Assessing your answers…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submitted": {
+    "text": "Your case was sent to your pharmacy.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.seeCase": {
+    "text": "See my case",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.loading": {
+    "text": "Loading your case…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scanRequired": {
+    "text": "Confirm your medicines before answering the health questions.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.profileRequired": {
+    "text": "Complete your profile and consent to continue.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.noCase": {
+    "text": "Start with your medicines, then answer the health questions to send a case to your pharmacy.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.loadError": {
+    "text": "We couldn’t load your case. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.reviewError": {
+    "text": "We couldn’t assess your answers. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submitError": {
+    "text": "We couldn’t send your case. Try sending it again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.stale": {
+    "text": "Your medicine list or profile has changed. Reload the questions to continue.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scanError": {
+    "text": "We couldn’t save your medicine list. Try continuing again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.savingScan": {
+    "text": "Saving your medicine list…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.retry": {
+    "text": "Try again",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.reload": {
+    "text": "Reload questions",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scan": {
+    "text": "Go to medicine scan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.profile": {
+    "text": "Complete profile and consent",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.medicines": {
+    "text": "Medicines sent for review",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.riskTitle": {
+    "text": "Diabetes fasting risk",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.low": {
+    "text": "Low risk",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.moderate": {
+    "text": "Moderate risk",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.high": {
+    "text": "High risk",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.incomplete": {
+    "text": "Risk assessment incomplete",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.low.advice": {
+    "text": "Fasting is likely safe. Get a medical evaluation, discuss whether your medicines need adjusting, and monitor your condition closely.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.moderate.advice": {
+    "text": "It’s uncertain whether fasting is safe. Get a medical evaluation, discuss medicine adjustments with your care team, and follow a strict monitoring plan.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.high.advice": {
+    "text": "Fasting is unsafe.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.citation": {
+    "text": "IDF-DAR 2026 · Afandi et al., Fig. 3",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.redFlag": {
+    "text": "A pharmacist or doctor will review your case first.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.fastAnyway": {
+    "text": "I plan to fast anyway",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.fastAnywayRecorded": {
+    "text": "Your pharmacy received your intention to fast.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.low": {
+    "text": "The IDF-DAR guidance treats fasting as obligatory unless you cannot fast because of the physical burden or because you need medicine, food, or drink during fasting hours.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.moderate": {
+    "text": "The IDF-DAR guidance prefers fasting. If you are concerned about your health, you may choose not to fast after consulting your doctor and weighing your circumstances and past experience. If you fast, follow your care team’s advice, including regular glucose checks.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.high": {
+    "text": "The IDF-DAR religious guidance advises against fasting.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}
