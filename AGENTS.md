@@ -59,10 +59,10 @@ graph LR
 
 1. Title it with the unit id, such as `U13: build the plan engine and the whole-plan check`. Fill in `.github/pull_request_template.md`: the pasted check output, every NEEDS HUMAN input you left `null`, every CLINICAL DRAFT value you used, and every skill you could not load.
 2. Do not merge your own pull request.
-3. After you open it, read its comments every few minutes with `gh pr view <number> --comments`. If your tool cannot wait, tell your person to ask you again.
-4. When a comment starts with `REVIEW` and says `changes needed`, fix every numbered issue on the same branch and push. Reply with one comment that lists each issue number and what you did. If you think an issue is wrong, say why in that reply and do not change the code for it.
+3. After you open it, give your person the pull request link and end your turn. Do not wait for a review, and do not poll for comments.
+4. When your person asks you to check the review, read the comments with `gh pr view <number> --comments`. If the newest comment that starts with `REVIEW` says `changes needed`, fix every numbered issue on the same branch and push. Reply with one comment that lists each issue number and what you did. If you think an issue is wrong, say why in that reply and do not change the code for it. Then end your turn again. If no `REVIEW` comment covers your newest commit yet, say so and end your turn.
 5. The reviewer may rebase your branch or push a small fix to it. Run `git pull --rebase` before you change the branch again, and never force-push over the reviewer's commits.
-6. Stop when the pull request merges, or when the reviewer writes `needs a person`.
+6. Your work on the pull request is done when it merges, or when the reviewer writes `needs a person`.
 
 ### If you are Claude, the reviewer
 
