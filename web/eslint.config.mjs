@@ -4,11 +4,26 @@ import nextTypeScript from 'eslint-config-next/typescript';
 
 const webDir = fileURLToPath(new URL('.', import.meta.url));
 const engine = './lib/engine';
+const wallClockSyntax = [
+  { selector: 'NewExpression[callee.name="Date"][arguments.length=0]', message: 'Read the shared clock from lib/clock.' },
+  { selector: 'NewExpression[callee.property.name="Date"][arguments.length=0]', message: 'Read the shared clock from lib/clock.' },
+  { selector: 'MemberExpression[object.property.name="Date"][property.name="now"]', message: 'Read the shared clock from lib/clock.' },
+];
 
 const eslintConfig = [
   { ignores: ['.next/**', 'generated/**', 'next-env.d.ts'] },
   ...nextVitals,
   ...nextTypeScript,
+  {
+    files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
+    ignores: ['lib/clock/**'],
+    rules: {
+      'no-restricted-properties': ['error',
+        { object: 'Date', property: 'now', message: 'Read the shared clock from lib/clock.' },
+      ],
+      'no-restricted-syntax': ['error', ...wallClockSyntax],
+    },
+  },
   {
     files: ['lib/engine/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
     rules: {
@@ -38,6 +53,7 @@ const eslintConfig = [
         checkGlobalObject: true,
       }],
       'no-restricted-syntax': ['error',
+        ...wallClockSyntax,
         { selector: 'ImportExpression', message: 'Use statically checked imports in the engine.' },
         { selector: 'CallExpression[callee.name="require"]', message: 'Use statically checked imports in the engine.' },
       ],

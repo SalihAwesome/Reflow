@@ -1,0 +1,48 @@
+{
+  "countdown.next": {
+    "text": "التالي: {{slot}} · عدد الجرعات: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "countdown.in-hours-minutes": {
+    "text": "بعد {{hours}} س {{minutes}} د",
+    "params": {
+      "hours": "number",
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "countdown.in-minutes": {
+    "text": "بعد {{minutes}} د",
+    "params": {
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "countdown.due-now": {
+    "text": "حان وقت أدوية {{slot}}",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "countdown.none-today": {
+    "text": "لا جرعات أخرى اليوم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "countdown.waiting-for-pharmacist": {
+    "text": "خطتك بانتظار الصيدلي. لا توجد أوقات جرعات بعد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  }
+}

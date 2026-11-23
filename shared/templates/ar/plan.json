@@ -1,0 +1,119 @@
+{
+  "plan.slot.suhoor": {
+    "text": "السحور",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.slot.iftar": {
+    "text": "الإفطار",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.slot.night": {
+    "text": "الليل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.label.move": {
+    "text": "نقل الموعد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.label.adjust": {
+    "text": "تعديل الجرعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.label.prescriber": {
+    "text": "قرار الطبيب",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.label.not-advised": {
+    "text": "غير منصوح به",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.status.waiting-for-pharmacist": {
+    "text": "بانتظار الصيدلي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.status.draft-no-times": {
+    "text": "يراجع الصيدلي هذه الخطة أولًا. تظهر الأوقات والجرعات بعد الموافقة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.status.approved": {
+    "text": "اعتمد الصيدلي هذه الخطة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.line.move": {
+    "text": "{{slot}} · عدد الجرعات: {{count}}",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.line.adjust": {
+    "text": "{{slot}} · عدد الجرعات: {{count}} · حدد الصيدلي الجرعة",
+    "params": {
+      "slot": "slot",
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.line.waiting-for-doctor": {
+    "text": "بانتظار طبيبك. اسأل الصيدلي ماذا تفعل بهذا الدواء حتى ذلك الحين.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.line.pharmacist-decides": {
+    "text": "الصيدلي يقرر. اسأل الصيدلي ماذا تفعل بهذا الدواء.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "plan.fasting-not-advised": {
+    "text": "الصيام غير منصوح به. الصيدلي يقرر.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
+  },
+  "plan.fast-anyway.glucose-checks": {
+    "text": "افحص السكر بجهازك الخاص خلال ساعات الصيام، من {{from}} إلى {{until}}، في الأوقات التي يحددها الصيدلي.",
+    "params": {
+      "from": "time",
+      "until": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"A safer path for patients who fast anyway\", and Fasting rules engine, Step 3 labels"
+  },
+  "plan.fast-anyway.break-fast-rules": {
+    "text": "إذا كان السكر منخفضًا جدًا أو مرتفعًا جدًا، أو ظهرت عليك أعراض مثل الارتجاف أو التعرق أو الارتباك أو الإغماء، فأفطِر. شاشة «أفطِر» تبيّن لك متى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  }
+}

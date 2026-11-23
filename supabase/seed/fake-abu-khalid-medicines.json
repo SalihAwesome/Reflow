@@ -1,0 +1,50 @@
+{
+  "fake": true,
+  "patient": "Abu Khalid",
+  "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62. A fictional patient. The five medicines are the brief's demo table. The brief gives metformin 500 mg, 3 times daily, and levodopa, 4 times daily. It gives no frequency for insulin glargine, gliclazide MR, or bisoprolol, and places each in one slot, so this fake profile gives each one dose a day. Every frequency is marked patient-entered, as U11 records a frequency the patient types.",
+  "fastAnyway": true,
+  "medicines": [
+    {
+      "id": "00000000-0000-4000-8000-00000000a001",
+      "productId": "insulin-glargine",
+      "strength": {
+        "value": null,
+        "reason": "Fake profile. The demo box decides the strength."
+      },
+      "timesPerDay": 1
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a002",
+      "productId": "gliclazide-mr",
+      "strength": {
+        "value": null,
+        "reason": "Fake profile. The demo box decides the strength."
+      },
+      "timesPerDay": 1
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a003",
+      "productId": "metformin",
+      "strength": "500 mg",
+      "timesPerDay": 3
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a004",
+      "productId": "bisoprolol",
+      "strength": {
+        "value": null,
+        "reason": "Fake profile. The demo box decides the strength."
+      },
+      "timesPerDay": 1
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000a005",
+      "productId": "levodopa",
+      "strength": {
+        "value": null,
+        "reason": "Fake profile. The demo box decides the strength."
+      },
+      "timesPerDay": 4
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "notifications.dose-due.title": {
+    "text": "Time for your medicines",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "notifications.dose-due.body": {
+    "text": "Take your {{slot}} medicines now.",
+    "params": {
+      "slot": "slot"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "notifications.suhoor-deadline": {
+    "text": "Suhoor ends in {{minutes}} min. Take your suhoor medicines now.",
+    "params": {
+      "minutes": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Countdown and notifications: suhoor deadline warning"
+  }
+}

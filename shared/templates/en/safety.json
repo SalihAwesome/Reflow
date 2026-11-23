@@ -1,0 +1,66 @@
+{
+  "safety.break-fast.title": {
+    "text": "Break your fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.intro": {
+    "text": "Break your fast at once if any of these happens:",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.low": {
+    "text": "Your glucose is below {{mgdl}} mg/dL ({{mmol}} mmol/L).",
+    "params": {
+      "mgdl": "number",
+      "mmol": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.high": {
+    "text": "Your glucose is above {{mgdl}} mg/dL ({{mmol}} mmol/L).",
+    "params": {
+      "mgdl": "number",
+      "mmol": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.symptoms": {
+    "text": "You have symptoms such as shaking, sweating, confusion or fainting.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.emergency": {
+    "text": "Emergency number",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "safety.break-fast.i-broke-my-fast": {
+    "text": "I broke my fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  },
+  "safety.religious.ask-a-scholar": {
+    "text": "Religious guidance: ask a scholar",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review."
+  }
+}

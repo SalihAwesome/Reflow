@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+/// <reference types="vite/client" />
+import type { ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import nextConfig from '../next.config';
+
+type Language = 'en' | 'ar';
+type RouteProps = { params: Promise<{ lang: Language }> };
+type Route = { default: (props: RouteProps) => ReactElement | Promise<ReactElement> };
+type Layout = {
+  default: (props: RouteProps & { children: ReactElement }) => ReactElement | Promise<ReactElement>;
+};
+
+vi.mock('next/font/local', () => ({
+  default: () => ({ variable: 'reflow-font' }),
+}));
+vi.mock('server-only', () => ({}));
+
+vi.mock('../lib/clock/server', () => ({
+  clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),
+  signInToDemo: vi.fn(),
+}));
+vi.mock('../lib/onboarding/server', () => ({
+  loadOnboarding: async () => ({ kind: 'sign-in' }),
+  saveOnboarding: vi.fn(),
+}));
+
+const pages = import.meta.glob<Route>('../app/**/page.tsx', { eager: true });
+const layouts = import.meta.glob<Layout>('../app/**/layout.tsx', { eager: true });
+const routes = [
+  ['', 'Reflow', 'ريفلو'],
+  ['profile', 'Language and profile', 'اللغة والملف الشخصي'],
+  ['scan', 'Scan medicines', 'مسح الأدوية'],
+  ['health', 'Health questions', 'أسئلة صحية'],
+  ['draft', 'Draft plan', 'مسودة الخطة'],
+  ['plan', 'Approved plan', 'الخطة المعتمدة'],
+  ['daily', 'Daily log', 'السجل اليومي'],
+  ['devices', 'Band and tags', 'السوار والملصقات'],
+  ['console', 'Pharmacist console', 'لوحة الصيدلي'],
+  ['console/demo', 'Demo clock', 'ساعة العرض التجريبي'],
+] as const;
+
+afterEach(cleanup);
+
+test('maps each unprefixed English URL to its localized route', async () => {
+  expect(await nextConfig.rewrites?.()).toEqual(routes.map(([path]) => ({
+    source: '/' + path,
+    destination: path ? '/en/' + path : '/en',
+  })));
+  expect(layouts['../app/layout.tsx']).toBeUndefined();
+});
+
+test.each(routes)('renders /%s in English and Arabic', async (path, english, arabic) => {
+  const segment = path ? `${path}/` : '';
+  const Page = pages[`../app/[lang]/${segment}page.tsx`]?.default;
+  expect(Page, `route module for /${path}`).toBeTypeOf('function');
+  for (const [lang, heading] of [['en', english], ['ar', arabic]] as const) {
+    render(await Page({ params: Promise.resolve({ lang }) }));
+    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeTruthy();
+    cleanup();
+  }
+});
+
+test.each([['en', 'ltr'], ['ar', 'rtl']] as const)(
+  'sets the %s document language and direction',
+  async (lang, dir) => {
+    const Layout = layouts['../app/[lang]/layout.tsx']?.default;
+    expect(Layout, 'localized root layout').toBeTypeOf('function');
+    const markup = renderToStaticMarkup(
+      await Layout({ params: Promise.resolve({ lang }), children: <main /> }),
+    );
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    expect(document.documentElement.lang).toBe(lang);
+    expect(document.documentElement.dir).toBe(dir);
+  },
+);

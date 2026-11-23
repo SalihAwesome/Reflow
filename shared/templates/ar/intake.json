@@ -1,0 +1,257 @@
+{
+  "intake.title": {
+    "text": "أسئلة صحية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.progress": {
+    "text": "السؤال {{current}} من {{total}}",
+    "params": {
+      "current": "number",
+      "total": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.intro": {
+    "text": "تساعد إجاباتك الصيدلي على تقييم مخاطر الصيام لديك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.next": {
+    "text": "السؤال التالي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.back": {
+    "text": "رجوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.review": {
+    "text": "راجع الإجابات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.edit": {
+    "text": "العودة إلى الأسئلة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submit": {
+    "text": "أرسل إلى صيدليتي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.sending": {
+    "text": "جارٍ إرسال حالتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.assessing": {
+    "text": "جارٍ تقييم إجاباتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submitted": {
+    "text": "أُرسلت حالتك إلى صيدليتك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.seeCase": {
+    "text": "عرض حالتي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.loading": {
+    "text": "جارٍ تحميل حالتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scanRequired": {
+    "text": "أكّد أدويتك قبل الإجابة عن الأسئلة الصحية.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.profileRequired": {
+    "text": "أكمل ملفك الشخصي وخطوة الموافقة للمتابعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.noCase": {
+    "text": "ابدأ بإضافة أدويتك، ثم أجب عن الأسئلة الصحية لإرسال حالتك إلى صيدليتك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.loadError": {
+    "text": "تعذّر تحميل حالتك. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.reviewError": {
+    "text": "تعذّر تقييم إجاباتك. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.submitError": {
+    "text": "تعذّر إرسال حالتك. حاول الإرسال مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.stale": {
+    "text": "تغيّرت قائمة أدويتك أو ملفك الشخصي. أعد تحميل الأسئلة للمتابعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scanError": {
+    "text": "تعذّر حفظ قائمة أدويتك. حاول المتابعة مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.savingScan": {
+    "text": "جارٍ حفظ قائمة أدويتك…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.retry": {
+    "text": "حاول مرة أخرى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.reload": {
+    "text": "أعد تحميل الأسئلة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.scan": {
+    "text": "انتقل إلى مسح الأدوية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.profile": {
+    "text": "أكمل ملفك الشخصي وخطوة الموافقة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.medicines": {
+    "text": "الأدوية المُرسلة للمراجعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.riskTitle": {
+    "text": "مخاطر الصيام مع السكري",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.low": {
+    "text": "مخاطر منخفضة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.moderate": {
+    "text": "مخاطر متوسطة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.high": {
+    "text": "مخاطر مرتفعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.incomplete": {
+    "text": "تقييم المخاطر غير مكتمل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.low.advice": {
+    "text": "الصيام آمن على الأرجح. احصل على تقييم طبي، وناقش الحاجة إلى تعديل أدويتك، وراقب حالتك عن كثب.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.moderate.advice": {
+    "text": "سلامة الصيام غير مؤكدة. احصل على تقييم طبي، وناقش تعديل أدويتك مع فريق الرعاية، واتبع خطة مراقبة صارمة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.high.advice": {
+    "text": "الصيام غير آمن.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.risk.citation": {
+    "text": "تحديث IDF-DAR لعام ٢٠٢٦ · أفندي وآخرون، الشكل ٣",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.redFlag": {
+    "text": "سيراجع صيدلي أو طبيب حالتك أولًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.fastAnyway": {
+    "text": "أنوي الصيام رغم ذلك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.fastAnywayRecorded": {
+    "text": "علمت صيدليتك بأنك تنوي الصيام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.low": {
+    "text": "تذكر إرشادات IDF-DAR أن الصيام واجب إلا لمن يعجز عنه بسبب المشقة البدنية أو الحاجة إلى دواء أو طعام أو شراب في ساعات الصيام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.moderate": {
+    "text": "تُفضّل إرشادات IDF-DAR الصيام. إذا كنت قلقًا على صحتك، فيمكنك اختيار عدم الصيام بعد استشارة طبيبك والنظر في ظروفك وتجاربك السابقة. إذا صمت، فاتبع توصيات فريق الرعاية، بما فيها فحص سكر الدم بانتظام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.religious.high": {
+    "text": "تنصح الإرشادات الشرعية في IDF-DAR بعدم الصيام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

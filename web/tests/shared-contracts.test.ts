@@ -1,6 +1,7 @@
 import { topics, loadSlots } from '../lib/contracts';
 import { parsePickup, parseTagPoll } from '../lib/contracts/tag';
-import { draftPlan, fixtureFastingWindow } from '../lib/engine';
+import { draftPlan, fixtureFastingWindow, riskScore } from '../lib/engine';
+import riskAnswers from '../../supabase/seed/fake-risk-answers.json';
 import { readBox } from '../lib/reading';
 import { expect, test } from 'vitest';
 
@@ -43,7 +44,7 @@ test('rejects a default without its status and a null without its reason', () =>
   }).success).toBe(true);
 });
 
-test('serves deterministic synthetic stubs and never drafts for a real patient', async () => {
+test('serves deterministic synthetic stubs, and the real draft engine marks a real patient\'s plan', async () => {
   const reading = await readBox(new Blob(), null);
   const window = fixtureFastingWindow();
   const patient = {
@@ -57,12 +58,15 @@ test('serves deterministic synthetic stubs and never drafts for a real patient',
     consents: [],
     fake: true,
   } as const;
-  const draft = draftPlan(patient, [], window);
+  // U15 replaced the draft stub. A real patient now gets a draft too, and checkPlan
+  // blocks approval of any line from an unsigned rule (tests/plan-engine.test.ts).
+  const context = { confirmations: [], risk: riskScore(riskAnswers.answers), fastAnyway: false };
+  const draft = draftPlan(patient, [], window, context);
   expect(reading).toMatchObject({ fake: true, kind: 'unreadable' });
   expect(window).toMatchObject({ fake: true, status: 'default' });
-  expect(draft).toMatchObject({ fake: true, status: 'draft' });
-  expect(draftPlan(patient, [], window)).toEqual(draft);
-  expect(() => draftPlan({ ...patient, fake: false }, [], window)).toThrow(/fake patient/i);
+  expect(draft).toMatchObject({ fake: true, status: 'draft', lines: [] });
+  expect(draftPlan(patient, [], window, context)).toEqual(draft);
+  expect(draftPlan({ ...patient, fake: false }, [], window, context)).toMatchObject({ fake: false, lines: [] });
 });
 
 test('accepts an active poll and rejects a dose outside its due window', () => {

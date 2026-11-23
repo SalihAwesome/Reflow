@@ -14,17 +14,27 @@
     "lint": "eslint . --max-warnings 0",
     "pretest": "node scripts/compile-reflow-data.mjs",
     "test": "vitest run --exclude \"tests/after-build/**\" && tsc --noEmit",
-    "test:bundle": "vitest run tests/after-build"
+    "test:bundle": "vitest run tests/after-build",
+    "templates:reviews": "node scripts/list-template-reviews.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",
+    "@number-flow/react": "0.6.2",
     "@zxing/library": "0.23.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.77.0",
+    "motion": "14.14.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "0.0.1"
+    "recharts": "3.11.0",
+    "server-only": "0.0.1",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.2",
@@ -35,6 +45,8 @@
     "eslint-config-next": "16.4.6",
     "jpeg-js": "0.4.4",
     "jsdom": "31.0.1",
+    "shadcn": "4.23.0",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
     "yaml": "2.9.1",

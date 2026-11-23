@@ -1,0 +1,17 @@
+{
+  "status": "verified",
+  "source": "docs/verified-facts.md, IDF-DAR 2026 guidance per risk level; Afandi et al., Fig. 3, page 7",
+  "citation": "https://doi.org/10.1055/s-0045-1813010",
+  "scholarReview": {
+    "value": null,
+    "reason": "A scholar has not reviewed the IDF-DAR religious guidance for Reflow."
+  },
+  "otherTopicsText": {
+    "value": null,
+    "reason": "The team has not supplied the religious guidance on breaking the fast, glucose checks, inhalers, or injections."
+  },
+  "otherTopicsCitation": {
+    "value": null,
+    "reason": "The team has not supplied a citation from Awqaf or another recognised authority."
+  }
+}

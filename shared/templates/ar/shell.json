@@ -1,0 +1,14 @@
+{
+  "shell.previewCountdown": {
+    "text": "{{hours}} ساعة و{{minutes}} دقيقة",
+    "params": { "hours": "number", "minutes": "number" },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic template review is pending."
+  },
+  "shell.retryAfterError": {
+    "text": "حاول تحميل الصفحة مرة أخرى أو عُد إلى الصفحة الرئيسية.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic template review is pending."
+  }
+}

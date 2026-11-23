@@ -1,0 +1,28 @@
+id: diuretic
+version: 1
+drugClass: diuretic
+briefRow: "Diuretics"
+atcPrefixes: [C03AA03]
+atcSource: "docs/verified-facts.md, WHO ATC code of hydrochlorothiazide"
+forbiddenSlots: [suhoor]
+slots:
+  - timesPerDay: 1
+    doses:
+      - slot: iftar
+        prescribedDoses: 1
+    briefText: "At iftar, never at suhoor (avoids dehydration during the day)"
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [move]
+warnings: []
+escalate: []
+templateIds:
+  - plan.line.move
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Diuretics\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

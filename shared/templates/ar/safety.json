@@ -1,0 +1,66 @@
+{
+  "safety.break-fast.title": {
+    "text": "أفطِر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.intro": {
+    "text": "أفطِر فورًا إذا حدث أي مما يلي:",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.low": {
+    "text": "السكر أقل من {{mgdl}} ملغ/دل ({{mmol}} مليمول/لتر).",
+    "params": {
+      "mgdl": "number",
+      "mmol": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.high": {
+    "text": "السكر أعلى من {{mgdl}} ملغ/دل ({{mmol}} مليمول/لتر).",
+    "params": {
+      "mgdl": "number",
+      "mmol": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.symptoms": {
+    "text": "ظهرت عليك أعراض مثل الارتجاف أو التعرق أو الارتباك أو الإغماء.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "safety.break-fast.emergency": {
+    "text": "رقم الطوارئ",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "safety.break-fast.i-broke-my-fast": {
+    "text": "أفطرت",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  },
+  "safety.religious.ask-a-scholar": {
+    "text": "الإرشاد الديني: اسأل عالمًا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
+  }
+}

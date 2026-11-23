@@ -1,0 +1,32 @@
+id: antiepileptic-frequent
+version: 1
+drugClass: antiepilepticFrequent
+briefRow: "Antiepileptics three or more times daily"
+atcPrefixes: [N03AX14, N03AF01]
+atcSource: "docs/verified-facts.md, WHO ATC code of levetiracetam and carbamazepine"
+frequency: { min: 3 }
+slots: []
+minGapHours:
+  value: null
+  reason: "The brief gives no numeric minimum gap for this rule. The pharmacist decides."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [prescriber]
+warnings:
+  - id: extended-release-review
+    when: always
+    audience: pharmacist
+    templateId: console.rule.antiepileptic.extended-release
+    briefText: "Possible switch to an extended-release form; never stop suddenly"
+escalate:
+  - to: prescriber
+    when: always
+    briefText: "Possible switch to an extended-release form"
+templateIds:
+  - plan.line.waiting-for-doctor
+  - console.rule.antiepileptic.extended-release
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Antiepileptics three or more times daily\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.

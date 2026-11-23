@@ -1,0 +1,26 @@
+{
+  "demoClock.retry": {
+    "text": "The demo clock could not be changed. Check your connection and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.signInError": {
+    "text": "Sign-in failed. Check your email and password and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.invalidMinutes": {
+    "text": "Enter a whole number of minutes, zero or more.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "demoClock.unavailable": {
+    "text": "The demo clock could not load. Reload this page to try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  }
+}

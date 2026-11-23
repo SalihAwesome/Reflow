@@ -1,0 +1,36 @@
+id: antiepileptic-twice-daily
+version: 1
+drugClass: antiepilepticTwiceDaily
+briefRow: "Antiepileptics twice daily"
+atcPrefixes: [N03AX14, N03AF01]
+atcSource: "docs/verified-facts.md, WHO ATC code of levetiracetam and carbamazepine"
+frequency: { min: 2, max: 2 }
+slots:
+  - timesPerDay: 2
+    doses:
+      - slot: iftar
+        prescribedDoses: 1
+      - slot: suhoor
+        prescribedDoses: 1
+    briefText: "At iftar and suhoor, about 12 h apart where possible"
+minGapHours:
+  value: null
+  reason: "The brief gives an approximate gap for pharmacist review and sets no blocking minimum."
+food:
+  value: null
+  reason: The brief gives no separate food requirement for this rule.
+labels: [move]
+warnings:
+  - id: review-gap
+    when: always
+    audience: pharmacist
+    templateId: console.rule.antiepileptic.review-gap
+    briefText: "about 12 h apart where possible"
+escalate: []
+templateIds:
+  - plan.line.move
+  - console.rule.antiepileptic.review-gap
+source: "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Antiepileptics twice daily\""
+status: clinical-draft
+reviewer: null
+reason: A pharmacist has yet to review this rule against IDF-DAR 2026 and pharmacy references.
