@@ -21,10 +21,9 @@ export function checkInAlert({ reading, symptoms, brokeFast }: CheckIn) {
     if (reading.value < breakFast.limits.low[unit] || reading.value > breakFast.limits.high[unit]) {
       return brokeFast ? 'breakFastOutOfRange' : 'glucoseOutOfRange';
     }
-  } else {
-    if (symptoms.length) return 'alarmingSymptom';
-    if (brokeFast) return 'breakFastNoReading';
   }
+  if (symptoms.length) return 'alarmingSymptom';
+  if (!reading && brokeFast) return 'breakFastNoReading';
   return null;
 }
 

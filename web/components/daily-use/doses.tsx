@@ -33,14 +33,14 @@ function DoseRow({ lang, dose }: { lang: ShellLanguage; dose: DailyDose }) {
         params={{ time: parseUtcTime(dose.scheduledAt) }} /></p>
     </div>
     {dose.log?.taken_at && <p role="status" className="text-body text-green-ink">
-      <Message id={dose.log.source === 'tag' ? 'daily-use.taken-by-tag' : 'daily-use.taken-at'} lang={lang}
+      <Message id="daily-use.taken-at" lang={lang}
         params={{ time: parseUtcTime(dose.log.taken_at) }} />
     </p>}
     {dose.log?.status === 'not-taken' && <p role="status" className="text-body text-muted-ink">
       <Message id="daily-use.not-taken" lang={lang} params={{}} />
     </p>}
     <div className="flex flex-wrap gap-2">
-      <Button disabled={pending || (dose.log?.status === 'taken' && dose.log.source === 'patient')}
+      <Button disabled={pending || dose.log?.status === 'taken'}
         onClick={() => void mark('taken')} className="grow">
         <Message id="daily-use.taken" lang={lang} params={{}} />
       </Button>

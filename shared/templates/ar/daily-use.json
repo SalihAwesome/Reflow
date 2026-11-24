@@ -161,14 +161,6 @@
     "reviewedBy": null,
     "reviewReason": "A native Arabic speaker has not reviewed this template."
   },
-  "daily-use.taken-by-tag": {
-    "text": "أُخذت الجرعة في {{time}} (من ملصق العلبة)",
-    "params": {
-      "time": "time"
-    },
-    "reviewedBy": null,
-    "reviewReason": "A native Arabic speaker has not reviewed this template."
-  },
   "daily-use.dose-time": {
     "text": "موعد الجرعة {{time}}",
     "params": {

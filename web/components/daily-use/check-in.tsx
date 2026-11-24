@@ -16,6 +16,7 @@ const fieldClass = 'w-full min-h-tap rounded-control border border-line bg-surfa
 export function DailyCheckIn({ lang, openAlert = null }: { lang: ShellLanguage; openAlert?: string | null }) {
   const router = useRouter();
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'invalid' | 'failed'>('idle');
+  const [unit, setUnit] = useState<(typeof units)[number]>(units[0]);
   const [red, setRed] = useState<{ id: string; recorded: boolean } | null>(
     openAlert ? { id: openAlert, recorded: true } : null,
   );
@@ -48,7 +49,7 @@ export function DailyCheckIn({ lang, openAlert = null }: { lang: ShellLanguage; 
     const value = String(data.get('reading') ?? '').trim();
     const fields = {
       symptoms: data.getAll('symptoms'),
-      reading: value ? { value: Number(value), unit: data.get('unit') } : null,
+      reading: value ? { value: Number(value), unit } : null,
       brokeFast,
     };
     const key = JSON.stringify(fields);
@@ -117,7 +118,8 @@ export function DailyCheckIn({ lang, openAlert = null }: { lang: ShellLanguage; 
           </label>
           <label className="min-w-0 space-y-1 font-semibold">
             <Message id="daily-use.unit" lang={lang} params={{}} />
-            <select name="unit" dir="ltr" className={fieldClass}>
+            <select name="unit" dir="ltr" className={fieldClass} value={unit}
+              onChange={(event) => setUnit(event.target.value === units[1] ? units[1] : units[0])}>
               {units.map((unit) => <option key={unit}>{unit}</option>)}
             </select>
           </label>

@@ -28,12 +28,11 @@ insert into public.plan_lines (id, patient_id, plan_version_id, medicine_id, kin
 values ('22000000-0000-4000-8000-000000000007', '22000000-0000-4000-8000-000000000001',
   '22000000-0000-4000-8000-000000000005', '22000000-0000-4000-8000-000000000006', 'scheduled', 'iftar',
   1, 'prescribed-dose', '{move}', 'u22-test-rule', '1', 'pharmacist-confirmed');
-insert into public.dose_logs (plan_version_id, dose_id, occurred_at, status, source, taken_at, inferred_at)
-values ('22000000-0000-4000-8000-000000000005', '22000000-0000-8000-8000-000000000008', now(), 'taken', 'tag', now(), now());
-
 set local role service_role;
 select is(public.record_daily_dose('22000000-0000-4000-8000-000000000001', '22000000-0000-4000-8000-000000000005',
-  '22000000-0000-4000-8000-000000000007', '22000000-0000-8000-8000-000000000008', now(), 'not-taken'), true, 'patient can correct an inferred pickup');
+  '22000000-0000-4000-8000-000000000007', '22000000-0000-8000-8000-000000000008', now(), 'taken'), true, 'patient can mark the dose taken');
+select is(public.record_daily_dose('22000000-0000-4000-8000-000000000001', '22000000-0000-4000-8000-000000000005',
+  '22000000-0000-4000-8000-000000000007', '22000000-0000-8000-8000-000000000008', now(), 'not-taken'), true, 'patient can correct their decision');
 select is(public.record_daily_dose('22000000-0000-4000-8000-000000000002', '22000000-0000-4000-8000-000000000005',
   '22000000-0000-4000-8000-000000000007', '22000000-0000-8000-8000-000000000008', now(), 'taken'), false, 'another account cannot change the dose');
 select is(public.record_daily_check_in('22000000-0000-4000-8000-000000000009', '22000000-0000-4000-8000-000000000001',
@@ -43,8 +42,8 @@ select is(public.record_daily_check_in('22000000-0000-4000-8000-000000000009', '
 reset role;
 
 select is((select count(*) from public.alerts where type = 'alarmingSymptom' and level = 'red'), 1::bigint, 'retry leaves exactly one red alert');
-select is((select status || '/' || source from public.dose_logs where dose_id = '22000000-0000-8000-8000-000000000008'), 'not-taken/patient', 'patient decision overrides the tag');
-select is((select inferred_at from public.dose_logs where dose_id = '22000000-0000-8000-8000-000000000008'), now(), 'tag pickup time survives the correction');
+select is((select status || '/' || source from public.dose_logs where dose_id = '22000000-0000-8000-8000-000000000008'
+  and taken_at is null), 'not-taken/patient', 'correction replaces the patient decision and clears the taken time');
 
 set local role authenticated;
 set local request.jwt.claim.sub = '22000000-0000-4000-8000-000000000002';

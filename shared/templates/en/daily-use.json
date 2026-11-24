@@ -161,14 +161,6 @@
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
   },
-  "daily-use.taken-by-tag": {
-    "text": "Taken at {{time}} (from the box tag)",
-    "params": {
-      "time": "time"
-    },
-    "reviewedBy": null,
-    "reviewReason": "No reviewer has signed this template."
-  },
   "daily-use.dose-time": {
     "text": "Scheduled for {{time}}",
     "params": {

@@ -18,8 +18,10 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   if (!isShellLanguage(lang)) notFound();
   const state = await loadPatientPlan();
   const plan = state.kind === 'ready' ? state.plan : null;
-  const details = plan?.active && await readDailyDetails(plan.active, plan.city).catch(() => null);
-  const unavailable = state.kind === 'unavailable' || (plan?.active && !details);
+  const active = plan?.active;
+  const details = plan && active && await readDailyDetails(active, plan.city).catch(() => null);
+  const openAlert = details?.openAlert ?? null;
+  const unavailable = state.kind === 'unavailable' || (active && !details);
 
   return <ShellFrame lang={lang} screen="daily">
     {plan && <PlanUpdates />}
@@ -28,18 +30,18 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
         <h1 className="text-title font-bold"><Message id="daily-use.title" lang={lang} params={{}} /></h1>
         {plan?.fake && <StatusTag lang={lang} kind="fake" />}
       </header>
-      {!details?.openAlert && <SafetyLink lang={lang} />}
-      {details ? <>
-        <DailyCheckIn key={details.openAlert ?? 'check-in'} lang={lang} openAlert={details.openAlert} />
-        {needsGlucoseChecks(plan?.active?.lines.map(({ productId }) => productId) ?? []) && <section className="space-y-2" aria-labelledby="glucose-checks-heading">
+      {!openAlert && <SafetyLink lang={lang} />}
+      {active && <>
+        <DailyCheckIn key={openAlert ?? 'check-in'} lang={lang} openAlert={openAlert} />
+        {needsGlucoseChecks(active.lines.map(({ productId }) => productId)) && <section className="space-y-2" aria-labelledby="glucose-checks-heading">
           <h2 id="glucose-checks-heading" className="text-section font-bold"><Message id="daily-use.checks" lang={lang} params={{}} /></h2>
           <p className="text-body text-muted-ink"><Message id="daily-use.check-help" lang={lang} params={{}} /></p>
           <ul className="divide-y divide-line rounded-panel border border-line bg-surface px-4 text-body">
             {glucoseCheckpoints.map((point) => <li key={point} className="py-2"><Message id={'daily-use.check.' + point} lang={lang} params={{}} /></li>)}
           </ul>
         </section>}
-        <DailyDoses lang={lang} doses={details.doses} />
-      </> : <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+      </>}
+      {details ? <DailyDoses lang={lang} doses={details.doses} /> : <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
         <p role={unavailable ? 'alert' : undefined} className="text-body text-muted-ink">
           <Message id={unavailable ? 'daily-use.error' : state.kind === 'sign-in' ? 'daily-use.signin' : 'daily-use.no-active-plan'} lang={lang} params={{}} />
         </p>

@@ -10,14 +10,13 @@ export const doseUpdateSchema = z.strictObject({
 export const doseLogSchema = z.array(z.object({
   dose_id: z.string(),
   status: z.enum(['pending', 'taken', 'not-taken']),
-  source: z.enum(['tag', 'patient']).nullable(),
   taken_at: z.iso.datetime({ offset: true }).nullable().transform((time) => time && new Date(time).toISOString()),
 }));
 
 export type DoseLogEntry = z.infer<typeof doseLogSchema>[number];
 export type DoseUpdate = z.infer<typeof doseUpdateSchema>;
 
-// Match the dose occurrence ID used by U23 notifications and the tag protocol's UUID field.
+// Match the dose occurrence ID used by U23 notifications.
 export async function doseOccurrenceId(lineId: string, at: number) {
   const input = new TextEncoder().encode(lineId + '/' + new Date(at).toISOString());
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', input)).slice(0, 16);

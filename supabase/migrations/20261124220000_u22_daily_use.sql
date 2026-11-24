@@ -88,7 +88,7 @@ begin
     case when new_status = 'taken' then recorded_at end)
   on conflict (plan_version_id, dose_id) do update
     set occurred_at = excluded.occurred_at, status = excluded.status, source = excluded.source, taken_at = excluded.taken_at
-    where (log.status, log.source) is distinct from (excluded.status, excluded.source);
+    where log.status is distinct from excluded.status;
   return true;
 end;
 $$;
@@ -97,8 +97,9 @@ create function public.patient_daily_details(version_id uuid, occurrence_ids tex
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'logs', coalesce((select jsonb_agg(jsonb_build_object(
-      'dose_id', log.dose_id, 'status', log.status, 'source', log.source, 'taken_at', log.taken_at
-    )) from public.dose_logs as log where log.plan_version_id = version.id and log.dose_id = any(occurrence_ids)), '[]'::jsonb),
+      'dose_id', log.dose_id, 'status', log.status, 'taken_at', log.taken_at
+    )) from public.dose_logs as log where log.plan_version_id = version.id and log.dose_id = any(occurrence_ids)
+      and log.source = 'patient'), '[]'::jsonb),
     'openAlert', (select entry.id from public.daily_check_ins as entry
       join public.alerts as alert on alert.id = entry.alert_id
       where entry.patient_id = plan.patient_id and alert.level = 'red' and entry.acknowledged_at is null
