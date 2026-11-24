@@ -479,7 +479,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Build.**
 - [ ] Write `shared/clinical/idf-dar.json` from the table in `docs/verified-facts.md`: the version, every element, its answers, and its points, each with the page it came from. Element 4 takes several answers and adds them. Every other element takes one.
 - [ ] Write `riskScore(answers)` in `web/lib/engine/`. It returns the total, each factor's points, and the category. When a factor is missing, the category is "incomplete", and the case goes to the pharmacist like a high score. A partial total never yields "low".
-- [ ] Write `redFlags(patient, medicines)`. A red flag opens a review case with no draft. The pharmacist starts the draft from the console.
+- [ ] Write `redFlags(patient, medicines)`. A red flag opens a review case with no draft. The pharmacist starts the draft from the console, in U20.
 - [ ] Write the 8 to 12 health questions in `shared/clinical/questions.json`, each with a template id.
 
 **Check.** A test scores Abu Khalid with the D23 answers and finds 7.0 and "high". Tests find low at 3, moderate at 3.25 and 3.5, moderate at 6, and high at 6.25. A test scores a patient on CGM with nothing else and finds -0.5 and "low". A test proves that a JSON value differing from `docs/verified-facts.md` fails. A test proves that a missing HbA1c gives "incomplete", even when the partial total is 1. A test proves that a red flag yields no draft plan. Each expected value cites the page of the source.
@@ -602,8 +602,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Line actions: approve, edit the time or dose, add a console-only note, send to a prescriber, record the prescriber's decision, and resolve an unscheduled line. Each action calls `edit_plan_line` and then `checkPlan`.
 - [ ] "Approve plan" calls `approve_plan_version` with the pharmacist's name and licence number. It stays disabled while `checkPlan` fails, while a line is unresolved, or while a line uses an unsigned rule for a patient who is not fake.
 - [ ] Log every edit in `plan_edits`, with the engine's value and the pharmacist's value. After approval, call `deleteUnkeptPhotos`.
+- [ ] A red-flag case has a "Review red flags and start the draft" action, by U12. The pharmacist records that they reviewed the case's red flags, with their name, their licence number, and the time. The server then builds the draft with the engine from the case's medicines and confirmations. A red-flag patient has no fast-anyway choice, so the engine gives "not advised" advice that the pharmacist signs. No code creates a draft for a red-flag case without this record.
 
-**Check.** A test approves the Abu Khalid plan with an edited insulin dose and a recorded levodopa decision, and finds an approved version, the name and licence, one `plan_edits` row per edit with both values, and the unkept photos gone. Tests prove that "Approve plan" stays disabled while the levodopa line has only "sent to prescriber", and that a non-fake patient's plan with an unsigned rule cannot be approved. When a photo is gone, the console says so instead of showing an empty frame.
+**Check.** A test approves the Abu Khalid plan with an edited insulin dose and a recorded levodopa decision, and finds an approved version, the name and licence, one `plan_edits` row per edit with both values, and the unkept photos gone. Tests prove that "Approve plan" stays disabled while the levodopa line has only "sent to prescriber", and that a non-fake patient's plan with an unsigned rule cannot be approved. When a photo is gone, the console says so instead of showing an empty frame. A test starts the draft for a red-flag case and finds the pharmacist's red-flag record and a draft from the engine. A test proves that a red-flag case without that record gets no draft and no approval.
 
 ### U21. Build plan acceptance, the day view, and the countdown
 
