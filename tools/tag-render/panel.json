@@ -1,0 +1,13 @@
+{
+  "status": "default",
+  "width": 200,
+  "height": 200,
+  "model": {
+    "value": null,
+    "reason": "The team has not confirmed which e-paper panel it bought."
+  },
+  "driverIc": {
+    "value": null,
+    "reason": "The team has not confirmed the panel's controller IC."
+  }
+}
