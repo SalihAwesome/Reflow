@@ -41,7 +41,8 @@
     "seizure": 8,
     "shortSleep": 9,
     "doseFired": 10,
-    "longBuzz": 11
+    "longBuzz": 11,
+    "wake": 12
   },
   "rawChannels": { "motion": 1, "ppg": 2, "skinConductance": 3 },
   "records": {

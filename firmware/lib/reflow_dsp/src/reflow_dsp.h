@@ -16,6 +16,8 @@ struct MotionSpectrum {
     double totalPower;
     double tremorBandPower;
     double fineTremorBandPower;
+    // Share of non-DC power in the strongest bin and its two neighbors.
+    float rhythmicShare;
 };
 
 // Analyze one uniformly sampled motion signal. On invalid input, leave spectrum unchanged.

@@ -114,19 +114,24 @@ bool analyzeMotion(const MotionWindow& samples, float sampleRateHz, MotionSpectr
 
     MotionSpectrum result{};
     double peakPower = 0.0;
+    std::size_t peakBin = 0;
     const double binWidthHz = static_cast<double>(sampleRateHz) / bins.size();
     const double normalization = bins.size() * windowEnergy;
     const std::size_t nyquistBin = bins.size() / 2;
-    for (std::size_t index = 1; index <= nyquistBin; ++index) {
+    const auto binPower = [&](std::size_t index) {
         const double real = bins[index].real();
         const double imaginary = bins[index].imag();
         // Negative-frequency power folds into each positive bin except Nyquist.
         const double weight = index == nyquistBin ? 1.0 : 2.0;
-        const double power = weight * (real * real + imaginary * imaginary) / normalization;
+        return weight * (real * real + imaginary * imaginary) / normalization;
+    };
+    for (std::size_t index = 1; index <= nyquistBin; ++index) {
+        const double power = binPower(index);
         const double frequencyHz = index * binWidthHz;
         result.totalPower += power;
         if (power > peakPower) {
             peakPower = power;
+            peakBin = index;
             result.peakHz = static_cast<float>(frequencyHz);
         }
         if (frequencyHz >= 3.5 && frequencyHz <= 7.5) {
@@ -137,6 +142,13 @@ bool analyzeMotion(const MotionWindow& samples, float sampleRateHz, MotionSpectr
     }
     if (!std::isfinite(result.totalPower)) {
         return false;
+    }
+    if (peakBin != 0) {
+        // Adjacent bins capture leakage from the Hann window for an off-bin frequency.
+        double nearbyPower = peakPower;
+        if (peakBin > 1) nearbyPower += binPower(peakBin - 1);
+        if (peakBin < nyquistBin) nearbyPower += binPower(peakBin + 1);
+        result.rhythmicShare = static_cast<float>(std::min(1.0, nearbyPower / result.totalPower));
     }
 
     spectrum = result;
