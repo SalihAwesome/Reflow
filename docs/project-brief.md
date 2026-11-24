@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
@@ -11,7 +11,7 @@ Reflow turns a patient's full medicine list into a pharmacist-approved fasting s
 Reflow works in three steps: Plan → Take → Check.
 
 - Plan: the web app reads the medicine boxes, the rules engine drafts the fasting schedule, and a pharmacist approves it.
-- Take: Reflow Tags on each medicine box show the dose, light up at the right time and buzz if the wrong box is picked up.
+- Take: the app counts down to each dose, and at dose time the app notification and the band's buzz fire together. The patient taps "taken" to log it.
 - Check: the Reflow Band watches the body during the fasting day and alerts the patient, the caregiver and the pharmacist when the plan may not be holding.
 
 Ramadan is the main focus and where Reflow starts. The same engine works all year, whenever a patient's day flips: night shifts, voluntary fasts, travel. Ramadan is our launch, not our limit.
@@ -35,11 +35,11 @@ Ramadan is the main focus and where Reflow starts. The same engine works all yea
 
 ## System architecture
 
-Reflow has five parts: the patient web app, the backend, the pharmacist console, the Reflow Band and Reflow Tags. Every plan goes from box photos to fixed rules to a pharmacist, and only then to the patient and the tags.
+Reflow has four parts: the patient web app, the backend, the pharmacist console and the Reflow Band. Every plan goes from box photos to fixed rules to a pharmacist, and only then to the patient.
 
 ![Reflow architecture · web app, backend, console, band, tags](brief/architecture.png)
 
-The band sends events to the app over Bluetooth. The tags talk to the backend over Wi-Fi. Both reach the console, so the pharmacist sees when an approved plan stops working.
+The band sends events to the app over Bluetooth. They reach the console, so the pharmacist sees when an approved plan stops working.
 
 ## Patient app
 
@@ -53,15 +53,15 @@ The patient app is a web app (PWA). It installs to the Android home screen and o
 | 4. Draft plan | Sees the draft plan, marked "waiting for pharmacist" | Sends the plan to the patient's chosen pharmacy |
 | 5. Approved plan | Gets the final plan with the pharmacist's name | A day view: Suhoor, Iftar and Night slots, each medicine with a picture of its box |
 | 6. Home: next-dose countdown | Sees "Next: Metformin · 2 tablets · Iftar — in 1 h 23 min" | Counts down to the next dose using the real iftar and suhoor times, which change every day |
-| 7. Daily use | Taps "taken" (or a tag logs it); logs symptoms and glucose readings from their own meter | Sends reminders and the suhoor-deadline warning; checks when to break the fast |
-| 8. Band and tags | Pairs the Reflow Band; links a tag to each box | Shows alerts and a simple daily trend; sends events to the pharmacist |
+| 7. Daily use | Taps "taken"; logs symptoms and glucose readings from their own meter | Sends reminders and the suhoor-deadline warning; checks when to break the fast |
+| 8. Band | Pairs the Reflow Band | Shows alerts and a simple daily trend; sends events to the pharmacist |
 
 ### Countdown and notifications
 
 - Countdown: the home screen always shows the next medicine, its dose, its slot and the time left.
 - Notifications at dose time: Chrome on Android supports notifications for an installed web app (Firebase Cloud Messaging).
 - Suhoor deadline warning: "Suhoor ends in 20 min. Take your suhoor medicines now." Missing it means missing that dose for the whole day.
-- All in sync: the notification, the band's dose buzz and the tag lights fire at the same moment.
+- All in sync: the notification and the band's dose buzz fire at the same moment.
 
 ### Key safety features
 
@@ -160,9 +160,9 @@ The pharmacist approves a plan in one screen, aiming for under three minutes per
 
 ### 2. Monitoring board (during Ramadan)
 
-- Missed doses, wrong-box pickups from the tags, logged low or high glucose, "I broke my fast" events, and band alerts (low heart rate, low-sugar warning, wearing-off, falls, seizures, SOS), each with a time stamp.
+- Missed doses, logged low or high glucose, "I broke my fast" events, and band alerts (low heart rate, low-sugar warning, wearing-off, falls, seizures, SOS), each with a time stamp.
 - A traffic light per patient: green (on track), amber (check in), red (contact today).
-- One tap to message or call the patient, or to change the plan. Every change creates a new version the patient must accept, and the tags update automatically.
+- One tap to message or call the patient, or to change the plan. Every change creates a new version the patient must accept.
 
 ### 3. Who gets alerts first
 
@@ -186,14 +186,14 @@ The band is a light wrist pod with no screen and no button: a heart-rate sensor,
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
 | Microcontroller + Bluetooth | Seeed XIAO ESP32-S3. The firmware supports only this board. | Thumbnail-sized, Bluetooth LE, battery charging on board | 35–45 |
-| Motion sensor (IMU) | LSM6DSO, 6-axis. The SOS code reads its tap interrupts. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | 20–40 |
-| Heart rate (PPG) | MAX30101 breakout, with a green LED for the wrist (team decision, 20 Nov; the MAX30102 has red and infrared only) | Heart rate and heart-rate changes | Not checked; costs more than the MAX30102 |
+| Motion sensor (IMU) | GY-521 board with an MPU-6050, 6-axis (team decision, 23 Nov: replaces the LSM6DSO). Its hardware interrupts cover free fall, motion and zero motion, not taps, so the firmware finds the taps in the accelerometer samples. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | Not checked |
+| Heart rate (PPG) | MAX30102 breakout, red and infrared LEDs (team decision, 22 Nov: the team has MAX30102 boards and no MAX30101). It reads worse at the wrist than a sensor with a green LED, so wear the band snug on the inside of the wrist and read heart rate while still. | Heart rate and heart-rate changes | Already bought |
 | Sweat sensor (EDA) | Two small stainless-steel snaps on the strap + a tiny op-amp circuit (e.g. MCP6001) | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
 | Vibration alert | 10 mm coin vibration motor + transistor driver | Silent dose-time and alert buzzes, including at night | 5–10 |
 | Power | Flat 3.7 V LiPo with a protection circuit, 150–250 mAh | At least 1 hour per charge (team decision, 20 Nov); only a few grams | 20–30 |
 | Case and strap | 3D-printed case with a flexible TPU back plate + soft 20 or 22 mm silicone strap | Comfortable, holds the sensors gently against the skin | 20–30 |
 
-Roughly QAR 150–230 in parts per band (approximate; check local prices). The MAX30101 costs more than the MAX30102 that this estimate assumed.
+Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the MAX30102 and the LSM6DSO, not the GY-521.
 
 ### Comfort and weight
 
@@ -205,7 +205,7 @@ Roughly QAR 150–230 in parts per band (approximate; check local prices). The M
 
 ### How the band talks without a screen
 
-- 2 short buzzes: time for your dose (at the same moment as the app notification and the tag lights).
+- 2 short buzzes: time for your dose (at the same moment as the app notification).
 - 1 long buzz: check the app ("check your glucose" or "contact your pharmacist").
 - 3 taps on the band: SOS to the caregiver, detected by the motion sensor.
 - Alerts are acknowledged in the app, and the band sleeps on its own when idle.
@@ -216,9 +216,9 @@ The band's processor turns raw sensor signals into features and events, and the 
 
 ### Firmware structure (FreeRTOS tasks)
 
-- Sampling: motion sensor at 52 Hz and heart rate at 50–100 Hz, both read from the sensors' FIFO buffers; skin conductance at 8 Hz.
-- Features: 256-sample windows (about 5 s at 52 Hz), Hann window, FFT with Espressif's esp-dsp library, 50% overlap, about 0.2 Hz resolution.
-- Detection: the mode rules below produce events with a confidence value. Tap detection uses the motion sensor's built-in tap interrupt.
+- Sampling: motion sensor at 50 Hz and heart rate at 50–100 Hz, both read from the sensors' FIFO buffers; skin conductance at 8 Hz.
+- Features: 256-sample windows (about 5 s at 50 Hz), Hann window, FFT with Espressif's esp-dsp library, 50% overlap, about 0.2 Hz resolution.
+- Detection: the mode rules below produce events with a confidence value. Tap detection runs in the firmware on the accelerometer samples, because the MPU-6050 has no tap interrupt.
 - Bluetooth: the web app connects through Web Bluetooth in Chrome on Android. The band sends one-minute summaries and immediate events, and stores up to 48 h of events in flash when the phone is out of range.
 - Power: light sleep between FIFO reads, and the heart-rate sensor duty-cycled when the patient isn't moving.
 
@@ -228,12 +228,12 @@ The band's processor turns raw sensor signals into features and events, and the 
 |---|---|---|---|---|
 | Heart rate too low | Beta-blockers (e.g. bisoprolol) moved to iftar | Heart rate, motion | Resting heart rate below the patient's baseline and a set floor for several minutes while still | Patient: "Contact your pharmacist"; pharmacist: review timing |
 | Low-sugar warning | Insulin, sulfonylureas | Heart rate, sweat, motion | At rest: heart rate rising above baseline, more skin-conductance responses and more fine 8–12 Hz tremor, combined into one score | "Check your glucose now" + long buzz. A warning only, never a glucose value |
-| Parkinson's wearing-off | Levodopa compressed into the night | Motion | Rest-tremor band power (about 3.5–7.5 Hz) as a share of total power, plus reduced movement while the wrist is still, plotted against hours since the last dose (dose time from the tag pickup) | "Wearing-off" curve; amber alert when it rises at the same hours on 2 or more days |
+| Parkinson's wearing-off | Levodopa compressed into the night | Motion | Rest-tremor band power (about 3.5–7.5 Hz) as a share of total power, plus reduced movement while the wrist is still, plotted against hours since the last dose (dose time from the patient's "taken" tap) | "Wearing-off" curve; amber alert when it rises at the same hours on 2 or more days |
 | Fall detection | Blood-pressure medicines, dehydration, low blood sugar (dizziness) | Motion | Free fall, then impact, then stillness | Caregiver alert with the time |
 | Convulsive seizure | Antiepileptics moved or missed | Motion, sweat | Sustained, high-energy rhythmic arm movement for more than about 10 s, then a rise in skin conductance | Caregiver alert with the time |
 | Sleep and daily context | All patients; antiepileptics (short sleep) | Motion, heart rate | Sleep and wake times, activity level, resting heart rate; sets each person's baseline | Suhoor reminder fits the real wake time; short-sleep warning for epilepsy patients |
 | SOS | All patients | Motion (taps) | Three taps on the band | Caregiver alert |
-| Dose-time buzz | All patients | Vibration motor | Dose times written to the band by the app | 2 short buzzes with the app notification and tag lights |
+| Dose-time buzz | All patients | Vibration motor | Dose times written to the band by the app | 2 short buzzes with the app notification |
 
 The band never tells a patient to skip or stop a medicine. It prompts a check, contacts the caregiver, or flags the plan for the pharmacist, who decides any change.
 
@@ -252,40 +252,12 @@ Version 1 uses explainable rules and a 2–3 day personal baseline, so judges an
 
 Wrist tremor and heart rate are well established. Detecting low blood sugar from wrist signals is still research, so it is presented as an early warning that prompts a glucose check: "Reflow Band doesn't measure glucose. It notices the body's warning signs of a low (sweating, a racing heart, a shaky hand) and tells the patient to check before it becomes dangerous."
 
-## Reflow Tags hardware
+## How the app and band work together
 
-Each medicine box slides into a small tag holder with an e-ink screen, an LED, a motion sensor and a buzzer. The tags connect to the backend over Wi-Fi. They put the approved plan on the box itself, where the patient is when they take the pill.
-
-### What the tags do
-
-- The screen shows that box's Ramadan plan, for example "Iftar: 2 tablets", in Arabic or English. E-ink keeps the text visible even without power.
-- At dose time, only the boxes for that slot light up, so a patient with several boxes sees exactly which ones to take now.
-- Picking up the wrong box at the wrong time makes it buzz: "Not now: this one is for Suhoor."
-- Picking up the right box logs the dose in the app and the console, and gives the band the real dose time.
-- When the pharmacist changes the plan, the tag updates by itself.
-- Insulin is one more tag, clipped to the pen.
-
-| Part | Suggested component | What it is for |
-|---|---|---|
-| Microcontroller + Wi-Fi | ESP32-C3 SuperMini | Small, cheap, Wi-Fi to the backend |
-| Screen | 1.54" e-paper module, 200 × 200, the same model on every tag | Slot and dose; stays visible without power |
-| Light | LED (or one WS2812 RGB LED) | "Take this box now" |
-| Motion sensor | Accelerometer: LIS3DH on every tag (MPU6050 or ADXL345 only if no shop has it) | Knows when the box is picked up |
-| Buzzer | Small 3 V buzzer | "Not now" warning |
-| Power and holder | USB power for the demo table; 3D-printed holder the box slides into | Simple and reliable on stage |
-
-### Build notes
-
-- E-paper libraries can't shape Arabic text, so the server draws each tag's screen as an image and sends the bitmap.
-- Build one design and copy it: one tag per demo box (5) plus a spare. If the team is behind by day 3, cut to 2 tags; the demo still works.
-- If a judge asks "isn't this a reminder device?": "A reminder follows a fixed schedule. Reflow Tags show a schedule that changed for fasting and was approved by a pharmacist, and they stop the wrong medicine at the wrong time."
-
-## How the app, band and tags work together
-
-- At iftar: the app notification fires, the band gives 2 short buzzes, and the iftar boxes light up, all at the same moment.
+- At iftar: the app notification fires and the band gives 2 short buzzes, at the same moment.
 - At suhoor: the band knows when the patient actually woke up, so the suhoor reminder fits their real wake time, and the suhoor-deadline warning protects the last chance to take the dose.
-- After each dose: the tag pickup records the real dose time, so the band compares its signals with the real dose, not the planned one ("3 h after the suhoor levodopa dose").
-- When something looks wrong: band and tag events reach the console, the patient and caregiver are told what to do, and the pharmacist reviews the timing.
+- After each dose: the patient's "taken" tap records the real dose time, so the band compares its signals with the real dose, not the planned one ("3 h after the suhoor levodopa dose").
+- When something looks wrong: band events reach the console, the patient and caregiver are told what to do, and the pharmacist reviews the timing.
 
 ## Tech stack, data and ethics
 
@@ -295,7 +267,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 |---|---|---|
 | Patient app | Web app (PWA), Next.js / React | One codebase with the console; installs to the Android home screen; Arabic right-to-left; camera, barcode reading and Web Bluetooth in Chrome on Android |
 | Pharmacist console | Same Next.js project (a /console page) | Works on any pharmacy computer |
-| Backend and database | Supabase (PostgreSQL + realtime) or Firebase | Pushes updates instantly between the phone, the console and the tags |
+| Backend and database | Supabase (PostgreSQL + realtime) or Firebase | Pushes updates instantly between the phone and the console |
 | Rules | YAML files, one per drug class, with unit tests | Every rule has an id, version, source and reviewer |
 | AI | Vision-language model API for box reading, called from the server | No AI-written dosing text; patient messages come from templates |
 | Barcode / QR | Chrome's built-in barcode reader, ZXing as fallback | Fast path when a code is visible on the box |
@@ -303,17 +275,16 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 | Notifications | Firebase Cloud Messaging (web push) | Countdown alerts, suhoor deadline, caregiver alerts |
 | Hosting | HTTPS deployment (e.g. Vercel) for the hackathon; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
 | Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | Runs on the XIAO ESP32-S3 only |
-| Tag firmware | Arduino on ESP32-C3 with an e-paper library | Wi-Fi to the backend |
 
 ### Core data model
 
 - Patient: language, city, conditions, caregiver link, consent records.
-- Medicine: product id, active ingredient, strength, form, frequency, photo, match confidence, linked tag.
+- Medicine: product id, active ingredient, strength, form, frequency, photo, match confidence.
 - RiskAssessment: score, each factor's points, category.
 - Plan: version, status (draft, approved, active, ended), approving pharmacist.
 - PlanLine: medicine, slot (suhoor, iftar, night), dose, label (Move, Adjust, Prescriber, Not advised), rule id.
 - Rule: id, drug class, logic, source, reviewer, version.
-- DoseLog, BandSummary, BandEvent, TagEvent, Alert: with time stamps and links to the plan version they relate to.
+- DoseLog, BandSummary, BandEvent, Alert: with time stamps and links to the plan version they relate to.
 
 ### Privacy
 
@@ -364,7 +335,7 @@ Search the app stores for any newer product before finalising this table.
 ### Q&A preparation only: do not present unless asked
 
 - "How is this different from PillPal?" → "PillPal helps you follow a schedule. Reflow rebuilds the schedule when fasting changes it, has a pharmacist approve it, and checks live that it's working."
-- "Why wouldn't an existing app just add a Ramadan mode?" → A Ramadan mode is a screen. Reflow is a pharmacist-validated rules library for fasting across all drug classes, a pharmacy workflow, hardware that puts the plan on the boxes and checks the body, and a dataset of plans, pharmacist edits and band signals collected every Ramadan.
+- "Why wouldn't an existing app just add a Ramadan mode?" → A Ramadan mode is a screen. Reflow is a pharmacist-validated rules library for fasting across all drug classes, a pharmacy workflow, a band that checks the body, and a dataset of plans, pharmacist edits and band signals collected every Ramadan.
 
 ### How Reflow makes money
 
@@ -374,7 +345,7 @@ Patients never pay for safety. Families pay for peace of mind, and pharmacies pa
 |---|---|---|
 | Patients | App, pharmacist-approved plan, reminders and countdown, "break your fast" screen | Free. This is what brings patients and pharmacies on board |
 | Families (optional premium) | Caregiver dashboard, alerts on their phone, several family members, history and reports | Monthly, or a cheaper "Ramadan pass" for the season |
-| Hardware buyers | Reflow Band, Tag pack (4 tags), or a Reflow Care Kit (band + tags) at a bundle price | One-time purchase at pharmacies or online; works fully with the free app |
+| Hardware buyers | Reflow Band | One-time purchase at pharmacies or online; works fully with the free app |
 | Pharmacies | Pharmacist console: review queue, monitoring board, reports | Monthly fee per branch + a small fee per approved plan; the pharmacy can charge for a "Ramadan medicine review" service |
 | Health system (later) | PHCC, HMC, insurers | Licences for pre-Ramadan reviews across a whole population |
 
@@ -411,7 +382,7 @@ Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney 
 |---|---|---|
 | Insulin glargine (basal) | Adjust: reduced, at iftar | Low-sugar warning |
 | Gliclazide MR | Adjust: at iftar | Low-sugar warning |
-| Metformin 500 mg, 3 times daily | Move: 2 at iftar, 1 at suhoor | Tags: lighting up, wrong-box buzz |
+| Metformin 500 mg, 3 times daily | Move: 2 at iftar, 1 at suhoor | The moved dose in the countdown, and the suhoor-deadline warning |
 | Bisoprolol | Move: to iftar | Heart rate too low |
 | Levodopa, 4 times daily | Prescriber | Parkinson's wearing-off (vibration rig) |
 
@@ -420,8 +391,8 @@ Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney 
 - An Android phone with the installed web app, mirrored to the projector (scrcpy over USB).
 - The pharmacist console on a PC, side by side with the phone.
 - The band on a teammate's wrist, with a finger pulse oximeter on the other hand.
-- 5 real medicine boxes in their tags, and the vibration rig.
-- Your own mobile hotspot for the phone, PC and tags; never the venue Wi-Fi.
+- 5 real medicine boxes, and the vibration rig.
+- Your own mobile hotspot for the phone and PC; never the venue Wi-Fi.
 - A hidden "demo clock" to jump to "5 min before iftar", and a hidden "reset demo" button.
 
 ### Live demo (about 2–2.5 minutes)
@@ -429,9 +400,9 @@ Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney 
 - Scan: photograph Abu Khalid's boxes. The AI reads each one, the barcode cross-checks it, and he confirms.
 - Risk: answer the questions. The IDF-DAR score shows high risk: "Fasting not advised. Pharmacist decides." He chooses to fast, so a safer plan is drafted.
 - Pharmacist: on the console, the insulin line is "Adjust" and levodopa is "Prescriber". The pharmacist reduces the insulin dose and approves with their name and licence number.
-- Plan lands: the phone shows the approved day view and the countdown in Arabic, and the tags redraw with the new doses.
-- Iftar: jump the demo clock to 5 min before iftar. The countdown hits zero, the notification fires, the band buzzes twice, and the iftar boxes light up.
-- Wrong box: pick up the suhoor box; it buzzes "Not now". Pick up the right one; the app and console show "Taken 18:05".
+- Plan lands: the phone shows the approved day view and the countdown in Arabic.
+- Iftar: jump the demo clock to 5 min before iftar. The countdown hits zero, the notification fires, and the band buzzes twice.
+- Taken: tap "taken" on the iftar doses; the app and console show "Taken 18:05".
 - Live data: the screen shows "Band: 78 · Oximeter: 77".
 - Check: run the vibration rig at a tremor frequency. The spectrum spikes, the app links it to "3 h after the suhoor levodopa dose", and the console turns Abu Khalid amber: "Plan may not be holding: review timing."
 - Close: "Your Ramadan plan was written from last month's tests. Reflow checks it every minute."
@@ -444,7 +415,7 @@ Show the extra screens after the main flow or in Q&A: caregiver mode, the "break
 |---|---|
 | 1. Problem | 78.7% of people with type 2 diabetes fasted in the EPIDIAR study, few get their doses adjusted, and the hardest cases go beyond diabetes |
 | 2. Who suffers | Abu Khalid's story: five medicines, high risk, fasting anyway |
-| 3. Solution | Plan → Take → Check: app and pharmacist, tags, band |
+| 3. Solution | Plan → Take → Check: app and pharmacist, countdown and reminders, band |
 | 4. Live demo | As above |
 | 5. How it's safe | Fixed rules, the four labels, pharmacist sign-off, templates, no religious rulings of our own, alerts that never say "skip it" |
 | 6. Evidence | Plan check, box-reading accuracy, band vs. oximeter and rig results |
@@ -461,7 +432,6 @@ Show the extra screens after the main flow or in Q&A: caregiver mode, the "break
 - How is this different from the DaR Alliance tools?
 - Can the band measure glucose? (No: it notices the warning signs and prompts a check.)
 - Is the band's live data real? (Band vs. oximeter on stage.)
-- Isn't the tag just a reminder device?
 - Who pays, and how much?
 - Isn't it only useful one month a year?
 - How is it different from PillPal? (Only if asked; see Q&A preparation.)
@@ -475,10 +445,7 @@ The team is 5 people, all able to work on hardware (the hackathon allows teams o
 | Patient app + console | Web app screens, countdown and notifications, pharmacist console, live sync, Arabic/English |
 | Rules engine + data | Demo drug database, IDF-DAR score, rules for the demo drug classes, plan labels, message templates |
 | Reflow Band | Electronics, case, firmware, signal processing, detection modes, Web Bluetooth link, vibration rig |
-| Reflow Tags | Tag electronics and holder, e-ink screens, pickup detection, Wi-Fi link |
 | Integration, demo and pitch | Connecting everything, demo clock and reset, rehearsals, backup video, deck, business numbers |
-
-Priority if time runs short: the band is the main device and the tags are supporting.
 
 ### Main risks and how to handle them
 
@@ -489,8 +456,8 @@ Priority if time runs short: the band is the main device and the tags are suppor
 | Band false alarms | Patients stop trusting alerts | Personal baselines, rest-only detection, amber alerts reviewed before they escalate |
 | Overclaiming glucose detection | Credibility with clinical judges | Always say the band notices warning signs and prompts a check; it doesn't measure glucose |
 | Seen as just a reminder app or device | Lower originality score | Plan → Take → Check: the re-planned schedule, pharmacist approval, and the live band |
-| Live demo fails | A weak pitch | Own hotspot, HTTPS deployment, demo clock and reset button, recorded backup video, spare band and tag |
-| Too much scope for 5 days | Half-finished parts | Build in the order below; each day must work end to end; cut to 2 tags if behind by day 3 |
+| Live demo fails | A weak pitch | Own hotspot, HTTPS deployment, demo clock and reset button, recorded backup video, spare band |
+| Too much scope for 5 days | Half-finished parts | Build in the order below; each day must work end to end |
 
 ### Build plan: 5 days before the hackathon
 
@@ -498,8 +465,8 @@ Priority if time runs short: the band is the main device and the tags are suppor
 |---|---|
 | Day 1 (Sat 21 Nov) | The full flow works end to end with fake data: scan → console → approve → schedule. Parts bought |
 | Day 2 (Sun 22 Nov) | Real rules engine for the demo drugs, real app and console screens, countdown |
-| Day 3 (Mon 23 Nov) | Band sending heart rate and tremor to the app; tags showing doses and detecting pickups; alerts reaching the console |
-| Day 4 (Tue 24 Nov) | Polish, Arabic, all band modes and tag features, the evidence numbers |
+| Day 3 (Mon 23 Nov) | Band sending heart rate and tremor to the app; alerts reaching the console |
+| Day 4 (Tue 24 Nov) | Polish, Arabic, all band modes, the evidence numbers |
 | Day 5 (Wed 25 Nov) | Pitch deck, full rehearsals, backup video recorded |
 | Hackathon (26–28 Nov) | Fixes and polish only; no new features |
 
@@ -522,37 +489,29 @@ Priority if time runs short: the band is the main device and the tags are suppor
 | Voltaat | Duhail, near Landmark Mall | +974 5034 8228 | Saturday to Thursday, 10am to 7pm |
 | SMARTQAT | Gulf Market, Gharrafa, 1st floor, office 112 | +974 5994 8356 | Sunday to Thursday 7am to 3pm, Saturday 8am to 3pm |
 
-The MAX30101, the LSM6DSO, the XIAO ESP32-S3, and the ESP32-C3 SuperMini are the parts least likely to be in stock locally. Ask about them first. Besomi in the UAE lists the XIAO ESP32-S3 Sense and the SparkFun MAX30101 board, but its delivery terms for Qatar are not confirmed.
+The XIAO ESP32-S3 and the ESP32-C3 SuperMini are the parts least likely to be in stock locally. Ask about them first. Besomi in the UAE lists the XIAO ESP32-S3 Sense, but its delivery terms for Qatar are not confirmed.
 
 ### Band (parts for 2 bands)
 
 - 2× Seeed XIAO ESP32-S3. The firmware supports only this board. If no shop has it, buy any ESP32-S3 dev board for a breadboard band on Days 2 and 3.
-- 2× LSM6DSO 6-axis motion sensor breakout. If no shop has it, buy any IMU breakout for the breadboard band and tell lane C.
-- 2× MAX30101 heart-rate breakout, not the MAX30102. The SparkFun board routes the sensor through a MAX32664 hub chip, so check that its green channel can be read before you choose it. If no shop has a MAX30101 by Saturday, ask the team before you buy a MAX30102.
+- 2× GY-521 motion sensor board with an MPU-6050 (team decision 23 Nov, replaces the LSM6DSO)
+- 2× MAX30102 heart-rate breakout (the team already has these, team decision 22 Nov)
 - 4× stainless-steel snaps + 2× small op-amp (MCP6001 or similar) + resistors
 - 2× 10 mm coin vibration motor + small transistor
 - 2× flat LiPo with a protection circuit, 150–250 mAh
 - Silicone strap (20 or 22 mm), thin silicone wire, TPU and PETG filament
 
-### Tags (5 tags + 1 spare)
-
-- 6× ESP32-C3 SuperMini
-- 6× 1.54" e-paper module, 200 × 200, all the same model. Write down the driver IC from the listing, for example SSD1681, and tell lane C.
-- 6× LED (or WS2812 RGB LED)
-- 6× small buzzer
-- 6× LIS3DH accelerometer, all the same. Buy MPU6050 or ADXL345 only if no shop has the LIS3DH, and then buy one type for all six.
-- USB cables and a multi-port USB charger for the demo table
-
 ### Tools and wiring
 
 - Soldering iron, solder, flux, and desoldering wick
-- Perfboard, pin headers, and thin wire for the bands and the tags
-- Breadboard and jumper wires for the first band and tag
+- Perfboard, pin headers, and thin wire for the bands
+- Breadboard and jumper wires for the first band
 
 ### For the demo
 
 - Finger pulse oximeter (from any pharmacy)
-- Small DC motor + off-centre weight + driver for the vibration rig
+- Small DC motor + off-centre weight + driver for the vibration rig, and 1× ESP32-C3 SuperMini to drive it (the `rig` firmware targets this board)
+- USB cables and a multi-port USB charger for the demo table
 - A way to measure the rig's true speed: a hall sensor with a small magnet, a tachometer, or a phone accelerometer app. The team chooses one for U37.
 - 5 real medicine boxes for Abu Khalid's medicines
 

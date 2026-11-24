@@ -1,8 +1,8 @@
 # Reflow software plan
 
-This plan splits the software work of Reflow into 41 units. A unit is one change that ends in a check you can run. `docs/project-brief.md` holds the product, the clinical rules, the hardware, and the demo script, in the team's words. `docs/brief-review.md` checks the brief's facts and lists what this plan changed. `docs/verified-facts.md` holds every fact someone confirmed from a real source in a session. This file says how to build the software side, who builds which part, and in what order.
+This plan splits the software work of Reflow into 39 units, numbered U01 to U42. The team dropped the Reflow Tags on 24 November, so U27 to U29 no longer exist, and U42 removes the tag code. A unit is one change that ends in a check you can run. `docs/project-brief.md` holds the product, the clinical rules, the hardware, and the demo script, in the team's words. `docs/brief-review.md` checks the brief's facts and lists what this plan changed. `docs/verified-facts.md` holds every fact someone confirmed from a real source in a session. This file says how to build the software side, who builds which part, and in what order.
 
-Reflow has five parts. The patient app and the pharmacist console are one Next.js web app. The backend is Supabase. The Reflow Band talks to the patient app over Bluetooth. The Reflow Tags talk to the backend over Wi-Fi.
+Reflow has four parts. The patient app and the pharmacist console are one Next.js web app. The backend is Supabase. The Reflow Band talks to the patient app over Bluetooth.
 
 ## How to read this
 
@@ -10,7 +10,7 @@ Reflow has five parts. The patient app and the pharmacist console are one Next.j
 - Every input carries a status tag. `AGENTS.md` defines the five tags and what to do for each one.
 - Mark a unit done only when its check passes. Paste the check output in the pull request.
 - Units in different lanes run in parallel. A unit may start on a branch stacked on an open dependency. It merges only after the dependency merges. `AGENTS.md` rule 12 says how.
-- Build every band and tag unit against the simulators first. The boards arrive on Day 1 at the earliest, and they get soldered after that.
+- Build every band unit against the simulator first. The boards arrive on Day 1 at the earliest, and they get soldered after that.
 - A line marked HUMAN TASK is work for a person. An agent does not attempt it. A unit merges when its agent check passes. The HUMAN TASK closes later, when a person writes `HUMAN DONE` on the pull request with the evidence.
 - The brief says the team has 5 people. This plan has 3 builders and 1 reviewer. The reviewer is Claude, running on the repo owner's computer.
 - This is a hackathon prototype with fictional patients. Every safety rule below still applies, because the demo shows how the real product behaves.
@@ -28,18 +28,17 @@ Reflow has five parts. The patient app and the pharmacist console are one Next.j
 | Rules | One YAML file per drug class in `rules/`. A prebuild script checks each file against a schema and compiles it to JSON in `web/generated/`. | The brief asks for YAML rules with an id, a version, a source, and a reviewer. Next.js does not load YAML or files outside `web/` without help. |
 | Unsigned rules | A rule with `reviewer: null` can produce an approvable plan line only for a patient marked fake. For any other patient, the console blocks approval. | The brief: every rule "must be checked against IDF-DAR 2026 and pharmacy references before it is used." The demo can run on draft rules. A real patient cannot. |
 | Patient text | Every dosing, alert, and safety string comes from a template file in `shared/templates/<lang>/<feature>.json`. The `Message` component takes a template id and typed parameters: numbers, slot ids, medicine ids, and times. No parameter is free text. Pharmacist notes stay in the console. | The brief: "No AI-written dosing text." One file per feature lets lanes edit templates in parallel. |
-| Only the accepted plan runs | The countdown, reminders, tags, and band read only the active version, which the patient accepted. A draft shows "waiting for pharmacist" and a list of medicines, with no time and no dose. | The brief: "Every change creates a new version the patient must accept." No plan reaches the patient before a pharmacist approves it. |
-| One clock | The server's time is the reference. `web/lib/clock/` estimates the phone's skew from `/api/clock` and adds the demo offset. The tags do the same. The phone writes skew-corrected time to the band. Every time is stored in UTC and shown in `Asia/Qatar`. | A phone's own clock can be seconds off. The demo jumps to 5 minutes before iftar, and every device must jump together. |
-| Devices fire on their own clocks | The band and each tag hold the dose times and fire by their own corrected clock. The network carries the schedule, not the trigger. | A buzz or a light that waits for a message on a hotspot arrives late. |
-| Tag link | Each tag polls `GET /api/tags/<id>` over HTTPS every 5 seconds [DEFAULT D4], with keep-alive and an ETag. Pickups go to `POST /api/tags/<id>/events`. | Vercel functions do not hold open sockets. The tags fire on their own clocks, so a faster poll buys nothing. Keep-alive avoids a TLS handshake per poll. |
+| Only the accepted plan runs | The countdown, reminders, and band read only the active version, which the patient accepted. A draft shows "waiting for pharmacist" and a list of medicines, with no time and no dose. | The brief: "Every change creates a new version the patient must accept." No plan reaches the patient before a pharmacist approves it. |
+| One clock | The server's time is the reference. `web/lib/clock/` estimates the phone's skew from `/api/clock` and adds the demo offset. The phone writes skew-corrected time to the band. Every time is stored in UTC and shown in `Asia/Qatar`. | A phone's own clock can be seconds off. The demo jumps to 5 minutes before iftar, and every device must jump together. |
+| Devices fire on their own clocks | The band holds the dose times and fires by its own corrected clock. The network carries the schedule, not the trigger. | A buzz that waits for a message arrives late. |
 | Band link | Web Bluetooth in Chrome on Android, with the custom GATT service in the brief. Each notification fits in 20 bytes. The app relays summaries and events to Supabase. | Chrome on Android may keep the default MTU, which leaves 20 bytes per notification. |
 | Wearing-off runs in the app | The band sends the tremor share per minute. The app computes the wearing-off curve against the real dose times from `DoseLog`. | The brief compares signals "with the real dose, not the planned one". The real dose time lives in the database, not on the band. |
 | Push | Web Push with VAPID keys from a Next.js route, sent with high urgency. While the app is open, the app shows the dose notification at the countdown's zero. During the demo, the app holds a screen wake lock. | Chrome on Android delivers Web Push through FCM already, so a Firebase account adds nothing. A push from a per-minute job can land up to a minute late. A local notification at zero does not. |
-| Firmware | PlatformIO with the Arduino framework, in `firmware/`, with the platform version pinned. The band uses a Seeed XIAO ESP32-S3, the tags an ESP32-C3 SuperMini. Signal processing, detection, and the tag's due-window logic live in plain C++ libraries with no Arduino include. | One build tool for both boards and for host tests. `pio test -e native` runs the detection code on a laptop and in CI. |
+| Firmware | PlatformIO with the Arduino framework, in `firmware/`, with the platform version pinned. The band uses a Seeed XIAO ESP32-S3, the vibration rig an ESP32-C3 SuperMini. Signal processing and detection live in plain C++ libraries with no Arduino include. | One build tool for both boards and for host tests. `pio test -e native` runs the detection code on a laptop and in CI. |
 | FFT | A small radix-2 FFT in `reflow_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
 | Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/reflow_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
-| Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band or tag data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
-| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, a prayer-time library chosen in U07, and a server canvas library chosen in U27. The UI packages in "Design". A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
+| Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
+| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, and a prayer-time library chosen in U07. The UI packages in "Design". A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
 | UI kit | Tailwind CSS 4 and shadcn/ui, with the rest of the UI packages in "Design". U05 sets them up once. Every later screen uses them. | Judges see the screens first. One kit and one set of tokens keep 14 screen units built by 3 people looking like one product. |
 | Team document | A unit may use text and values from `docs/project-brief.md` with that file as the source. A clinical value from the brief carries the tag CLINICAL DRAFT until a named reviewer confirms it. | The brief says of its own drug table: "Every rule in this table is a draft." |
 
@@ -49,15 +48,15 @@ Today is Friday 20 November 2026. The build runs for 5 days, Saturday 21 Novembe
 
 | Day | "Done when" from the brief | Units |
 |---|---|---|
-| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band and tag part by phone or online, using the brief's shopping list. Order online today what no local shop has. The local shops in the shopping list are closed on Friday. |
-| Day 1, Sat 21 Nov | The full flow works end to end with fake data: scan, console, approve, schedule. Parts bought. | Lane A: U01, U02, U03, U05, U04, U06, U17, U20. Lane B: U08, U12, U13, U18, U19. Lane C: U27, U31, U30. HUMAN TASK: buy the parts in the morning, then start printing the band case and the tag holders. |
-| Day 2, Sun 22 Nov | Real rules engine for the demo drugs, real app and console screens, countdown. | Lane A: U21, U22, U23, U28. Lane B: U07, U09, U10, U11, U14, U15. Lane C: U32, U33, U29. HUMAN TASK: solder and flash the first band and the first tag. |
-| Day 3, Mon 23 Nov | Band sending heart rate and tremor to the app. Tags showing doses and detecting pickups. Alerts reaching the console. | Lane A: U24. Lane B: U16 if time allows. Lane C: U34, U35, U36, and U29 on the real tag. HUMAN TASK: solder the remaining tags. |
-| Day 4, Tue 24 Nov | Polish, Arabic, all band modes and tag features, the evidence numbers. | Lane A: U40, then cut units. Lane B: U39. Lane C: U37, U38. HUMAN TASK: Arabic review, rule review, rig and oximeter readings. Feature freeze at 22:00 [DEFAULT]. |
+| Fri 20 Nov, today | Not in the brief. | HUMAN TASK: confirm local stock of every band part by phone or online, using the brief's shopping list. Order online today what no local shop has. The local shops in the shopping list are closed on Friday. |
+| Day 1, Sat 21 Nov | The full flow works end to end with fake data: scan, console, approve, schedule. Parts bought. | Lane A: U01, U02, U03, U05, U04, U06, U17, U20. Lane B: U08, U12, U13, U18, U19. Lane C: U31, U30. HUMAN TASK: buy the parts in the morning, then start printing the band case. |
+| Day 2, Sun 22 Nov | Real rules engine for the demo drugs, real app and console screens, countdown. | Lane A: U21, U22, U23. Lane B: U07, U09, U10, U11, U14, U15. Lane C: U32, U33. HUMAN TASK: solder and flash the first band. |
+| Day 3, Mon 23 Nov | Band sending heart rate and tremor to the app. Alerts reaching the console. | Lane A: U24. Lane B: U16 if time allows. Lane C: U34, U35, U36. |
+| Day 4, Tue 24 Nov | Polish, Arabic, all band modes, the evidence numbers. | Lane A: U40, then cut units. Lane B: U39. Lane C: U42, U37, U38. HUMAN TASK: Arabic review, rule review, rig and oximeter readings. Feature freeze at 22:00 [DEFAULT]. |
 | Day 5, Wed 25 Nov | Pitch deck, full rehearsals, backup video recorded. | Lane A: U40 rehearsals. Lane C: U41. HUMAN TASK: deck, rehearsals, video. |
 
 - The longest chain is U01, U02, U03, U17, U18, U19, U20, U21, U22, U24, U40. It holds 11 units, and the first 7 must land on Day 1 for the brief's Day 1 line. Each merge waits for one review. If the review queue is the limit, U21 moves to the morning of Day 2, and the "schedule" part of the Day 1 line moves with it.
-- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. If the XIAO or an IMU is not in stock locally, use any ESP32-S3 dev board with any IMU breakout on a breadboard for Days 2 and 3. The `band` environment selects the board with a build flag. The MAX30101 has no such stand-in: if no shop has it by Saturday, the team chooses between waiting for a delivery and the MAX30102, which has no green LED. See "Open questions".
+- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. If the XIAO or an IMU is not in stock locally, use any ESP32-S3 dev board with any IMU breakout on a breadboard for Days 2 and 3. The `band` environment selects the board with a build flag. The heart-rate sensor is the MAX30102, which the team already has.
 - The demo does not happen in Ramadan. The demo clock moves every device to a day of Ramadan 2027 [D13].
 
 ## What the team must supply
@@ -74,10 +73,10 @@ Each row is NEEDS HUMAN. The unit leaves the field `null` with a `reason` and bu
 | Whether basal insulin is "Adjust" as in the demo table, or "Adjust + Prescriber" as in the rule table | U13, U15 | The brief says both. The rule uses "Adjust + Prescriber", the stricter one. |
 | A native Arabic speaker who reviews every template | U14 | Each Arabic template has `reviewedBy: null`, and U14's check lists the open ones. |
 | The text and the citation of the religious guidance on breaking the fast, glucose checks, inhalers, and injections, from Awqaf or another recognised authority, and the scholar who reviews it | U19, U22 | The IDF-DAR 2026 guidance per risk level in `docs/verified-facts.md` covers whether to fast. Each other topic shows "Religious guidance: ask a scholar", with no ruling of its own. A scholar reviews both before they show. |
-| Which band board, band IMU, tag accelerometer, and e-paper panel with its driver IC were bought | U27, U29, U33 | The band assumes the XIAO ESP32-S3 with an LSM6DSO. The tags assume an LIS3DH and a 1.54 inch 200 by 200 panel. Each driver sits behind a build flag. |
+| Which band board was bought | U33 | The band assumes the XIAO ESP32-S3. Its IMU is a GY-521 with an MPU-6050 and its heart-rate sensor a MAX30102, both chosen by the team. Each driver sits behind a build flag. |
 | How the vibration rig's true frequency is measured: a tachometer, a hall sensor, or a phone accelerometer app | U37 | U37 builds the rig and leaves the reference column empty. |
 | Whether the demo may show one earlier day of band history, recorded on the rig and labelled "recorded earlier" | U36, U40 | The wearing-off rule needs a rise "at the same hours on 2 or more days". With one day, the console stays green, and the demo's amber step does not happen. |
-| The Anthropic API key, the Supabase project, the Vercel account, and the field hotspot's name and password | U01, U03, U10, U29 | HUMAN TASK. Keys go in Vercel's settings, `.env.local`, and `firmware/**/secrets.h`, which git ignores. |
+| The Anthropic API key, the Supabase project, and the Vercel account | U01, U03, U10 | HUMAN TASK. Keys go in Vercel's settings and `.env.local`, which git ignores. |
 
 ## Defaults
 
@@ -87,14 +86,14 @@ The plan chose these values. None has a clinical or scientific source. Each one 
 |---|---|---|
 | D1 | Slot times. Iftar is the maghrib time. Suhoor is the patient's suhoor meal time from the profile, and 45 minutes before fajr when the patient gives none. Night is 3 hours after iftar. | `shared/slots.json` |
 | D2 | The suhoor deadline warning fires 20 minutes before fajr, and only when the active plan has a suhoor dose that is not yet taken. The 20 minutes come from the brief's example text. | `shared/slots.json` |
-| D3 | A dose is due from its slot time until 2 hours later. A suhoor dose is due until fajr. Outside that window, a pickup is "not now". | `shared/slots.json` |
-| D4 | A tag polls every 5 seconds. Its light stays on until the box is picked up or the due window ends. | `shared/tag-protocol.json` |
-| D5 | At a dose moment, the app notification, the band buzz, and the tag lights fire within 1 second of each other, measured on video. | U38 |
+| D3 | A dose is due from its slot time until 2 hours later. A suhoor dose is due until fajr. | `shared/slots.json` |
+| D4 | Removed on 24 November with the Reflow Tags. | None |
+| D5 | At a dose moment, the app notification and the band buzz fire within 1 second of each other, measured on video. | U38 |
 | D6 | The plan check warns when more than 6 tablets land in one slot. | `shared/plan-check.json` |
 | D7 | Box reading. Each of brand, active ingredient, strength, and dosage form needs a confidence of at least 0.85. A fuzzy match needs a similarity of at least 0.9 after the names are folded to lower case and stripped of spaces and punctuation. A barcode and an AI reading that differ in product, strength, or release type make the medicine "unconfirmed", and so does any value below these limits. | `shared/box-reading.json` |
 | D8 | A demo band builds its baseline from 5 minutes at rest and labels it "short baseline". A short baseline never counts as the brief's 2 to 3 day baseline. | `shared/band-thresholds.json` |
 | D9 | The first value of every band threshold. U32 sets each one and states how. Change a threshold only with a recording that justifies it, never to make a check pass. | `shared/band-thresholds.json` |
-| D10 | Alert level per event. Red: SOS, fall, convulsive seizure, a logged glucose outside the break-the-fast thresholds, "I broke my fast" with such a glucose value. Amber: low-sugar warning, heart rate too low, wearing-off, missed dose, "I broke my fast" with no glucose value. Green: wrong-box pickup, dose taken late. | `shared/event-types.json` |
+| D10 | Alert level per event. Red: SOS, fall, convulsive seizure, a logged glucose outside the break-the-fast thresholds, "I broke my fast" with such a glucose value. Amber: low-sugar warning, heart rate too low, wearing-off, missed dose, "I broke my fast" with no glucose value. Green: dose taken late. | `shared/event-types.json` |
 | D11 | Traffic light. Red while the patient has an open red alert. Amber while the patient has an open amber alert. Green otherwise. Only a pharmacist closes a red or amber alert. | `shared/event-types.json` |
 | D12 | Each photo is shrunk to 1,000 px wide, as the brief says, and sent as JPEG at quality 0.8. | `shared/box-reading.json` |
 | D13 | The demo runs in Doha on one day of Ramadan 2027 that the team names. Only Doha has a timetable. | `shared/demo.json` |
@@ -104,7 +103,7 @@ The plan chose these values. None has a clinical or scientific source. Each one 
 | D17 | A medicine whose identity, strength, or frequency is not confirmed gets an "unscheduled, pharmacist decides" line, with no slot, no dose, and no label. The plan cannot be approved until the pharmacist resolves it. A strength or frequency that the patient typed shows as "patient-entered" until the pharmacist confirms it. | `web/lib/engine/` |
 | D18 | Band mode per medicine class. Beta-blocker: heart rate too low. Insulin and sulfonylureas: low-sugar warning. Levodopa: wearing-off. Antiepileptics: convulsive seizure and the short-sleep warning. Every patient: sleep, SOS, fall, and the dose buzz. The brief ties some modes to a change, such as a beta-blocker "moved to iftar". This plan turns them on for the whole class, and the console says so. | `shared/band-modes.json` |
 | D19 | A box photo stays until the pharmacist approves the plan, then is deleted unless the patient chose to keep it. | `supabase/` |
-| D20 | One `DoseLog` per scheduled dose. The first pickup inside the due window sets the inferred time. The patient's "taken" or "not taken" overrides it. | `web/lib/engine/` |
+| D20 | One `DoseLog` per scheduled dose. The patient's "taken" or "not taken" sets it. | `web/lib/engine/` |
 | D21 | Push messages go with high urgency and a time to live of 10 minutes. | `shared/notifications.json` |
 | D22 | IDF-DAR edge cases that the paper leaves open. A value on a shared band edge, such as eGFR 45, takes the band with more points. A total of 3.25 counts as moderate, and a total below 0, possible with CGM, counts as low. The first two choices are the more cautious reading. A pharmacist confirms them. | `shared/clinical/idf-dar.json` |
 | D23 | Abu Khalid's answers for the demo, a fictional profile built from the brief's story: type 2 diabetes (0), 15 years (0.5), standard basal insulin Glargine 100 and gliclazide MR (1 + 0.5), hypoglycemia less than once a week (0.5), A1c 7.5 to 9% (0.5), glucose monitoring suboptimal (1), no macrovascular disease (0), eGFR 45 to 60 for "mild kidney problems" (2), no other microvascular complication (0), normal cognition and no frailty (0), low-intensity labour (0), no fasting-focused education (1), fasting under 16 hours (0). The total is 7.0, high risk. | `supabase/seed/` |
@@ -149,12 +148,12 @@ Load the skills a unit names before you write code. If your tool cannot load a s
 | `pstack:tdd` | Write the unit's check as a failing test first. | Every unit with code |
 | `pstack:typescript-best-practices` | All TypeScript. | Every unit under `web/` |
 | `coding-skills:parse-dont-validate` | Loaders and parsers that return a typed value or a typed error. | U02, U08, U09, U10, U13, U30 |
-| `coding-skills:clocks-and-time` | UTC, `Asia/Qatar`, the demo offset, skew, and device clocks. | U06, U07, U21, U23, U28, U29, U30, U34, U38 |
-| `coding-skills:unicode-pitfalls` | Arabic text, right-to-left layout, and name matching. | U05, U11, U14, U27 |
+| `coding-skills:clocks-and-time` | UTC, `Asia/Qatar`, the demo offset, skew, and device clocks. | U06, U07, U21, U23, U30, U34, U38 |
+| `coding-skills:unicode-pitfalls` | Arabic text, right-to-left layout, and name matching. | U05, U11, U14 |
 | `coding-skills:floating-point` | FFT, band power, and thresholds. | U31, U32 |
 | `backend-design:data-modeling-discipline` and `backend-design:migration-safety` | The schema and every migration. | U03, U04, and any unit that adds a migration |
-| `backend-design:auth-and-authorization` and `backend-design:security-discipline` | Roles, row-level security, plan functions, device tokens, secrets. | U03, U04, U10, U20, U28 |
-| `backend-design:idempotency-and-side-effects` | Events that a device may send twice. | U24, U28, U35 |
+| `backend-design:auth-and-authorization` and `backend-design:security-discipline` | Roles, row-level security, plan functions, device tokens, secrets. | U03, U04, U10, U20, U42 |
+| `backend-design:idempotency-and-side-effects` | Events that a device may send twice. | U24, U35 |
 | `claude-api` | The box-reading call. | U10 |
 | `impeccable` | The design of every screen, and the critique before each pull request. | U05, U06, U17 to U22, U24 to U26, U35, U36, U40 |
 | `design-taste-frontend` | The look of the app shell, the patient screens, and the console. | U05, U20, U21, U24 |
@@ -168,7 +167,7 @@ Load the skills a unit names before you write code. If your tool cannot load a s
 | `run` | Start the app and see the change work. | Every unit with a screen |
 | `pstack:technical-writing` and `pstack:unslop` | Every document and every pull request text. | U02, U30, U39, U41 |
 | `pstack:interrogate` | A second opinion from other models on a risky unit. | U11, U12, U15, U20, U32 |
-| `security-review` | A security pass before merge. | U03, U10, U20, U28 |
+| `security-review` | A security pass before merge. | U03, U10, U20 |
 | `pstack:fix-ci` | A failing workflow. | U01, and any unit whose workflow fails |
 | `commit-commands:commit-push-pr` | One branch and one pull request per unit. | Every unit |
 | `code-review` | Review the diff before the pull request opens. | Every unit |
@@ -208,11 +207,6 @@ graph LR
   U23 --> U24
   U24 --> U25
   U21 --> U26
-  U01 --> U27
-  U03 --> U28
-  U06 --> U28
-  U27 --> U28
-  U02 --> U29
   U02 --> U30
   U01 --> U31
   U30 --> U32
@@ -229,8 +223,6 @@ graph LR
   U35 --> U36
   U34 --> U37
   U23 --> U38
-  U28 --> U38
-  U29 --> U38
   U34 --> U38
   U35 --> U38
   U11 --> U39
@@ -241,6 +233,7 @@ graph LR
   U39 --> U40
   U37 --> U41
   U39 --> U41
+  U03 --> U42
 ```
 
 | Track | Units | Brief section |
@@ -248,9 +241,9 @@ graph LR
 | Foundation | U01 to U06 | System architecture, Tech stack |
 | Plan: medicines and rules | U07 to U16 | AI medicine identification, Fasting rules engine |
 | Patient app and console | U17 to U26 | Patient app, Pharmacist console |
-| Take: tags | U27 to U29 | Reflow Tags hardware |
 | Check: band | U30 to U37 | Reflow Band hardware, Band firmware |
-| Integration and demo | U38 to U41 | How the app, band and tags work together, Evidence, Demo script, Required outputs |
+| Integration and demo | U38 to U41 | How the app and band work together, Evidence, Demo script, Required outputs |
+| Clean-up | U42 | None |
 
 ## Who does what
 
@@ -258,9 +251,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 | Lane | Owner | Units, in order | Cut first if behind | Waits on another lane for |
 |---|---|---|---|---|
-| A. App, console, and demo | Yahia | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U28, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U27 from lane C, before U28. U36 and U38 from lane C, and U39 from lane B, before U40. |
+| A. App, console, and demo | Yahia | U01, U02, U03, U05, U04, U06, U17, U20, U21, U22, U23, U24, U40 | U26, then U25 | U19 from lane B, before U20. U14 from lane B, before U22. U36 and U38 from lane C, and U39 from lane B, before U40. |
 | B. Medicines, rules, and AI | Salih | U08, U12, U13, U18, U19, U07, U09, U10, U11, U14, U15, U39, U16 | U16 | U02 from lane A, before anything. U17 from lane A, before U18. U04 from lane A, before U11. |
-| C. Band, tags, and evidence | Abdullah | U27, U31, U30, U32, U33, U29, U34, U35, U36, U37, U38, U41 | Cut to 2 tags, then U37's heart-rate check | U01 and U02 from lane A, before anything. U03, U05, and U06 from lane A, before U35. U21 from lane A, before U36. U23 and U28 from lane A, before U38. U39 from lane B, before U41. |
+| C. Band and evidence | Abdullah | U31, U30, U32, U33, U34, U35, U36, U42, U37, U38, U41 | U37's heart-rate check | U01 and U02 from lane A, before anything. U03, U05, and U06 from lane A, before U35. U21 from lane A, before U36. U23 from lane A, before U38. U39 from lane B, before U41. |
 
 - Lane A starts alone. Nothing else can start until U01 merges, and most units wait for U02. Lane A opens U02 within hours of U01.
 - Lane C also owns the HUMAN TASKS of the hardware: soldering, printing, and flashing. Lanes A and B help with soldering on Day 3 once their Day 2 units merge. The brief says everyone can work on hardware.
@@ -280,9 +273,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Create `web/` with Next.js, React, TypeScript, Vitest, Testing Library, and ESLint run directly, not through `next lint`. Read the installed version of each package before you call it.
 - [ ] Make `npm test` run Vitest once and exit. It must not start watch mode.
 - [ ] Create `rules/`, `shared/`, `shared/templates/en/`, `shared/templates/ar/`, `supabase/`, and `tools/`. Write a prebuild script that validates `rules/*.yaml` and copies the compiled rules and the shared JSON into `web/generated/`. Set `turbopack.root` and `outputFileTracingRoot` if the build needs files outside `web/`.
-- [ ] Create `firmware/platformio.ini` with environments `band`, `tag`, `rig`, and `native`. Pin the platform version and the board ids, and record them in `docs/verified-facts.md`. Add `firmware/lib/reflow_dsp/` with one trivial test.
+- [ ] Create `firmware/platformio.ini` with environments `band`, `rig`, and `native`. Pin the platform version and the board ids, and record them in `docs/verified-facts.md`. Add `firmware/lib/reflow_dsp/` with one trivial test.
 - [ ] Add `.gitignore` entries for `node_modules/`, `.next/`, `web/generated/`, `.env*.local`, `firmware/.pio/`, and `firmware/**/secrets.h`.
-- [ ] Add `.github/workflows/ci.yml` with three jobs: `web` runs `npm ci`, `npm run lint`, `npm test`, and `npm run build`. `firmware` runs `pio test -e native` and `pio run -e band -e tag -e rig`, with `~/.platformio` cached. `db` runs `supabase start` without the services the tests do not need, then the policy tests. Each job skips with success when its folder did not change, so required checks never stay pending.
+- [ ] Add `.github/workflows/ci.yml` with three jobs: `web` runs `npm ci`, `npm run lint`, `npm test`, and `npm run build`. `firmware` runs `pio test -e native` and `pio run -e band -e rig`, with `~/.platformio` cached. `db` runs `supabase start` without the services the tests do not need, then the policy tests. Each job skips with success when its folder did not change, so required checks never stay pending.
 - [ ] Add the engine boundary rules from "Decisions" and a permanent test that lints a forbidden snippet in `web/lib/engine/` and expects each error.
 - [ ] HUMAN TASK. Connect the repo to Vercel with `web/` as the root, so every merge to `main` deploys to production. Record the URL in `AGENTS.md`.
 - [ ] Write the "Commands" section of `AGENTS.md`. Include how to get a host C++ compiler on Windows for `pio test -e native`, such as MinGW-w64 or WSL.
@@ -297,15 +290,14 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Inputs.**
 - The core data model, the four labels, the three slots, and the event types in the brief.
-- Defaults D1, D3, D4, D10, D11, D15, D18, D21.
+- Defaults D1, D3, D10, D11, D15, D18, D21.
 
 **Build.**
-- [ ] Create `shared/slots.json`, `shared/labels.json`, `shared/event-types.json`, `shared/band-modes.json`, `shared/notifications.json`, and `shared/tag-protocol.json`, with every default marked `"status": "default"`.
+- [ ] Create `shared/slots.json`, `shared/labels.json`, `shared/event-types.json`, `shared/band-modes.json`, and `shared/notifications.json`, with every default marked `"status": "default"`.
 - [ ] Write a zod schema and a loader for each file in `web/lib/contracts/`. A loader fails on an unknown field, on a default with no `status`, and on a `null` with no `reason`.
-- [ ] Write the TypeScript types of the data model: `Patient`, `Medicine`, `Confirmation`, `RiskAssessment`, `Plan`, `PlanVersion`, `PlanLine`, `Rule`, `DoseLog`, `BandSummary`, `BandEvent`, `TagEvent`, `Alert`. Each event links to a plan version. A `PlanLine` is scheduled, unscheduled, or waiting for a prescriber.
+- [ ] Write the TypeScript types of the data model: `Patient`, `Medicine`, `Confirmation`, `RiskAssessment`, `Plan`, `PlanVersion`, `PlanLine`, `Rule`, `DoseLog`, `BandSummary`, `BandEvent`, `Alert`. Each event links to a plan version. A `PlanLine` is scheduled, unscheduled, or waiting for a prescriber.
 - [ ] Write three interfaces with a stub each: `readBox(photo, barcode)` in `web/lib/reading/`, and `fastingWindow(city, date)` and `draftPlan(patient, medicines, window)` in `web/lib/engine/`. Each stub returns a fixed result from `supabase/seed/fake-reading.json`, `fake-window.json`, or `fake-plan.json`, each marked fake. U11, U07, and U15 replace them. No screen imports a stub directly.
 - [ ] Write the `Message` component and `renderTemplate(id, params, lang)`, with the typed parameters from "Decisions". The template loader merges every file under `shared/templates/<lang>/`.
-- [ ] Write `docs/tag-protocol.md` with the tag's poll response, the ETag rule, and the event body.
 
 **Check.** A test loads every shared file. Tests prove that an unknown field fails to load, that a `null` with no `reason` fails, and that `Message` rejects an id no template file holds. A type test proves that no `Message` parameter accepts a free string.
 
@@ -320,7 +312,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - Whether Supabase encrypts data at rest on the project's plan [UNVERIFIED]. Confirm it in Supabase's documentation and record it.
 
 **Build.**
-- [ ] Write the migrations in `supabase/migrations/` for every type in U02, plus `pharmacies`, `caregiver_links`, `plan_edits`, `audit_log`, `push_subscriptions`, `tags`, `tag_bindings`, and `demo_state`.
+- [ ] Write the migrations in `supabase/migrations/` for every type in U02, plus `pharmacies`, `caregiver_links`, `plan_edits`, `audit_log`, `push_subscriptions`, and `demo_state`.
 - [ ] A plan has versions. A version is draft, approved, active, or ended. Only one version per plan is active, and only after the patient accepts it.
 - [ ] Turn on row-level security on every table. A patient reads their own rows. A caregiver reads the rows of a linked patient. A pharmacist reads the rows of patients who chose their pharmacy. An admin reads everything.
 - [ ] No role writes `plans`, `plan_versions`, or `plan_lines` directly. Write the functions `approve_plan_version`, `edit_plan_line`, and `accept_plan_version`. Each checks the caller's role, the patient's pharmacy, and the exact version id. U20 and U21 call them.
@@ -638,7 +630,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - The religious guidance texts and their citations [NEEDS HUMAN].
 
 **Build.**
-- [ ] Screen 7: "taken" and "not taken" per dose, symptoms, glucose entry in mg/dL or mmol/L from the patient's own meter, and an "I broke my fast" button. A tag pickup shows as "taken at 18:05 (from the box tag)", and the patient can correct it, by D20.
+- [ ] Screen 7: "taken" and "not taken" per dose, symptoms, glucose entry in mg/dL or mmol/L from the patient's own meter, and an "I broke my fast" button. The patient's tap sets the dose's `DoseLog`, by D20.
 - [ ] Glucose check times across the fasting day for patients on insulin or sulfonylureas.
 - [ ] The "break your fast" screen, one tap from home: the thresholds in both units, the symptoms, and the emergency number. Nothing on it depends on a payment.
 - [ ] A glucose entry outside the thresholds, or an alarming symptom with no reading, opens the "break your fast" screen and raises a red alert.
@@ -674,7 +666,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Build.**
 - [ ] A job that runs every minute and writes a missed-dose event when a due window closes with no `DoseLog`.
-- [ ] `/console/monitor`: missed doses, wrong-box pickups, glucose outside the thresholds, "I broke my fast", and band alerts, each with its time. U28 and U35 send their events in the U02 format, and the board takes synthetic events until then.
+- [ ] `/console/monitor`: missed doses, glucose outside the thresholds, "I broke my fast", and band alerts, each with its time. U35 sends its events in the U02 format, and the board takes synthetic events until then.
 - [ ] One traffic light per patient by D11. A pharmacist closes an alert with a note.
 - [ ] Alerts go first to the patient and the linked caregiver, by push, with a next step from a template. The patient acknowledges an alert in the app. Red alerts reach the pharmacist at once. Amber and green go to a daily summary.
 - [ ] One tap to call or message the patient, and one to open the plan for a change.
@@ -705,65 +697,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Check.** A test moves the clock past the last day of Ramadan, approves and accepts the switch-back version, and finds the normal times in the countdown. A test counts the seeded plans and finds the figure on the report.
 
-## Take: tags
+## Removed: tags
 
-### U27. Choose how to draw Arabic on the e-paper
-
-**Lane.** C. **Depends on.** U01.
-
-**Skills.** `coding-skills:unicode-pitfalls`.
-
-**Inputs.**
-- The brief: e-paper libraries cannot shape Arabic, so the server draws each screen as an image.
-- A server canvas library that shapes Arabic [UNVERIFIED]. Spend at most two hours.
-- The e-paper panel and its driver IC [NEEDS HUMAN].
-
-**Build.**
-- [ ] Try a server canvas library with a bundled Arabic font. Render "الإفطار" and "2 tablets" in both languages, convert to 1 bit, and pack the bytes in the panel's native layout.
-- [ ] If no server library shapes Arabic, render the same screens in a headless browser with Playwright, which does.
-- [ ] Record the choice and a sample image in `docs/verified-facts.md`.
-
-**Check.** The pull request shows the rendered images, and a test decodes the packed bytes back to an image of the panel's size.
-
-### U28. Build the tag service
-
-**Lane.** A. **Depends on.** U03, U06, U27.
-
-**Skills.** `coding-skills:clocks-and-time`, `backend-design:idempotency-and-side-effects`, `backend-design:security-discipline`, `security-review`, `pstack:tdd`.
-
-**Inputs.** The tag protocol from U02, and D3, D4, D20.
-
-**Build.**
-- [ ] The patient links a tag to a box by scanning the code on the tag, and can move it to another box. A tag binds to one patient.
-- [ ] `GET /api/tags/<id>` returns the active version, the box's slot times and due windows, the packed screen image or its ETag, the server time, and the demo offset. An unchanged state returns 304.
-- [ ] `POST /api/tags/<id>/events` takes a pickup with its time and an event id. A second post with the same id changes nothing.
-- [ ] A pickup inside the due window sets the inferred time of that dose's `DoseLog`, by D20, and tells the app and the console through Realtime. A pickup outside it writes a wrong-box `TagEvent`.
-- [ ] Each tag has a secret token. A request with a wrong token gets 401.
-- [ ] Only an accepted version changes a tag. A tag simulator in `tools/tag-sim/` polls and posts like a real tag.
-
-**Check.** A test with the simulator approves a version and finds no change on the tag, then accepts it and finds a new image within one poll. A test posts the same pickup twice, and a second pickup in the same window, and finds one `DoseLog`. A test posts a pickup outside the due window and finds a wrong-box event. A test with a wrong token gets 401. A test proves that a tag of one patient cannot be bound to another patient's box.
-
-### U29. Write the tag firmware
-
-**Lane.** C. **Depends on.** U02.
-
-**Skills.** `coding-skills:clocks-and-time`, `pstack:tdd`.
-
-**Inputs.**
-- The tag parts table in the brief. The accelerometer and the panel that were bought [NEEDS HUMAN].
-- The hotspot name and password [NEEDS HUMAN], in `firmware/tag/secrets.h`.
-- Known ESP32-C3 SuperMini issues [UNVERIFIED]: Wi-Fi joins that need a lower transmit power, serial output that needs `ARDUINO_USB_CDC_ON_BOOT=1`, and strapping pins to avoid. Confirm each on the real board and record it.
-
-**Build.**
-- [ ] Build against `docs/tag-protocol.md` and a mock server first.
-- [ ] Get the server time from the poll response, and correct the tag's clock with the round-trip time. Poll every 5 seconds with keep-alive, and redraw the e-paper when the ETag changes.
-- [ ] Light the LED at the start of each due window, by the corrected clock plus the demo offset. Turn it off at a pickup or at the end of the window.
-- [ ] Detect a pickup from the accelerometer. Inside the due window, post it. Outside, buzz at once and post it as wrong box. The buzz never waits for the network.
-- [ ] Keep the last schedule and image when Wi-Fi drops, and send queued pickups when it returns.
-- [ ] Put the pickup and due-window logic in a plain C++ library that `pio test -e native` covers.
-- [ ] HUMAN TASK. Solder and flash one tag by the end of Day 2 and the rest by the end of Day 3. Test each against the production service.
-
-**Check.** `pio run -e tag` passes. Native tests cover a pickup inside the window, a pickup outside it, a schedule change, and a queued pickup sent after a reconnect. After the HUMAN TASK, paste 60 seconds of serial output that shows a poll, a redraw, a pickup, and a wrong-box buzz.
+The team dropped the Reflow Tags on 24 November. U27 to U29 are removed. Their ids stay unused so that no other id changes. U42 removes the tag code that U01 to U03 built.
 
 ## Check: band
 
@@ -790,13 +726,15 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Skills.** `coding-skills:floating-point`, `pstack:tdd`.
 
-**Inputs.** The brief's feature settings: 256-sample windows at 52 Hz, a Hann window, 50% overlap, about 0.2 Hz resolution. The bands 3.5 to 7.5 Hz and 8 to 12 Hz.
+**Inputs.**
+- The brief's feature settings: 256-sample windows at 50 Hz [DEFAULT], a Hann window, 50% overlap, about 0.2 Hz resolution. The bands 3.5 to 7.5 Hz and 8 to 12 Hz.
+- The brief first said 52 Hz, before the team chose the MPU-6050. The MPU-6050 samples its accelerometer at 1 kHz, and its gyroscope at 1 kHz when its digital low-pass filter is on, and a divider sets the output rate (`docs/verified-facts.md`). 50 Hz is 1 kHz divided by a whole number, 20. The divider formula itself is [UNVERIFIED]: read it in the MPU-6050 register map before U33 sets the rate, and record it in `docs/verified-facts.md`.
 
 **Build.**
 - [ ] Write the FFT, the Hann window, and band power in `firmware/lib/reflow_dsp/`, with no Arduino include.
 - [ ] Write heart rate from PPG samples, the skin-conductance response count, and an activity count from the IMU.
 
-**Check.** Native tests feed a 5 Hz sine at 52 Hz and find the peak within 0.2 Hz, feed a 10 Hz sine and find its power in the 8 to 12 Hz band, and feed a synthetic PPG at 72 beats per minute and find 72 within 2.
+**Check.** Native tests feed a 5 Hz sine sampled at 50 Hz and find the peak within 0.2 Hz, feed a 10 Hz sine and find its power in the 8 to 12 Hz band, and feed a synthetic PPG at 72 beats per minute and find 72 within 2.
 
 ### U32. Write the detection modes
 
@@ -812,7 +750,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 - [ ] Write one function per mode. Each returns an event with a confidence, or nothing.
 - [ ] Use the brief's condition per mode. Heart rate too low needs the wrist still. The low-sugar warning runs at rest. Fall, seizure, and SOS run at any time. Sleep tracking needs no rest gate.
 - [ ] The low-sugar warning returns a warning only. No code path computes or sends a glucose value.
-- [ ] SOS counts three single-tap interrupts within 1.5 seconds [DEFAULT]. The LSM6DSO reports single and double taps, not triple.
+- [ ] SOS counts three single taps within 1.5 seconds [DEFAULT]. The MPU-6050 has no tap interrupt, so find each tap in the accelerometer samples: a short, sharp spike in acceleration. Write the spike threshold and the longest spike width in `shared/band-thresholds.json` by D9. Do not use the DMP for taps.
 - [ ] Write the script that turns `shared/band-thresholds.json` into `thresholds.h`, and the CI step that fails when they differ.
 
 **Check.** Native tests play a synthetic recording for each mode and find the event, and play one that must not raise it, such as walking for heart rate too low and sitting down hard for the fall. The result table marks each recording synthetic. After U34, add real negative recordings from the raw stream, marked real. Paste the table.
@@ -824,8 +762,9 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `coding-skills:clocks-and-time`, `pstack:tdd`.
 
 **Inputs.**
-- The band parts table and the firmware structure in the brief. The board and the IMU that were bought [NEEDS HUMAN].
-- The heart-rate sensor is a MAX30101, chosen by the team on 20 November 2026 in place of the MAX30102 in the original brief. It has a green LED, which reads better at the wrist. Read the installed library's exports before you use its green channel.
+- The band parts table and the firmware structure in the brief. The board that was bought [NEEDS HUMAN].
+- The IMU is a GY-521 board with an MPU-6050, chosen by the team on 23 November 2026 in place of the LSM6DSO. Read it from its FIFO at 50 Hz, the rate U31 uses. Read the installed library's exports before you call it. Its accelerometer noise is 400 µg/√Hz (`docs/verified-facts.md`), so U37 measures the 8 and 10 Hz readings on the rig, the band that the low-sugar warning uses.
+- The heart-rate sensor is a MAX30102, chosen by the team on 22 November 2026 because the team has MAX30102 boards and no MAX30101. It has red and infrared LEDs and no green LED, so it reads worse at the wrist. Read the installed library's exports before you call it.
 
 **Build.**
 - [ ] FreeRTOS tasks for sampling, features, detection, and Bluetooth. Read the IMU and the PPG from their FIFOs. Leave out light sleep for the demo build. It can break the Bluetooth link, and the XIAO has no low-power clock crystal.
@@ -874,14 +813,14 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Skills.** `dataviz`, `impeccable`, `run`, `pstack:tdd`.
 
-**Inputs.** The brief's wearing-off rule: rest-tremor share plotted against hours since the last dose, with the dose time from the tag pickup, and amber when the rise comes at the same hours on 2 or more days.
+**Inputs.** The brief's wearing-off rule: rest-tremor share plotted against hours since the last dose, with the dose time from the patient's "taken" tap, and amber when the rise comes at the same hours on 2 or more days.
 
 **Build.**
 - [ ] Write `wearingOff(summaries, doseLogs)` in `web/lib/band/`. It uses the real dose time from `DoseLog`, and the planned time only when no real time exists, marked as planned.
 - [ ] Raise an amber event only when the rise repeats at the same hours on 2 or more days.
 - [ ] Show the curve with the line "3 h after the suhoor levodopa dose".
 
-**Check.** A test with a late pickup aligns the curve to the real dose time. A test with one day of rise raises no event, and one with two days raises amber.
+**Check.** A test with a late "taken" tap aligns the curve to the real dose time. A test with one day of rise raises no event, and one with two days raises amber.
 
 ### U37. Build the vibration rig and measure the band
 
@@ -900,17 +839,17 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 ### U38. Fire the dose moment together
 
-**Lane.** C. **Depends on.** U23, U28, U29, U34, U35.
+**Lane.** C. **Depends on.** U23, U34, U35.
 
 **Skills.** `coding-skills:clocks-and-time`, `run`.
 
-**Inputs.** The brief: "At iftar: the app notification fires, the band gives 2 short buzzes, and the iftar boxes light up, all at the same moment." Default D5.
+**Inputs.** The brief: "At iftar: the app notification fires and the band gives 2 short buzzes, at the same moment." Default D5.
 
 **Build.**
 - [ ] Each device logs the time it fired, by its corrected clock, and sends the log to Supabase. A script prints the spread, for diagnosis.
-- [ ] HUMAN TASK. On the demo table, with the hotspot, film the phone, the band, and the tags at 60 frames per second or more, with a microphone near the band's motor. Jump to 1 minute before iftar and let it fire. Do it three times.
+- [ ] HUMAN TASK. On the demo table, with the hotspot, film the phone and the band at 60 frames per second or more, with a microphone near the band's motor. Jump to 1 minute before iftar and let it fire. Do it three times.
 
-**Check.** In each of the three videos, the frames between the first and the last of the three signals cover at most 1 second. Paste the frame counts and the script's output. If the spread is larger, report it and name the slow device.
+**Check.** In each of the three videos, the frames between the two signals cover at most 1 second. Paste the frame counts and the script's output. If the spread is larger, report it and name the slow device.
 
 ### U39. Produce the plan-check and box-reading evidence
 
@@ -939,8 +878,8 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Build.**
 - [ ] Run `impeccable` and `emil-design-eng` over every screen the demo shows, in both languages, and fix what they find. Paste the before and after screenshots.
-- [ ] Seed Abu Khalid's demo as the brief's demo table says. "Reset demo" returns every row, every tag image, and the band config to that seed, without a reload.
-- [ ] A Playwright test that walks the demo with the band and tag simulators and a fake camera file: scan, risk, approve with an edited insulin dose, accept, plan lands in Arabic, jump to iftar, wrong box, right box with "Taken" in the app and the console, the wearing-off scene, amber.
+- [ ] Seed Abu Khalid's demo as the brief's demo table says. "Reset demo" returns every row and the band config to that seed, without a reload.
+- [ ] A Playwright test that walks the demo with the band simulator and a fake camera file: scan, risk, approve with an edited insulin dose, accept, plan lands in Arabic, jump to iftar, a "taken" tap in the app that shows as "Taken" in the console, the wearing-off scene, amber.
 - [ ] Write `docs/demo-script.md` with each step, the screen, the device, what the audience sees, such as "Band: 78 · Oximeter: 77", and the fallback when it fails. Add the table setup, the extra screens, and the closing line.
 - [ ] HUMAN TASK. Rehearse the full demo twice in a row with the real devices, with no restart between runs.
 - [ ] HUMAN TASK. Record the backup video.
@@ -963,13 +902,30 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Check.** `docs/submission/checklist.md` lists the six outputs, each with an owner and a link or "not done".
 
+### U42. Remove the tag code
+
+**Lane.** C. **Depends on.** U03.
+
+**Skills.** `backend-design:migration-safety`, `backend-design:security-discipline`.
+
+**Inputs.** The team dropped the Reflow Tags on 24 November. U01, U02, and U03 built tag code before that.
+
+**Build.**
+- [ ] Remove the `tag` environment and `firmware/tag/` from `firmware/`, the `tag` build from `.github/workflows/ci.yml`, and `tag` from the firmware commands in `AGENTS.md`. Keep the `rig` environment, which drives the vibration rig on an ESP32-C3 SuperMini.
+- [ ] Remove `shared/tag-protocol.json`, `docs/tag-protocol.md`, `web/lib/contracts/tag.ts`, and the `TagEvent` type. A `DoseLog` gets its time from the patient only.
+- [ ] Remove the `wrongBoxPickup` event, its alert level, and its alert templates in both languages.
+- [ ] Add a migration that drops `tag_events`, `tag_bindings`, and `tags`, their policies, and the `'tag'` source of `dose_logs`. Do not edit a merged migration.
+- [ ] Rename the devices screen from "Band and tags" to the band alone, in both languages.
+- [ ] Keep the "fake" and "simulated" status tags of the UI and the notification `tag` of U23. Neither is the tag hardware.
+
+**Check.** `npm run lint`, `npm test`, `npm run build`, `supabase test db`, and `pio run -e band -e rig` pass. `git grep -n -i -E "tag-protocol|TagEvent|tag_bindings|tag_events|wrongBox|wrong-box|env:tag" -- web shared supabase/seed supabase/tests firmware .github` prints nothing. The older migrations keep their tag tables, and the new migration drops them.
+
 ## Order of work and what to cut
 
 1. Do U01 and U02 first. Most units need them.
 2. Run the three lanes in parallel. Lane A runs U03, U17, U20, U21 with the stubs, while lane B runs U18 and U19 between them.
-3. Confirm stock today and order online what no local shop has. Buy the rest on the morning of Day 1. Solder the first band and the first tag on Day 2.
-4. If time runs short, cut in this order: U26, U16, U25, the tags down to 2, U37's heart-rate check, U39's plan check. Cut nothing else. The demo needs every other unit.
-5. The brief sets the priority: the band is the main device, and the tags support it. If both slip, finish U34 and U35 before U29.
+3. Confirm stock today and order online what no local shop has. Buy the rest on the morning of Day 1. Solder the first band on Day 2.
+4. If time runs short, cut in this order: U26, U16, U25, U37's heart-rate check, U39's plan check. Cut nothing else. The demo needs every other unit.
 
 ## Not built
 
@@ -980,7 +936,6 @@ These parts of the brief are not in any unit. The pitch must not show them as bu
 - Labelled examples from confirmed events, and the on-band machine-learning model. The brief puts the model on the roadmap. Version 1 interprets signals with rules only.
 - Voluntary fasts on Shawwal, Mondays, and Thursdays, and travel across time zones. The shift-worker window in U07 is the only routine change built.
 - Payments, the family premium, and the hardware store. Nothing in this plan sits behind a payment.
-- The insulin-pen tag clip, unless lane C prints it as a spare HUMAN TASK.
 
 ## Open questions
 
@@ -988,5 +943,6 @@ These parts of the brief are not in any unit. The pitch must not show them as bu
 - [ ] The brief says box photos are "deleted after reading", and also that the pharmacist sees "the box photos next to what was read". D19 keeps them until approval. Confirm.
 - [ ] D17 gives an unconfirmed medicine an unscheduled line with no label, outside the brief's four labels. Confirm.
 - [ ] The wearing-off rule needs 2 days, and the demo has 1. Decide whether the demo shows a recorded earlier day, labelled as recorded, or drops the amber step.
-- [ ] If no shop in Qatar has a MAX30101 by Saturday 21 November, decide whether to wait for a delivery or to use the MAX30102, which reads worse at the wrist.
+- [x] The MAX30101 or the MAX30102. Decided on 22 November 2026: the band uses the MAX30102, which the team already has.
+- [x] The band IMU. Decided on 23 November 2026: the band uses a GY-521 board with an MPU-6050 in place of the LSM6DSO. SOS taps move into the firmware (U32), and the motion sensor runs at 50 Hz (U31).
 - [ ] The reviewer runs on one computer, and reviews stop while that computer is off or asleep. Day 1 needs the reviewer running all day.

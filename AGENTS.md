@@ -30,8 +30,8 @@ Every input in the plan carries one of five tags. Obey the tag.
 6. No alert, template, or screen tells a patient to skip, stop, or lower a medicine. Only the pharmacist decides a change.
 7. No religious ruling of our own. Religious text appears only with a cited authority, and shows "ask a scholar" until the team supplies it.
 8. The band never claims to measure glucose. No code computes, stores, or shows a glucose value from band signals.
-9. Fake data lives only in `supabase/seed/` and in the simulators. Every fake JSON file has `"fake": true`. A screen that shows simulated band or tag data says so. No real patient data enters the repo.
-10. Secrets stay out of git: the AI key, the Supabase service key, the VAPID private key, the tag tokens, and the Wi-Fi password. The AI key is read only in server code.
+9. Fake data lives only in `supabase/seed/` and in the simulators. Every fake JSON file has `"fake": true`. A screen that shows simulated band data says so. No real patient data enters the repo.
+10. Secrets stay out of git: the AI key, the Supabase service key, the VAPID private key, and the Wi-Fi password. The AI key is read only in server code.
 11. Run the unit's check and paste the real output in the pull request. If the check fails, report the failure. Do not weaken the check, skip it, or edit the expected value to match your output. Never change a band threshold to make a check pass.
 12. One unit is one branch and one pull request. A unit may start on a branch stacked on an open dependency, with the pull request's base set to that branch. It merges only after the dependency merges.
 17. Safety is always free. No plan, reminder, alert, or the "break your fast" screen sits behind a payment or an entitlement check.
@@ -75,7 +75,7 @@ graph LR
    - No test was weakened, skipped, or edited to match the output.
    - A unit with a screen follows "Design" in `docs/software-plan.md`, uses only its tokens and UI packages, and its pull request holds the screenshots that rule 9 asks for, in English and in Arabic.
    - The code has no bug that changes a plan line, a label, an alert level, a dose time, or a result the unit's check depends on.
-3. For U11, U12, U15, U20, U28, and U32, and for any pull request that changes rule logic or a clinical value, get two second opinions. Stubs and scaffolding are exempt before you post. Send the diff and the unit text to Codex in read-only mode with the `codex-delegate` skill, and to one Claude subagent. Give each the same brief: find bugs that change a plan line, an alert, or a security boundary. Check each finding yourself. Post only the ones you confirm, and say which reviewer found each.
+3. For U11, U12, U15, U20, and U32, and for any pull request that changes rule logic or a clinical value, get two second opinions. Stubs and scaffolding are exempt before you post. Send the diff and the unit text to Codex in read-only mode with the `codex-delegate` skill, and to one Claude subagent. Give each the same brief: find bugs that change a plan line, an alert, or a security boundary. Check each finding yourself. Post only the ones you confirm, and say which reviewer found each.
 4. Post one comment per review. Start it with `REVIEW <first 7 characters of the commit>: changes needed` or `REVIEW <first 7 characters of the commit>: pass`. Number the blocking issues. Give the file and line, what is wrong, and what would fix it. Put style notes under a separate heading, and never block on them.
 5. Use comments only. Do not use GitHub's approve or request-changes review, because GitHub refuses both on a pull request from the reviewer's own account.
 6. Fix a small issue yourself on the author's branch. A small issue is one of these:
