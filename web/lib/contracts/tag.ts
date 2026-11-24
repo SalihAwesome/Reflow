@@ -10,7 +10,7 @@ const pickupSchema = z.strictObject({
 });
 const slotWindowSchema = z.strictObject({
   doseId: z.uuid(),
-  slot: slotIdSchema,
+  slot: slotIdSchema.nullable(),
   scheduledAt: utcTimeSchema,
   dueFrom: utcTimeSchema,
   dueUntil: utcTimeSchema,

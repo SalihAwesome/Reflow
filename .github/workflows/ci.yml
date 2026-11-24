@@ -21,13 +21,15 @@ jobs:
         with:
           fetch-depth: 0
       - id: changes
-        run: bash .github/scripts/changed.sh web rules shared supabase/seed docs/verified-facts.md
+        run: bash .github/scripts/changed.sh web rules shared tools/tag-render tools/tag-sim supabase/seed docs/verified-facts.md
       - if: steps.changes.outputs.run == 'true'
         uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            tools/tag-render/package-lock.json
       - if: steps.changes.outputs.run == 'true'
         working-directory: web
         env:
@@ -35,6 +37,7 @@ jobs:
           ANTHROPIC_API_KEY: REFLOW_SENTINEL_KEY_0000
         run: |
           npm ci
+          npm ci --prefix ../tools/tag-render --omit=dev
           npm run lint
           npm test
           npm run build

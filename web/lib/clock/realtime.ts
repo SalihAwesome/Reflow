@@ -13,8 +13,27 @@ export function watchDemoClock(
   refresh: () => void,
   disconnected: () => void,
 ) {
+  return watchChanges(config, 'realtime:reflow-demo-clock', {
+    table: 'demo_state', filter: 'pharmacy_id=eq.' + config.pharmacyId,
+  }, refresh, disconnected);
+}
+
+export function watchTagEvents(
+  config: Pick<RealtimeClock, 'url' | 'accessToken'>,
+  refresh: () => void,
+  disconnected: () => void,
+) {
+  return watchChanges(config, 'realtime:reflow-tag-events', { table: 'tag_events' }, refresh, disconnected);
+}
+
+function watchChanges(
+  config: Pick<RealtimeClock, 'url' | 'accessToken'>,
+  topic: string,
+  source: { table: string; filter?: string },
+  refresh: () => void,
+  disconnected: () => void,
+) {
   const socket = new WebSocket(config.url);
-  const topic = 'realtime:reflow-demo-clock';
   const joinRef = '1';
   let nextRef = 2;
   let pendingHeartbeat: string | undefined;
@@ -28,7 +47,7 @@ export function watchDemoClock(
 
   socket.addEventListener('open', () => {
     const postgresChanges = ['INSERT', 'UPDATE'].map((event) => ({
-      event, schema: 'public', table: 'demo_state', filter: 'pharmacy_id=eq.' + config.pharmacyId,
+      event, schema: 'public', ...source,
     }));
     socket.send(JSON.stringify({
       topic,

@@ -1,0 +1,148 @@
+{
+  "tag-device.label.tablet": {
+    "text": "{{slot}} · عدد الأقراص {{quantity}}",
+    "params": {
+      "slot": "slot",
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.label.prescribed-dose": {
+    "text": "{{slot}} · عدد الجرعات {{quantity}}",
+    "params": {
+      "slot": "slot",
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.label.see-plan": {
+    "text": "راجع خطتك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.heading": {
+    "text": "ملصقات العلب",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.signin": {
+    "text": "سجّل الدخول لربط ملصق بعلبة دواء.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.profile": {
+    "text": "افتح الملف الشخصي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.empty": {
+    "text": "أكّد دواءً قبل ربط ملصقه.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.scan-medicine": {
+    "text": "امسح دواءً",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.loading": {
+    "text": "جارٍ تحميل ملصقات العلب…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.unavailable": {
+    "text": "تعذّر تحميل ملصقات العلب. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.retry": {
+    "text": "حاول مرة أخرى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.linked": {
+    "text": "الملصق مرتبط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.last-pickup": {
+    "text": "رُفعت العلبة في {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.scan": {
+    "text": "امسح رمز الملصق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.reading": {
+    "text": "جارٍ قراءة رمز الملصق…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.code": {
+    "text": "رمز الملصق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.box": {
+    "text": "علبة الدواء",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.choose": {
+    "text": "اختر علبة الدواء",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.submit": {
+    "text": "اربط الملصق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.saving": {
+    "text": "جارٍ ربط الملصق…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.saved": {
+    "text": "تم ربط الملصق بالعلبة المحددة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.error": {
+    "text": "تعذّر ربط الملصق. تحقّق من الرمز والعلبة وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "tag-device.bad-qr": {
+    "text": "تعذّرت قراءة الرمز. أدخل رمز الملصق أدناه.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  }
+}

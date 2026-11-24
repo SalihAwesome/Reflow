@@ -1,0 +1,148 @@
+{
+  "tag-device.label.tablet": {
+    "text": "{{slot}} · {{quantity}} tab.",
+    "params": {
+      "slot": "slot",
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.label.prescribed-dose": {
+    "text": "{{slot}} · {{quantity}} dose",
+    "params": {
+      "slot": "slot",
+      "quantity": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.label.see-plan": {
+    "text": "See your plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.heading": {
+    "text": "Box tags",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.signin": {
+    "text": "Sign in to link a tag to a medicine box.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.profile": {
+    "text": "Open profile",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.empty": {
+    "text": "Confirm a medicine before linking its tag.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.scan-medicine": {
+    "text": "Scan a medicine",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.loading": {
+    "text": "Loading box tags…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.unavailable": {
+    "text": "Box tags could not load. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.retry": {
+    "text": "Try again",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.linked": {
+    "text": "Tag linked",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.last-pickup": {
+    "text": "Box picked up at {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.scan": {
+    "text": "Scan tag QR",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.reading": {
+    "text": "Reading QR code…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.code": {
+    "text": "Tag code",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.box": {
+    "text": "Medicine box",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.choose": {
+    "text": "Choose a medicine box",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.submit": {
+    "text": "Link tag",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.saving": {
+    "text": "Linking tag…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.saved": {
+    "text": "Tag linked to the selected box.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.error": {
+    "text": "The tag could not be linked. Check the code and box and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  },
+  "tag-device.bad-qr": {
+    "text": "This QR could not be read. Enter the tag code below.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The tag template has not been reviewed."
+  }
+}

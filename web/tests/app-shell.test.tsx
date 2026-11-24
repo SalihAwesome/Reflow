@@ -17,6 +17,7 @@ vi.mock('next/font/local', () => ({
   default: () => ({ variable: 'reflow-font' }),
 }));
 vi.mock('server-only', () => ({}));
+vi.mock('../lib/tag-service/server', () => ({ loadPatientTags: async () => ({ kind: 'sign-in' }) }));
 
 vi.mock('../lib/clock/server', () => ({
   clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),
