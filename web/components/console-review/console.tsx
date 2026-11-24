@@ -7,7 +7,7 @@ import { idfDar } from '../../lib/engine/risk';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
 import { arabicFactorName, issueLabel, reviewCopy } from './copy';
-import { FastingSignOff, LineActions, ReviewApproval, ReviewMessage, ReviewSignIn } from './forms';
+import { FastingSignOff, LineActions, RedFlagDraft, ReviewApproval, ReviewMessage, ReviewSignIn } from './forms';
 import { ReviewPhoto } from './photo';
 
 const panel = 'rounded-panel border border-line bg-surface p-4 sm:p-5';
@@ -148,8 +148,10 @@ function lineValue(line: ReviewedLine | ReviewDetail['edits'][number]['new_value
 
 function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: ReviewDetail; staff: Staff }) {
   const copy = reviewCopy[lang];
-  const target = detail.version ? { caseId: detail.id, versionId: detail.version.id, actor: staff.id, revision: detail.revision } : null;
+  const caseTarget = { caseId: detail.id, actor: staff.id, revision: detail.revision };
+  const target = detail.version ? { ...caseTarget, versionId: detail.version.id } : null;
   const draft = detail.version?.status === 'draft';
+  const flagReview = detail.redFlagReview;
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -171,8 +173,15 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
         <Risk lang={lang} detail={detail} />
         <section aria-labelledby="review-approve-heading" className={cn(panel, 'grid gap-3')}>
           <h3 id="review-approve-heading" className="text-section font-semibold">{copy.approval}</h3>
+          {flagReview && <p className="text-ui">{copy.flagsReviewed}{' '}<bdi>{flagReview.pharmacistName}</bdi>
+            {' · '}{copy.licence} <bdi>{flagReview.licence}</bdi>{' · '}
+            <time dateTime={flagReview.reviewedAt} dir="ltr">{flagReview.reviewedAt}</time>
+          </p>}
           {target && draft ? <>
             <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
+            {detail.newerUnreviewedCase && <p role="alert" className="text-ui text-red-ink">{copy.newerRedFlags}{' '}
+              <Link href={reviewHref(lang, detail.newerUnreviewedCase)} className="font-semibold underline underline-offset-4">{copy.openNewerCase}</Link>
+            </p>}
             {!detail.approvable && <p className="text-ui text-muted-ink">{copy.needsReview}{' '}
               <a href="#review-checks-heading" className="font-semibold text-brand-deep underline underline-offset-4">{copy.checks}</a></p>}
             <ReviewApproval lang={lang} target={target} disabled={!detail.approvable} cleanup={false} />
@@ -180,7 +189,13 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
             <p className="flex items-center gap-2 font-semibold text-green-ink"><Check size={20} aria-hidden="true" />{copy.approved}</p>
             <p className="text-ui"><bdi>{detail.version.pharmacist_name}</bdi> · {copy.licence} <bdi>{detail.version.licence_number}</bdi></p>
             {detail.photoCleanup && <><ReviewMessage id="review.cleanupPending" lang={lang} /><ReviewApproval lang={lang} target={target} cleanup /></>}
-          </> : <p className="text-ui text-muted-ink">{copy.noDraft}</p>}
+          </> : <>
+            <p className="text-ui text-muted-ink">{copy.noDraft}</p>
+            {detail.canStartRedFlagDraft && <>
+              <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
+              <RedFlagDraft lang={lang} target={caseTarget} />
+            </>}
+          </>}
         </section>
       </div>
       {draft && target && <section aria-labelledby="review-checks-heading" className={cn(panel, 'grid gap-3')}>

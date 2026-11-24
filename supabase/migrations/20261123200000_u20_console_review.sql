@@ -1,3 +1,13 @@
+create table reflow_private.red_flag_reviews (
+  assessment_id uuid primary key references public.risk_assessments (id) on delete restrict,
+  pharmacist_id uuid not null references public.app_users (id) on delete restrict,
+  pharmacist_name text not null,
+  licence_number text not null,
+  reviewed_at timestamptz not null default clock_timestamp(),
+  red_flags jsonb not null check (jsonb_typeof(red_flags) = 'array' and red_flags <> '[]'::jsonb)
+);
+revoke all on reflow_private.red_flag_reviews from public, anon, authenticated, service_role;
+
 create function public.console_review_queue() returns jsonb
 language sql stable security definer set search_path = ''
 as $$
@@ -68,6 +78,16 @@ begin
       (select display_name from public.app_users where id = patient.id),
     'fake', patient.fake, 'city', patient.city, 'category', assessment.category, 'score', assessment.score,
     'riskReason', assessment.reason, 'intake', assessment.case_intake, 'version', version_data,
+    'redFlagReview', (select jsonb_build_object('pharmacistName', review.pharmacist_name,
+        'licence', review.licence_number, 'reviewedAt', review.reviewed_at)
+      from reflow_private.red_flag_reviews as review
+      where review.assessment_id = assessment.id and review.red_flags = assessment.case_intake -> 'redFlags'),
+    'newerUnreviewedCase', (select newer.id from public.risk_assessments as newer
+      where newer.patient_id = patient.id and newer.assessed_at > assessment.assessed_at
+        and newer.case_intake -> 'redFlags' <> '[]'::jsonb
+        and not exists (select from reflow_private.red_flag_reviews as review
+          where review.assessment_id = newer.id and review.red_flags = newer.case_intake -> 'redFlags')
+      order by newer.assessed_at desc, newer.id desc limit 1),
     'photoCleanup', exists (select from reflow_private.box_photo_deletions as deletion
       where deletion.plan_version_id = assessment.plan_version_id),
     'factors', coalesce((
@@ -87,6 +107,75 @@ begin
       )
     ), '[]'::jsonb)
   );
+end;
+$$;
+
+create function public.start_red_flag_draft(case_id uuid, console_actor uuid, checked_case jsonb,
+  draft jsonb, draft_rules jsonb) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  actor public.app_users;
+  assessment public.risk_assessments;
+  current_case jsonb;
+  patient_plan uuid;
+  next_version integer;
+  draft_id uuid;
+begin
+  perform set_config('request.jwt.claim.sub', console_actor::text, true);
+  select * into actor from public.app_users where id = console_actor and role = 'pharmacist';
+  select entry.* into assessment from public.risk_assessments as entry
+  join public.patients as patient on patient.id = entry.patient_id and patient.pharmacy_id = actor.pharmacy_id
+  where entry.id = case_id for update of patient, entry;
+  if not found then raise exception 'Case is not available' using errcode = '42501'; end if;
+
+  perform from public.medicines as medicine
+  join reflow_private.patient_case_medicine_details as details on details.assessment_id = case_id
+  where medicine.patient_id = assessment.patient_id and exists (
+    select from jsonb_array_elements(details.selections) as selection(value) where selection.value ->> 'id' = medicine.id::text
+  ) order by medicine.id for update of medicine;
+  current_case := public.console_review_case(case_id);
+  if current_case is null or current_case is distinct from checked_case then
+    raise exception 'Refresh this case before starting its draft' using errcode = '40001';
+  end if;
+  if assessment.plan_version_id is not null or current_case -> 'redFlagReview' <> 'null'::jsonb
+    or jsonb_typeof(assessment.case_intake -> 'redFlags') is distinct from 'array'
+    or assessment.case_intake -> 'redFlags' = '[]'::jsonb
+    or draft ->> 'status' is distinct from 'draft' or draft -> 'fake' is distinct from current_case -> 'fake'
+    or draft #>> '{fasting,kind}' is distinct from 'not-advised'
+    or draft #>> '{fasting,risk}' is distinct from assessment.category::text
+    or draft #> '{fasting,fastAnyway}' is distinct from 'null'::jsonb
+    or draft #> '{fasting,signOff}' is distinct from 'null'::jsonb then
+    raise exception 'A red-flag case needs an unsigned draft without a fast-anyway choice' using errcode = '55000';
+  end if;
+
+  insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags)
+  values (case_id, actor.id, actor.display_name, actor.licence_number, assessment.case_intake -> 'redFlags');
+
+  select id into patient_plan from public.plans where patient_id = assessment.patient_id
+  order by created_at desc, id desc limit 1 for no key update;
+  if patient_plan is null then
+    insert into public.plans (patient_id) values (assessment.patient_id) returning id into patient_plan;
+  end if;
+  select coalesce(max(version), 0) + 1 into next_version from public.plan_versions where plan_id = patient_plan;
+  insert into public.plan_versions (plan_id, version, fasting)
+  values (patient_plan, next_version, draft -> 'fasting') returning id into draft_id;
+
+  insert into public.rules (id, version, drug_class, logic, source, status, reason)
+  select rule ->> 'id', rule ->> 'version', rule ->> 'drugClass', rule, rule ->> 'source', 'clinical-draft', rule ->> 'reason'
+  from jsonb_array_elements(draft_rules) as entry(rule) where rule ->> 'reviewer' is null
+  on conflict (id, version) do nothing;
+  insert into public.plan_lines (patient_id, plan_version_id, medicine_id, kind, slot, timing, dose_quantity,
+    dose_unit, labels, rule_id, rule_version, reason, warning_template_ids, frequency_source, requires_prescriber)
+  select assessment.patient_id, draft_id, line."medicineId", line.kind, line.slot, line.timing,
+    (line.dose ->> 'quantity')::numeric, line.dose ->> 'unit', line.labels,
+    line.rule ->> 'ruleId', line.rule ->> 'ruleVersion', line.reason,
+    coalesce(line.warnings, '{}'), line."frequencySource", coalesce('prescriber' = any(line.labels), false)
+  from jsonb_to_recordset(draft -> 'lines') as line("medicineId" uuid, kind public.line_kind, slot public.slot_id,
+    timing jsonb, dose jsonb, labels public.label_id[], rule jsonb, reason text, warnings text[],
+    "frequencySource" public.frequency_source);
+  update public.risk_assessments set plan_version_id = draft_id where id = case_id;
+  return draft_id;
 end;
 $$;
 
@@ -113,7 +202,7 @@ $$;
 
 create function public.edit_console_plan_line(version_id uuid, line_id uuid, changes jsonb,
   console_actor uuid, case_id uuid, checked_case jsonb, draft_rule jsonb, medicine_fields jsonb,
-  additional_dose boolean) returns uuid
+  additional_dose boolean, fast_anyway_safety jsonb default null) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
 declare
@@ -130,6 +219,13 @@ begin
   if current_case #>> '{version,id}' is distinct from version_id::text
     or current_case is distinct from checked_case then
     raise exception 'Refresh this case before editing' using errcode = '40001';
+  end if;
+  if fast_anyway_safety is not null then
+    update public.plan_versions as version
+    set fasting = jsonb_set(version.fasting, '{fastAnyway}', fast_anyway_safety)
+    where version.id = version_id and version.fasting ->> 'kind' = 'not-advised'
+      and current_case #> '{intake,redFlags}' = '[]'::jsonb
+      and current_case #> '{intake,fastAnyway}' = 'true'::jsonb;
   end if;
   if line_id is null then return public.sign_fasting_advice(version_id); end if;
   if medicine_fields is not null then
@@ -198,6 +294,11 @@ declare
 begin
   -- The server obtains this actor from the pharmacist's authenticated queue RPC.
   perform set_config('request.jwt.claim.sub', console_actor::text, true);
+  -- Intake submission holds this same row until it has recorded the assessment.
+  perform 1 from public.patients as patient join public.plans as plan on plan.patient_id = patient.id
+  join public.plan_versions as version on version.plan_id = plan.id
+  where version.id = version_id and reflow_private.at_pharmacy(patient.pharmacy_id) for update of patient;
+  if not found then raise exception 'Plan version is not available' using errcode = '42501'; end if;
   -- Use the same lock order as the existing approval and acceptance functions.
   perform 1 from public.plans as plan join public.plan_versions as version on version.plan_id = plan.id
   join public.patients as patient on patient.id = plan.patient_id
@@ -212,6 +313,15 @@ begin
     or current_case is distinct from checked_case then
     raise exception 'The case changed after it was checked' using errcode = '40001';
   end if;
+  if current_case ->> 'newerUnreviewedCase' is not null or (
+      current_case #> '{intake,redFlags}' <> '[]'::jsonb and (
+        current_case ->> 'redFlagReview' is null
+        or current_case #>> '{version,fasting,kind}' is distinct from 'not-advised'
+        or current_case #> '{version,fasting,fastAnyway}' is distinct from 'null'::jsonb
+      )
+    ) then
+    raise exception 'Review the patient''s red flags before approving this plan' using errcode = '55000';
+  end if;
   if exists (select from public.plan_lines as line where line.plan_version_id = version_id and line.kind = 'scheduled'
       and line.dose_unit is distinct from 'prescribed-dose') then
     raise exception 'Each scheduled dose needs a supported unit' using errcode = '55000';
@@ -223,8 +333,10 @@ $$;
 revoke execute on function public.console_review_queue(), public.console_review_case(uuid),
   reflow_private.can_review_box_photo(text), reflow_private.lock_review_medicines(uuid), public.approve_plan_version(uuid, text, text),
   public.approve_plan_version(uuid, text, text, uuid, uuid, jsonb),
-  public.edit_console_plan_line(uuid, uuid, jsonb, uuid, uuid, jsonb, jsonb, jsonb, boolean) from public, anon, authenticated, service_role;
+  public.start_red_flag_draft(uuid, uuid, jsonb, jsonb, jsonb),
+  public.edit_console_plan_line(uuid, uuid, jsonb, uuid, uuid, jsonb, jsonb, jsonb, boolean, jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.console_review_queue(), public.console_review_case(uuid),
   reflow_private.can_review_box_photo(text), public.approve_plan_version(uuid, text, text) to authenticated;
 grant execute on function public.approve_plan_version(uuid, text, text, uuid, uuid, jsonb),
-  public.edit_console_plan_line(uuid, uuid, jsonb, uuid, uuid, jsonb, jsonb, jsonb, boolean) to service_role;
+  public.start_red_flag_draft(uuid, uuid, jsonb, jsonb, jsonb),
+  public.edit_console_plan_line(uuid, uuid, jsonb, uuid, uuid, jsonb, jsonb, jsonb, boolean, jsonb) to service_role;

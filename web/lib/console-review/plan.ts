@@ -3,8 +3,8 @@ import type { Confirmation, Medicine, PharmacistSignOff, PlanLine, UnscheduledRe
 import { ruleBook, rulesForAtc, rulesForMedicine, type DrugRule } from '../contracts/rules';
 import type { UtcTime } from '../contracts';
 import { fastingWindow, timetableTimeZone } from '../engine/fasting-window';
-import { findDrug, warningsFor } from '../engine/plan';
-import { checkPlan } from '../engine/plan-check';
+import { bandModesFor, draftPlan, fastAnywaySafety, findDrug, warningsFor } from '../engine/plan';
+import { checkPlan, type PlanIssue } from '../engine/plan-check';
 import type { RiskScore } from '../engine/risk';
 import type { DbCase, DbLine, EditInput, ReviewDetail } from './model';
 
@@ -85,12 +85,9 @@ function confirmed(row: DbCase['medicines'][number]) {
   return hasProductConfirmation(row) && !!(row.strength && row.times_per_day && row.frequency_source);
 }
 
-export function checkedPlan(data: DbCase) {
-  const version = data.version;
+function engineContext(data: DbCase) {
   const date = data.intake.windowDate ?? (data.fake ? demoDay.date : null);
-  if (!version || !date) return null;
-  const lines = version.lines.map(decodeLine);
-  if (lines.some((line) => line === null)) return null;
+  if (!date) return null;
   const factors = data.factors.map((factor) => ({ ...factor, answers: [] }));
   let risk: RiskScore;
   if (data.category === 'incomplete') {
@@ -100,17 +97,57 @@ export function checkedPlan(data: DbCase) {
     risk = { category: data.category, score: data.score, factors };
   }
   try {
-    const tomorrow = new Date(date + 'T00:00:00Z');
-    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-    return checkPlan({ lines: lines.filter((line) => line !== null), fasting: version.fasting }, {
-      patient: data, medicines: data.medicines.map(medicineForCheck), risk,
-      window: fastingWindow(data.city, date), nextWindow: fastingWindow(data.city, tomorrow.toISOString().slice(0, 10)),
-      confirmations: data.medicines.flatMap(confirmationForCheck), suhoorMealTime: null,
-      wakeTime: { value: null, reason: 'Wake time is not recorded in this intake' },
-    });
+    return {
+      date, risk, window: fastingWindow(data.city, date), medicines: data.medicines.map(medicineForCheck),
+      confirmations: data.medicines.flatMap(confirmationForCheck), hasRedFlags: data.intake.redFlags.length > 0,
+    };
   } catch {
     return null;
   }
+}
+
+export function checkedPlan(data: DbCase) {
+  const version = data.version;
+  const context = engineContext(data);
+  if (!version || !context) return null;
+  const lines = version.lines.map(decodeLine);
+  if (lines.some((line) => line === null)) return null;
+  try {
+    const tomorrow = new Date(context.date + 'T00:00:00Z');
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    const check = checkPlan({ lines: lines.filter((line) => line !== null), fasting: version.fasting }, {
+      ...context, patient: data, fastAnyway: data.intake.fastAnyway, suhoorMealTime: null,
+      nextWindow: fastingWindow(data.city, tomorrow.toISOString().slice(0, 10)),
+      wakeTime: { value: null, reason: 'Wake time is not recorded in this intake' },
+    });
+    const stored = version.fasting.kind === 'not-advised' ? version.fasting.fastAnyway?.bandModes : undefined;
+    if (!stored) return check;
+    const expected = bandModesFor(context.medicines, context.confirmations);
+    if (expected.length === stored.length && expected.every((mode) => stored.includes(mode))) return check;
+    const issue: PlanIssue = { code: 'band-modes-mismatch', severity: 'block', medicineIds: [] };
+    return { ...check, approvable: false, issues: [...check.issues, issue] };
+  } catch {
+    return null;
+  }
+}
+
+export function reviewedRedFlagDraft(data: DbCase) {
+  if (data.version || data.redFlagReview || data.intake.redFlags.length === 0) return null;
+  const context = engineContext(data);
+  if (!context) return null;
+  const draft = draftPlan(data, context.medicines, context.window, { ...context, fastAnyway: false });
+  const usedRules = new Set(draft.lines.flatMap((line) => line.kind === 'unscheduled'
+    ? [] : [line.rule.ruleId + '@' + line.rule.ruleVersion]));
+  const rules = ruleBook.rules.filter((rule) => usedRules.has(rule.id + '@' + rule.version));
+  return { draft, rules };
+}
+
+export function refreshedFastAnywaySafety(data: DbCase) {
+  const fasting = data.version?.fasting;
+  if (data.intake.redFlags.length > 0 || fasting?.kind !== 'not-advised'
+    || !(data.intake.fastAnyway ?? Boolean(fasting.fastAnyway))) return null;
+  const context = engineContext(data);
+  return context ? fastAnywaySafety(context.medicines, context.confirmations, context.window) : null;
 }
 
 function lineRule(line: DbLine): DrugRule | undefined {
@@ -127,7 +164,8 @@ function matchingRule(row: DbCase['medicines'][number], frequency = row.times_pe
 }
 
 export function canApprove(data: DbCase, check: ReturnType<typeof checkedPlan>) {
-  return data.version?.status === 'draft' && data.version.lines.length > 0 && data.intake.redFlags.length === 0
+  return data.version?.status === 'draft' && data.version.lines.length > 0 && !data.newerUnreviewedCase
+    && (data.intake.redFlags.length === 0 || data.redFlagReview !== null)
     && data.medicines.every(confirmed) && data.version.lines.every(({ dose_unit }) => dose_unit === 'prescribed-dose')
     && check?.approvable === true;
 }
@@ -138,6 +176,8 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
   return {
     id: data.id, patientName: data.patientName, fake: data.fake, category: data.category, score: data.score,
     redFlags: data.intake.redFlags, factors: data.factors, riskReason: data.riskReason, revision,
+    redFlagReview: data.redFlagReview, newerUnreviewedCase: data.newerUnreviewedCase,
+    canStartRedFlagDraft: !version && !data.redFlagReview && data.intake.redFlags.length > 0 && engineContext(data) !== null,
     version: version && { id: version.id, status: version.status, pharmacist_name: version.pharmacist_name, licence_number: version.licence_number },
     medicines: data.medicines.map((row) => {
       const drug = row.product_id && findDrug(row.product_id);

@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { signInToDemo } from '../clock/server';
 import { isShellLanguage } from '../shell/routes';
-import { commitApproval, saveReview } from './server';
+import { commitApproval, saveReview, startRedFlagDraft } from './server';
 import { reviewHref } from './routes';
 
 export async function signInPharmacist(lang: string, _error: string | null, form: FormData) {
@@ -22,4 +22,8 @@ export async function editReview(input: unknown) {
 
 export async function approveReview(input: unknown) {
   return commitApproval(input);
+}
+
+export async function reviewRedFlags(input: unknown) {
+  return startRedFlagDraft(input);
 }

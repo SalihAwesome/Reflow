@@ -1,12 +1,15 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import demoMedicines from '../../supabase/seed/fake-abu-khalid-medicines.json';
 import demoRisk from '../../supabase/seed/fake-risk-answers.json';
 import { demoDay } from '../lib/clock/handlers';
 import { parseMedicineId, parseUtcTime } from '../lib/contracts';
-import type { Medicine } from '../lib/contracts/model';
+import type { FastAnywaySafety, Medicine } from '../lib/contracts/model';
 import { draftPlan, fastingWindow, riskScore } from '../lib/engine';
 import { caseResponse, type DbCase, type DbLine } from '../lib/console-review/model';
-import { commitApproval, loadConsole, saveReview } from '../lib/console-review/server';
+import { commitApproval, loadConsole, saveReview, startRedFlagDraft } from '../lib/console-review/server';
+import { LineActions } from '../components/console-review/forms';
 
 const { request, service, cleanup } = vi.hoisted(() => ({ request: vi.fn(), service: vi.fn(), cleanup: vi.fn() }));
 vi.mock('server-only', () => ({}));
@@ -48,7 +51,7 @@ function demoCase(): DbCase {
   }));
   return caseResponse.parse({
     id: caseId, patientId, patientName: demoMedicines.patient, fake: demoMedicines.fake, city: 'Doha',
-    category: risk.category, score: risk.score, riskReason: null, intake: { redFlags: [], windowDate: demoDay.date },
+    category: risk.category, score: risk.score, riskReason: null, intake: { redFlags: [], windowDate: demoDay.date, fastAnyway: true },
     photoCleanup: false, selections: [], factors: risk.factors,
     version: { id: versionId, status: 'draft', fasting: { ...draft.fasting, signOff }, lines, edits: [], pharmacist_name: null, licence_number: null },
     medicines: demoMedicines.medicines.map((medicine) => ({
@@ -68,9 +71,13 @@ beforeEach(() => {
     ? current : { staff, queue: [] }));
   service.mockReset().mockImplementation(async (path: string, body: {
     line_id: string; changes: Partial<DbLine> & { note?: string }; pharmacist_name: string; licence_number: string;
+    fast_anyway_safety?: FastAnywaySafety;
   }) => {
     const version = current.version!;
     if (path.endsWith('edit_console_plan_line')) {
+      if (body.fast_anyway_safety && version.fasting.kind === 'not-advised') {
+        version.fasting.fastAnyway = { ...body.fast_anyway_safety, bandModes: [...body.fast_anyway_safety.bandModes] };
+      }
       const line = version.lines.find(({ id }) => id === body.line_id)!;
       const prior = { ...line };
       Object.assign(line, body.changes);
@@ -87,6 +94,72 @@ beforeEach(() => {
     }
     return Response.json(versionId);
   });
+});
+
+test('an unresolved prescriber line starts with no selected time', async () => {
+  const levodopa = (await detail()).lines.find(({ medicine_id }) => medicine_id === lineFor('levodopa').medicine_id)!;
+  const html = renderToStaticMarkup(createElement(LineActions, { lang: 'en', line: levodopa, target: await target() }));
+  expect(html).toMatch(/<select[^>]+required[^>]*><option value="" disabled="" selected="">Choose a time<\/option>/);
+  const attempt = { ...await target(), kind: 'schedule', lineId: levodopa.id,
+    schedule: { slot: '', clock: null, beforeMealMinutes: null, dose: 1, unit: 'prescribed-dose', prescriber: 'Demo Prescriber' } };
+  expect((await saveReview(attempt)).kind).toBe('blocked');
+  expect(service).not.toHaveBeenCalled();
+});
+
+test('resolving a provisional insulin line updates monitoring before approval', async () => {
+  const version = current.version!;
+  const insulin = lineFor('insulin-glargine');
+  const medicine = current.medicines.find(({ id }) => id === insulin.medicine_id)!;
+  current.medicines = [medicine];
+  version.lines = [insulin];
+  const provisional = draftPlan(current, [{ id: medicine.id, productId: 'insulin-glargine', activeIngredient: unknown,
+    strength: unknown, form: unknown, frequency: unknown, photo: unknown, matchConfidence: unknown, tagId: unknown }],
+  fastingWindow('Doha', demoDay.date), { confirmations: [], risk: riskScore(demoRisk.answers), fastAnyway: true });
+  if (provisional.fasting.kind !== 'not-advised' || !provisional.fasting.fastAnyway) throw new Error('Missing demo safety settings');
+  expect(provisional.lines).toMatchObject([{ kind: 'unscheduled', reason: 'not-confirmed' }]);
+  expect(provisional.fasting.fastAnyway.bandModes).not.toContain('lowSugarWarning');
+  version.fasting = { ...provisional.fasting, signOff,
+    fastAnyway: { ...provisional.fasting.fastAnyway, bandModes: [...provisional.fasting.fastAnyway.bandModes] } };
+  Object.assign(insulin, { kind: 'unscheduled', labels: null, rule_id: null, rule_version: null, reason: 'not-confirmed' });
+  expect((await detail()).issues).toContainEqual(expect.objectContaining({ code: 'band-modes-mismatch', severity: 'block' }));
+  expect((await commitApproval(await target())).kind).toBe('blocked');
+  expect((await saveReview({ ...await target(), kind: 'schedule', lineId: insulin.id, schedule: {
+    slot: 'iftar', clock: null, beforeMealMinutes: null, dose: 1 / 2, unit: 'prescribed-dose', prescriber: 'Demo Prescriber',
+  } })).kind).toBe('saved');
+  expect((await commitApproval(await target())).kind).toBe('approved');
+  expect(version.fasting).toMatchObject({ fastAnyway: { bandModes: expect.arrayContaining(['lowSugarWarning']) } });
+});
+
+test('a newer unreviewed red-flag case disables approval of an otherwise clean draft', async () => {
+  const levodopa = lineFor('levodopa');
+  const insulin = lineFor('insulin-glargine');
+  const schedule = { slot: 'iftar', clock: null, beforeMealMinutes: null, unit: 'prescribed-dose', prescriber: 'Demo Prescriber' };
+  await saveReview({ ...await target(), kind: 'schedule', lineId: insulin.id, schedule: { ...schedule, dose: 1 / 2 } });
+  await saveReview({ ...await target(), kind: 'schedule', lineId: levodopa.id, schedule: { ...schedule, dose: 1 } });
+  expect((await detail()).approvable).toBe(true);
+  current.newerUnreviewedCase = '72000000-0000-4000-8000-000000000003';
+  expect(await detail()).toMatchObject({ approvable: false, newerUnreviewedCase: current.newerUnreviewedCase });
+  expect((await commitApproval(await target())).kind).toBe('blocked');
+});
+
+test('starting a red-flag draft sends the engine draft for the pharmacist record', async () => {
+  current.version = null;
+  current.category = 'low';
+  current.score = 0;
+  current.intake.redFlags = ['hypoglycemia'];
+  current.intake.fastAnyway = false;
+  expect(await detail()).toMatchObject({ canStartRedFlagDraft: true, redFlagReview: null, version: null, approvable: false });
+  const { revision } = await detail();
+  expect((await commitApproval({ caseId, versionId, actor: staff.id, revision })).kind).toBe('changed');
+  expect(service).not.toHaveBeenCalled();
+  service.mockResolvedValueOnce(Response.json(versionId));
+  expect((await startRedFlagDraft({ caseId, actor: staff.id, revision })).kind).toBe('saved');
+  expect(service).toHaveBeenCalledWith('/rest/v1/rpc/start_red_flag_draft', expect.objectContaining({
+    console_actor: staff.id, case_id: caseId, draft: {
+      status: 'draft', fake: true, lines: expect.arrayContaining([expect.objectContaining({ kind: 'waiting-for-prescriber' })]),
+      fasting: expect.objectContaining({ kind: 'not-advised', risk: 'low', score: 0, fastAnyway: null, signOff: null }),
+    },
+  }));
 });
 
 async function detail() {

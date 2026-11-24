@@ -20,7 +20,7 @@ const clinicalDraft = { status: z.literal('clinical-draft'), source: z.string() 
 const fastingAdvice = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('assessed'), risk: z.enum(['low', 'moderate']), score: z.number() }),
   z.object({
-    kind: z.literal('not-advised'), risk: z.enum(['high', 'incomplete']), score: z.number().nullable(),
+    kind: z.literal('not-advised'), risk: riskCategory, score: z.number().nullable(),
     label: z.literal('not-advised'), templateId: z.string(), signOff: signOff.nullable(),
     fastAnyway: z.object({
       glucoseChecks: z.object({ ...clinicalDraft, from: utc, until: utc, times: z.object({ value: z.null(), reason: z.string() }), templateId: z.string() }),
@@ -59,7 +59,9 @@ export const caseResponse = z.object({
   id: z.uuid(), patientId: z.uuid(), patientName: z.string(), fake: z.boolean(), city: z.string(),
   category: riskCategory, score: z.number().nullable(), riskReason: z.string().nullable(),
   photoCleanup: z.boolean(),
-  intake: z.object({ redFlags: z.array(z.string()), windowDate: z.iso.date().nullish() }), version: version.nullable(),
+  intake: z.object({ redFlags: z.array(z.string()), windowDate: z.iso.date().nullish(), fastAnyway: z.boolean().optional() }),
+  redFlagReview: z.object({ pharmacistName: z.string(), licence: z.string(), reviewedAt: utc }).nullable().default(null),
+  newerUnreviewedCase: z.uuid().nullable().default(null), version: version.nullable(),
   factors: z.array(z.object({ id: z.string(), points: z.number() })),
   selections: z.array(z.object({ id: z.uuid(), source: z.string(), strength: z.unknown(), frequency: z.unknown() })),
   medicines: z.array(z.object({
@@ -79,7 +81,8 @@ const schedule = z.object({
   strength: z.string().trim().min(1).max(120).nullish(), frequency: z.int().positive().max(2_147_483_647).nullish(),
   additional: z.boolean().optional(),
 });
-const common = { caseId: z.uuid(), versionId: z.uuid(), actor: z.uuid(), revision: z.string() };
+const caseTarget = { caseId: z.uuid(), actor: z.uuid(), revision: z.string() };
+const common = { ...caseTarget, versionId: z.uuid() };
 const onLine = { ...common, lineId: z.uuid() };
 export const editInput = z.discriminatedUnion('kind', [
   z.object({ ...onLine, kind: z.literal('sign') }),
@@ -89,6 +92,8 @@ export const editInput = z.discriminatedUnion('kind', [
   z.object({ ...common, kind: z.literal('sign-fasting') }),
 ]);
 export const approvalInput = z.object(common);
+export const startDraftInput = z.object(caseTarget);
+export type StartDraftInput = z.infer<typeof startDraftInput>;
 export type EditInput = z.infer<typeof editInput>;
 export type ApprovalInput = z.infer<typeof approvalInput>;
 
@@ -103,6 +108,7 @@ export type ReviewedLine = DbLine & {
 export type ReviewDetail = {
   id: string; patientName: string; fake: boolean; category: z.infer<typeof riskCategory>; score: number | null;
   redFlags: string[]; factors: DbCase['factors']; riskReason: string | null; revision: string;
+  redFlagReview: DbCase['redFlagReview']; newerUnreviewedCase: string | null; canStartRedFlagDraft: boolean;
   version: Pick<NonNullable<DbCase['version']>, 'id' | 'status' | 'pharmacist_name' | 'licence_number'> | null;
   medicines: MedicineReview[]; lines: ReviewedLine[]; edits: NonNullable<DbCase['version']>['edits'];
   issues: PlanIssue[]; approvable: boolean; needsFastingSignOff: boolean; missingContext: boolean; photoCleanup: boolean;

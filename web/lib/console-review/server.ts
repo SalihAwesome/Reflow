@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { deleteUnkeptPhotos } from '../storage/box-photos';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService, supabaseConfiguration } from '../supabase/session';
-import { approvalInput, caseResponse, editInput, queueResponse, type ApprovalInput, type ConsoleState, type ReviewResult } from './model';
-import { canApprove, checkedPlan, reviewChanges, reviewDetail } from './plan';
+import { approvalInput, caseResponse, editInput, queueResponse, startDraftInput, type ConsoleState, type ReviewResult, type StartDraftInput } from './model';
+import { canApprove, checkedPlan, refreshedFastAnywaySafety, reviewChanges, reviewDetail, reviewedRedFlagDraft } from './plan';
 
 const rpc = '/rest/v1/rpc/';
 const dbError = z.object({ code: z.string() });
@@ -40,7 +40,7 @@ export async function loadConsole(caseId?: string): Promise<ConsoleState> {
   }
 }
 
-async function authorizedCase(input: ApprovalInput) {
+async function authorizedCase(input: StartDraftInput & { versionId?: string }) {
   const token = await readSupabaseAccessToken();
   if (!token) return null;
   const queue = await reviewQueue(token);
@@ -69,11 +69,30 @@ export async function saveReview(input: unknown): Promise<ReviewResult> {
       line_id: edit.kind === 'sign-fasting' ? null : edit.lineId,
       changes: update.changes, checked_case: context.raw, draft_rule: update.rule, medicine_fields: update.medicine,
       additional_dose: edit.kind === 'schedule' && edit.schedule.additional === true,
+      fast_anyway_safety: edit.kind === 'note' || edit.kind === 'send' ? null : refreshedFastAnywaySafety(context.data),
     });
     if (!response.ok) return await failed(response);
     const updated = await reviewCase(context.token, edit.caseId);
     if (updated) checkedPlan(updated.data);
     return { kind: 'saved' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+}
+
+export async function startRedFlagDraft(input: unknown): Promise<ReviewResult> {
+  const parsed = startDraftInput.safeParse(input);
+  if (!parsed.success) return { kind: 'blocked' };
+  try {
+    const context = await authorizedCase(parsed.data);
+    if (!context) return { kind: 'changed' };
+    const review = reviewedRedFlagDraft(context.data);
+    if (!review) return { kind: 'blocked' };
+    const response = await requestSupabaseAsService(rpc + 'start_red_flag_draft', {
+      case_id: parsed.data.caseId, console_actor: context.staff.id, checked_case: context.raw,
+      draft: review.draft, draft_rules: review.rules,
+    });
+    return response.ok ? { kind: 'saved' } : await failed(response);
   } catch {
     return { kind: 'unavailable' };
   }

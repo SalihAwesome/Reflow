@@ -3,8 +3,8 @@
 import { useActionState, useState, type ReactNode } from 'react';
 import { Button } from '../ui/button';
 import { Message } from '../../lib/messages';
-import { approveReview, editReview, signInPharmacist } from '../../lib/console-review/actions';
-import type { ApprovalInput, EditInput, ReviewedLine } from '../../lib/console-review/model';
+import { approveReview, editReview, reviewRedFlags, signInPharmacist } from '../../lib/console-review/actions';
+import type { ApprovalInput, EditInput, ReviewedLine, StartDraftInput } from '../../lib/console-review/model';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { reviewCopy } from './copy';
 
@@ -74,6 +74,10 @@ export function FastingSignOff({ lang, target }: { lang: ShellLanguage; target: 
     submit={() => editReview({ ...target, kind: 'sign-fasting' } satisfies EditInput)} />;
 }
 
+export function RedFlagDraft({ lang, target }: { lang: ShellLanguage; target: StartDraftInput }) {
+  return <ReviewAction lang={lang} label={reviewCopy[lang].reviewRedFlags} primary submit={() => reviewRedFlags(target)} />;
+}
+
 type Slot = 'suhoor' | 'iftar' | 'night' | 'fixed-clock';
 const optionalNumber = (value: FormDataEntryValue | null) => value === '' || value === null ? null : Number(value);
 const optionalText = (value: FormDataEntryValue | null) => typeof value === 'string' && value.trim() ? value.trim() : null;
@@ -82,13 +86,13 @@ function Schedule({ lang, line, target, additional = false }: {
   lang: ShellLanguage; line: ReviewedLine; target: ApprovalInput; additional?: boolean;
 }) {
   const copy = reviewCopy[lang];
-  const [slot, setSlot] = useState<Slot>(line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? 'iftar');
+  const [slot, setSlot] = useState<Slot | ''>(line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? '');
   const title = additional ? copy.add : line.requires_prescriber ? copy.record : line.kind === 'unscheduled' ? copy.resolve : copy.schedule;
   return (
     <details className="rounded-control border border-line bg-canvas px-3">
       <summary className="cursor-pointer py-3 text-ui font-semibold text-brand-deep">{title}</summary>
       <div className="pb-3">
-        <ReviewAction lang={lang} label={copy.save} submit={(data) => editReview({
+        <ReviewAction lang={lang} label={copy.save} disabled={!slot} submit={async (data) => !slot ? { kind: 'blocked' } : editReview({
           ...target, kind: 'schedule', lineId: line.id,
           schedule: {
             slot, clock: optionalText(data.get('clock')), beforeMealMinutes: optionalNumber(data.get('beforeMeal')),
@@ -99,10 +103,11 @@ function Schedule({ lang, line, target, additional = false }: {
         } satisfies EditInput)}>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1 text-ui font-medium">{copy.timing}
-              <select className={control} value={slot} onChange={(event) => {
+              <select className={control} value={slot} required onChange={(event) => {
                 const value = event.target.value;
                 if (value === 'fixed-clock' || value === 'iftar' || value === 'suhoor' || value === 'night') setSlot(value);
               }}>
+                <option value="" disabled>{copy.chooseTiming}</option>
                 {Object.entries(copy.slots).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                 <option value="fixed-clock">{copy.fixed}</option>
               </select>
