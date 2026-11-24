@@ -12,9 +12,16 @@ export const notificationClientSchema = z.object({
   publicKey: z.string().nullable(),
 });
 
+export const notificationFiringSchema = z.object({
+  id: z.uuid(),
+  firedAtMs: z.number().int().min(0).max(2 ** 48 - 1),
+});
+
+export type NotificationFiring = z.infer<typeof notificationFiringSchema>;
+
 export const notificationRequestSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('subscribe'), language: z.enum(['ar', 'en']), subscription: subscriptionSchema }),
-  z.object({ kind: z.literal('shown'), version: z.uuid(), tag: z.uuid() }),
+  z.object({ kind: z.literal('shown'), version: z.uuid(), tag: z.uuid(), timing: notificationFiringSchema.optional() }),
 ]);
 
 // The supported demo browser uses Google's Web Push endpoint. Reject other
