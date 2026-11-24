@@ -35,9 +35,11 @@ struct Baseline {
 // A completed demo baseline represents five minutes of rest and is labeled short.
 class ShortBaseline {
 public:
+    explicit ShortBaseline(thresholds::Settings settings = {}) : limits_(settings) {}
     std::optional<Baseline> push(const FeatureFrame& frame);
 
 private:
+    thresholds::Settings limits_;
     std::optional<Baseline> baseline_;
     std::optional<uint64_t> start_;
     uint64_t last_ = 0;
@@ -63,6 +65,7 @@ struct SleepTransition {
 // Fall and SOS take the raw 50 Hz acceleration in g. Reset the object for a new session.
 class DetectionModes {
 public:
+    explicit DetectionModes(thresholds::Settings settings = {}) : limits_(settings) {}
     std::optional<Detection> heartRateTooLow(const FeatureFrame& frame, const Baseline& baseline);
     std::optional<Detection> lowSugarWarning(const FeatureFrame& frame, const Baseline& baseline);
     std::optional<Detection> fall(uint64_t timeMs, const reflow_dsp::Acceleration& sample);
@@ -73,6 +76,7 @@ public:
     std::optional<Detection> sos(uint64_t timeMs, const reflow_dsp::Acceleration& sample);
 
 private:
+    thresholds::Settings limits_;
     struct HeartRateState {
         std::optional<uint64_t> last;
         std::optional<uint64_t> since;

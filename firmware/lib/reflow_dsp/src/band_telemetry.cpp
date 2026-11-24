@@ -36,9 +36,14 @@ bool BandClock::synchronize(uint64_t utcMs, int64_t offsetMs, uint64_t uptimeMs)
 }
 
 bool BandClock::at(uint64_t uptimeMs, uint64_t& timestamp) const {
-    if (!synchronized_ || uptimeMs < uptimeMs_ || uptimeMs - uptimeMs_ > maxWireTime - anchorMs_) {
-        return false;
+    if (!synchronized_) return false;
+    if (uptimeMs < uptimeMs_) {
+        const uint64_t age = uptimeMs_ - uptimeMs;
+        if (age > anchorMs_) return false;
+        timestamp = anchorMs_ - age;
+        return true;
     }
+    if (uptimeMs - uptimeMs_ > maxWireTime - anchorMs_) return false;
     timestamp = anchorMs_ + (uptimeMs - uptimeMs_);
     return true;
 }

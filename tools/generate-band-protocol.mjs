@@ -30,6 +30,7 @@ const layout = [
     heartRateMissing: protocol.heartRateMissing,
     basisPointsMax: protocol.basisPointsMax,
     batteryPercentMax: protocol.batteryPercentMax,
+    eventBufferHours: protocol.eventBufferHours.value,
     modeMask: Object.values(protocol.modes).reduce((mask, mode) => mask | mode, 0),
   }, 'uint16_t'),
   '',
