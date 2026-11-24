@@ -1,0 +1,226 @@
+{
+  "caregiver.copyError": {
+    "text": "The link could not be copied. Select it and copy it manually.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.account": {
+    "text": "Your account",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.emptyPlan": {
+    "text": "No medicines are listed in this accepted plan. Ask the patient to contact their pharmacist.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.switchAccount": {
+    "text": "Sign in with another account",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English caregiver text."
+  },
+  "caregiver.title": {
+    "text": "Caregiver access",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.patientHelp": {
+    "text": "Invite someone you trust to follow your accepted plan and receive alerts.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.caregiverHelp": {
+    "text": "Follow the plans shared with you and view their alerts.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.invite": {
+    "text": "Create invitation link",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.inviteHelp": {
+    "text": "Share this link privately with your caregiver. It expires after {{hours}} hours and can be accepted once. Creating a new link replaces the previous invitation.",
+    "params": {
+      "hours": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.link": {
+    "text": "Invitation link",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.copy": {
+    "text": "Copy link",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.copied": {
+    "text": "Link copied",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.busy": {
+    "text": "Please wait…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.error": {
+    "text": "This action could not be completed. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.loadError": {
+    "text": "Caregiver access could not load. Reload this page to try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.loading": {
+    "text": "Loading caregiver access…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.emptyLinks": {
+    "text": "You have no linked caregivers.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.emptyPatients": {
+    "text": "No patients have shared a plan with you yet.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.linked": {
+    "text": "Linked caregivers",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.patients": {
+    "text": "Shared plans",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.revoke": {
+    "text": "Remove access",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.revokeHelp": {
+    "text": "Remove access when this person no longer follows your plan or receives your alerts.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.readyInvite": {
+    "text": "You received an invitation",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.acceptHelp": {
+    "text": "Accept to follow this patient's accepted plan and receive their alerts.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.accept": {
+    "text": "Accept invitation",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.invalid": {
+    "text": "This invitation is expired, replaced, or already used. Ask the patient for a new link.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.wrongRole": {
+    "text": "Use a patient account to invite someone or a caregiver account to follow a plan.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.caregiverRequired": {
+    "text": "Sign in with a caregiver account to accept this invitation.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.signIn": {
+    "text": "Sign in to continue",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.readonly": {
+    "text": "Read-only access",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.noPlan": {
+    "text": "The patient has no accepted plan yet.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.alerts": {
+    "text": "View alerts",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.back": {
+    "text": "Back to my plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.refresh": {
+    "text": "Reload",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.accepted": {
+    "text": "Invitation accepted",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.for": {
+    "text": "Patient",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.manage": {
+    "text": "Manage caregiver access",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  }
+}

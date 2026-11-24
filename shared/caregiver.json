@@ -1,0 +1,6 @@
+{
+  "invitationLifetimeHours": {
+    "status": "default",
+    "value": 24
+  }
+}

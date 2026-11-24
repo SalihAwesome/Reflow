@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { caregiverHref } from './lib/caregiver/routes';
 import { alertsHref, monitorHref } from './lib/monitoring/routes';
 import { languageCookie, languageCookieOptions } from './lib/shell/language-preference';
 import { demoClockHref, isShellLanguage, screenPaths } from './lib/shell/routes';
 
 const entryPaths = new Set([
-  ...Object.values(screenPaths).map((path) => path || '/'), demoClockHref('en'), monitorHref('en'), alertsHref('en'),
+  ...Object.values(screenPaths).map((path) => path || '/'), demoClockHref('en'), monitorHref('en'), alertsHref('en'), caregiverHref('en'),
 ]);
 
 export function proxy(request: NextRequest) {
