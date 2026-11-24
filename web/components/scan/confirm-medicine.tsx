@@ -43,16 +43,16 @@ function BoxPhoto({ candidate, lang }: { candidate: Candidate; lang: ShellLangua
   }, [photo]);
   const className = 'max-h-56 w-full rounded-control bg-brand-soft object-contain';
 
-  if (!captureFailed && photo) {
-    // The browser owns the object URL and releases it when this preview unmounts.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img ref={preview} alt={copy.capturedPhoto} className={className} onError={() => setCaptureFailed(true)} />;
-  }
   const catalogPhoto = candidate.product.photo.value;
   if (!catalogFailed && catalogPhoto) {
     const src = /^[^/\\]+\.jpe?g$/i.test(catalogPhoto) ? `/boxes/${encodeURIComponent(catalogPhoto)}` : catalogPhoto;
     return <Image src={src} alt={copy.productPhoto} width={320} height={160}
       className={className} unoptimized onError={() => setCatalogFailed(true)} />;
+  }
+  if (!captureFailed && photo) {
+    // The browser owns the object URL and releases it when this preview unmounts.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img ref={preview} alt={copy.capturedPhoto} className={className} onError={() => setCaptureFailed(true)} />;
   }
   return (
     <p className="flex items-center gap-2 rounded-control bg-canvas p-3 text-ui text-muted-ink">

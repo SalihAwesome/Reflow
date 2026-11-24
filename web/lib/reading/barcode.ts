@@ -57,6 +57,8 @@ const isWanted = (format: string): format is CodeFormat =>
 
 // One photo may show two codes, such as an EAN-13 and a DataMatrix. They must agree.
 function combine(results: CodeResult[]): CodeResult {
+  const conflict = results.find((result) => result.kind === 'no-code' && result.reason === 'conflicting-gtins');
+  if (conflict) return conflict;
   const codes = results.filter((result) => result.kind === 'code');
   if (new Set(codes.map((code) => code.gtin)).size > 1) {
     return { kind: 'no-code', reason: 'conflicting-gtins' };
@@ -67,7 +69,7 @@ function combine(results: CodeResult[]): CodeResult {
 
 // ZXing's DataMatrix detector starts from the middle of the image and grows a rectangle
 // outward (WhiteRectangleDetector), so it finds a DataMatrix only when the middle falls on
-// the symbol. When the whole photo gives no code, decode square crops centred on a grid.
+// the symbol. Scan square crops centred on a grid to check for off-centre symbols.
 // A grid step of 1/12 of the shorter side puts a crop centre on any code at least that wide.
 // Both numbers are tuning choices with no source. U39's 30 real boxes test them.
 const gridSteps = 12;
@@ -89,6 +91,7 @@ const wholeReaders = (): Reader[] => [
 
 function decodeSource(readers: Reader[], source: LuminanceSource): CodeResult {
   const bitmap = new BinaryBitmap(new HybridBinarizer(source));
+  const results: CodeResult[] = [];
   for (const reader of readers) {
     let result: Result;
     try {
@@ -101,11 +104,9 @@ function decodeSource(readers: Reader[], source: LuminanceSource): CodeResult {
       throw error;
     }
     const format = zxingFormats.get(result.getBarcodeFormat());
-    return format === undefined
-      ? { kind: 'no-code', reason: 'not-found' }
-      : parseCodeText(result.getText(), format);
+    if (format !== undefined) results.push(parseCodeText(result.getText(), format));
   }
-  return { kind: 'no-code', reason: 'not-found' };
+  return combine(results);
 }
 
 export function decodePixels({ data, width, height }: Pixels): CodeResult {
@@ -119,15 +120,14 @@ export function decodePixels({ data, width, height }: Pixels): CodeResult {
   }
   const whole = new RGBLuminanceSource(rgb, width, height);
   const first = decodeSource(wholeReaders(), whole);
-  // A code with no GTIN, such as a web address, may sit beside a GS1 DataMatrix. Keep looking.
-  if (first.kind === 'code') return first;
-  // QR codes and linear codes are found anywhere in the photo, so only DataMatrix needs the crops.
+  if (first.kind === 'no-code' && first.reason === 'conflicting-gtins') return first;
+  // Compare grid results with whole-image reads, including any QR or linear GTIN.
   const readers = [new DataMatrixReader()];
   const side = Math.min(width, height);
   const step = side / gridSteps;
   const crop = Math.floor(side / cropShare);
-  const results: CodeResult[] = first.reason === 'not-found' ? [] : [first];
-  if (crop < minimumCrop) return combine(results);
+  const results = [first];
+  if (crop < minimumCrop) return first;
   for (let y = step; y < height; y += step) {
     for (let x = step; x < width; x += step) {
       const left = Math.min(Math.max(Math.round(x - crop / 2), 0), width - crop);

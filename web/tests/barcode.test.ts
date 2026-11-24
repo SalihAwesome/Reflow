@@ -74,6 +74,27 @@ test('keeps looking for a DataMatrix when the middle of the photo holds a code w
   expect(decodePixels({ data, width, height })).toMatchObject({ kind: 'code', gtin: exampleGtin });
 });
 
+test.each(['center', 'corner'])('ZXing rejects disagreeing DataMatrix and QR GTINs with the matrix at the %s', (position) => {
+  const matrix = gs1DataMatrix();
+  const link = qr('https://id.gs1.org/01/12312312312333');
+  const width = matrix.width * 4;
+  const height = Math.max(matrix.height, link.height) * 4;
+  const data = new Uint8ClampedArray(width * height * 4).fill(255);
+  const place = (part: Pixels, left: number, top: number) => {
+    for (let y = 0; y < part.height; y += 1) {
+      const row = part.data.subarray(y * part.width * 4, (y + 1) * part.width * 4);
+      data.set(row, ((top + y) * width + left) * 4);
+    }
+  };
+  place(link, 0, 0);
+  if (position === 'center') {
+    place(matrix, Math.floor((width - matrix.width) / 2), Math.floor((height - matrix.height) / 2));
+  } else {
+    place(matrix, width - matrix.width, height - matrix.height);
+  }
+  expect(decodePixels({ data, width, height })).toEqual({ kind: 'no-code', reason: 'conflicting-gtins' });
+});
+
 test('returns "not found" for an image too small to crop', () => {
   expect(decodePixels({ data: new Uint8ClampedArray(3 * 3 * 4).fill(255), width: 3, height: 3 }))
     .toEqual({ kind: 'no-code', reason: 'not-found' });
@@ -166,6 +187,16 @@ test('readCode keeps the BarcodeDetector answer when two codes on one box disagr
     { rawValue: ']d2' + gs1Data, format: 'data_matrix' },
   ]);
   expect(await readCode(photo, environment({ BarcodeDetector: FakeDetector })))
+    .toEqual({ kind: 'no-code', reason: 'conflicting-gtins' });
+});
+
+test('readCode rejects a conflicting GS1 element string even beside a clean EAN-13', async () => {
+  const { FakeDetector } = detector(['ean_13', 'data_matrix'], [
+    { rawValue: '2112345678900', format: 'ean_13' },
+    { rawValue: ']d201095201234567880112312312312333', format: 'data_matrix' },
+  ]);
+  const rasterize = async (): Promise<Pixels> => { throw new Error('ZXing should not run'); };
+  expect(await readCode(photo, environment({ BarcodeDetector: FakeDetector, rasterize })))
     .toEqual({ kind: 'no-code', reason: 'conflicting-gtins' });
 });
 

@@ -1,6 +1,6 @@
 # Package barcode fixtures
 
-U09 decodes these images with ZXing and compares each GTIN with `shared/drugs.json`. Sources are public package photos or manufacturer artwork. These five images test static labels. U39 tracks physical box-reading evidence separately.
+U09 decodes these images with ZXing and compares each GTIN with `shared/drugs.json`. Sources are public package photos or manufacturer artwork. These public placeholders let U09 test static labels while the team's demo packages are unavailable. U11's phone scan and U39's physical box-reading evidence are separate checks.
 
 | File | Package | Barcode and GTIN-14 | Source |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ U09 decodes these images with ZXing and compares each GTIN with `shared/drugs.js
 | [micro-labs-bisoprolol.jpg](micro-labs-bisoprolol.jpg) | Micro Labs bisoprolol fumarate 5 mg, 30 film-coated tablets | UPC-A `00342571470302` | [DailyMed, NDC 42571-470-30 label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c3ee566c-74c4-45f4-a947-526a7313e326) |
 | [sciegen-carbidopa-levodopa.jpg](sciegen-carbidopa-levodopa.jpg) | ScieGen carbidopa 25 mg and levodopa 250 mg, 30 tablets | UPC-A `00350228459303` | [DailyMed, NDC 50228-459-30 label, page 20](https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=a32afa84-7bc0-4bd3-bc50-55d738f3d7ce&type=pdf) |
 
-The Lantus photo is the original package photo. The fixture uses its German GS1 DataMatrix. The same package also shows a separate Austrian linear code. The Apotex carton is rendered from the PDF, cropped to the outer carton faces with the product barcode, and rotated. Chartwell and Micro Labs labels are rotated to put the UPC-A bars upright. The ScieGen image is the 30-tablet label extracted from the PDF. Each barcode comes from its source image.
+The Lantus photo is the original package photo. The fixture uses its German GS1 DataMatrix. The same package also shows a separate Austrian linear code. A phone that reads both product codes returns a GTIN conflict. Frame the German DataMatrix alone for a single-code scan. The Apotex carton is rendered from the PDF, cropped to the outer carton faces with the product barcode, and rotated. Chartwell and Micro Labs labels are rotated to put the UPC-A bars upright. The ScieGen image is the 30-tablet label extracted from the PDF. Each barcode comes from its source image.
 
 The ScieGen package maps to carbidopa and levodopa. The levodopa-only demo entry still needs a package image and GTIN.
 

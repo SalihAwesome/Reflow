@@ -76,7 +76,7 @@ test('the unchanged unreadable stub leads to manual search and a patient confirm
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
 });
 
-test('a fake matched reader shows the scanned photo and rejection returns to manual search', async () => {
+test('a camera match shows the catalog photo, falls back to the capture, and allows rejection', async () => {
   const fixture = seed.medicines[0];
   const product = drugCatalog.drugs.find((drug) => drug.id === fixture.productId);
   if (!product?.activeIngredient.value) throw new Error('Missing seed medicine');
@@ -97,6 +97,10 @@ test('a fake matched reader shows the scanned photo and rejection returns to man
   await openScan();
   takePhoto();
   expect(await screen.findByRole('heading', { name: 'Is this your medicine?' })).toBeTruthy();
+  const productPhoto = screen.getByRole('img', { name: 'Product box photo' });
+  expect(new URL(productPhoto.getAttribute('src') ?? '', window.location.origin).pathname)
+    .toBe('/boxes/lantus-solostar.jpg');
+  fireEvent.error(productPhoto);
   expect(screen.getByRole('img', { name: 'Your box photo' }).getAttribute('src')).toBe('blob:scan-test');
   expect(screen.getByText('Injection')).toBeTruthy();
   expect(screen.getByText('Simulated scan')).toBeTruthy();
