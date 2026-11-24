@@ -1,11 +1,12 @@
 create table reflow_private.red_flag_reviews (
-  assessment_id uuid primary key references public.risk_assessments (id) on delete restrict,
+  assessment_id uuid primary key references public.risk_assessments (id) on delete cascade,
   pharmacist_id uuid not null references public.app_users (id) on delete restrict,
   pharmacist_name text not null,
   licence_number text not null,
   reviewed_at timestamptz not null default clock_timestamp(),
   red_flags jsonb not null check (jsonb_typeof(red_flags) = 'array' and red_flags <> '[]'::jsonb)
 );
+alter table reflow_private.red_flag_reviews enable row level security;
 revoke all on reflow_private.red_flag_reviews from public, anon, authenticated, service_role;
 
 create function public.console_review_queue() returns jsonb

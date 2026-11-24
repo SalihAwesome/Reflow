@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(24);
 
 insert into auth.users (id) values
   ('20100000-0000-4000-8000-000000000001'), ('20100000-0000-4000-8000-000000000002'),
@@ -133,6 +133,12 @@ set local role authenticated;
 select is((select item ->> 'status' from jsonb_array_elements(public.console_review_queue() -> 'queue') as entry(item)
   where item ->> 'id' = '20700000-0000-4000-8000-000000000001'), 'approved', 'pending photo cleanup stays in the review queue');
 reset role;
+
+delete from public.risk_assessments where id = '20700000-0000-4000-8000-000000000002';
+select is((select count(*) from reflow_private.red_flag_reviews), 0::bigint,
+  'removing a demo assessment also clears its red-flag review');
+select ok((select relrowsecurity from pg_class where oid = 'reflow_private.red_flag_reviews'::regclass),
+  'red-flag review records have row-level security');
 
 select * from finish();
 rollback;
