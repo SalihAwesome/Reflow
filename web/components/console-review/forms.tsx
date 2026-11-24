@@ -86,7 +86,7 @@ function Schedule({ lang, line, target, additional = false }: {
   lang: ShellLanguage; line: ReviewedLine; target: ApprovalInput; additional?: boolean;
 }) {
   const copy = reviewCopy[lang];
-  const [slot, setSlot] = useState<Slot | ''>(line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? '');
+  const [slot, setSlot] = useState<Slot | ''>(additional ? '' : line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? '');
   const title = additional ? copy.add : line.requires_prescriber ? copy.record : line.kind === 'unscheduled' ? copy.resolve : copy.schedule;
   return (
     <details className="rounded-control border border-line bg-canvas px-3">
@@ -113,11 +113,11 @@ function Schedule({ lang, line, target, additional = false }: {
               </select>
             </label>
             {slot === 'fixed-clock' && <label className="grid gap-1 text-ui font-medium">{copy.time}
-              <input name="clock" type="time" className={control} required defaultValue={line.timing?.kind === 'fixed-clock'
+              <input name="clock" type="time" className={control} required defaultValue={!additional && line.timing?.kind === 'fixed-clock'
                 && typeof line.timing.localTime === 'string' ? line.timing.localTime : undefined} />
             </label>}
             {slot === 'suhoor' && <label className="grid gap-1 text-ui font-medium">{copy.beforeMeal}
-              <input name="beforeMeal" type="number" step="1" className={control} defaultValue={line.timing?.kind === 'before-meal'
+              <input name="beforeMeal" type="number" step="1" className={control} defaultValue={!additional && line.timing?.kind === 'before-meal'
                 && typeof line.timing.minutes === 'number' ? line.timing.minutes : undefined} />
             </label>}
             <label className="grid gap-1 text-ui font-medium">{copy.dose}

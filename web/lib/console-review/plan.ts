@@ -164,7 +164,7 @@ function matchingRule(row: DbCase['medicines'][number], frequency = row.times_pe
 }
 
 export function canApprove(data: DbCase, check: ReturnType<typeof checkedPlan>) {
-  return data.version?.status === 'draft' && data.version.lines.length > 0 && !data.newerUnreviewedCase
+  return data.version?.status === 'draft' && data.version.lines.length > 0 && !data.newerRedFlagCase
     && (data.intake.redFlags.length === 0 || data.redFlagReview !== null)
     && data.medicines.every(confirmed) && data.version.lines.every(({ dose_unit }) => dose_unit === 'prescribed-dose')
     && check?.approvable === true;
@@ -176,7 +176,7 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
   return {
     id: data.id, patientName: data.patientName, fake: data.fake, category: data.category, score: data.score,
     redFlags: data.intake.redFlags, factors: data.factors, riskReason: data.riskReason, revision,
-    redFlagReview: data.redFlagReview, newerUnreviewedCase: data.newerUnreviewedCase,
+    redFlagReview: data.redFlagReview, newerRedFlagCase: data.newerRedFlagCase,
     canStartRedFlagDraft: !version && !data.redFlagReview && data.intake.redFlags.length > 0 && engineContext(data) !== null,
     version: version && { id: version.id, status: version.status, pharmacist_name: version.pharmacist_name, licence_number: version.licence_number },
     medicines: data.medicines.map((row) => {

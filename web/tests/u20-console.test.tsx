@@ -41,3 +41,13 @@ test.each(['waiting-for-prescriber', 'unsigned-rule'] as const)('holds approval 
   expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
   expect(screen.getByText('Photo deleted after approval')).toBeTruthy();
 });
+
+test('a low-score red-flag draft displays the fasting advice beside its score', async () => {
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: {
+    ...detail, category: 'low', score: 0, redFlags: ['hypoglycemia'],
+    needsFastingSignOff: true,
+  } });
+  render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
+  expect(screen.getByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
+  expect(screen.getByText('Low risk')).toBeTruthy();
+});

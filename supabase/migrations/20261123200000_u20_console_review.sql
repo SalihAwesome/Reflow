@@ -83,11 +83,9 @@ begin
         'licence', review.licence_number, 'reviewedAt', review.reviewed_at)
       from reflow_private.red_flag_reviews as review
       where review.assessment_id = assessment.id and review.red_flags = assessment.case_intake -> 'redFlags'),
-    'newerUnreviewedCase', (select newer.id from public.risk_assessments as newer
+    'newerRedFlagCase', (select newer.id from public.risk_assessments as newer
       where newer.patient_id = patient.id and newer.assessed_at > assessment.assessed_at
         and newer.case_intake -> 'redFlags' <> '[]'::jsonb
-        and not exists (select from reflow_private.red_flag_reviews as review
-          where review.assessment_id = newer.id and review.red_flags = newer.case_intake -> 'redFlags')
       order by newer.assessed_at desc, newer.id desc limit 1),
     'photoCleanup', exists (select from reflow_private.box_photo_deletions as deletion
       where deletion.plan_version_id = assessment.plan_version_id),
@@ -314,7 +312,7 @@ begin
     or current_case is distinct from checked_case then
     raise exception 'The case changed after it was checked' using errcode = '40001';
   end if;
-  if current_case ->> 'newerUnreviewedCase' is not null or (
+  if current_case ->> 'newerRedFlagCase' is not null or (
       current_case #> '{intake,redFlags}' <> '[]'::jsonb and (
         current_case ->> 'redFlagReview' is null
         or current_case #>> '{version,fasting,kind}' is distinct from 'not-advised'

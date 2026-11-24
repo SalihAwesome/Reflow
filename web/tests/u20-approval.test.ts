@@ -137,8 +137,8 @@ test('a newer unreviewed red-flag case disables approval of an otherwise clean d
   await saveReview({ ...await target(), kind: 'schedule', lineId: insulin.id, schedule: { ...schedule, dose: 1 / 2 } });
   await saveReview({ ...await target(), kind: 'schedule', lineId: levodopa.id, schedule: { ...schedule, dose: 1 } });
   expect((await detail()).approvable).toBe(true);
-  current.newerUnreviewedCase = '72000000-0000-4000-8000-000000000003';
-  expect(await detail()).toMatchObject({ approvable: false, newerUnreviewedCase: current.newerUnreviewedCase });
+  current.newerRedFlagCase = '72000000-0000-4000-8000-000000000003';
+  expect(await detail()).toMatchObject({ approvable: false, newerRedFlagCase: current.newerRedFlagCase });
   expect((await commitApproval(await target())).kind).toBe('blocked');
 });
 
@@ -221,4 +221,13 @@ test('an unconfirmed product stays blocked and a confirmed product can supply mi
   expect(service).toHaveBeenCalledWith('/rest/v1/rpc/edit_console_plan_line', expect.objectContaining({
     medicine_fields: { strength: 'Synthetic fixture', frequency: medicine.times_per_day },
   }));
+});
+
+test('an additional dose starts with no selected slot or fixed time', async () => {
+  const selected = (await detail()).lines.find((line) => line.kind === 'scheduled')!;
+  selected.canAddDose = true;
+  const html = renderToStaticMarkup(createElement(LineActions, { lang: 'en', line: selected, target: await target() }));
+  const added = html.slice(html.indexOf('Add another dose'));
+  expect(added).toMatch(/<option value="" disabled="" selected="">Choose a time<\/option>/);
+  expect(added).not.toMatch(/<option value="iftar" selected/);
 });

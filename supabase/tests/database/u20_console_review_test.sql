@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(26);
 
 insert into auth.users (id) values
   ('20100000-0000-4000-8000-000000000001'), ('20100000-0000-4000-8000-000000000002'),
@@ -95,7 +95,7 @@ insert into reflow_private.patient_case_medicine_details (assessment_id, selecti
 values ('20700000-0000-4000-8000-000000000002', '[{"id":"20500000-0000-4000-8000-000000000001"}]');
 select is(public.console_review_case('20700000-0000-4000-8000-000000000002') -> 'version', 'null'::jsonb,
   'a red-flag case has no draft before a pharmacist reviews the flags');
-select is(public.console_review_case('20700000-0000-4000-8000-000000000001') ->> 'newerUnreviewedCase',
+select is(public.console_review_case('20700000-0000-4000-8000-000000000001') ->> 'newerRedFlagCase',
   '20700000-0000-4000-8000-000000000002', 'the older case identifies the latest unreviewed red-flag case');
 select throws_ok($$select public.approve_plan_version('20400000-0000-4000-8000-000000000001','Test pharmacist','test-licence',
   '20100000-0000-4000-8000-000000000001','20700000-0000-4000-8000-000000000001',
@@ -120,6 +120,14 @@ select is((select array[version.status::text, version.fasting ->> 'kind', line.k
   where assessment.id = '20700000-0000-4000-8000-000000000002' and version.fasting -> 'fastAnyway' = 'null'::jsonb),
   array['draft','not-advised','waiting-for-prescriber'], 'the recorded review saves the engine draft and lines without a fast-anyway choice');
 
+select is(public.console_review_case('20700000-0000-4000-8000-000000000001') ->> 'newerRedFlagCase',
+  '20700000-0000-4000-8000-000000000002', 'reviewing newer red flags does not clear the older draft blocker');
+select throws_ok($$select public.approve_plan_version('20400000-0000-4000-8000-000000000001','Test pharmacist','test-licence',
+  '20100000-0000-4000-8000-000000000001','20700000-0000-4000-8000-000000000001',
+  public.console_review_case('20700000-0000-4000-8000-000000000001'))$$,
+  '55000', null, 'newer reviewed red flags still block the older draft');
+-- The approval fixture below has no newer red-flag assessment.
+delete from public.risk_assessments where id = '20700000-0000-4000-8000-000000000002';
 select public.approve_plan_version('20400000-0000-4000-8000-000000000001','Test pharmacist','test-licence',
   '20100000-0000-4000-8000-000000000001','20700000-0000-4000-8000-000000000001',
   public.console_review_case('20700000-0000-4000-8000-000000000001'));

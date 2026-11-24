@@ -61,7 +61,7 @@ export const caseResponse = z.object({
   photoCleanup: z.boolean(),
   intake: z.object({ redFlags: z.array(z.string()), windowDate: z.iso.date().nullish(), fastAnyway: z.boolean().optional() }),
   redFlagReview: z.object({ pharmacistName: z.string(), licence: z.string(), reviewedAt: utc }).nullable().default(null),
-  newerUnreviewedCase: z.uuid().nullable().default(null), version: version.nullable(),
+  newerRedFlagCase: z.uuid().nullable().default(null), version: version.nullable(),
   factors: z.array(z.object({ id: z.string(), points: z.number() })),
   selections: z.array(z.object({ id: z.uuid(), source: z.string(), strength: z.unknown(), frequency: z.unknown() })),
   medicines: z.array(z.object({
@@ -108,7 +108,7 @@ export type ReviewedLine = DbLine & {
 export type ReviewDetail = {
   id: string; patientName: string; fake: boolean; category: z.infer<typeof riskCategory>; score: number | null;
   redFlags: string[]; factors: DbCase['factors']; riskReason: string | null; revision: string;
-  redFlagReview: DbCase['redFlagReview']; newerUnreviewedCase: string | null; canStartRedFlagDraft: boolean;
+  redFlagReview: DbCase['redFlagReview']; newerRedFlagCase: string | null; canStartRedFlagDraft: boolean;
   version: Pick<NonNullable<DbCase['version']>, 'id' | 'status' | 'pharmacist_name' | 'licence_number'> | null;
   medicines: MedicineReview[]; lines: ReviewedLine[]; edits: NonNullable<DbCase['version']>['edits'];
   issues: PlanIssue[]; approvable: boolean; needsFastingSignOff: boolean; missingContext: boolean; photoCleanup: boolean;

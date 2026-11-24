@@ -73,7 +73,7 @@ function Risk({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }) {
         <RiskBadge lang={lang} category={detail.category} />
         {detail.score !== null && <span className="text-ui text-muted-ink">{copy.score} <strong className="tabular-nums text-ink">{number(detail.score, lang)}</strong></span>}
       </div>
-      {(detail.category === 'high' || detail.category === 'incomplete') && <p className="text-ui font-medium">
+      {(detail.category === 'high' || detail.category === 'incomplete' || detail.redFlags.length > 0) && <p className="text-ui font-medium">
         <Message id="plan.fasting-not-advised" lang={lang} params={{}} />
       </p>}
       {detail.riskReason && <p className="break-words text-ui text-muted-ink">{detail.riskReason}</p>}
@@ -179,8 +179,8 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
           </p>}
           {target && draft ? <>
             <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
-            {detail.newerUnreviewedCase && <p role="alert" className="text-ui text-red-ink">{copy.newerRedFlags}{' '}
-              <Link href={reviewHref(lang, detail.newerUnreviewedCase)} className="font-semibold underline underline-offset-4">{copy.openNewerCase}</Link>
+            {detail.newerRedFlagCase && <p role="alert" className="text-ui text-red-ink">{copy.newerRedFlags}{' '}
+              <Link href={reviewHref(lang, detail.newerRedFlagCase)} className="font-semibold underline underline-offset-4">{copy.openNewerCase}</Link>
             </p>}
             {!detail.approvable && <p className="text-ui text-muted-ink">{copy.needsReview}{' '}
               <a href="#review-checks-heading" className="font-semibold text-brand-deep underline underline-offset-4">{copy.checks}</a></p>}
