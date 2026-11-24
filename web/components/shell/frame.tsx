@@ -18,15 +18,16 @@ type FrameProps = {
   lang: ShellLanguage;
   screen: ScreenId;
   consoleSubpage?: { alternateHref: string };
+  alternateHref?: string;
   children: ReactNode;
 };
 
-export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProps) {
+export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, children }: FrameProps) {
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
   const isProfile = screen === 'profile';
-  const languageHref = consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage);
+  const languageHref = alternateHref ?? consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage);
   const width = isConsole ? 'max-w-console' : 'max-w-patient';
 
   return (

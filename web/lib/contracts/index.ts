@@ -10,7 +10,7 @@ export const slotIdSchema = z.enum(['suhoor', 'iftar', 'night']);
 export const labelIdSchema = z.enum(['move', 'adjust', 'prescriber', 'not-advised']);
 export const levelSchema = z.enum(['red', 'amber', 'green']);
 export const eventTypeSchema = z.enum([
-  'sos', 'fall', 'seizure', 'glucoseOutOfRange', 'breakFastOutOfRange',
+  'sos', 'fall', 'seizure', 'glucoseOutOfRange', 'alarmingSymptom', 'breakFastOutOfRange',
   'lowSugarWarning', 'heartRateTooLow', 'wearingOff', 'missedDose',
   'breakFastNoReading', 'wrongBoxPickup', 'lateDose',
 ]);

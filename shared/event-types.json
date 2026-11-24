@@ -6,6 +6,7 @@
       "fall": "red",
       "seizure": "red",
       "glucoseOutOfRange": "red",
+      "alarmingSymptom": "red",
       "breakFastOutOfRange": "red",
       "lowSugarWarning": "amber",
       "heartRateTooLow": "amber",

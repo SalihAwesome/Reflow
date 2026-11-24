@@ -1,0 +1,296 @@
+{
+  "alerts.alarming-symptom.title": {
+    "text": "تم تسجيل أعراض مقلقة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "alerts.alarming-symptom.next": {
+    "text": "أفطر الآن. افتح شاشة «أفطر الآن».",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "daily-use.title": {
+    "text": "السجل اليومي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check-in": {
+    "text": "سجّل السكر والأعراض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.meter-help": {
+    "text": "أدخل قراءة من جهاز قياس السكر الخاص بك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.reading": {
+    "text": "قراءة جهاز القياس",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.unit": {
+    "text": "وحدة قياس السكر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.symptoms": {
+    "text": "الأعراض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.symptom.shaking": {
+    "text": "ارتجاف",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.symptom.sweating": {
+    "text": "تعرّق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.symptom.confusion": {
+    "text": "ارتباك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.symptom.fainting": {
+    "text": "إغماء",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.save": {
+    "text": "احفظ التسجيل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.saving": {
+    "text": "جارٍ الحفظ…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.saved": {
+    "text": "تم حفظ التسجيل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.invalid": {
+    "text": "أدخل قراءة صحيحة من الجهاز أو اختر عرضًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.save-error": {
+    "text": "تعذّر الحفظ. تحقّق من الاتصال وحاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.red-alert": {
+    "text": "تنبيه أحمر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.alert-raised": {
+    "text": "تم تسجيل تنبيه أحمر.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.alert-pending": {
+    "text": "جارٍ حفظ التنبيه الأحمر…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.draft-rule": {
+    "text": "قاعدة مسودة لم تُراجَع بعد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.acknowledge": {
+    "text": "فهمت",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.doses": {
+    "text": "جرعات اليوم",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.taken": {
+    "text": "تم أخذ الجرعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.not-taken": {
+    "text": "لم تؤخذ الجرعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.taken-at": {
+    "text": "أُخذت الجرعة في {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.taken-by-tag": {
+    "text": "أُخذت الجرعة في {{time}} (من ملصق العلبة)",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.dose-time": {
+    "text": "موعد الجرعة {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.dose-empty": {
+    "text": "لا توجد جرعات مجدولة اليوم.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.no-active-plan": {
+    "text": "ستظهر جرعات اليوم بعد قبول الخطة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.schedule-unavailable": {
+    "text": "جدول الجرعات غير متاح لهذا اليوم.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.signin": {
+    "text": "سجّل الدخول لتسجيل القراءات والأعراض والجرعات.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.loading": {
+    "text": "جارٍ تحميل السجل اليومي…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.error": {
+    "text": "تعذّر تحميل السجل اليومي. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.checks": {
+    "text": "قياس السكر خلال الصيام",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check-help": {
+    "text": "اسأل الصيدلي عن مواعيد القياس المناسبة لك. استخدم جهاز القياس الخاص بك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check.morning": {
+    "text": "في الصباح",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check.midday": {
+    "text": "منتصف النهار",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check.mid-afternoon": {
+    "text": "منتصف فترة بعد الظهر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.check.before-iftar": {
+    "text": "قبل الإفطار",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.guidance": {
+    "text": "الإرشادات الدينية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.topic.break-fast": {
+    "text": "الإفطار",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.topic.glucose-checks": {
+    "text": "قياس السكر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.topic.inhalers": {
+    "text": "البخاخات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.topic.injections": {
+    "text": "الحقن",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.guidance-source": {
+    "text": "اقرأ المصدر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.call-emergency": {
+    "text": "اتصل على {{number}}",
+    "params": {
+      "number": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "A native Arabic speaker has not reviewed this template."
+  }
+}

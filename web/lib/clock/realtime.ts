@@ -13,9 +13,9 @@ export function watchDemoClock(
   refresh: () => void,
   disconnected: () => void,
 ) {
-  return watchChanges(config, 'realtime:reflow-demo-clock', {
+  return watchChanges(config, 'realtime:reflow-demo-clock', [{
     table: 'demo_state', filter: 'pharmacy_id=eq.' + config.pharmacyId,
-  }, refresh, disconnected);
+  }], refresh, disconnected);
 }
 
 export function watchPatientPlan(
@@ -23,13 +23,15 @@ export function watchPatientPlan(
   refresh: () => void,
   disconnected: () => void,
 ) {
-  return watchChanges(config, 'realtime:reflow-patient-plan', { table: 'plan_versions' }, refresh, disconnected);
+  return watchChanges(config, 'realtime:reflow-patient-plan', [
+    { table: 'plan_versions' }, { table: 'dose_logs' },
+  ], refresh, disconnected);
 }
 
 function watchChanges(
   config: Pick<RealtimeClock, 'url' | 'accessToken'>,
   topic: string,
-  source: { table: string; filter?: string },
+  sources: readonly { table: string; filter?: string }[],
   refresh: () => void,
   disconnected: () => void,
 ) {
@@ -46,9 +48,9 @@ function watchChanges(
   }, 20_000);
 
   socket.addEventListener('open', () => {
-    const postgresChanges = ['INSERT', 'UPDATE'].map((event) => ({
+    const postgresChanges = sources.flatMap((source) => ['INSERT', 'UPDATE'].map((event) => ({
       event, schema: 'public', ...source,
-    }));
+    })));
     socket.send(JSON.stringify({
       topic,
       event: 'phx_join',

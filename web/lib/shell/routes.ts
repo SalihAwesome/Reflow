@@ -31,3 +31,7 @@ export function screenHref(screen: ScreenId, lang: ShellLanguage) {
 export function demoClockHref(lang: ShellLanguage) {
   return screenHref('console', lang) + '/demo';
 }
+
+export function breakFastHref(lang: ShellLanguage) {
+  return screenHref('daily', lang) + '/break-fast';
+}

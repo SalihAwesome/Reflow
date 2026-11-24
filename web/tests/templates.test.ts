@@ -147,7 +147,10 @@ describe('every id the code and the rules name has a template', () => {
     const ids = Object.keys(eventTypes.levels.value).flatMap((event) => [
       'alerts.' + kebab(event) + '.title', 'alerts.' + kebab(event) + '.next',
     ]);
-    expect(ids).toHaveLength(24);
+    // The original D10 catalog still has 24 templates. U22 adds two for symptoms without a reading.
+    expect(ids.filter((id) => !id.startsWith('alerts.alarming-symptom.'))).toHaveLength(24);
+    expect(ids).toContain('alerts.alarming-symptom.title');
+    expect(ids).toContain('alerts.alarming-symptom.next');
     for (const id of ids) {
       for (const lang of langs) expect(all[lang].has(id), lang + ' ' + id).toBe(true);
     }

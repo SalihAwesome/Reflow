@@ -1,3 +1,54 @@
-import { screenPage } from '../../../components/shell/screen-page';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { DailyCheckIn } from '../../../components/daily-use/check-in';
+import { DailyDoses } from '../../../components/daily-use/doses';
+import { ReligiousGuidance, SafetyLink } from '../../../components/daily-use/guide';
+import { PlanUpdates } from '../../../components/patient-plan/runtime';
+import { ShellFrame } from '../../../components/shell/frame';
+import { StatusTag } from '../../../components/shell/status-tag';
+import { buttonVariants } from '../../../components/ui/button';
+import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
+import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
+import { Message } from '../../../lib/messages';
+import { loadPatientPlan } from '../../../lib/patient-plan/server';
+import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
 
-export default screenPage('daily');
+export default async function DailyPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isShellLanguage(lang)) notFound();
+  const state = await loadPatientPlan();
+  const plan = state.kind === 'ready' ? state.plan : null;
+  const details = plan?.active && await readDailyDetails(plan.active, plan.city).catch(() => null);
+  const unavailable = state.kind === 'unavailable' || (plan?.active && !details);
+
+  return <ShellFrame lang={lang} screen="daily">
+    {plan && <PlanUpdates />}
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-title font-bold"><Message id="daily-use.title" lang={lang} params={{}} /></h1>
+        {plan?.fake && <StatusTag lang={lang} kind="fake" />}
+      </header>
+      {!details?.openAlert && <SafetyLink lang={lang} />}
+      {details ? <>
+        <DailyCheckIn key={details.openAlert ?? 'check-in'} lang={lang} openAlert={details.openAlert} />
+        {needsGlucoseChecks(plan?.active?.lines.map(({ productId }) => productId) ?? []) && <section className="space-y-2" aria-labelledby="glucose-checks-heading">
+          <h2 id="glucose-checks-heading" className="text-section font-bold"><Message id="daily-use.checks" lang={lang} params={{}} /></h2>
+          <p className="text-body text-muted-ink"><Message id="daily-use.check-help" lang={lang} params={{}} /></p>
+          <ul className="divide-y divide-line rounded-panel border border-line bg-surface px-4 text-body">
+            {glucoseCheckpoints.map((point) => <li key={point} className="py-2"><Message id={'daily-use.check.' + point} lang={lang} params={{}} /></li>)}
+          </ul>
+        </section>}
+        <DailyDoses lang={lang} doses={details.doses} />
+      </> : <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+        <p role={unavailable ? 'alert' : undefined} className="text-body text-muted-ink">
+          <Message id={unavailable ? 'daily-use.error' : state.kind === 'sign-in' ? 'daily-use.signin' : 'daily-use.no-active-plan'} lang={lang} params={{}} />
+        </p>
+        <Link href={screenHref(unavailable ? 'daily' : state.kind === 'sign-in' ? 'profile' : 'plan', lang)}
+          className={buttonVariants()} prefetch={false}>
+          <Message id={unavailable ? 'patient-plan.retry' : state.kind === 'sign-in' ? 'patient-plan.profile' : 'patient-plan.review-new'} lang={lang} params={{}} />
+        </Link>
+      </section>}
+      <ReligiousGuidance lang={lang} />
+    </div>
+  </ShellFrame>;
+}
