@@ -62,7 +62,7 @@ jobs:
         run: |
           python -m pip install platformio==6.2.0
           pio test -e native
-          pio run -e band -e tag -e rig
+          pio run -e band -e rig
 
   db:
     runs-on: ubuntu-latest

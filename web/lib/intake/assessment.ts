@@ -62,7 +62,6 @@ export function caseDraft(scan: ScanIntake, window: FastingWindow, risk: ReturnT
       frequency,
       photo: medicine?.photo_path ?? missing(medicine?.missing_reasons.photo ?? 'Box photo unavailable'),
       matchConfidence: medicine?.match_confidence ?? missing(medicine?.missing_reasons.match_confidence ?? 'Match not confirmed'),
-      tagId: missing('No tag bound'),
     };
   });
   const draft = draftPlan({ fake }, medicines, window, { confirmations, risk, fastAnyway });

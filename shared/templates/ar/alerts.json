@@ -139,20 +139,6 @@
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
   },
-  "alerts.wrong-box-pickup.title": {
-    "text": "ليس الآن: هذه العلبة لوقت {{slot}}",
-    "params": {
-      "slot": "slot"
-    },
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
-  },
-  "alerts.wrong-box-pickup.next": {
-    "text": "موعد جرعتك التالية في الشاشة الرئيسية.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending. U14's check lists every open review."
-  },
   "alerts.late-dose.title": {
     "text": "جرعة أُخذت متأخرة: {{slot}}",
     "params": {

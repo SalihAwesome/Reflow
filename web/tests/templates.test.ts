@@ -143,16 +143,15 @@ describe('every id the code and the rules name has a template', () => {
     }
   });
 
-  test('every alert type has a title and a next step in both languages', () => {
+  test('the alert templates cover exactly the registered events in both languages', () => {
     const ids = Object.keys(eventTypes.levels.value).flatMap((event) => [
       'alerts.' + kebab(event) + '.title', 'alerts.' + kebab(event) + '.next',
     ]);
-    // The original D10 catalog still has 24 templates. U22 adds two for symptoms without a reading.
-    expect(ids.filter((id) => !id.startsWith('alerts.alarming-symptom.'))).toHaveLength(24);
     expect(ids).toContain('alerts.alarming-symptom.title');
     expect(ids).toContain('alerts.alarming-symptom.next');
-    for (const id of ids) {
-      for (const lang of langs) expect(all[lang].has(id), lang + ' ' + id).toBe(true);
+    for (const lang of langs) {
+      const alertIds = [...all[lang].keys()].filter((id) => /^alerts\..+\.(title|next)$/.test(id));
+      expect(alertIds.sort(), lang).toEqual(ids.toSorted());
     }
   });
 

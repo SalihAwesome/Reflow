@@ -47,7 +47,7 @@ const routes = [
   ['draft', 'Draft plan', 'مسودة الخطة'],
   ['plan', 'Approved plan', 'الخطة المعتمدة'],
   ['daily', 'Daily log', 'السجل اليومي'],
-  ['devices', 'Band and tags', 'السوار والملصقات'],
+  ['devices', 'Band', 'السوار'],
   ['console', 'Pharmacist console', 'لوحة الصيدلي'],
   ['console/demo', 'Demo clock', 'ساعة العرض التجريبي'],
   ['daily/break-fast', 'Break your fast', 'أفطِر'],

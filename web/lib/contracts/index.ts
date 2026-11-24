@@ -4,7 +4,6 @@ import labels from '../../generated/shared/labels.json';
 import events from '../../generated/shared/event-types.json';
 import band from '../../generated/shared/band-modes.json';
 import notifications from '../../generated/shared/notifications.json';
-import tag from '../../generated/shared/tag-protocol.json';
 
 export const slotIdSchema = z.enum(['suhoor', 'iftar', 'night']);
 export const labelIdSchema = z.enum(['move', 'adjust', 'prescriber', 'not-advised']);
@@ -12,7 +11,7 @@ export const levelSchema = z.enum(['red', 'amber', 'green']);
 export const eventTypeSchema = z.enum([
   'sos', 'fall', 'seizure', 'glucoseOutOfRange', 'alarmingSymptom', 'breakFastOutOfRange',
   'lowSugarWarning', 'heartRateTooLow', 'wearingOff', 'missedDose',
-  'breakFastNoReading', 'wrongBoxPickup', 'lateDose',
+  'breakFastNoReading', 'lateDose',
 ]);
 export const bandModeSchema = z.enum([
   'sleep', 'sos', 'fall', 'doseBuzz', 'heartRateTooLow', 'lowSugarWarning',
@@ -84,21 +83,11 @@ const notificationsSchema = z.strictObject({
     ttlSeconds: z.int().positive(),
   })),
 });
-const tagSchema = z.strictObject({
-  pollSeconds: defaultValue(z.int().positive()),
-  lightStopsOn: defaultValue(z.tuple([z.literal('pickup'), z.literal('window-end')])),
-  pollPath: z.literal('/api/tags/<id>'),
-  eventPath: z.literal('/api/tags/<id>/events'),
-  transport: z.literal('https'),
-  keepAlive: z.literal(true),
-});
-
 export const loadSlots = (input: unknown = slots) => slotsSchema.safeParse(input);
 export const loadLabels = (input: unknown = labels) => labelsSchema.safeParse(input);
 export const loadEventTypes = (input: unknown = events) => eventsSchema.safeParse(input);
 export const loadBandModes = (input: unknown = band) => bandSchema.safeParse(input);
 export const loadNotifications = (input: unknown = notifications) => notificationsSchema.safeParse(input);
-export const loadTagProtocol = (input: unknown = tag) => tagSchema.safeParse(input);
 
 function requireTopic<T>(filename: string, result: { success: true; data: T } | {
   success: false; error: Error;
@@ -113,5 +102,4 @@ export const topics = {
   events: requireTopic('event-types.json', loadEventTypes()),
   band: requireTopic('band-modes.json', loadBandModes()),
   notifications: requireTopic('notifications.json', loadNotifications()),
-  tag: requireTopic('tag-protocol.json', loadTagProtocol()),
 };

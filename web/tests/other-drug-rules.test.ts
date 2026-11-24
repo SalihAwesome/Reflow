@@ -20,7 +20,7 @@ function planFor(productId: string, timesPerDay: number | null) {
     id: parseMedicineId('00000000-0000-4000-8000-000000000016'), productId,
     activeIngredient: missing, strength: missing, form: missing,
     frequency: timesPerDay === null ? missing : { timesPerDay, source: 'pharmacist-confirmed' },
-    photo: missing, matchConfidence: missing, tagId: missing,
+    photo: missing, matchConfidence: missing,
   };
   const confirmations: Confirmation[] = [{
     kind: 'confirmed', medicineId: medicine.id, productId, confirmedAt: window.maghrib,
