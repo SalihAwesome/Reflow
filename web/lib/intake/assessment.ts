@@ -2,9 +2,10 @@ import 'server-only';
 
 import demoMedicines from '../../generated/seed/fake-abu-khalid-medicines.json';
 import demoRisk from '../../generated/seed/fake-risk-answers.json';
-import { parseMedicineId } from '../contracts';
-import type { Medicine } from '../contracts/model';
-import { findDrug, draftPlan } from '../engine/plan';
+import { parseUtcTime } from '../contracts';
+import type { Confirmation, Medicine } from '../contracts/model';
+import { ruleBook } from '../contracts/rules';
+import { draftPlan } from '../engine/plan';
 import { fromQuestionAnswers, healthQuestions, redFlags, type PickedAnswers } from '../engine/red-flags';
 import { answerForValue, riskScore } from '../engine/risk';
 import type { FastingWindow } from '../engine';
@@ -37,21 +38,42 @@ function missing(reason: string) {
 
 export function caseDraft(scan: ScanIntake, window: FastingWindow, risk: ReturnType<typeof assessmentFor>['risk'],
   fake: boolean, fastAnyway: boolean) {
+  const confirmations: Confirmation[] = [];
+  const incomplete = new Map<string, 'no-frequency' | 'not-confirmed'>();
   const medicines: Medicine[] = scan.selections.map((selection) => {
-    const drug = findDrug(selection.productId);
+    const { id, productId, confirmation, medicine } = selection;
+    const frequency = medicine?.times_per_day && medicine.frequency_source
+      ? { timesPerDay: medicine.times_per_day, source: medicine.frequency_source }
+      : missing(medicine?.missing_reasons.frequency ?? 'Frequency not confirmed');
+    if (confirmation && confirmation.productId === productId) {
+      confirmations.push({
+        kind: 'confirmed', medicineId: id, productId: confirmation.productId,
+        confirmedAt: parseUtcTime(new Date(confirmation.confirmedAt).toISOString()),
+      });
+      if (!('timesPerDay' in frequency)) incomplete.set(id, 'no-frequency');
+      else if (!medicine?.strength && !selection.strengthEntered) incomplete.set(id, 'not-confirmed');
+    }
     return {
-      id: parseMedicineId(selection.id),
-      productId: selection.productId,
-      activeIngredient: drug?.activeIngredient.value ?? missing('Ingredient not confirmed'),
-      form: drug?.form.value ?? missing('Form not confirmed'),
-      strength: missing('Strength not confirmed'),
-      frequency: missing('Frequency not confirmed'),
-      photo: missing('Box photo persistence belongs to U11'),
-      matchConfidence: missing('Match not confirmed'),
+      id,
+      productId: productId ?? missing(medicine?.missing_reasons.product_id ?? 'Identity not confirmed'),
+      activeIngredient: medicine?.active_ingredient ?? missing(medicine?.missing_reasons.active_ingredient ?? 'Ingredient not confirmed'),
+      form: medicine?.form ?? missing(medicine?.missing_reasons.form ?? 'Form not confirmed'),
+      strength: medicine?.strength ?? missing(medicine?.missing_reasons.strength ?? 'Strength not confirmed'),
+      frequency,
+      photo: medicine?.photo_path ?? missing(medicine?.missing_reasons.photo ?? 'Box photo unavailable'),
+      matchConfidence: medicine?.match_confidence ?? missing(medicine?.missing_reasons.match_confidence ?? 'Match not confirmed'),
       tagId: missing('No tag bound'),
     };
   });
-  // U11 supplies durable confirmation records. Screen 2 records patient
-  // selections only, so the engine leaves each provisional medicine unscheduled.
-  return draftPlan({ fake }, medicines, window, { confirmations: [], risk, fastAnyway });
+  const draft = draftPlan({ fake }, medicines, window, { confirmations, risk, fastAnyway });
+  const lines = draft.lines.filter((line) => !incomplete.has(line.medicineId));
+  for (const medicine of medicines) {
+    const reason = incomplete.get(medicine.id);
+    if (reason) lines.push({ kind: 'unscheduled', medicineId: medicine.id, slot: null, dose: null, labels: null, reason });
+  }
+  const ruleIds = new Set(lines.flatMap((line) => 'rule' in line ? [line.rule.ruleId] : []));
+  return {
+    ...draft, lines,
+    rules: ruleBook.rules.filter(({ id }) => ruleIds.has(id)),
+  };
 }

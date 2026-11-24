@@ -1,4 +1,22 @@
 {
+  "scan.sendForReview": {
+    "text": "Add for pharmacist review",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.savedMedicines": {
+    "text": "Medicines you added",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.unconfirmed": {
+    "text": "Unconfirmed medicine",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
   "scan.unreadable": {
     "text": "We couldn’t identify this medicine from the photo. Search by name or try another photo.",
     "params": {},

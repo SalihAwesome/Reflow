@@ -44,7 +44,7 @@ test('rejects a default without its status and a null without its reason', () =>
   }).success).toBe(true);
 });
 
-test('serves deterministic synthetic stubs, and the real draft engine marks a real patient\'s plan', async () => {
+test('rejects an empty box photo, and the real draft engine marks a real patient\'s plan', async () => {
   const reading = await readBox(new Blob(), null);
   const window = fixtureFastingWindow();
   const patient = {
@@ -62,7 +62,7 @@ test('serves deterministic synthetic stubs, and the real draft engine marks a re
   // blocks approval of any line from an unsigned rule (tests/plan-engine.test.ts).
   const context = { confirmations: [], risk: riskScore(riskAnswers.answers), fastAnyway: false };
   const draft = draftPlan(patient, [], window, context);
-  expect(reading).toMatchObject({ fake: true, kind: 'unreadable' });
+  expect(reading).toEqual({ kind: 'unreadable', reason: 'empty-photo' });
   expect(window).toMatchObject({ fake: true, status: 'default' });
   expect(draft).toMatchObject({ fake: true, status: 'draft', lines: [] });
   expect(draftPlan(patient, [], window, context)).toEqual(draft);

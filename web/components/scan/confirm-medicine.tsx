@@ -3,21 +3,26 @@ import { Check, FlaskConical, ImageOff, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { Missing } from '../../lib/contracts';
 import type { Drug } from '../../lib/contracts/drugs';
-import type { Medicine } from '../../lib/contracts/model';
 import { Message } from '../../lib/messages';
+import { hasExactCatalogProduct } from '../../lib/reading/match-box';
 import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 
 export type Candidate = { product: Drug } & (
   | { source: 'manual' | 'cache' }
-  | { source: 'camera'; photo: Blob; fake: boolean; medicine: Medicine }
+  | ({ source: 'camera'; matched: boolean; fromCache?: boolean } & CameraEvidence)
 );
+export type CameraEvidence = { photo: Blob; receipt: string };
 
-type PatientField = { value: string; source: 'patient-entered' } | Missing;
+export type PatientField = { value: string; source: 'patient-entered' } | Missing;
 export type PatientAnswer = {
-  product: Drug;
-  source: 'manual' | 'cache' | 'camera' | 'simulation';
+  product: Drug | null;
+  source: Candidate['source'];
+  answer: 'yes' | 'no' | 'unreadable';
+  matched: boolean;
+  cached: boolean;
+  evidence: CameraEvidence | null;
   enteredStrength: PatientField;
   enteredFrequency: PatientField;
 };
@@ -25,7 +30,7 @@ export type PatientAnswer = {
 export const scanInputClass = 'min-h-tap w-full rounded-control border border-line bg-surface px-3 py-2 text-start text-body text-ink';
 export const secondaryButton = 'min-w-tap gap-2 border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft active:bg-brand-soft';
 
-function typedField(value: string, reason: string): PatientField {
+export function typedField(value: string, reason: string): PatientField {
   const trimmed = value.trim();
   return trimmed ? { value: trimmed, source: 'patient-entered' } : { value: null, reason };
 }
@@ -41,7 +46,7 @@ function BoxPhoto({ candidate, lang }: { candidate: Candidate; lang: ShellLangua
     element.src = url;
     return () => URL.revokeObjectURL(url);
   }, [photo]);
-  const className = 'max-h-56 w-full rounded-control bg-brand-soft object-contain';
+  const className = 'max-h-36 w-full rounded-control bg-brand-soft object-contain';
 
   const catalogPhoto = candidate.product.photo.value;
   if (!catalogFailed && catalogPhoto) {
@@ -74,14 +79,9 @@ export function ConfirmMedicine({ candidate, lang, onConfirm, onReject }: {
   const [strength, setStrength] = useState('');
   const [frequency, setFrequency] = useState('');
   const printedStrength = product.strength.value;
-  const knownStrength = candidate.source === 'camera' ? candidate.medicine.strength : null;
-  const shownStrength = candidate.source === 'camera'
-    ? (typeof knownStrength === 'string' ? knownStrength : null)
-    : (printedStrength && `${new Intl.NumberFormat(lang).format(printedStrength.amount)} ${printedStrength.unit}`);
-  const knownFrequency = candidate.source === 'camera' && 'timesPerDay' in candidate.medicine.frequency
-    ? candidate.medicine.frequency : null;
-  const badge = candidate.source === 'cache' ? copy.cached
-    : candidate.source === 'camera' && candidate.fake ? copy.simulated : null;
+  const shownStrength = printedStrength && `${new Intl.NumberFormat(lang).format(printedStrength.amount)} ${printedStrength.unit}`;
+  const cached = candidate.source === 'cache' || (candidate.source === 'camera' && candidate.fromCache === true);
+  const badge = cached ? copy.cached : null;
   const handling: string[] = product.noSplit ? [copy.extendedRelease] : [];
   for (const key of ['insulinPen', 'inhaler', 'patch', 'eyeDrops', 'injection'] as const) {
     if (product.specialHandling[key].value === true) handling.push(copy[key]);
@@ -92,9 +92,13 @@ export function ConfirmMedicine({ candidate, lang, onConfirm, onReject }: {
   function confirm() {
     onConfirm({
       product,
-      source: candidate.source === 'camera' && candidate.fake ? 'simulation' : candidate.source,
+      source: candidate.source,
+      answer: 'yes',
+      matched: candidate.source === 'camera' ? candidate.matched : hasExactCatalogProduct(product),
+      cached,
+      evidence: candidate.source === 'camera' ? { photo: candidate.photo, receipt: candidate.receipt } : null,
       enteredStrength: typedField(strength, shownStrength ? 'Strength was available without patient entry' : 'Patient left strength blank'),
-      enteredFrequency: typedField(frequency, knownFrequency ? 'Frequency was available without patient entry' : 'Patient left frequency blank'),
+      enteredFrequency: typedField(frequency, 'Patient left frequency blank'),
     });
   }
 
@@ -120,29 +124,25 @@ export function ConfirmMedicine({ candidate, lang, onConfirm, onReject }: {
           </ul>
         )}
       </div>
-      <Button className={`${secondaryButton} w-full`} onClick={onReject}>{copy.reject}</Button>
       <div className="space-y-4">
-        {(!shownStrength || !knownFrequency) && (
-          <div className="space-y-3">
-            <p id={fieldsId} className="text-body text-muted-ink">{copy.details}</p>
-            {!shownStrength && (
-              <label className="block space-y-1 text-body font-semibold">
-                <span>{copy.strength}</span>
-                <input aria-describedby={fieldsId} className={scanInputClass} dir="auto" value={strength}
-                  onChange={(event) => setStrength(event.target.value)} />
-              </label>
-            )}
-            {!knownFrequency && (
-              <label className="block space-y-1 text-body font-semibold">
-                <span>{copy.frequency}</span>
-                <input aria-describedby={fieldsId} className={scanInputClass} dir="auto" value={frequency}
-                  onChange={(event) => setFrequency(event.target.value)} />
-              </label>
-            )}
-            <p className="text-body text-muted-ink"><Message id="scan.pharmacistReview" lang={lang} params={{}} /></p>
-          </div>
-        )}
+        <div className="space-y-3">
+          <p id={fieldsId} className="text-body text-muted-ink">{copy.details}</p>
+          {!shownStrength && (
+            <label className="block space-y-1 text-body font-semibold">
+              <span>{copy.strength}</span>
+              <input aria-describedby={fieldsId} className={scanInputClass} dir="auto" value={strength} maxLength={200}
+                onChange={(event) => setStrength(event.target.value)} />
+            </label>
+          )}
+          <label className="block space-y-1 text-body font-semibold">
+            <span>{copy.frequency}</span>
+            <input aria-describedby={fieldsId} className={scanInputClass} dir="auto" inputMode="numeric"
+              value={frequency} maxLength={200} onChange={(event) => setFrequency(event.target.value)} />
+          </label>
+          <p className="text-body text-muted-ink"><Message id="scan.pharmacistReview" lang={lang} params={{}} /></p>
+        </div>
         <Button className="w-full gap-2 text-body" onClick={confirm}><Check size={20} aria-hidden="true" />{copy.confirm}</Button>
+        <Button className={`${secondaryButton} w-full`} onClick={onReject}>{copy.reject}</Button>
       </div>
     </section>
   );

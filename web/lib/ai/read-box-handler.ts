@@ -40,24 +40,29 @@ async function readCapped(request: Request, limit: number): Promise<Uint8Array |
   return body;
 }
 
-const isJpeg = (bytes: Uint8Array) => bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+export async function readBoxForm(request: Request) {
+  const body = await readCapped(request, boxReadingConfig.maxUploadBytes.value);
+  if (body === 'too-large') return { kind: 'too-large' } as const;
+  try {
+    const form = await new Request(request.url, {
+      method: 'POST',
+      headers: { 'content-type': request.headers.get('content-type') ?? '' },
+      body: body as Uint8Array<ArrayBuffer>,
+    }).formData();
+    return { kind: 'form', form } as const;
+  } catch {
+    return { kind: 'invalid' } as const;
+  }
+}
+
+export const isJpeg = (bytes: Uint8Array) => bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 
 export function createReadBoxHandler(deps: HandlerDeps) {
   return async function POST(request: Request): Promise<Response> {
-    const body = await readCapped(request, boxReadingConfig.maxUploadBytes.value);
-    if (body === 'too-large') return fail(413, 'too-large');
-
-    let photo: FormDataEntryValue | null;
-    try {
-      const form = await new Request(request.url, {
-        method: 'POST',
-        headers: { 'content-type': request.headers.get('content-type') ?? '' },
-        body: body as Uint8Array<ArrayBuffer>,
-      }).formData();
-      photo = form.get('photo');
-    } catch {
-      return fail(400, 'no-photo');
-    }
+    const input = await readBoxForm(request);
+    if (input.kind === 'too-large') return fail(413, 'too-large');
+    if (input.kind === 'invalid') return fail(400, 'no-photo');
+    const photo = input.form.get('photo');
     if (!(photo instanceof Blob) || photo.size === 0) return fail(400, 'no-photo');
 
     const jpeg = new Uint8Array(await photo.arrayBuffer());

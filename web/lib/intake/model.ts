@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { drugCatalog } from '../contracts/drugs';
+import { medicineIdSchema } from '../contracts';
 
 const productIds = new Set(drugCatalog.drugs.map(({ id }) => id));
 const productId = z.string().refine((id) => productIds.has(id));
@@ -14,7 +15,21 @@ const selection = z.strictObject({
 export const scanInput = z.strictObject({ patientId: z.uuid(), selections: z.array(selection).min(1) });
 export const scanIntake = z.object({
   id: z.uuid(),
-  selections: z.array(z.object({ id: z.uuid(), productId })).min(1),
+  selections: z.array(z.object({
+    id: medicineIdSchema,
+    productId: productId.nullable(),
+    strengthEntered: z.boolean().optional(),
+    medicine: z.object({
+      active_ingredient: z.string().nullable(), strength: z.string().nullable(), form: z.string().nullable(),
+      times_per_day: z.int().positive().nullable(),
+      frequency_source: z.enum(['patient-entered', 'pharmacist-confirmed']).nullable(),
+      photo_path: z.string().nullable(), match_confidence: z.number().nullable(),
+      missing_reasons: z.record(z.string(), z.string()),
+    }).nullable().optional(),
+    confirmation: z.object({
+      productId, confirmedAt: z.iso.datetime({ offset: true }),
+    }).nullable().optional(),
+  })).min(1),
   submitted: z.boolean(),
 });
 export type ScanIntake = z.infer<typeof scanIntake>;
