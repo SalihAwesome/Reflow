@@ -21,15 +21,15 @@
       },
       "brand": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "strength": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "form": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "releaseType": {
         "value": null,
@@ -44,12 +44,12 @@
         "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
       },
       "gtin": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "09007156000428",
+        "source": "https://www.shop-apotheke.com/arzneimittel/11112417/lantus-100-e-ml-solostar.htm (Shop Apotheke, EURIM packaging photo and listed EAN)"
       },
       "photo": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "lantus-solostar.jpg",
+        "source": "https://www.shop-apotheke.com/arzneimittel/11112417/lantus-100-e-ml-solostar.htm (Shop Apotheke, EURIM packaging photo and listed EAN)"
       },
       "specialHandling": {
         "insulinPen": {
@@ -96,15 +96,15 @@
       },
       "brand": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "strength": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "form": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "releaseType": {
         "status": "clinical-draft",
@@ -122,12 +122,12 @@
         "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
       },
       "gtin": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "00771313237604",
+        "source": "https://quest3plus.bpfk.gov.my/front-end/attachment/681/pharma/228336/V_81466_20230619_163506_D2.pdf (Malaysia NPRA, Apotex outer-carton artwork)"
       },
       "photo": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "apo-gliclazide-mr.jpg",
+        "source": "https://quest3plus.bpfk.gov.my/front-end/attachment/681/pharma/228336/V_81466_20230619_163506_D2.pdf (Malaysia NPRA, Apotex outer-carton artwork)"
       },
       "specialHandling": {
         "insulinPen": {
@@ -174,15 +174,15 @@
       },
       "brand": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "strength": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet. The brief's demo table says 500 mg, which the box must confirm."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md. The brief's demo table says 500 mg, which the box must confirm."
       },
       "form": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "releaseType": {
         "value": null,
@@ -202,12 +202,12 @@
         "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
       },
       "gtin": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "00362135680909",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=4d3dbf6f-1c8a-4daa-8343-8cd8f64a65cd&type=display (DailyMed, NDC 62135-680-90 label)"
       },
       "photo": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "chartwell-metformin.jpg",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=4d3dbf6f-1c8a-4daa-8343-8cd8f64a65cd&type=display (DailyMed, NDC 62135-680-90 label)"
       },
       "specialHandling": {
         "insulinPen": {
@@ -253,15 +253,15 @@
       },
       "brand": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "strength": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "form": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: confirm from the demo box in hand. The public barcode fixture is documented in docs/verified-facts.md."
       },
       "releaseType": {
         "value": null,
@@ -276,12 +276,12 @@
         "reason": "The brief lists storage as a field but gives no value, and no other source has been checked. The box leaflet decides, and the pharmacist confirms."
       },
       "gtin": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "00342571470302",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c3ee566c-74c4-45f4-a947-526a7313e326 (DailyMed, NDC 42571-470-30 label)"
       },
       "photo": {
-        "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "value": "micro-labs-bisoprolol.jpg",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c3ee566c-74c4-45f4-a947-526a7313e326 (DailyMed, NDC 42571-470-30 label)"
       },
       "specialHandling": {
         "insulinPen": {
@@ -328,15 +328,15 @@
       },
       "brand": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: the demo entry is for levodopa alone. The available package label contains carbidopa and levodopa and has its own catalog entry."
       },
       "strength": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: the demo entry is for levodopa alone. The available package label contains carbidopa and levodopa and has its own catalog entry."
       },
       "form": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: the demo entry is for levodopa alone. The available package label contains carbidopa and levodopa and has its own catalog entry."
       },
       "releaseType": {
         "value": null,
@@ -357,11 +357,11 @@
       },
       "gtin": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: the demo entry is for levodopa alone. The available package label contains carbidopa and levodopa and has its own catalog entry."
       },
       "photo": {
         "value": null,
-        "reason": "NEEDS HUMAN: read from the demo box in hand. The team has not photographed the five demo boxes yet."
+        "reason": "NEEDS HUMAN: the demo entry is for levodopa alone. The available package label contains carbidopa and levodopa and has its own catalog entry."
       },
       "specialHandling": {
         "insulinPen": {
@@ -1421,6 +1421,80 @@
         "injection": {
           "value": null,
           "reason": "The reference lists ingredients and routes. The pharmacist verifies the handling for the actual product."
+        }
+      }
+    },
+    {
+      "id": "carbidopa-levodopa-sciegen",
+      "demo": false,
+      "evidence": false,
+      "briefName": {
+        "value": null,
+        "reason": "This combination package is a reference for the barcode check."
+      },
+      "activeIngredient": {
+        "status": "verified",
+        "value": "carbidopa and levodopa",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=a32afa84-7bc0-4bd3-bc50-55d738f3d7ce&type=pdf (DailyMed, NDC 50228-459-30 label, page 20)"
+      },
+      "atc": {
+        "status": "verified",
+        "code": "N04BA02",
+        "source": "https://atcddd.fhi.no/atc_ddd_index/?code=N04BA",
+        "checkedOn": "2026-11-21"
+      },
+      "brand": {
+        "value": null,
+        "reason": "The ScieGen label uses the generic product name."
+      },
+      "strength": {
+        "value": null,
+        "reason": "The label gives 25 mg carbidopa and 250 mg levodopa. The catalog strength field holds a single amount."
+      },
+      "form": {
+        "value": "tablet",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=a32afa84-7bc0-4bd3-bc50-55d738f3d7ce&type=pdf (DailyMed, NDC 50228-459-30 label, page 20)"
+      },
+      "releaseType": {
+        "value": null,
+        "reason": "Release type is absent from the fixture label."
+      },
+      "usualFrequency": {
+        "value": null,
+        "reason": "The barcode fixture gives package identity. The prescription determines frequency."
+      },
+      "storage": {
+        "value": null,
+        "reason": "Storage instructions are outside this barcode fixture."
+      },
+      "gtin": {
+        "value": "00350228459303",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=a32afa84-7bc0-4bd3-bc50-55d738f3d7ce&type=pdf (DailyMed, NDC 50228-459-30 label, page 20)"
+      },
+      "photo": {
+        "value": "sciegen-carbidopa-levodopa.jpg",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=a32afa84-7bc0-4bd3-bc50-55d738f3d7ce&type=pdf (DailyMed, NDC 50228-459-30 label, page 20)"
+      },
+      "specialHandling": {
+        "insulinPen": {
+          "value": null,
+          "reason": "The package is an oral tablet. No special-handling flag was recorded for this fixture."
+        },
+        "inhaler": {
+          "value": null,
+          "reason": "The package is an oral tablet. No special-handling flag was recorded for this fixture."
+        },
+        "patch": {
+          "value": null,
+          "reason": "The package is an oral tablet. No special-handling flag was recorded for this fixture."
+        },
+        "eyeDrops": {
+          "value": null,
+          "reason": "The package is an oral tablet. No special-handling flag was recorded for this fixture."
+        },
+        "injection": {
+          "value": null,
+          "reason": "The package is an oral tablet. No special-handling flag was recorded for this fixture."
         }
       }
     }

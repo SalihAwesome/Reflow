@@ -43,8 +43,10 @@ function BoxPhoto({ candidate, lang }: { candidate: Candidate; lang: ShellLangua
   }, [photo]);
   const className = 'max-h-56 w-full rounded-control bg-brand-soft object-contain';
 
-  if (!catalogFailed && candidate.product.photo.value) {
-    return <Image src={candidate.product.photo.value} alt={copy.productPhoto} width={320} height={160}
+  const catalogPhoto = candidate.product.photo.value;
+  if (!catalogFailed && catalogPhoto) {
+    const src = /^[^/\\]+\.jpe?g$/i.test(catalogPhoto) ? `/boxes/${encodeURIComponent(catalogPhoto)}` : catalogPhoto;
+    return <Image src={src} alt={copy.productPhoto} width={320} height={160}
       className={className} unoptimized onError={() => setCatalogFailed(true)} />;
   }
   if (!captureFailed && photo) {
