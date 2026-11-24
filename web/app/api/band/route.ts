@@ -1,10 +1,12 @@
 import { z } from 'zod';
-import { ackBody, emptyBandState, packetBody, stateSchema } from '../../../lib/band/contract';
+import { ackBody, bandReceiptId, emptyBandState, packetBody, stateSchema } from '../../../lib/band/contract';
 import { readRecording, recordingFileLimit } from '../../../lib/band/source';
 import { decodeTelemetry, packetBytes } from '../../../lib/band/telemetry';
+import { refreshWearingOff } from '../../../lib/band/wearing-off-server';
 import { readSupabaseAccessToken, requestSupabase, supabaseConfiguration } from '../../../lib/supabase/session';
 
 const saveBody = z.object({ operation: z.literal('recording'), id: z.uuid(), recording: z.unknown() });
+const wearingOffBody = z.strictObject({ operation: z.literal('wearing-off'), day: z.iso.date() });
 const unavailable = () => Response.json({ message: 'Band service unavailable' }, { status: 503 });
 const invalid = () => Response.json({ message: 'Invalid band request' }, { status: 400 });
 const forbidden = () => Response.json({ message: 'Band request forbidden' }, { status: 403 });
@@ -38,17 +40,21 @@ export async function POST(request: Request) {
     let input: unknown;
     try { input = JSON.parse(text); } catch { return invalid(); }
 
+    const curve = wearingOffBody.safeParse(input);
+    if (curve.success) return Response.json(await refreshWearingOff(token, curve.data.day), { headers: privateHeaders });
+
     const relay = packetBody.safeParse(input);
     if (relay.success) {
       const { versionId, source, hex } = relay.data;
       const bytes = packetBytes(hex);
       const telemetry = bytes && decodeTelemetry('', source, bytes);
       if (!telemetry) return invalid();
+      if (telemetry.kind === 'event' && telemetry.type === 'wearingOff') return invalid();
       const result = await requestSupabase('/rest/v1/rpc/relay_band_packet', {
         target_version: versionId, source_key: source, packet: { ...telemetry, wire: hex },
       }, token);
       if (!result.ok) return rpcError(result);
-      return Response.json({ id: z.uuid().parse(await result.json()) });
+      return Response.json({ id: bandReceiptId.parse(await result.json()) });
     }
 
     const ack = ackBody.safeParse(input);

@@ -13,6 +13,13 @@ const zone = timetableTimeZone('Doha');
 const isoCalendar = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, calendar: 'iso8601', dateStyle: 'short' });
 export function scheduledDay(time: number) { return isoCalendar.format(time); }
 
+export function scheduledLineTime(window: ReturnType<typeof fastingWindow>, slots: ReturnType<typeof slotTimes>, { slot, timing }: ScheduledLine) {
+  const chosen = timing?.kind === 'fixed-clock'
+    ? fixedTimeInWindow(window, timing.localTime, timing.timeZone)
+    : slot && slots[slot];
+  return chosen ? Date.parse(chosen) - (timing?.kind === 'before-meal' ? timing.minutes * 60_000 : 0) : null;
+}
+
 export function bandSchedule(city: string, lines: readonly ScheduledLine[], now: number) {
   const dates = [-1, 0, 1].map((day) => scheduledDay(now + day * 86_400_000));
   const times = new Set<number>();
@@ -20,13 +27,9 @@ export function bandSchedule(city: string, lines: readonly ScheduledLine[], now:
     let window;
     try { window = fastingWindow(city, date); } catch { continue; }
     const slots = slotTimes(window, null);
-    for (const { slot, timing } of lines) {
-      const chosen = timing?.kind === 'fixed-clock'
-        ? fixedTimeInWindow(window, timing.localTime, timing.timeZone)
-        : slot && slots[slot];
-      if (!chosen) continue;
-      const time = Date.parse(chosen) - (timing?.kind === 'before-meal' ? timing.minutes * 60_000 : 0);
-      if (time >= Date.parse(window.doseWindow.start) && time < Date.parse(window.doseWindow.end) && time >= now) {
+    for (const line of lines) {
+      const time = scheduledLineTime(window, slots, line);
+      if (time !== null && time >= Date.parse(window.doseWindow.start) && time < Date.parse(window.doseWindow.end) && time >= now) {
         times.add(time);
       }
     }
