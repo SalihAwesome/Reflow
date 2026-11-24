@@ -1,0 +1,9 @@
+# Band link
+
+The patient uses the Devices tab to pair a Reflow Band or preview a marked simulation. Pairing uses the Reflow GATT service filter. The page retains the selected device while it is open and reconnects without another chooser. It gets dose times and mode classes from the accepted plan, using the same clock correction as the app and the D1 fallback when a meal time is unavailable. The band adds the demo offset once. Threshold overrides stay empty so the band uses its firmware defaults.
+
+The link derives an event ID from the patient, the browser's source identifier, and the wire bytes. The existing summary and event tables enforce uniqueness, including when the same packet is received during reconnect. Two byte-identical captures from one source are indistinguishable in protocol version 1. Simulated and replayed data remains marked, and only a fake patient can relay simulated packets to Supabase. A patient acknowledgment clears the band screen item. It leaves the underlying event available to the pharmacist's monitoring board.
+
+Pharmacists and admins can open the recording console at `/en/console/band` or `/ar/console/band`. Use a band reserved for validation. The console pairs directly, enables raw notifications while recording, and saves the capture under `data/recordings/<account>/<capture>.json` in the private `band-recordings` Storage bucket. A recording contains timed U30 packets, including the raw stream and any summaries and events received during the capture. The band screen's replay reads this JSON format and labels it simulated.
+
+Run the U35 web check from `web/` with `npm exec -- vitest run tests/u35-band.test.tsx`. Run the SQL check from the repository root with `supabase test db`. The SQL tests cover persistence, resend deduplication, patient acknowledgment and patient isolation.

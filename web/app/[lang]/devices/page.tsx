@@ -1,3 +1,10 @@
-import { screenPage } from '../../../components/shell/screen-page';
+import { notFound } from 'next/navigation';
+import { BandPatient } from '../../../components/band/patient';
+import { ShellFrame } from '../../../components/shell/frame';
+import { isShellLanguage } from '../../../lib/shell/routes';
 
-export default screenPage('devices');
+export default async function DevicesPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isShellLanguage(lang)) notFound();
+  return <ShellFrame lang={lang} screen="devices"><BandPatient lang={lang} /></ShellFrame>;
+}

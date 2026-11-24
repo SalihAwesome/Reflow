@@ -1,4 +1,4 @@
-import schema from '../../../shared/band-protocol.json' with { type: 'json' };
+import schema from '../../generated/shared/band-protocol.json' with { type: 'json' };
 import type { BandEvent } from '../contracts/model';
 
 export const bandProtocol = schema;
