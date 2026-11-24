@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { alertsHref, monitorHref } from './lib/monitoring/routes';
 import { languageCookie, languageCookieOptions } from './lib/shell/language-preference';
 import { demoClockHref, isShellLanguage, screenPaths } from './lib/shell/routes';
 
-const entryPaths = new Set([...Object.values(screenPaths).map((path) => path || '/'), demoClockHref('en')]);
+const entryPaths = new Set([
+  ...Object.values(screenPaths).map((path) => path || '/'), demoClockHref('en'), monitorHref('en'), alertsHref('en'),
+]);
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;

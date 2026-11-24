@@ -1,0 +1,38 @@
+{
+  "monitor.load-error": {
+    "text": "تعذّر تحميل التنبيهات. أعد تحميل الصفحة للمحاولة مجددًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.missed-dose": {
+    "text": "جرعة فائتة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.wrong-box-pickup": {
+    "text": "التقاط علبة غير مناسبة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.late-dose": {
+    "text": "جرعة متأخرة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom": {
+    "text": "تم تسجيل عرض مقلق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom.next": {
+    "text": "افتح ريفلو لعرض التنبيه.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  }
+}

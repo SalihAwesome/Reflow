@@ -1,0 +1,38 @@
+{
+  "monitor.load-error": {
+    "text": "Alerts couldn’t be loaded. Reload this page to try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.missed-dose": {
+    "text": "Dose not taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.wrong-box-pickup": {
+    "text": "Wrong box picked up",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.late-dose": {
+    "text": "Dose taken late",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom": {
+    "text": "Alarming symptom reported",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom.next": {
+    "text": "Open Reflow to see your alert.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  }
+}

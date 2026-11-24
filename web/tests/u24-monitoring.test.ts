@@ -1,0 +1,41 @@
+import { expect, test } from 'vitest';
+import { topics, type EventType } from '../lib/contracts';
+import { demoDay } from '../lib/clock/handlers';
+import { fastingWindow } from '../lib/engine/fasting-window';
+import { alertRouting, monitorLight, closedDoseWindows } from '../lib/monitoring/policy';
+import type { PatientPlan } from '../lib/patient-plan/model';
+
+const types = Object.keys(topics.events.levels.value) as EventType[];
+const id = '24000000-0000-4000-8000-000000000001';
+const plan: PatientPlan = {
+  id, version: 1, pharmacist: 'Fixture', lines: [
+    { id, kind: 'scheduled', medicineId: id, name: 'Fixture', photo: false, quantity: 1, unit: 'tablet', slot: 'iftar', timing: null },
+  ],
+};
+
+test.each(types)('%s uses D10 and reaches the patient, caregiver and the correct pharmacist route', (type) => {
+  const level = topics.events.levels.value[type];
+  expect(alertRouting(type)).toEqual({ level, immediate: level === 'red'
+    ? ['patient', 'caregiver', 'pharmacist'] : ['patient', 'caregiver'],
+  summary: level === 'red' ? [] : ['pharmacist'] });
+  expect(monitorLight([{ level, status: 'open' }])).toBe(level);
+});
+
+test('acknowledgement keeps red open and only closure lets amber take priority', () => {
+  const red = { level: 'red', status: 'open', acknowledged: true } as const;
+  const amber = { level: 'amber', status: 'open' } as const;
+  expect(monitorLight([amber, red])).toBe('red');
+  expect(monitorLight([amber, { ...red, status: 'closed' }])).toBe('amber');
+});
+
+test('a dose window becomes eligible once at the D3 deadline', async () => {
+  const at = Date.parse(fastingWindow('Doha', demoDay.date).maghrib);
+  const deadline = at + topics.slots.ordinaryDueMinutes.value * 60_000;
+  expect(await closedDoseWindows('Doha', plan, at - 1, deadline - 1)).toEqual([]);
+  const result = await closedDoseWindows('Doha', plan, at - 1, deadline);
+  expect(result).toHaveLength(1);
+  expect(result[0]).toMatchObject({ slot: 'iftar', closedAt: new Date(deadline).toISOString() });
+  expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1)).toEqual(result);
+  expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1, deadline - 1)).toEqual([]);
+  expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1, deadline)).toEqual(result);
+});

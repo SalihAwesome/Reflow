@@ -17,7 +17,7 @@ const targetsSchema = z.array(z.object({
   subscriptions: z.array(storedSubscription).nullable(),
 }));
 
-function configuredVapid() {
+export function configuredVapid() {
   const { REFLOW_VAPID_SUBJECT: subject, REFLOW_VAPID_PUBLIC_KEY: publicKey,
     REFLOW_VAPID_PRIVATE_KEY: privateKey } = process.env;
   return subject && publicKey && privateKey ? { subject, publicKey, privateKey } : null;
@@ -32,7 +32,7 @@ export function isNotificationCronAuthorized(header: string | null) {
   return timingSafeEqual(digest(header), digest(expected));
 }
 
-async function serviceRpc(name: string, body: object) {
+export async function serviceRpc(name: string, body: object) {
   const response = await requestSupabaseAsService('/rest/v1/rpc/' + name, body);
   if (!response.ok) throw new Error('Notification data could not be accessed');
   return response;

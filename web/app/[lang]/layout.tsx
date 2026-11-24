@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { PendingAlerts } from '../../components/monitoring/actions';
 import { PatientNotificationRuntime } from '../../components/patient-plan/notifications';
 import { ShellRuntime } from '../../components/shell/runtime';
 import { direction, isShellLanguage, languages } from '../../lib/shell/routes';
@@ -46,6 +47,7 @@ export default async function RootLayout({
       <body>
         <ShellRuntime lang={lang}>
           <PatientNotificationRuntime lang={lang} />
+          <PendingAlerts lang={lang} />
           {children}
         </ShellRuntime>
       </body>
