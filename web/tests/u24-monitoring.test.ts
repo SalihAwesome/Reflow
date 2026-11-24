@@ -39,3 +39,23 @@ test('a dose window becomes eligible once at the D3 deadline', async () => {
   expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1, deadline - 1)).toEqual([]);
   expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1, deadline)).toEqual(result);
 });
+
+test('caregiver pushes identify the patient and use caregiver wording', async () => {
+  const { monitorPushContent } = await import('../lib/monitoring/copy');
+  const push = monitorPushContent({ role: 'caregiver', type: 'glucoseOutOfRange', slot: null, patientName: 'Abu Khalid' }, 'en');
+  expect(push.title).toContain('Abu Khalid');
+  expect(push.next).toContain('alert inbox');
+  expect(push.next).not.toContain('Break your fast now');
+});
+
+test('pharmacist pushes identify the patient and direct staff to the board', async () => {
+  const { monitorPushContent } = await import('../lib/monitoring/copy');
+  const push = monitorPushContent({ role: 'pharmacist', type: 'sos', slot: null, patientName: 'Abu Khalid' }, 'en');
+  expect(push.title).toContain('Abu Khalid');
+  expect(push.next).toContain('monitoring board');
+});
+
+test('red symptom alerts direct the patient to the safety screen', async () => {
+  const { alertCopy } = await import('../lib/monitoring/copy');
+  expect(alertCopy({ type: 'alarmingSymptom', slot: null }, 'en').next).toContain('Break your fast');
+});

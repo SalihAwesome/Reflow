@@ -11,12 +11,6 @@
     "reviewedBy": null,
     "reviewReason": "The English and Arabic text is awaiting human review."
   },
-  "monitor.wrong-box-pickup": {
-    "text": "Wrong box picked up",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "The English and Arabic text is awaiting human review."
-  },
   "monitor.late-dose": {
     "text": "Dose taken late",
     "params": {},
@@ -30,9 +24,35 @@
     "reviewReason": "The English and Arabic text is awaiting human review."
   },
   "monitor.alarming-symptom.next": {
-    "text": "Open Reflow to see your alert.",
+    "text": "Break your fast now. Open the \"Break your fast\" screen.",
     "params": {},
     "reviewedBy": null,
-    "reviewReason": "The English and Arabic text is awaiting human review."
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "monitor.caregiver.title": {
+    "text": "Patient alert",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.caregiver.next": {
+    "text": "Open the alert inbox to see the patient's alert and follow-up steps.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.title": {
+    "text": "Patient alert",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.next": {
+    "text": "Open the monitoring board to review this patient's alert.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
   }
 }

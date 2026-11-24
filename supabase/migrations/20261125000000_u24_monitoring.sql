@@ -1,3 +1,39 @@
+-- Capture the clock offset at each lifecycle transition. Later demo jumps cannot move these instants.
+alter table public.plan_versions
+  add column monitor_accepted_at timestamptz,
+  add column monitor_ended_at timestamptz;
+
+create function reflow_private.monitor_plan_clock() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare offset_ms bigint := 0;
+begin
+  select coalesce(demo.clock_offset_ms, 0) into offset_ms
+  from public.plans as plan
+  join public.patients as patient on patient.id = plan.patient_id
+  left join reflow_private.demo_seed as seed on seed.pharmacy_id = patient.pharmacy_id and patient.fake
+  left join public.pharmacies as pharmacy on pharmacy.id = seed.pharmacy_id and pharmacy.fake
+  left join public.demo_state as demo on demo.pharmacy_id = pharmacy.id and demo.fake
+  where plan.id = new.plan_id;
+  if tg_op = 'INSERT' then
+    new.monitor_accepted_at := new.accepted_at + coalesce(offset_ms, 0) * interval '1 millisecond';
+    new.monitor_ended_at := new.ended_at + coalesce(offset_ms, 0) * interval '1 millisecond';
+  else
+    new.monitor_accepted_at := old.monitor_accepted_at;
+    new.monitor_ended_at := old.monitor_ended_at;
+    if new.accepted_at is distinct from old.accepted_at then
+      new.monitor_accepted_at := new.accepted_at + coalesce(offset_ms, 0) * interval '1 millisecond';
+    end if;
+    if new.ended_at is distinct from old.ended_at then
+      new.monitor_ended_at := new.ended_at + coalesce(offset_ms, 0) * interval '1 millisecond';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function reflow_private.monitor_plan_clock() from public, anon, authenticated, service_role;
+create trigger monitor_plan_clock before insert or update on public.plan_versions
+for each row execute function reflow_private.monitor_plan_clock();
+
 alter table public.alerts
   add column monitor_slot public.slot_id,
   add column monitor_dose_id uuid,
@@ -44,7 +80,7 @@ language sql immutable set search_path = '' as $$
   select case
     when event_type in ('sos','fall','seizure','glucoseOutOfRange','breakFastOutOfRange','alarmingSymptom') then 'red'::public.alert_level
     when event_type in ('lowSugarWarning','heartRateTooLow','wearingOff','missedDose','breakFastNoReading') then 'amber'::public.alert_level
-    when event_type in ('wrongBoxPickup','lateDose') then 'green'::public.alert_level end
+    when event_type = 'lateDose' then 'green'::public.alert_level end
 $$;
 
 create function reflow_private.monitor_recipients(owner_id uuid, severity public.alert_level)
@@ -108,9 +144,7 @@ begin
   join public.plans as plan on plan.id = version.plan_id
   where version.id = new.plan_version_id and version.status in ('active','ended');
   if owner_id is null then return new; end if;
-  if tg_table_name = 'band_events' then is_simulated := new.simulated;
-  else select tag.fake into is_simulated from public.tags as tag where tag.id = new.tag_id;
-  end if;
+  is_simulated := new.simulated;
   insert into public.alerts (id, plan_version_id, patient_id, occurred_at, type, level, monitor_simulated)
   values (new.id, new.plan_version_id, owner_id, new.occurred_at, new.type, severity, coalesce(is_simulated,false))
   on conflict (id) do nothing;
@@ -118,12 +152,16 @@ begin
 end;
 $$;
 create trigger monitor_band_event after insert on public.band_events for each row execute function reflow_private.monitor_normalize_event();
-create trigger monitor_tag_event after insert on public.tag_events for each row execute function reflow_private.monitor_normalize_event();
 
 create function public.monitor_targets(after_patient uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('patientId', p.id, 'city', p.city,
-    'offsetMs', coalesce(demo.clock_offset_ms, 0), 'acceptedAt', v.accepted_at, 'endedAt', v.ended_at,
+    'offsetMs', coalesce(demo.clock_offset_ms, 0),
+    'acceptedAt', coalesce(v.monitor_accepted_at, case when seed.pharmacy_id is null then v.accepted_at end),
+    'endedAt', coalesce(v.monitor_ended_at, case when seed.pharmacy_id is null then v.ended_at end),
+    'clockReason', case when seed.pharmacy_id is not null and
+      (v.monitor_accepted_at is null or (v.ended_at is not null and v.monitor_ended_at is null))
+      then 'The historical demo clock offset was not recorded. Accept a new demo plan version before monitoring missed doses.' end,
     'plan', jsonb_build_object('id', v.id, 'version', v.version, 'pharmacist', v.pharmacist_name, 'lines', (
       select coalesce(jsonb_agg(jsonb_build_object('id', line.id, 'medicineId', line.medicine_id,
         'name', coalesce(m.active_ingredient,m.product_id,'Medicine'), 'photo', false, 'kind', line.kind, 'slot', line.slot,
@@ -154,12 +192,12 @@ begin
   left join reflow_private.demo_seed as seed on seed.pharmacy_id = patient.pharmacy_id and patient.fake
   left join public.demo_state as demo on demo.pharmacy_id = seed.pharmacy_id and demo.fake
   where version.id = plan_version and version.status in ('active','ended')
-    and closed_at >= version.accepted_at + coalesce(demo.clock_offset_ms, 0) * interval '1 millisecond'
-    and (version.ended_at is null or closed_at <= version.ended_at + coalesce(demo.clock_offset_ms, 0) * interval '1 millisecond')
+    and closed_at >= coalesce(version.monitor_accepted_at, case when seed.pharmacy_id is null then version.accepted_at end)
+    and (version.ended_at is null or closed_at <= coalesce(version.monitor_ended_at, case when seed.pharmacy_id is null then version.ended_at end))
   for update of version;
   if owner_id is null then return false; end if;
   select log.* into entry from public.dose_logs as log where log.plan_version_id = plan_version and log.dose_id = dose::text;
-  if entry.id is null then event_type := 'missedDose'; event_time := closed_at;
+  if entry.id is null or entry.status = 'not-taken' then event_type := 'missedDose'; event_time := closed_at;
   elsif entry.taken_at is not null and entry.taken_at >= closed_at then event_type := 'lateDose'; event_time := entry.taken_at;
   else return false;
   end if;
@@ -187,6 +225,7 @@ language sql security definer set search_path = '' as $$
     from pending where work.id = pending.id returning work.*
   )
   select coalesce(jsonb_agg(jsonb_build_object('id', work.id, 'recipient', work.recipient_id,
+    'patientId', alert.patient_id, 'patientName', (select display_name from public.app_users where id = alert.patient_id),
     'role', viewer.role, 'summaryDay', work.summary_day, 'type', alert.type, 'slot', alert.monitor_slot,
     'simulated', coalesce(alert.monitor_simulated,false), 'eventCount', case when work.summary_day is not null then (
       select count(*) from public.alerts as item join public.patients as owner on owner.id = item.patient_id
@@ -215,15 +254,12 @@ language sql security definer set search_path = '' as $$
 $$;
 
 create function reflow_private.monitor_existing_ack(alert_id uuid, owner_id uuid) returns boolean
-language plpgsql stable security definer set search_path = '' as $$
-declare acknowledged boolean;
-begin
-  -- U22 is an independent open dependency. The normal schema can run before it lands.
-  if to_regclass('public.daily_check_ins') is null then return false; end if;
-  execute 'select exists (select from public.daily_check_ins where alert_id = $1 and patient_id = $2 and acknowledged_at is not null)'
-    into acknowledged using alert_id, owner_id;
-  return acknowledged;
-end;
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select from public.daily_check_ins as check_in
+    where check_in.alert_id = monitor_existing_ack.alert_id
+      and check_in.patient_id = owner_id and check_in.acknowledged_at is not null
+  );
 $$;
 
 create function public.ack_monitor_alert(target_alert uuid) returns boolean
@@ -232,10 +268,9 @@ declare owner_id uuid := auth.uid();
 begin
   if not exists (select from public.alerts as alert where alert.id = target_alert and alert.patient_id = owner_id) then return false; end if;
   insert into reflow_private.monitor_acknowledgements (alert_id) values (target_alert) on conflict do nothing;
-  if to_regclass('public.daily_check_ins') is not null then
-    execute 'update public.daily_check_ins set acknowledged_at = coalesce(acknowledged_at,now()) where alert_id = $1 and patient_id = $2'
-      using target_alert, owner_id;
-  end if;
+  update public.daily_check_ins as check_in
+  set acknowledged_at = coalesce(check_in.acknowledged_at, now())
+  where check_in.alert_id = target_alert and check_in.patient_id = owner_id;
   return true;
 end;
 $$;

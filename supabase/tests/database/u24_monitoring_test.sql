@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(34);
 
 insert into auth.users (id) values ('d0000000-0000-4000-8000-000000000002'), ('d0000000-0000-4000-8000-000000000003'), ('d0000000-0000-4000-8000-000000000004'), ('d0000000-0000-4000-8000-000000000005');
 insert into public.pharmacies (id, name, fake) values ('d0000000-0000-4000-8000-000000000001', 'Monitoring fixture', true);
@@ -35,17 +35,16 @@ insert into monitor_examples values
   ('wearingOff','amber'),
   ('missedDose','amber'),
   ('breakFastNoReading','amber'),
-  ('wrongBoxPickup','green'),
   ('lateDose','green');
 insert into public.alerts (plan_version_id, patient_id, occurred_at, type, level)
 select 'd0000000-0000-4000-8000-000000000007', 'd0000000-0000-4000-8000-000000000004', now(), type, reflow_private.monitor_level(type) from monitor_examples;
 
 select is((select count(*) from monitor_examples as example join public.alerts as alert using (type, level)
-  where alert.patient_id = 'd0000000-0000-4000-8000-000000000004'), 12::bigint, 'each shared event is assigned its D10 level');
+  where alert.patient_id = 'd0000000-0000-4000-8000-000000000004'), 11::bigint, 'each shared event is assigned its D10 level');
 select is((select count(*) from reflow_private.monitor_outbox where recipient_id = 'd0000000-0000-4000-8000-000000000004' and priority = 1),
-  12::bigint, 'the patient receives each event immediately');
+  11::bigint, 'the patient receives each event immediately');
 select is((select count(*) from reflow_private.monitor_outbox where recipient_id = 'd0000000-0000-4000-8000-000000000003' and priority = 1),
-  12::bigint, 'the seeded caregiver receives every event immediately');
+  11::bigint, 'the seeded caregiver receives every event immediately');
 select is((select count(*) from reflow_private.monitor_outbox as work join public.alerts as alert on alert.id = work.alert_id
   where work.recipient_id = 'd0000000-0000-4000-8000-000000000002' and alert.level <> 'red'),
   0::bigint, 'the pharmacist receives no immediate amber or green alert');
@@ -55,10 +54,15 @@ select is((select count(*) from reflow_private.monitor_outbox as work join publi
 select is((select count(*) from reflow_private.monitor_outbox where recipient_id = 'd0000000-0000-4000-8000-000000000002' and priority = 3 and available_at > now()),
   1::bigint, 'amber and green aggregate into a single pending Qatar-day summary');
 
-select ok((public.monitor_claim('d0000000-0000-4000-8000-000000000010') -> 0 ->> 'role') in ('patient','caregiver'),
+create temporary table first_monitor_claim as
+select public.monitor_claim('d0000000-0000-4000-8000-000000000010') as jobs;
+select ok((select jobs -> 0 ->> 'role' from first_monitor_claim) in ('patient','caregiver'),
   'claim starts with a patient-circle recipient before any pharmacist');
 select is((select count(*) from reflow_private.monitor_outbox where attempt_id = 'd0000000-0000-4000-8000-000000000010' and priority > 1), 0::bigint,
   'claims for immediate patient and caregiver delivery take priority');
+select is((select jobs -> 0 ->> 'patientName' from first_monitor_claim),
+  'Abu Khalid', 'push jobs carry the subject patient name');
+
 select public.monitor_claim('d0000000-0000-4000-8000-000000000010') is not null as remaining_first_attempts_claimed;
 select is(jsonb_array_length(public.monitor_claim(gen_random_uuid())), 0,
   'a parallel dispatch cannot notify staff before the initial patient and caregiver attempts');
@@ -73,13 +77,6 @@ values ('d0000000-0000-4000-8000-000000000007', now(), 'fall', 1, '{}', true);
 select ok(exists (select from public.alerts as alert join public.band_events as event using (id)
   where alert.patient_id = 'd0000000-0000-4000-8000-000000000004' and alert.type = 'fall' and alert.monitor_simulated),
   'a synthetic band event appears once with its time and simulation state');
-insert into public.tags (id, pharmacy_id, name, fake) values ('d0000000-0000-4000-8000-000000000008', 'd0000000-0000-4000-8000-000000000001', 'Fixture tag', true);
-insert into public.tag_events (plan_version_id, tag_id, occurred_at, type) values
-  ('d0000000-0000-4000-8000-000000000007', 'd0000000-0000-4000-8000-000000000008', now(), 'wrongBoxPickup');
-select ok(exists (select from public.alerts as alert join public.tag_events as event using (id)
-  where alert.patient_id = 'd0000000-0000-4000-8000-000000000004' and alert.occurred_at = event.occurred_at and alert.level = 'green'),
-  'a U02 wrong-box event appears with the original time');
-
 insert into public.dose_logs (plan_version_id, dose_id, occurred_at, status, source, taken_at)
 values ('d0000000-0000-4000-8000-000000000007', 'd0000000-0000-4000-8000-000000000011', now() - interval '1 minute', 'taken', 'patient', now() - interval '1 minute');
 set local role service_role;
@@ -90,6 +87,37 @@ select is(public.monitor_closed_dose('d0000000-0000-4000-8000-000000000007', 'd0
 reset role;
 select is((select count(*) from public.alerts where monitor_dose_id = 'd0000000-0000-4000-8000-000000000012' and type = 'missedDose' and level = 'amber'),
   1::bigint, 'the due window has exactly one amber missed-dose event');
+
+insert into public.dose_logs (plan_version_id, dose_id, occurred_at, status, source)
+values ('d0000000-0000-4000-8000-000000000007', 'd0000000-0000-4000-8000-000000000014',
+  now(), 'not-taken', 'patient');
+select is(public.monitor_closed_dose('d0000000-0000-4000-8000-000000000007',
+  'd0000000-0000-4000-8000-000000000014', 'iftar', now()), true,
+  'a not-taken log raises missedDose when the window closes');
+select is(public.monitor_closed_dose('d0000000-0000-4000-8000-000000000007',
+  'd0000000-0000-4000-8000-000000000014', 'iftar', now()), false,
+  'a not-taken missed-dose event is idempotent');
+
+-- Simulate acceptance with one offset and two subsequent forward jumps.
+delete from reflow_private.demo_seed;
+insert into reflow_private.demo_seed (pharmacy_id, snapshot, status, fake)
+values ('d0000000-0000-4000-8000-000000000001', '{}', 'default', true);
+insert into public.demo_state (pharmacy_id, clock_offset_ms, fake)
+values ('d0000000-0000-4000-8000-000000000001', 60000, true);
+update public.plan_versions set approved_at = now() - interval '3 minutes', accepted_at = now() - interval '2 minutes'
+where id = 'd0000000-0000-4000-8000-000000000007';
+update public.demo_state set clock_offset_ms = 3600000
+where pharmacy_id = 'd0000000-0000-4000-8000-000000000001';
+update public.demo_state set clock_offset_ms = 7200000
+where pharmacy_id = 'd0000000-0000-4000-8000-000000000001';
+select is((select monitor_accepted_at from public.plan_versions
+  where id = 'd0000000-0000-4000-8000-000000000007'), now() - interval '1 minute',
+  'two demo jumps preserve the acceptance moment');
+select is(public.monitor_closed_dose('d0000000-0000-4000-8000-000000000007',
+  'd0000000-0000-4000-8000-000000000015', 'iftar', now()), true,
+  'two forward jumps do not hide a missed dose after acceptance');
+update public.demo_state set clock_offset_ms = 0
+where pharmacy_id = 'd0000000-0000-4000-8000-000000000001';
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'd0000000-0000-4000-8000-000000000003';

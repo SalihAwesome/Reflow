@@ -3,7 +3,7 @@ import type { ShellLanguage } from '../shell/routes';
 import type { MonitorAlert } from './model';
 
 type Event = Pick<MonitorAlert, 'type' | 'slot'>;
-const slotEvents = new Set(['missedDose', 'wrongBoxPickup', 'lateDose']);
+const slotEvents = new Set(['missedDose', 'lateDose']);
 
 export function alertCopy({ type, slot }: Event, lang: ShellLanguage) {
   const key = type.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
@@ -54,4 +54,16 @@ export function alertTime(value: string, lang: ShellLanguage) {
   return new Intl.DateTimeFormat(lang, {
     timeZone: 'Asia/Qatar', dateStyle: 'medium', timeStyle: 'short', numberingSystem: lang === 'ar' ? 'arab' : 'latn',
   }).format(new Date(value));
+}
+
+export function monitorPushContent(
+  job: Event & { role: string; patientName: string | null },
+  lang: ShellLanguage,
+) {
+  if (job.role === 'patient') return alertCopy(job, lang);
+  const role = job.role === 'caregiver' ? 'caregiver' : 'pharmacist';
+  return {
+    title: [job.patientName, renderTemplate('monitor.' + role + '.title', {}, lang)].filter(Boolean).join(' · '),
+    next: renderTemplate('monitor.' + role + '.next', {}, lang),
+  };
 }

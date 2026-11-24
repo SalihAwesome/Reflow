@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CircleAlert, CircleCheck, Mail, Phone, TriangleAlert } from 'lucide-react';
 import { z } from 'zod';
 import { renderTemplate } from '../../lib/messages';
-import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
+import { breakFastHref, type ShellLanguage } from '../../lib/shell/routes';
 import { alertCopy, alertTime, monitorMarkup } from '../../lib/monitoring/copy';
 import type { MonitorAlert, MonitorPatient, MonitorViewer } from '../../lib/monitoring/model';
 import { monitorLight } from '../../lib/monitoring/policy';
@@ -62,9 +62,9 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
         <h2 className="mt-3 text-section font-semibold">{content.title}</h2>
         {viewer.role === 'caregiver' && <p className="mt-2 text-caption font-semibold text-muted-ink">{copy.forPatient}</p>}
         <p className="mt-2 text-body text-muted-ink">{content.next}</p>
-        {viewer.role === 'patient' && ['glucoseOutOfRange', 'breakFastNoReading'].includes(alert.type) && (
-          <Link href={screenHref('daily', lang)} className="inline-flex min-h-tap items-center font-semibold text-brand-deep underline">
-            {copy.dailyLog}
+        {viewer.role === 'patient' && ['glucoseOutOfRange', 'alarmingSymptom', 'breakFastOutOfRange', 'breakFastNoReading'].includes(alert.type) && (
+          <Link href={breakFastHref(lang)} className="inline-flex min-h-tap items-center font-semibold text-brand-deep underline">
+            {renderTemplate('safety.break-fast.title', {}, lang)}
           </Link>
         )}
         <time dateTime={alert.occurredAt} className="mt-2 block text-caption text-muted-ink">{alertTime(alert.occurredAt, lang)}</time>

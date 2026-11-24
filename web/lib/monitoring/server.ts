@@ -9,17 +9,17 @@ import { chromePushEndpoint, subscriptionSchema } from '../notifications/model';
 import { configuredVapid, serviceRpc } from '../notifications/server';
 import { patientPlanSchema } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
-import { alertCopy, monitorMarkup } from './copy';
+import { monitorPushContent, monitorMarkup } from './copy';
 import { boardSchema, monitorTypeSchema, viewerSchema } from './model';
 import { alertRouting, closedDoseWindows } from './policy';
 
 const targetsSchema = z.array(z.object({
-  patientId: z.uuid(), city: z.string(), offsetMs: z.int(), acceptedAt: z.iso.datetime({ offset: true }),
+  patientId: z.uuid(), city: z.string(), offsetMs: z.int(), acceptedAt: z.iso.datetime({ offset: true }).nullable(), clockReason: z.string().nullable(),
   endedAt: z.iso.datetime({ offset: true }).nullable(),
   plan: patientPlanSchema,
 }));
 const jobsSchema = z.array(z.object({
-  id: z.uuid(), recipient: z.uuid(), role: z.string(), summaryDay: z.iso.date().nullable(),
+  id: z.uuid(), recipient: z.uuid(), patientId: z.uuid().nullable(), patientName: z.string().nullable(), role: z.string(), summaryDay: z.iso.date().nullable(),
   eventCount: z.int().nullable(), type: monitorTypeSchema.nullable(), slot: slotIdSchema.nullable(),
   simulated: z.boolean(), subscription: subscriptionSchema.extend({ language: z.enum(['en', 'ar']) }).nullable(),
 }));
@@ -75,13 +75,15 @@ export async function dispatchMonitoring() {
       if (subscription && eligible && chromePushEndpoint(subscription.endpoint)) {
         const lang = subscription.language;
         const copy = monitorMarkup[lang];
-        const content = job.type ? alertCopy({ type: job.type, slot: job.slot }, lang) : {
+        const content = job.type ? monitorPushContent({ type: job.type, slot: job.slot, role: job.role, patientName: job.patientName }, lang) : {
           title: copy.summary,
           next: copy.summaryBody + ' · ' + new Intl.NumberFormat(lang).format(job.eventCount ?? 0),
         };
         const payload = {
           title: job.simulated ? copy.simulated + ' · ' + content.title : content.title,
-          body: content.next, tag: job.id, lang, patientId: job.recipient,
+          body: content.next, tag: job.id, lang,
+          // patientId is the service worker's signed-in account binding.
+          patientId: job.recipient, subjectPatientId: job.patientId,
           path: job.role === 'pharmacist' ? '/console/monitor' : '/alerts',
         };
         try {
@@ -113,9 +115,13 @@ export async function recordClosedMonitorWindows() {
     if (!targets.length) return { recorded, failures };
     for (const target of targets) {
       try {
+        if (!target.acceptedAt || target.clockReason) {
+          failures += 1;
+          continue;
+        }
         const current = wallTime() + target.offsetMs;
-        const accepted = Date.parse(target.acceptedAt) + target.offsetMs;
-        const ended = target.endedAt ? Date.parse(target.endedAt) + target.offsetMs : current;
+        const accepted = Date.parse(target.acceptedAt);
+        const ended = target.endedAt ? Date.parse(target.endedAt) : current;
         const closed = await closedDoseWindows(target.city, target.plan, accepted, current, ended);
         for (const due of closed) {
           const result = await serviceRpc('monitor_closed_dose', {
