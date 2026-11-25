@@ -1,22 +1,28 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Clock, Pill } from 'lucide-react';
 import { RiskCard } from '../../../components/intake/risk-card';
 import { IntakeRouteState } from '../../../components/intake/route-state';
+import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
 import { findDrug } from '../../../lib/engine/plan';
 import { loadWaitingCase } from '../../../lib/intake/server';
+import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { Message } from '../../../lib/messages';
 import { productName } from '../../../lib/reading/scan-copy';
-import { isShellLanguage } from '../../../lib/shell/routes';
+import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
 
 export default async function DraftPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
-  const state = await loadWaitingCase();
+  const [state, plan] = await Promise.all([loadWaitingCase(), loadPatientPlan()]);
+  if (state.kind === 'empty' && plan.kind === 'ready' && (plan.plan.approved || plan.plan.active)) {
+    redirect(screenHref('plan', lang));
+  }
   if (state.kind !== 'ready') return <IntakeRouteState lang={lang} screen="draft" state={state.kind} />;
 
   return (
     <ShellFrame lang={lang} screen="draft">
+      {plan.kind === 'ready' && <PlanUpdates />}
       <div className="space-y-5">
         <header className="space-y-3">
           <div className="grid size-12 place-items-center rounded-control bg-brand-soft text-brand-deep">

@@ -8,6 +8,7 @@ export function createClock(clock = system) {
   let latestSync = 0;
 
   return {
+    isSynced: () => anchor !== undefined,
     now() {
       if (!anchor) return new Date(clock.wallTime());
       return new Date(anchor.wallMs + (clock.monotonicTime() - anchor.monotonicMs) + anchor.offsetMs);
