@@ -64,7 +64,6 @@ function medicineForCheck(row: DbCase['medicines'][number]): Medicine {
     id: row.id, productId: value(row.product_id, 'product_id'), activeIngredient: value(row.active_ingredient, 'active_ingredient'),
     strength: value(row.strength, 'strength'), form: value(row.form, 'form'), frequency: value(frequency, 'frequency'),
     photo: value(row.photo_path, 'photo'), matchConfidence: value(row.match_confidence, 'match_confidence'),
-    tagId: { value: null, reason: 'No tag is involved in pharmacist review' },
   };
 }
 

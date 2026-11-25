@@ -31,7 +31,7 @@ function demoCase(): DbCase {
   const medicines: Medicine[] = demoMedicines.medicines.map((medicine) => ({
     id: parseMedicineId(medicine.id), productId: medicine.productId, activeIngredient: unknown,
     strength: medicine.strength, form: unknown, frequency: { timesPerDay: medicine.timesPerDay, source: 'patient-entered' },
-    photo: unknown, matchConfidence: unknown, tagId: unknown,
+    photo: unknown, matchConfidence: unknown,
   }));
   const confirmations = demoMedicines.medicines.map((medicine) => ({
     kind: 'confirmed' as const, medicineId: parseMedicineId(medicine.id), productId: medicine.productId, confirmedAt: reviewedAt,
@@ -113,7 +113,7 @@ test('resolving a provisional insulin line updates monitoring before approval', 
   current.medicines = [medicine];
   version.lines = [insulin];
   const provisional = draftPlan(current, [{ id: medicine.id, productId: 'insulin-glargine', activeIngredient: unknown,
-    strength: unknown, form: unknown, frequency: unknown, photo: unknown, matchConfidence: unknown, tagId: unknown }],
+    strength: unknown, form: unknown, frequency: unknown, photo: unknown, matchConfidence: unknown }],
   fastingWindow('Doha', demoDay.date), { confirmations: [], risk: riskScore(demoRisk.answers), fastAnyway: true });
   if (provisional.fasting.kind !== 'not-advised' || !provisional.fasting.fastAnyway) throw new Error('Missing demo safety settings');
   expect(provisional.lines).toMatchObject([{ kind: 'unscheduled', reason: 'not-confirmed' }]);
