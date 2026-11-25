@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
-  ClipboardList, Globe2, House, ListChecks, Stethoscope, UserRound, Watch, Waves,
+  Bell, ClipboardList, Globe2, House, ListChecks, Stethoscope, UserRound, Watch, Waves,
 } from 'lucide-react';
+import { monitorMarkup } from '../../lib/monitoring/copy';
+import { alertsHref, monitorHref } from '../../lib/monitoring/routes';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
@@ -17,7 +19,7 @@ const patientNav = [
 type FrameProps = {
   lang: ShellLanguage;
   screen: ScreenId;
-  consoleSubpage?: { alternateHref: string };
+  consoleSubpage?: { alternateHref: string; monitoring?: boolean; inbox?: boolean };
   alternateHref?: string;
   children: ReactNode;
 };
@@ -63,6 +65,12 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
               <Globe2 size={18} aria-hidden="true" />
               {copy.switchLanguage}
             </Link>
+            {screen === 'daily' && !consoleSubpage?.inbox && (
+              <Link href={alertsHref(lang)} prefetch={false} aria-label={monitorMarkup[lang].inbox}
+                className="grid size-tap place-items-center rounded-control text-brand-deep hover:bg-brand-soft">
+                <Bell size={21} aria-hidden="true" />
+              </Link>
+            )}
             {!isConsole && !isProfile && (
               <Link
                 href={screenHref('profile', lang)}
@@ -93,6 +101,12 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
               <ClipboardList size={20} aria-hidden="true" className="shrink-0" />
               {copy.reviewQueue}
             </Link>
+            <Link href={monitorHref(lang)} prefetch={false} aria-current={consoleSubpage?.monitoring ? 'page' : undefined}
+              className={cn('flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-brand-soft active:bg-brand-soft',
+                consoleSubpage?.monitoring ? 'bg-brand-soft font-semibold text-brand-deep' : 'text-muted-ink')}>
+              <Bell size={20} aria-hidden="true" className="shrink-0" />
+              {monitorMarkup[lang].board}
+            </Link>
             <Link
               href={screenHref('home', lang)}
               className={cn(
@@ -119,10 +133,10 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
                 <li key={item} className="min-w-0">
                   <Link
                     href={screenHref(item, lang)}
-                    aria-current={screen === item ? 'page' : undefined}
+                    aria-current={screen === item && !consoleSubpage?.inbox ? 'page' : undefined}
                     className={cn(
                       'flex min-h-14 flex-col items-center justify-center gap-1 rounded-control text-caption font-semibold hover:bg-brand-soft active:bg-brand-soft',
-                      screen === item ? 'bg-brand-soft text-brand-deep' : 'text-muted-ink',
+                      screen === item && !consoleSubpage?.inbox ? 'bg-brand-soft text-brand-deep' : 'text-muted-ink',
                     )}
                   >
                     <Icon size={21} aria-hidden="true" />

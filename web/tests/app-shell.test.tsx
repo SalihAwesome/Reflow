@@ -18,6 +18,10 @@ vi.mock('next/font/local', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('../lib/patient-plan/server', () => ({ loadPatientPlan: async () => ({ kind: 'sign-in' }) }));
+vi.mock('../lib/monitoring/server', () => ({
+  loadMonitorBoard: async () => ({ kind: 'sign-in' }),
+  loadMonitorViewer: async () => ({ kind: 'sign-in' }),
+}));
 
 vi.mock('../lib/clock/server', () => ({
   clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),
@@ -42,6 +46,8 @@ const routes = [
   ['console', 'Pharmacist console', 'لوحة الصيدلي'],
   ['console/demo', 'Demo clock', 'ساعة العرض التجريبي'],
   ['daily/break-fast', 'Break your fast', 'أفطِر'],
+  ['console/monitor', 'Patient monitoring', 'متابعة المرضى'],
+  ['alerts', 'Alerts', 'التنبيهات'],
 ] as const;
 
 afterEach(cleanup);

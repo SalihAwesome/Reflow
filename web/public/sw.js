@@ -65,7 +65,7 @@ function presentNotification(payload) {
         lang: payload.lang,
         dir: payload.lang === 'ar' ? 'rtl' : 'ltr',
         icon: icons[0],
-        data: { lang: payload.lang, patientId: payload.patientId },
+        data: { lang: payload.lang, patientId: payload.patientId, path: payload.path },
       });
     }
     return true;
@@ -95,7 +95,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.lang === 'ar' ? '/ar' : '/', self.location.origin).href;
+  const { lang, path } = event.notification.data ?? {};
+  const destination = path === '/alerts' || path === '/console/monitor' ? path : '/';
+  const prefix = lang === 'ar' ? '/ar' : '';
+  const url = new URL(prefix && destination === '/' ? prefix : prefix + destination, self.location.origin).href;
   event.waitUntil((async () => {
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = clients.find((client) => client.url === url);

@@ -1,0 +1,58 @@
+{
+  "monitor.load-error": {
+    "text": "Alerts couldn’t be loaded. Reload this page to try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.missed-dose": {
+    "text": "Dose not taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.late-dose": {
+    "text": "Dose taken late",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom": {
+    "text": "Alarming symptom reported",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom.next": {
+    "text": "Break your fast now. Open the \"Break your fast\" screen.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer yet. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "monitor.caregiver.title": {
+    "text": "Patient alert",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.caregiver.next": {
+    "text": "Open the alert inbox to see the patient's alert and follow-up steps.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.title": {
+    "text": "Patient alert",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.next": {
+    "text": "Open the monitoring board to review this patient's alert.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "monitor.load-error": {
+    "text": "تعذّر تحميل التنبيهات. أعد تحميل الصفحة للمحاولة مجددًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.missed-dose": {
+    "text": "جرعة فائتة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.late-dose": {
+    "text": "جرعة متأخرة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom": {
+    "text": "تم تسجيل عرض مقلق",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "The English and Arabic text is awaiting human review."
+  },
+  "monitor.alarming-symptom.next": {
+    "text": "أفطِر الآن. افتح شاشة «أفطِر».",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending. U14's check lists every open review.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "monitor.caregiver.title": {
+    "text": "تنبيه للمريض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.caregiver.next": {
+    "text": "افتح صندوق التنبيهات للاطلاع على تنبيه المريض وخطوات المتابعة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.title": {
+    "text": "تنبيه للمريض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "monitor.pharmacist.next": {
+    "text": "افتح لوحة المتابعة لمراجعة تنبيه هذا المريض.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  }
+}

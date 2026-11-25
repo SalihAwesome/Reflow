@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
 import { Message } from '../../lib/messages';
+import { alertClient } from '../../lib/monitoring/browser';
 import {
   notificationClient, publicKeyBytes, saveNotificationState, sendToNotificationWorker, subscriptionMatchesKey, workerRegistration,
 } from '../../lib/notifications/browser';
@@ -17,7 +18,7 @@ import { Button } from '../ui/button';
 export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (pathname.split('/').includes('console') || !('serviceWorker' in navigator) || !('Notification' in window)) return;
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
     const cancellation = new AbortController();
     const receipts = new Map<string, string>();
     let active: Awaited<ReturnType<typeof notificationClient>> = null;
@@ -50,7 +51,8 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
     async function refresh() {
       const request = ++generation;
       try {
-        const state = await notificationClient(cancellation.signal);
+        const state = pathname.split('/').includes('console') ? null : await notificationClient(cancellation.signal);
+        const recipient = state?.plan.patientId ?? (await alertClient(cancellation.signal))?.viewer.id ?? null;
         if (cancellation.signal.aborted || request !== generation) return;
         if (active?.plan.active?.id !== state?.plan.active?.id) previous = undefined;
         if (state && !unsubscribe) unsubscribe = subscribePatientPlanUpdates(planChanged);
@@ -58,7 +60,7 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
         const registration = await navigator.serviceWorker.getRegistration();
         if (cancellation.signal.aborted || request !== generation) return;
         if (registration?.active) {
-          await sendToNotificationWorker(registration.active, { kind: 'bind-notifications', patientId: state?.plan.patientId ?? null });
+          await sendToNotificationWorker(registration.active, { kind: 'bind-notifications', patientId: recipient });
         }
         if (cancellation.signal.aborted || request !== generation) return;
         active = state;
