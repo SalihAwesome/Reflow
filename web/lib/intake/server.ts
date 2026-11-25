@@ -85,6 +85,7 @@ export async function assessHealth(input: unknown, save: boolean): Promise<Asses
       assessment: {
         ...summary, score: risk.score, reason: risk.category === 'incomplete' ? risk.reason : null,
         answers, factors: risk.factors, conditions,
+        windowDate: state.window?.date ?? null,
         holdReason: flags.length > 0 ? 'red-flag' : state.window ? null : 'no-fasting-window',
       },
       draft,

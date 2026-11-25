@@ -32,6 +32,8 @@ export type PlanCheckContext = {
   wakeTime: UtcTime | Missing;
   // The patient's IDF-DAR score. The plan's fasting advice must match it.
   risk: RiskScore;
+  hasRedFlags?: boolean;
+  fastAnyway?: boolean;
   // The patient's answers to "Is this your medicine?", as draftPlan got them, so the
   // check knows which medicines the engine could not place (D17).
   confirmations: readonly Confirmation[];
@@ -42,6 +44,7 @@ export type PlanCheckContext = {
 
 type Base = { severity: 'block' | 'warn'; medicineIds: readonly MedicineId[] };
 export type PlanIssue = Base & (
+  | { code: 'band-modes-mismatch' }
   | { code: 'unscheduled' | 'waiting-for-prescriber' | 'prescriber-decision-missing' | 'needs-pharmacist' | 'patient-entered' }
   | { code: 'unknown-medicine' | 'medicine-missing' | 'rule-mismatch' | 'unscheduled-resolved-unsigned' }
   | { code: 'unsigned-clinical-input'; input: 'health-questions' }
@@ -249,13 +252,14 @@ export function checkPlan(
   if (version.fasting.kind === 'not-advised' && !named(version.fasting.signOff)) {
     issues.push({ code: 'fasting-not-advised', severity: 'block', medicineIds: [] });
   }
-  // An edit cannot change the advice: it must match the score. A high or incomplete
-  // score is "not advised", and a low or moderate one is "assessed" with the same score.
+  // Advice follows the risk assessment and red flags, with the original score preserved.
   const { risk } = context;
   const advice = version.fasting;
-  const adviceMatches = risk.category === 'high' || risk.category === 'incomplete'
+  const adviceMatches = context.hasRedFlags || risk.category === 'high' || risk.category === 'incomplete'
     ? advice.kind === 'not-advised' && advice.risk === risk.category && advice.score === risk.score
       && advice.label === 'not-advised' && advice.templateId === planTemplateIds.fastingNotAdvised
+      && (!context.hasRedFlags || advice.fastAnyway === null)
+      && (context.fastAnyway === undefined || Boolean(advice.fastAnyway) === context.fastAnyway)
     : advice.kind === 'assessed' && advice.risk === risk.category && advice.score === risk.score;
   if (!adviceMatches) issues.push({ code: 'fasting-advice-mismatch', severity: 'block', medicineIds: [] });
   // The score comes from health questions that no pharmacist has signed. Until one

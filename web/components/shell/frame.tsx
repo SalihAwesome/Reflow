@@ -26,6 +26,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
   const isProfile = screen === 'profile';
+  const languageHref = consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage);
   const width = isConsole ? 'max-w-console' : 'max-w-patient';
 
   return (
@@ -53,7 +54,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, children }: FrameProp
           </Link>
           <div className="flex items-center gap-1">
             <Link
-              href={(consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage)) + '?language=' + otherLanguage}
+              href={languageHref + (languageHref.includes('?') ? '&' : '?') + 'language=' + otherLanguage}
               prefetch={false}
               lang={otherLanguage}
               className="flex min-h-tap items-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"

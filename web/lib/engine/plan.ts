@@ -24,6 +24,7 @@ export type DraftContext = {
   // confirmed row for its exact product is planned.
   confirmations: readonly Confirmation[];
   risk: RiskScore;
+  hasRedFlags?: boolean;
   // The patient chose to fast although fasting is not advised.
   fastAnyway: boolean;
 };
@@ -82,7 +83,7 @@ function placement(medicine: Medicine, confirmations: readonly Confirmation[]): 
 }
 
 // The rule's pharmacist warnings that apply to this drug in this slot.
-function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] {
+export function warningsFor(rule: DrugRule, drug: Drug, slot: string | null): string[] {
   return rule.warnings.filter(({ when }) => {
     if (when === 'always') return true;
     if ('slot' in when) return when.slot === slot;
@@ -151,7 +152,7 @@ export function draftLinesFor(medicine: Medicine, confirmations: readonly Confir
 
 // The band modes for the plan: the modes every patient gets, then the modes of each
 // medicine's class (D18), in a fixed order with no repeats.
-function bandModesFor(medicines: readonly Medicine[], confirmations: readonly Confirmation[]): BandMode[] {
+export function bandModesFor(medicines: readonly Medicine[], confirmations: readonly Confirmation[]): BandMode[] {
   const modes: BandMode[] = [...topics.band.alwaysOn.value];
   for (const medicine of medicines) {
     const found = placement(medicine, confirmations);
@@ -170,7 +171,7 @@ function bandModesFor(medicines: readonly Medicine[], confirmations: readonly Co
 
 const safetySource = 'docs/project-brief.md, Patient app, Key safety features: "Glucose check times" and "A safer path for patients who fast anyway"';
 
-function fastAnywaySafety(
+export function fastAnywaySafety(
   medicines: readonly Medicine[], confirmations: readonly Confirmation[], window: FastingWindow,
 ): FastAnywaySafety {
   return {
@@ -200,7 +201,7 @@ function fastingAdvice(
   context: DraftContext, medicines: readonly Medicine[], window: FastingWindow,
 ): FastingAdvice {
   const { risk } = context;
-  if (risk.category === 'low' || risk.category === 'moderate') {
+  if (!context.hasRedFlags && (risk.category === 'low' || risk.category === 'moderate')) {
     return { kind: 'assessed', risk: risk.category, score: risk.score };
   }
   // A high score or "incomplete" gives "Fasting not advised. Pharmacist decides."
@@ -210,7 +211,7 @@ function fastingAdvice(
     score: risk.score,
     label: 'not-advised',
     templateId: planTemplateIds.fastingNotAdvised,
-    fastAnyway: context.fastAnyway ? fastAnywaySafety(medicines, context.confirmations, window) : null,
+    fastAnyway: context.fastAnyway && !context.hasRedFlags ? fastAnywaySafety(medicines, context.confirmations, window) : null,
     signOff: null,
   };
 }

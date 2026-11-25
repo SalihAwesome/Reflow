@@ -98,7 +98,7 @@ export type FastAnywaySafety = {
 export type FastingAdvice =
   | { kind: 'assessed'; risk: 'low' | 'moderate'; score: number }
   | {
-      kind: 'not-advised'; risk: 'high' | 'incomplete'; score: number | null;
+      kind: 'not-advised'; risk: 'low' | 'moderate' | 'high' | 'incomplete'; score: number | null;
       label: 'not-advised'; templateId: string;
       fastAnyway: FastAnywaySafety | null;
       signOff: PharmacistSignOff | null;
