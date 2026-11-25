@@ -1,0 +1,16 @@
+{
+  "status": "clinical-draft",
+  "source": "docs/project-brief.md, Patient app, Key safety features",
+  "reviewer": null,
+  "reason": "A pharmacist has not signed the break-fast thresholds or symptoms.",
+  "limits": {
+    "low": { "mgdl": 70, "mmol": 3.9 },
+    "high": { "mgdl": 300, "mmol": 16.7 }
+  },
+  "symptoms": ["shaking", "sweating", "confusion", "fainting"],
+  "emergency": {
+    "number": 999,
+    "source": "docs/verified-facts.md, Qatar medical emergency number",
+    "status": "verified"
+  }
+}

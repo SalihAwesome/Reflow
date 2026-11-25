@@ -41,6 +41,7 @@ const routes = [
   ['devices', 'Band and tags', 'السوار والملصقات'],
   ['console', 'Pharmacist console', 'لوحة الصيدلي'],
   ['console/demo', 'Demo clock', 'ساعة العرض التجريبي'],
+  ['daily/break-fast', 'Break your fast', 'أفطِر'],
 ] as const;
 
 afterEach(cleanup);

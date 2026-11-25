@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
+import { SafetyLink } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
 import { PatientPlanNotice } from '../../components/patient-plan/state';
@@ -28,6 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         {plan?.fake && <StatusTag lang={lang} kind="fake" />}
       </header>
       {plan?.active && <PatientCountdown active={plan.active} city={plan.city} lang={lang} />}
+      <SafetyLink lang={lang} />
       {(!plan?.active || plan.approved) && <PatientPlanNotice lang={lang} localScreen="home" state={notice} />}
       {plan && <NotificationOptIn lang={lang} />}
     </div>

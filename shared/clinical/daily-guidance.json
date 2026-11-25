@@ -1,0 +1,14 @@
+{
+  "glucoseCheckpoints": {
+    "status": "verified",
+    "source": "docs/verified-facts.md, Ramadan meter-check points",
+    "value": ["morning", "midday", "mid-afternoon", "before-iftar"]
+  },
+  "topics": {
+    "break-fast": null,
+    "glucose-checks": null,
+    "inhalers": null,
+    "injections": null
+  },
+  "reason": "The team has not supplied cited guidance or recorded a scholar’s review for these topics."
+}

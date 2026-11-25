@@ -1,0 +1,288 @@
+{
+  "alerts.alarming-symptom.title": {
+    "text": "Alarming symptoms reported",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "alerts.alarming-symptom.next": {
+    "text": "Break your fast now. Open the “Break your fast” screen.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template.",
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Patient app, Key safety features: \"Break your fast\" screen"
+  },
+  "daily-use.title": {
+    "text": "Daily log",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check-in": {
+    "text": "Log glucose and symptoms",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.meter-help": {
+    "text": "Use a reading from your own glucose meter.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.reading": {
+    "text": "Meter reading",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.unit": {
+    "text": "Glucose unit",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.symptoms": {
+    "text": "Symptoms",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.symptom.shaking": {
+    "text": "Shaking",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.symptom.sweating": {
+    "text": "Sweating",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.symptom.confusion": {
+    "text": "Confusion",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.symptom.fainting": {
+    "text": "Fainting",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.save": {
+    "text": "Save check-in",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.saving": {
+    "text": "Saving…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.saved": {
+    "text": "Check-in saved",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.invalid": {
+    "text": "Enter a valid meter reading or select a symptom.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.save-error": {
+    "text": "We couldn’t save this. Check your connection and try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.red-alert": {
+    "text": "Red alert",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.alert-raised": {
+    "text": "A red alert was recorded.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.alert-pending": {
+    "text": "Saving the red alert…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.draft-rule": {
+    "text": "Draft rule, not reviewed",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.acknowledge": {
+    "text": "I understand",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.doses": {
+    "text": "Today’s doses",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.taken": {
+    "text": "Taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.not-taken": {
+    "text": "Not taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.taken-at": {
+    "text": "Taken at {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.dose-time": {
+    "text": "Scheduled for {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.dose-empty": {
+    "text": "No doses are scheduled for today.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.no-active-plan": {
+    "text": "Today’s doses will appear after you accept a plan.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.schedule-unavailable": {
+    "text": "The dose schedule is unavailable for today.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.signin": {
+    "text": "Sign in to log your readings, symptoms and doses.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.loading": {
+    "text": "Loading daily log…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.error": {
+    "text": "The daily log couldn’t load. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.checks": {
+    "text": "Glucose checks during the fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check-help": {
+    "text": "Ask your pharmacist which checks to follow. Use your own meter.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check.morning": {
+    "text": "Morning",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check.midday": {
+    "text": "Midday",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check.mid-afternoon": {
+    "text": "Mid-afternoon",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.check.before-iftar": {
+    "text": "Before iftar",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.guidance": {
+    "text": "Religious guidance",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.topic.break-fast": {
+    "text": "Breaking the fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.topic.glucose-checks": {
+    "text": "Glucose checks",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.topic.inhalers": {
+    "text": "Inhalers",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.topic.injections": {
+    "text": "Injections",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.guidance-source": {
+    "text": "Read the source",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.call-emergency": {
+    "text": "Call {{number}}",
+    "params": {
+      "number": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  }
+}
