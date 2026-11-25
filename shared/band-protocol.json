@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "deviceName": "Reflow Band",
+  "serviceUuid": "244411d6-220a-4f11-a551-57736c9df54e",
+  "characteristics": {
+    "summary": { "uuid": "29d8c987-8081-4e47-bc92-35824df46a8f", "property": "notify" },
+    "event": { "uuid": "9a61a448-2ac2-4142-a89b-aeffca85fb5b", "property": "indicate" },
+    "config": { "uuid": "fe9f90c7-a5ba-485e-b788-6b9178a2f4d3", "property": "write" },
+    "raw": { "uuid": "aa5eeaac-6b19-4829-9541-80a7dfe623af", "property": "notify" }
+  },
+  "summaryMinutes": { "status": "default", "value": 1 },
+  "eventBufferHours": { "status": "default", "value": 48 },
+  "rawStreamEnabled": { "status": "default", "value": false },
+  "byteOrder": "little",
+  "maxRecordBytes": 20,
+  "maxConfigItems": 64,
+  "simulatedFlag": 1,
+  "rawEnabledFlag": 1,
+  "heartRateMissing": 0,
+  "basisPointsMax": 10000,
+  "batteryPercentMax": 100,
+  "modes": {
+    "sleep": 1,
+    "sos": 2,
+    "fall": 4,
+    "doseBuzz": 8,
+    "heartRateTooLow": 16,
+    "lowSugarWarning": 32,
+    "wearingOff": 64,
+    "seizure": 128,
+    "shortSleep": 256
+  },
+  "eventTypes": {
+    "sleep": 1,
+    "sos": 2,
+    "fall": 3,
+    "doseBuzz": 4,
+    "heartRateTooLow": 5,
+    "lowSugarWarning": 6,
+    "wearingOff": 7,
+    "seizure": 8,
+    "shortSleep": 9,
+    "doseFired": 10,
+    "longBuzz": 11
+  },
+  "rawChannels": { "motion": 1, "ppg": 2, "skinConductance": 3 },
+  "records": {
+    "summary": {
+      "id": 1, "size": 19,
+      "offsets": {
+        "flags": 1, "timeMs": 2, "tremorShareBps": 8, "tremorMinutes": 10,
+        "heartRateBpm": 12, "skinConductanceResponses": 14, "activity": 16, "batteryPercent": 18
+      }
+    },
+    "event": {
+      "id": 2, "size": 19,
+      "offsets": {
+        "flags": 1, "timeMs": 2, "type": 8, "confidenceBps": 9, "tremorShareBps": 11,
+        "heartRateBpm": 13, "skinConductanceResponses": 15, "activity": 17
+      }
+    },
+    "configHeader": {
+      "id": 3, "size": 18,
+      "offsets": {
+        "flags": 1, "correctedUtcMs": 2, "demoOffsetMs": 8, "activeModes": 14,
+        "doseCount": 16, "thresholdCount": 17
+      }
+    },
+    "configDose": { "id": 4, "size": 7, "offsets": { "timeMs": 1 } },
+    "configThreshold": { "id": 5, "size": 6, "offsets": { "key": 1, "value": 2 } },
+    "raw": {
+      "id": 6, "size": 20,
+      "offsets": { "flags": 1, "timeMs": 2, "channel": 8, "length": 9, "payload": 10 }
+    }
+  }
+}
