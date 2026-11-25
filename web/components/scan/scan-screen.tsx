@@ -1,40 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Camera, Check, FlaskConical, Search } from 'lucide-react';
+import { ArrowRight, Camera, Check, FlaskConical, Search, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { drugCatalog, type Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
-import { saveScanSelection } from '../../lib/intake/actions';
 import { readBox } from '../../lib/reading';
+import { readCode } from '../../lib/reading/barcode';
+import { matchesDemoSelection } from '../../lib/reading/match-box';
 import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import { shrinkPhoto } from '../../lib/reading/shrink-photo';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Button, buttonVariants } from '../ui/button';
-import { ConfirmMedicine, scanInputClass, secondaryButton, type Candidate, type PatientAnswer } from './confirm-medicine';
+import { ConfirmMedicine, scanInputClass, secondaryButton, typedField, type CameraEvidence, type Candidate, type PatientAnswer } from './confirm-medicine';
 
 type ScanState =
-  | { kind: 'capture' | 'reading' | 'cache' | 'confirmed' }
-  | { kind: 'search'; error?: 'photoError' | 'unreadable' }
+  | { kind: 'capture' | 'reading' | 'confirmed' }
+  | { kind: 'cache'; evidence?: CameraEvidence }
+  | { kind: 'search'; error?: 'photoError' | 'unreadable'; evidence?: CameraEvidence }
+  | { kind: 'review-photo'; evidence: CameraEvidence }
   | { kind: 'confirm'; candidate: Candidate };
 
 function searchTerms(text: string) {
   return text.normalize('NFKC').toLowerCase().replaceAll('-', ' ').trim();
 }
 
-export function ScanScreen({ lang, cachedProductIds, patientId }: {
-  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string;
+const unanswered = { value: null, reason: 'Patient did not supply this field' } as const;
+
+export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
+  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string; fake: boolean;
 }) {
   const [state, setState] = useState<ScanState>({ kind: 'capture' });
   const [query, setQuery] = useState('');
   const [answers, setAnswers] = useState<PatientAnswer[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [reviewStrength, setReviewStrength] = useState('');
+  const [reviewFrequency, setReviewFrequency] = useState('');
   const camera = useRef<HTMLInputElement>(null);
   const captureButton = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const scanId = useRef<string | null>(null);
   const cameraLabel = useId();
   const copy = scanCopy[lang];
   const { drugs } = drugCatalog;
@@ -45,13 +53,13 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
 
   useEffect(() => {
     if (state.kind === 'search') search.current?.focus();
-    if (state.kind === 'cache' || state.kind === 'confirmed') heading.current?.focus();
+    if (state.kind === 'cache' || state.kind === 'confirmed' || state.kind === 'review-photo') heading.current?.focus();
     if (state.kind === 'capture' && answers.length > 0) captureButton.current?.focus();
   }, [state.kind, answers.length]);
 
-  function openSearch(error?: 'photoError' | 'unreadable') {
+  function openSearch(error?: 'photoError' | 'unreadable', evidence?: CameraEvidence) {
     setQuery('');
-    setState({ kind: 'search', error });
+    setState({ kind: 'search', error, evidence });
   }
 
   async function capturePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -61,27 +69,38 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
 
     setState({ kind: 'reading' });
     try {
+      const code = await readCode(photo).catch(() => null);
       const resized = await shrinkPhoto(photo);
-      // U11 owns matching and cross-checking, including barcode input from U09.
-      const result = await readBox(resized, null);
-      if (result.kind === 'read' && result.match && (!result.fake || cache.length > 0)) {
-        const medicine = result.match.medicine;
-        const product = drugs.find(({ id }) => id === medicine.productId);
+      const barcode = code?.kind === 'code' ? code.gtin : null;
+      const conflict = code?.kind === 'no-code' && code.reason === 'conflicting-gtins';
+      const result = await readBox(resized, barcode, conflict);
+      if (result.kind === 'matched') {
+        const product = drugs.find(({ id }) => id === result.productId);
         if (product) {
-          setState({ kind: 'confirm', candidate: { source: 'camera', product, photo: resized, fake: result.fake, medicine } });
+          setState({ kind: 'confirm', candidate: { source: 'camera', product, photo: resized, receipt: result.receipt, matched: true } });
           return;
         }
       }
-      openSearch('unreadable');
+      openSearch('unreadable', result.kind === 'unconfirmed' ? { photo: resized, receipt: result.receipt } : undefined);
     } catch {
       openSearch('photoError');
     }
   }
 
   function recordAnswer(answer: PatientAnswer) {
-    // This records the patient's selection. U11 owns durable medicine confirmations.
+    scanId.current = null;
     setAnswers((previous) => [...previous, answer]);
     setState({ kind: 'confirmed' });
+  }
+
+  function rejectCandidate(candidate: Candidate) {
+    recordAnswer({
+      product: candidate.product, source: candidate.source, answer: 'no', matched: false,
+      cached: candidate.source === 'cache' || (candidate.source === 'camera' && candidate.fromCache === true),
+      evidence: candidate.source === 'camera' ? candidate : null,
+      enteredStrength: unanswered, enteredFrequency: unanswered,
+    });
+    openSearch();
   }
 
   async function continueToHealth() {
@@ -89,11 +108,20 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
     setSaveError(false);
     setSaving(true);
     try {
-      const saved = await saveScanSelection({ patientId, selections: answers.map((answer) => ({
-        productId: answer.product.id, source: answer.source,
-        strength: answer.enteredStrength.value, frequency: answer.enteredFrequency.value,
-      })) });
-      if (saved) {
+      scanId.current ??= crypto.randomUUID();
+      const form = new FormData();
+      form.set('selections', JSON.stringify({
+        patientId, scanId: scanId.current, selections: answers.map((answer) => ({
+          productId: answer.product?.id ?? null, source: answer.source, answer: answer.answer,
+          strength: answer.enteredStrength.value, frequency: answer.enteredFrequency.value,
+          receipt: answer.evidence?.receipt ?? null,
+        })),
+      }));
+      answers.forEach(({ evidence }, index) => {
+        if (evidence) form.set('photo-' + index, evidence.photo, 'box.jpg');
+      });
+      const saved = await fetch('/api/scan-medicines', { method: 'PUT', body: form });
+      if (saved.ok) {
         window.location.assign(screenHref('health', lang));
         return;
       }
@@ -105,6 +133,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
   }
 
   function removeAnswer(index: number) {
+    scanId.current = null;
     setAnswers((previous) => previous.filter((_, answerIndex) => answerIndex !== index));
     if (answers.length === 1) {
       setState({ kind: 'capture' });
@@ -112,7 +141,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
     }
   }
 
-  function productList(products: readonly Drug[], source: 'manual' | 'cache') {
+  function productList(products: readonly Drug[], source: 'manual' | 'cache', evidence?: CameraEvidence) {
     return (
       <ul className="divide-y divide-line overflow-hidden rounded-control border border-line bg-surface">
         {products.map((product) => (
@@ -120,7 +149,11 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
             <button
               type="button"
               className="flex min-h-tap w-full touch-manipulation items-center justify-between gap-3 px-3 py-2 text-start text-body font-semibold hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-offset-0"
-              onClick={() => setState({ kind: 'confirm', candidate: { source, product } })}
+              onClick={() => setState({
+                kind: 'confirm', candidate: evidence
+                  ? { source: 'camera', product, ...evidence, matched: false, fromCache: source === 'cache' }
+                  : { source, product, matched: matchesDemoSelection(product, fake) },
+              })}
             >
               <span className="min-w-0 wrap-anywhere">
                 <bdi>{productName(product)}</bdi>
@@ -172,11 +205,22 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
               <Message id={`scan.${state.error}`} lang={lang} params={{}} />
             </p>
           )}
+          {state.evidence && (
+            <Button className={secondaryButton} onClick={() => {
+              if (!state.evidence) return;
+              setReviewStrength('');
+              setReviewFrequency('');
+              setState({ kind: 'review-photo', evidence: state.evidence });
+            }}>
+              <TriangleAlert size={20} aria-hidden="true" />
+              <Message id="scan.sendForReview" lang={lang} params={{}} />
+            </Button>
+          )}
           <label className="block text-body font-semibold" htmlFor={`${cameraLabel}-search`}>{copy.searchLabel}</label>
           <input ref={search} id={`${cameraLabel}-search`} type="search" dir="auto" autoComplete="off"
             className={scanInputClass} value={query} onChange={(event) => setQuery(event.target.value)} />
           {!term && <p className="text-body text-muted-ink">{copy.searchHint}</p>}
-          {term && (results.length ? productList(results, 'manual') : (
+          {term && (results.length ? productList(results, 'manual', state.evidence) : (
             <p role="status" className="text-body text-muted-ink"><Message id="scan.noResults" lang={lang} params={{}} /></p>
           ))}
           <Button className={secondaryButton} onClick={() => camera.current?.click()}>
@@ -186,7 +230,9 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
       )}
 
       {(state.kind === 'capture' || state.kind === 'search') && cache.length > 0 && (
-        <Button className={`${secondaryButton} w-full`} onClick={() => setState({ kind: 'cache' })}>
+        <Button className={`${secondaryButton} w-full`} onClick={() => setState({
+          kind: 'cache', evidence: state.kind === 'search' ? state.evidence : undefined,
+        })}>
           <FlaskConical size={20} aria-hidden="true" />{copy.useCache}
         </Button>
       )}
@@ -194,35 +240,70 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
       {state.kind === 'cache' && (
         <section className="space-y-3">
           <h2 ref={heading} tabIndex={-1} className="text-section font-bold">{copy.cacheTitle}</h2>
-          {productList(cache, 'cache')}
-          <Button className={secondaryButton} onClick={() => openSearch()}>
+          {productList(cache, 'cache', state.evidence)}
+          <Button className={secondaryButton} onClick={() => openSearch(state.evidence ? 'unreadable' : undefined, state.evidence)}>
             <Search size={20} aria-hidden="true" />{copy.search}
           </Button>
         </section>
       )}
 
       {state.kind === 'confirm' && (
-        <ConfirmMedicine lang={lang} candidate={state.candidate} onConfirm={recordAnswer} onReject={() => openSearch()} />
+        <ConfirmMedicine lang={lang} candidate={state.candidate} onConfirm={recordAnswer} onReject={() => rejectCandidate(state.candidate)} />
+      )}
+
+      {state.kind === 'review-photo' && (
+        <section className="space-y-4">
+          <h2 ref={heading} tabIndex={-1} className="text-section font-bold"><Message id="scan.unconfirmed" lang={lang} params={{}} /></h2>
+          <p className="text-body text-muted-ink">{copy.details}</p>
+          <label className="block space-y-1 text-body font-semibold">
+            <span>{copy.strength}</span>
+            <input className={scanInputClass} dir="auto" maxLength={200} value={reviewStrength}
+              onChange={(event) => setReviewStrength(event.target.value)} />
+          </label>
+          <label className="block space-y-1 text-body font-semibold">
+            <span>{copy.frequency}</span>
+            <input className={scanInputClass} dir="auto" inputMode="numeric" maxLength={200} value={reviewFrequency}
+              onChange={(event) => setReviewFrequency(event.target.value)} />
+          </label>
+          <Button className="w-full gap-2 text-body" onClick={() => recordAnswer({
+            product: null, source: 'camera', answer: 'unreadable', matched: false, cached: false, evidence: state.evidence,
+            enteredStrength: typedField(reviewStrength, unanswered.reason),
+            enteredFrequency: typedField(reviewFrequency, unanswered.reason),
+          })}>
+            <Message id="scan.sendForReview" lang={lang} params={{}} />
+          </Button>
+          <Button className={secondaryButton} onClick={() => openSearch('unreadable', state.evidence)}>
+            <Search size={20} aria-hidden="true" />{copy.search}
+          </Button>
+        </section>
       )}
 
       {state.kind === 'confirmed' && (
         <section className="space-y-4">
-          <h2 ref={heading} tabIndex={-1} className="text-section font-bold">{copy.confirmed}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-section font-bold">
+            <Message id="scan.savedMedicines" lang={lang} params={{}} />
+          </h2>
           <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
-            {answers.map(({ product, source, enteredStrength, enteredFrequency }, index) => (
+            {answers.map(({ product, cached, answer, matched, enteredStrength, enteredFrequency }, index) => (
               <li key={index} className="flex flex-wrap items-start gap-3 p-4">
-                <Check size={22} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
+                {answer === 'yes' && matched
+                  ? <Check size={22} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
+                  : <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0 text-amber-ink" />}
                 <div className="min-w-0 flex-1 space-y-1">
-                  <bdi className="block wrap-anywhere text-body font-semibold">{productName(product)}</bdi>
-                  {source === 'cache' && <p className="text-ui text-fake-ink">{copy.cached}</p>}
-                  {source === 'simulation' && <p className="text-ui text-fake-ink">{copy.simulated}</p>}
+                  <bdi className="block wrap-anywhere text-body font-semibold">
+                    {product && answer === 'yes' ? productName(product) : <Message id="scan.unconfirmed" lang={lang} params={{}} />}
+                  </bdi>
+                  {product && answer === 'yes' && !matched && <p className="text-body text-amber-ink">
+                    <Message id="scan.unconfirmed" lang={lang} params={{}} />
+                  </p>}
+                  {cached && <p className="text-ui text-fake-ink">{copy.cached}</p>}
                   {[enteredStrength, enteredFrequency].map((field, fieldIndex) => field.value !== null && (
                     <p key={fieldIndex} className="wrap-anywhere text-body">
                       <bdi>{field.value}</bdi> <span className="text-ui text-muted-ink">{copy.patientEntered}</span>
                     </p>
                   ))}
                 </div>
-                <Button className={secondaryButton} aria-label={`${copy.remove} (${productName(product)})`}
+                <Button className={secondaryButton} aria-label={product && answer === 'yes' ? `${copy.remove} (${productName(product)})` : copy.remove}
                   disabled={saving} onClick={() => removeAnswer(index)}>{copy.remove}</Button>
               </li>
             ))}
@@ -244,7 +325,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
 
       {(state.kind === 'capture' || state.kind === 'search' || state.kind === 'cache') && answers.length > 0 && (
         <Button className={`${secondaryButton} w-full`} onClick={() => setState({ kind: 'confirmed' })}>
-          {copy.reviewConfirmed}
+          {copy.reviewAdded}
         </Button>
       )}
     </div>

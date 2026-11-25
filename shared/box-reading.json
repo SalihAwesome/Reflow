@@ -1,4 +1,9 @@
 {
+  "match": {
+    "status": "default",
+    "id": "D7",
+    "value": { "fieldConfidence": 0.85, "nameSimilarity": 0.9 }
+  },
   "photo": {
     "status": "default",
     "id": "D12",

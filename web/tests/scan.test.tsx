@@ -3,14 +3,16 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import seed from '../../supabase/seed/fake-abu-khalid-medicines.json';
 import ScanPage from '../app/[lang]/scan/page';
-import { parseMedicineId } from '../lib/contracts';
 import { drugCatalog } from '../lib/contracts/drugs';
 import * as reading from '../lib/reading';
+import { readCode } from '../lib/reading/barcode';
 import { shrinkPhoto } from '../lib/reading/shrink-photo';
 
 const { loadOnboarding } = vi.hoisted(() => ({ loadOnboarding: vi.fn() }));
 vi.mock('../lib/onboarding/server', () => ({ loadOnboarding }));
-vi.mock('../lib/intake/actions', () => ({ saveScanSelection: vi.fn() }));
+vi.mock('../lib/reading/barcode', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../lib/reading/barcode')>(), readCode: vi.fn(),
+}));
 vi.mock('../lib/reading/shrink-photo', () => ({ shrinkPhoto: vi.fn() }));
 
 afterEach(() => {
@@ -40,16 +42,18 @@ function takePhoto(label = 'Take a photo') {
   expect(camera.getAttribute('accept')).toBe('image/*');
   const photo = new File(['original'], 'box.jpg', { type: 'image/jpeg' });
   fireEvent.change(camera, { target: { files: [photo] } });
-  expect(shrinkPhoto).toHaveBeenCalledWith(photo);
-  return resized;
+  return { resized, photo };
 }
 
-test('the unchanged unreadable stub leads to manual search and a patient confirmation', async () => {
-  const read = vi.spyOn(reading, 'readBox');
+test('an unavailable upload leads to manual search and a patient confirmation', async () => {
+  vi.mocked(readCode).mockResolvedValueOnce({ kind: 'no-code', reason: 'not-found' });
+  const read = vi.spyOn(reading, 'readBox').mockResolvedValueOnce({ kind: 'unreadable', reason: 'upload-failed' });
   await openScan(false);
-  const resized = takePhoto();
+  const { resized, photo } = takePhoto();
   expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t identify this medicine');
-  expect(read).toHaveBeenCalledWith(resized, null);
+  expect(readCode).toHaveBeenCalledWith(photo);
+  expect(shrinkPhoto).toHaveBeenCalledWith(photo);
+  expect(read).toHaveBeenCalledWith(resized, null, false);
   expect(screen.queryByRole('button', { name: 'Use the demo cache' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
 
@@ -64,13 +68,13 @@ test('the unchanged unreadable stub leads to manual search and a patient confirm
   const photoSource = screen.getByRole('img', { name: 'Product box photo' }).getAttribute('src');
   expect(new URL(photoSource ?? '', window.location.origin).pathname).toBe('/boxes/apo-gliclazide-mr.jpg');
   fireEvent.change(screen.getByLabelText('Strength printed on the box'), { target: { value: 'See box' } });
-  fireEvent.change(screen.getByLabelText('How often do you take it?'), { target: { value: 'Unsure' } });
+  fireEvent.change(screen.getByLabelText('How many times a day do you take it?'), { target: { value: 'Unsure' } });
   fireEvent.click(screen.getByRole('button', { name: 'Yes, this is my medicine' }));
   expect(screen.getByText('Gliclazide')).toBeTruthy();
   expect(screen.getAllByText('Patient-entered')).toHaveLength(2);
   expect(screen.getByRole('link', { name: 'Continue to health questions' }).getAttribute('href')).toBe('/health');
   fireEvent.click(screen.getByRole('button', { name: 'Add another medicine' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Review confirmed medicines' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review added medicines' }));
   fireEvent.click(screen.getByRole('button', { name: 'Remove from list (Gliclazide)' }));
   expect(screen.getByRole('button', { name: 'Take a photo' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
@@ -80,19 +84,9 @@ test('a camera match shows the catalog photo, falls back to the capture, and all
   const fixture = seed.medicines[0];
   const product = drugCatalog.drugs.find((drug) => drug.id === fixture.productId);
   if (!product?.activeIngredient.value) throw new Error('Missing seed medicine');
-  const id = parseMedicineId(fixture.id);
-  const missing = { value: null, reason: 'Missing in the demo product' };
-  const field = { value: product.activeIngredient.value, confidence: 1 };
+  vi.mocked(readCode).mockResolvedValueOnce({ kind: 'no-code', reason: 'not-found' });
   vi.spyOn(reading, 'readBox').mockResolvedValueOnce({
-    kind: 'read', fake: true,
-    fields: { brand: field, activeIngredient: field, strength: field, form: field },
-    match: {
-      medicine: {
-        id, productId: product.id, activeIngredient: field.value, strength: missing, form: missing,
-        frequency: missing, photo: missing, matchConfidence: 1, tagId: missing,
-      },
-      confirmation: { kind: 'unconfirmed', medicineId: id, reason: 'Awaiting patient answer' },
-    },
+    kind: 'matched', productId: product.id, receipt: 'test-receipt',
   });
   await openScan();
   takePhoto();
@@ -103,10 +97,11 @@ test('a camera match shows the catalog photo, falls back to the capture, and all
   fireEvent.error(productPhoto);
   expect(screen.getByRole('img', { name: 'Your box photo' }).getAttribute('src')).toBe('blob:scan-test');
   expect(screen.getByText('Injection')).toBeTruthy();
-  expect(screen.getByText('Simulated scan')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'No, this is not my medicine' }));
   expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Medicine name' }));
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Review added medicines' }));
+  expect(screen.getByText('Unconfirmed medicine')).toBeTruthy();
 });
 
 test('the Arabic demo cache reaches the same confirmation step and leaves unknown details empty', async () => {
@@ -116,7 +111,36 @@ test('the Arabic demo cache reaches the same confirmation step and leaves unknow
   expect(screen.getByRole('heading', { name: 'هل هذا دواؤك؟' })).toBeTruthy();
   expect(screen.getByText('نتيجة محفوظة للعرض التجريبي')).toBeTruthy();
   expect(screen.getByLabelText('التركيز المكتوب على العلبة')).toHaveProperty('value', '');
-  expect(screen.getByLabelText('كم مرة تستخدم هذا الدواء؟')).toHaveProperty('value', '');
+  expect(screen.getByLabelText('كم مرة تستخدم هذا الدواء في اليوم؟')).toHaveProperty('value', '');
   fireEvent.click(screen.getByRole('button', { name: 'نعم، هذا دوائي' }));
   expect(screen.getByRole('link', { name: 'متابعة إلى الأسئلة الصحية' }).getAttribute('href')).toBe('/ar/health');
+});
+
+test('manual selection after a disagreement retains the review status and scanned evidence', async () => {
+  vi.mocked(readCode).mockResolvedValueOnce({ kind: 'no-code', reason: 'conflicting-gtins' });
+  const read = vi.spyOn(reading, 'readBox').mockResolvedValueOnce({ kind: 'unconfirmed', receipt: 'test-receipt' });
+  await openScan(false);
+  const { resized } = takePhoto();
+  await screen.findByRole('alert');
+  expect(read).toHaveBeenCalledWith(resized, null, true);
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Medicine name' }), { target: { value: 'metformin' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Metformin' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, this is my medicine' }));
+  expect(screen.getByText('Unconfirmed medicine')).toBeTruthy();
+
+  const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 503 }));
+  vi.stubGlobal('fetch', send);
+  fireEvent.click(screen.getByRole('link', { name: 'Continue to health questions' }));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/couldn’t save/i);
+  const options = send.mock.calls[0]?.[1];
+  expect(options?.method).toBe('PUT');
+  expect(options?.body).toBeInstanceOf(FormData);
+  const body = options?.body;
+  if (!(body instanceof FormData)) throw new Error('Missing scan submission');
+  expect(JSON.parse(String(body.get('selections')))).toMatchObject({
+    selections: [{ productId: 'metformin', source: 'camera', receipt: 'test-receipt' }],
+  });
+  const submittedPhoto = body.get('photo-0');
+  expect(submittedPhoto).toBeInstanceOf(Blob);
+  if (submittedPhoto instanceof Blob) expect(submittedPhoto.size).toBe(resized.size);
 });

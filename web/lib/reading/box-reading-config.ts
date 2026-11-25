@@ -5,6 +5,11 @@ const nonempty = z.string().trim().min(1);
 const positiveInt = z.int().positive();
 
 const configSchema = z.strictObject({
+  match: z.strictObject({
+    status: z.literal('default'),
+    id: z.literal('D7'),
+    value: z.strictObject({ fieldConfidence: z.number().min(0).max(1), nameSimilarity: z.number().min(0).max(1) }),
+  }),
   photo: z.strictObject({
     status: z.literal('default'),
     id: z.literal('D12'),

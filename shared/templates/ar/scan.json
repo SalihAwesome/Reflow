@@ -1,4 +1,22 @@
 {
+  "scan.sendForReview": {
+    "text": "أضف لمراجعة الصيدلي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.savedMedicines": {
+    "text": "الأدوية التي أضفتها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "scan.unconfirmed": {
+    "text": "دواء غير مؤكَّد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
   "scan.unreadable": {
     "text": "لم نتمكن من التعرّف على الدواء من الصورة. ابحث بالاسم أو التقط صورة أخرى.",
     "params": {},
