@@ -17,6 +17,11 @@ vi.mock('next/font/local', () => ({
   default: () => ({ variable: 'reflow-font' }),
 }));
 vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...await importOriginal<typeof import('next/navigation')>(),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock('../lib/caregiver/server', () => ({ loadCaregiver: async () => ({ kind: 'sign-in' }) }));
 vi.mock('../lib/patient-plan/server', () => ({ loadPatientPlan: async () => ({ kind: 'sign-in' }) }));
 vi.mock('../lib/monitoring/server', () => ({
   loadMonitorBoard: async () => ({ kind: 'sign-in' }),
@@ -48,6 +53,7 @@ const routes = [
   ['daily/break-fast', 'Break your fast', 'أفطِر'],
   ['console/monitor', 'Patient monitoring', 'متابعة المرضى'],
   ['alerts', 'Alerts', 'التنبيهات'],
+  ['caregiver', 'Caregiver access', 'وصول مقدم الرعاية'],
 ] as const;
 
 afterEach(cleanup);

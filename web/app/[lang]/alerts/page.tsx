@@ -1,4 +1,7 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { caregiverHref } from '../../../lib/caregiver/routes';
+import { Message } from '../../../lib/messages';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
 import { AlertInbox, MonitorState } from '../../../components/monitoring/panels';
 import { ShellFrame } from '../../../components/shell/frame';
@@ -11,11 +14,15 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadMonitorViewer();
-  return <ShellFrame lang={lang} screen="daily" consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
+  const caregiver = state.kind === 'ready' && state.viewer.role === 'caregiver';
+  return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 id="monitor-inbox-heading" tabIndex={-1} className="text-title font-bold">{monitorMarkup[lang].inbox}</h1>
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}
     </div>
+    {caregiver && <Link href={caregiverHref(lang)} className="mb-4 inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline">
+      <Message id="caregiver.patients" lang={lang} params={{}} />
+    </Link>}
     {state.kind === 'ready' ? <>
       <MonitorRefresh />
       <AlertInbox lang={lang} viewer={state.viewer} />

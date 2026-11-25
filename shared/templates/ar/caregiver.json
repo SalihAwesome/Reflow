@@ -1,0 +1,226 @@
+{
+  "caregiver.copyError": {
+    "text": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.account": {
+    "text": "حسابك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.emptyPlan": {
+    "text": "لا توجد أدوية في هذه الخطة المقبولة. اطلب من المريض التواصل مع الصيدلي.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review."
+  },
+  "caregiver.switchAccount": {
+    "text": "تسجيل الدخول بحساب آخر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the Arabic caregiver text."
+  },
+  "caregiver.title": {
+    "text": "وصول مقدم الرعاية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.patientHelp": {
+    "text": "ادعُ شخصًا تثق به لمتابعة خطتك المقبولة واستقبال التنبيهات.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.caregiverHelp": {
+    "text": "تابع الخطط التي تمت مشاركتها معك واعرض تنبيهاتها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.invite": {
+    "text": "إنشاء رابط دعوة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.inviteHelp": {
+    "text": "شارك هذا الرابط بشكل خاص مع مقدم الرعاية. تنتهي صلاحيته بعد {{hours}} ساعة ويُقبل مرة واحدة. إنشاء رابط جديد يلغي الدعوة السابقة.",
+    "params": {
+      "hours": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.link": {
+    "text": "رابط الدعوة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.copy": {
+    "text": "نسخ الرابط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.copied": {
+    "text": "تم نسخ الرابط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.busy": {
+    "text": "يرجى الانتظار…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.error": {
+    "text": "تعذّر إكمال هذا الإجراء. حاول مجددًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.loadError": {
+    "text": "تعذّر تحميل وصول مقدم الرعاية. أعد تحميل الصفحة للمحاولة مجددًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.loading": {
+    "text": "جارٍ تحميل وصول مقدم الرعاية…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.emptyLinks": {
+    "text": "لا يوجد مقدمو رعاية مرتبطون بحسابك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.emptyPatients": {
+    "text": "لم يشارك أي مريض خطته معك بعد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.linked": {
+    "text": "مقدمو الرعاية المرتبطون",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.patients": {
+    "text": "الخطط المشتركة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.revoke": {
+    "text": "إزالة الوصول",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.revokeHelp": {
+    "text": "إزالة الوصول تمنع عرض الخطة واستقبال التنبيهات مستقبلًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.readyInvite": {
+    "text": "وصلتك دعوة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.acceptHelp": {
+    "text": "اقبل الدعوة لمتابعة خطة المريض المقبولة واستقبال تنبيهاته.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.accept": {
+    "text": "قبول الدعوة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.invalid": {
+    "text": "انتهت صلاحية هذه الدعوة أو تم استبدالها أو استخدامها. اطلب من المريض رابطًا جديدًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.wrongRole": {
+    "text": "استخدم حساب مريض لإرسال الدعوات أو حساب مقدم رعاية لمتابعة خطة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.caregiverRequired": {
+    "text": "سجّل الدخول بحساب مقدم رعاية لقبول هذه الدعوة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.signIn": {
+    "text": "سجّل الدخول للمتابعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.readonly": {
+    "text": "للعرض فقط",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.noPlan": {
+    "text": "ليس لدى المريض خطة مقبولة بعد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.alerts": {
+    "text": "عرض التنبيهات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.back": {
+    "text": "العودة إلى خطتي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.refresh": {
+    "text": "إعادة التحميل",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.accepted": {
+    "text": "تم قبول الدعوة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.for": {
+    "text": "المريض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.manage": {
+    "text": "إدارة وصول مقدم الرعاية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  }
+}

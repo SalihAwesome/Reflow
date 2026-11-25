@@ -1,0 +1,183 @@
+'use client';
+
+import { Copy, Link as LinkIcon, UserRound } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { z } from 'zod';
+import settings from '../../generated/shared/caregiver.json';
+import { inviteTokenSchema } from '../../lib/caregiver/model';
+import { caregiverHref } from '../../lib/caregiver/routes';
+import { Message } from '../../lib/messages';
+import type { ShellLanguage } from '../../lib/shell/routes';
+import { Button } from '../ui/button';
+
+const storageKey = 'reflow-caregiver-invitation';
+const panel = 'grid gap-3 rounded-panel border border-line bg-surface p-5';
+
+async function command(body: object) {
+  const response = await fetch('/api/caregiver', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    const error = new Error('Caregiver request failed', { cause: response.status });
+    throw error;
+  }
+  return response;
+}
+
+export function CreateInvitation({ lang }: { lang: ShellLanguage }) {
+  const [link, setLink] = useState('');
+  const [state, setState] = useState<'ready' | 'saving' | 'error' | 'copy-error' | 'copied'>('ready');
+  async function create() {
+    setState('saving');
+    setLink('');
+    try {
+      const response = await command({ kind: 'invite' });
+      const { token } = z.object({ token: inviteTokenSchema }).parse(await response.json());
+      const url = new URL(caregiverHref(lang), window.location.origin);
+      url.hash = new URLSearchParams({ invite: token }).toString();
+      setLink(url.href);
+      setState('ready');
+    } catch {
+      setState('error');
+    }
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setState('copied');
+    } catch {
+      setState('copy-error');
+    }
+  }
+  return <section className={panel} aria-label={lang === 'ar' ? 'دعوة مقدم الرعاية' : 'Invite a caregiver'}>
+    <p className="text-body text-muted-ink">
+      <Message id="caregiver.inviteHelp" lang={lang} params={{ hours: settings.invitationLifetimeHours.value }} />
+    </p>
+    <Button onClick={create} disabled={state === 'saving'} className="justify-self-start gap-2">
+      <LinkIcon size={20} aria-hidden="true" /><Message id={state === 'saving' ? 'caregiver.busy' : 'caregiver.invite'} lang={lang} params={{}} />
+    </Button>
+    {link && <div className="grid gap-2">
+      <label className="grid gap-2 text-body font-semibold">
+        <Message id="caregiver.link" lang={lang} params={{}} />
+        <input readOnly type="text" value={link} dir="ltr" onFocus={(event) => event.currentTarget.select()}
+          className="min-h-tap w-full min-w-0 rounded-control border border-line bg-canvas px-3 text-body font-normal" />
+      </label>
+      <Button onClick={copy} className="justify-self-start gap-2 border border-line bg-surface text-brand-deep hover:bg-brand-soft">
+        <Copy size={20} aria-hidden="true" /><Message id="caregiver.copy" lang={lang} params={{}} />
+      </Button>
+    </div>}
+    {state === 'copied' && <p role="status" className="text-body text-brand"><Message id="caregiver.copied" lang={lang} params={{}} /></p>}
+    {state === 'error' && <p role="alert" className="text-body text-red-ink"><Message id="caregiver.error" lang={lang} params={{}} /></p>}
+    {state === 'copy-error' && <p role="alert" className="text-body text-red-ink"><Message id="caregiver.copyError" lang={lang} params={{}} /></p>}
+  </section>;
+}
+
+export function ReceiveInvitation({ lang, role, accountName, accountId }: {
+  lang: ShellLanguage; role: 'patient' | 'caregiver' | null; accountName: string | null; accountId: string | null;
+}) {
+  const router = useRouter();
+  const [token, setToken] = useState<string | null>(null);
+  const [state, setState] = useState<'ready' | 'saving' | 'error' | 'invalid' | 'accepted'>('ready');
+  const [patientName, setPatientName] = useState<string | null>(null);
+  const [previewAttempt, setPreviewAttempt] = useState(0);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const incoming = hash.get('invite');
+      try {
+        if (incoming !== null) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          const parsed = inviteTokenSchema.safeParse(incoming);
+          if (!parsed.success) {
+            sessionStorage.removeItem(storageKey);
+            setState('invalid');
+            setToken(null);
+            return;
+          }
+          sessionStorage.setItem(storageKey, parsed.data);
+        }
+        const stored = inviteTokenSchema.safeParse(sessionStorage.getItem(storageKey));
+        setToken(stored.success ? stored.data : null);
+      } catch {
+        const parsed = inviteTokenSchema.safeParse(incoming);
+        setToken(parsed.success ? parsed.data : null);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (!token || role !== 'caregiver') return;
+    let current = true;
+    async function preview() {
+      setPatientName(null);
+      try {
+        const response = await command({ kind: 'preview', token });
+        const result = z.object({ patientName: z.string() }).parse(await response.json());
+        if (current) {
+          setPatientName(result.patientName);
+          setState('ready');
+        }
+      } catch (error) {
+        if (current) setState(error instanceof Error && error.cause === 409 ? 'invalid' : 'error');
+      }
+    }
+    void preview();
+    return () => { current = false; };
+  }, [token, role, accountId, previewAttempt]);
+  async function accept() {
+    setState('saving');
+    try {
+      await command({ kind: 'accept', token });
+      try { sessionStorage.removeItem(storageKey); } catch { /* Private browsing can disable storage. */ }
+      setState('accepted');
+      setToken(null);
+      router.refresh();
+    } catch (error) {
+      setState(error instanceof Error && error.cause === 409 ? 'invalid' : 'error');
+    }
+  }
+  if (state === 'accepted') return <p role="status" className="text-body text-brand"><Message id="caregiver.accepted" lang={lang} params={{}} /></p>;
+  if (!token) return state === 'invalid' ? <p role="alert" className="text-body text-red-ink">
+    <Message id="caregiver.invalid" lang={lang} params={{}} />
+  </p> : null;
+  return <section className={panel}>
+    <h2 className="flex items-center gap-2 text-section font-bold">
+      <UserRound size={22} aria-hidden="true" /><Message id="caregiver.readyInvite" lang={lang} params={{}} />
+    </h2>
+    <p className="text-body text-muted-ink"><Message id="caregiver.acceptHelp" lang={lang} params={{}} /></p>
+    {accountName && <p className="text-body"><Message id="caregiver.account" lang={lang} params={{}} /> <bdi className="font-semibold">{accountName}</bdi></p>}
+    {patientName && <p className="text-body"><Message id="caregiver.for" lang={lang} params={{}} /> <bdi className="font-semibold">{patientName}</bdi></p>}
+    {role === 'caregiver' ? <Button onClick={accept} disabled={!patientName || state === 'saving' || state === 'invalid'} className="justify-self-start">
+      <Message id={state === 'saving' ? 'caregiver.busy' : 'caregiver.accept'} lang={lang} params={{}} />
+    </Button> : <p className="text-body text-muted-ink"><Message id="caregiver.caregiverRequired" lang={lang} params={{}} /></p>}
+    {(state === 'error' || state === 'invalid') && <p role="alert" className="text-body text-red-ink">
+      <Message id={state === 'invalid' ? 'caregiver.invalid' : 'caregiver.error'} lang={lang} params={{}} />
+    </p>}
+    {state === 'error' && <Button onClick={() => setPreviewAttempt((attempt) => attempt + 1)} className="justify-self-start">
+      <Message id="caregiver.refresh" lang={lang} params={{}} />
+    </Button>}
+  </section>;
+}
+
+export function RemoveCaregiver({ id, lang }: { id: string; lang: ShellLanguage }) {
+  const router = useRouter();
+  const [state, setState] = useState<'ready' | 'saving' | 'error'>('ready');
+  async function revoke() {
+    setState('saving');
+    try {
+      await command({ kind: 'revoke', id });
+      router.refresh();
+    } catch {
+      setState('error');
+    }
+  }
+  return <div className="grid gap-2">
+    <Button onClick={revoke} disabled={state === 'saving'}
+      className="justify-self-start border border-line bg-surface text-red-ink hover:bg-red-surface active:bg-red-surface">
+      <Message id={state === 'saving' ? 'caregiver.busy' : 'caregiver.revoke'} lang={lang} params={{}} />
+    </Button>
+    {state === 'error' && <p role="alert" className="text-body text-red-ink"><Message id="caregiver.error" lang={lang} params={{}} /></p>}
+  </div>;
+}
