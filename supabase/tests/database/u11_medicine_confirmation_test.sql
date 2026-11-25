@@ -88,9 +88,17 @@ select is((select line ->> 'frequency_source' from jsonb_array_elements(
   public.view_plan(current_setting('reflow.u11_version')::uuid) -> 'lines'
 ) as lines(line) where line ->> 'medicine_id' = '11000000-0000-4000-8000-000000000021'),
   'patient-entered', 'the pharmacist sees the provisional line source');
+select set_config('reflow.u11_case',
+  public.console_review_case('11000000-0000-4000-8000-000000000031')::text, true);
+reset role;
+set local role service_role;
 select throws_ok($$select public.approve_plan_version(
-  current_setting('reflow.u11_version')::uuid, 'Test pharmacist', 'test'
-)$$, '55000', null, 'a draft with unresolved evidence cannot be approved');
+  current_setting('reflow.u11_version')::uuid, 'Test pharmacist', 'test',
+  '11000000-0000-4000-8000-000000000002', '11000000-0000-4000-8000-000000000031',
+  current_setting('reflow.u11_case')::jsonb
+)$$, '55000', 'Plan version has unresolved lines', 'a draft with unresolved evidence cannot be approved');
+reset role;
+set local role authenticated;
 select is(public.view_patient_case_medicine_details('11000000-0000-4000-8000-000000000031') #>> '{1,readings,codeConflict}',
   'true', 'the assigned pharmacist sees the saved reading');
 select is((select count(*) from storage.objects where bucket_id = 'box-photos'),
