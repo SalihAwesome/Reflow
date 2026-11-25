@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(16);
 
 insert into auth.users (id) values
   ('11000000-0000-4000-8000-000000000001'),
@@ -27,7 +27,7 @@ set local role service_role;
 select set_config('reflow.u11_selections', '[
   {"id":"11000000-0000-4000-8000-000000000021","productId":"test-product","source":"manual",
     "answer":"yes","result":"confirmed","catalogStrength":"test strength","timesPerDay":1,"frequency":"1"},
-  {"id":"11000000-0000-4000-8000-000000000022","productId":null,"source":"camera","answer":"unreadable",
+  {"id":"11000000-0000-4000-8000-000000000022","productId":"test-suggestion","source":"camera","answer":"yes",
     "result":"readings-disagree","photoPath":"11000000-0000-4000-8000-000000000001/test.jpg","readings":{"codeConflict":true}}
 ]', true);
 select throws_ok($$select public.stage_confirmed_patient_scan(
@@ -56,6 +56,8 @@ select is(public.patient_scan_intake() #>> '{selections,0,medicine,frequency_sou
   'patient-entered', 'the frequency carries its source into the draft');
 select is(public.patient_scan_intake() #>> '{selections,1,confirmation,productId}',
   null::text, 'disagreement cannot produce a positive confirmation');
+select is(public.patient_scan_intake() #>> '{selections,1,productId}',
+  'test-suggestion', 'the fake intake keeps the picked identity for demo scoring');
 select is(public.patient_scan_intake() #> '{selections,1,readings}',
   null::jsonb, 'the patient intake does not expose the extraction');
 

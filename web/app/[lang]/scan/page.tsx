@@ -21,7 +21,7 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
       : [];
     return (
       <ShellFrame lang={lang} screen="scan">
-        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} />
+        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} fake={state.fake} />
       </ShellFrame>
     );
   }

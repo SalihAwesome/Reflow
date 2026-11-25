@@ -7,6 +7,7 @@ import { drugCatalog, type Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
 import { readBox } from '../../lib/reading';
 import { readCode } from '../../lib/reading/barcode';
+import { matchesDemoSelection } from '../../lib/reading/match-box';
 import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import { shrinkPhoto } from '../../lib/reading/shrink-photo';
 import { shellCopy } from '../../lib/shell/copy';
@@ -27,8 +28,8 @@ function searchTerms(text: string) {
 
 const unanswered = { value: null, reason: 'Patient did not supply this field' } as const;
 
-export function ScanScreen({ lang, cachedProductIds, patientId }: {
-  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string;
+export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
+  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string; fake: boolean;
 }) {
   const [state, setState] = useState<ScanState>({ kind: 'capture' });
   const [query, setQuery] = useState('');
@@ -151,7 +152,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId }: {
               onClick={() => setState({
                 kind: 'confirm', candidate: evidence
                   ? { source: 'camera', product, ...evidence, matched: false, fromCache: source === 'cache' }
-                  : { source, product },
+                  : { source, product, matched: matchesDemoSelection(product, fake) },
               })}
             >
               <span className="min-w-0 wrap-anywhere">

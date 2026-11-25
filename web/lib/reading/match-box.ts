@@ -11,15 +11,25 @@ export type BoxMatch =
   | { kind: 'matched'; productId: string; confidence: number | null }
   | { kind: 'unconfirmed'; reason: MatchReason };
 
-function nameKey(value: string) {
-  return value.normalize('NFC').toLocaleLowerCase('en-US').replace(/[\p{P}\p{Z}\s]/gu, '');
+function nameParts(value: string) {
+  return value.normalize('NFC').toLocaleLowerCase('en-US').split(/[\p{P}\p{Z}\s]+/gu).filter(Boolean);
 }
 
 function similarity(left: string, right: string) {
-  const a = Array.from(nameKey(left));
-  const b = Array.from(nameKey(right));
+  const leftParts = nameParts(left);
+  const rightParts = nameParts(right);
+  const leftKey = leftParts.join('');
+  const rightKey = rightParts.join('');
+  const a = Array.from(leftKey);
+  const b = Array.from(rightKey);
   const length = Math.max(a.length, b.length);
   if (length === 0 || length > 256) return 0;
+  if (leftKey === rightKey) return 1;
+  // Fuzzy spelling must preserve the shape of the brand, including qualifiers.
+  // An extra suffix can identify a different product even without a space.
+  if (leftParts.length !== rightParts.length || leftParts.some(
+    (part, index) => Array.from(part).length !== Array.from(rightParts[index]).length,
+  )) return 0;
   let row = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (const [i, letter] of a.entries()) {
     const next = [i + 1];
@@ -40,10 +50,10 @@ const modified = /\b(?:modified[ -]release|mr)\b/iu;
 const delayed = /\b(?:delayed[ -]release|dr)\b/iu;
 const hiddenText = /\p{Cf}/u;
 
-export function hasExactCatalogProduct(drug: Drug) {
-  return drug.gtin.value !== null || (
+export function matchesDemoSelection(drug: Drug, fake: boolean) {
+  return fake && drug.demo && (drug.gtin.value !== null || (
     drug.brand.value !== null && drug.strength.value !== null && drug.form.value !== null
-  );
+  ));
 }
 
 function agrees(fields: Fields, drug: Drug) {

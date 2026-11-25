@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { drugCatalog } from '../contracts/drugs';
 import { requestSupabaseAsService } from '../supabase/session';
 import { isJpeg } from '../ai/read-box-handler';
-import { hasExactCatalogProduct, matchEvidence } from './match-box';
+import { matchesDemoSelection, matchEvidence } from './match-box';
 import { openScan, photoHash } from './scan-receipt';
 
 const entered = z.string().trim().min(1).max(200).nullable();
@@ -96,9 +96,11 @@ export async function stageConfirmedScan(form: FormData, patient: { id: string; 
       photoPath = `${patient.id}/${randomUUID()}.jpg`;
       uploads.push({ path: photoPath, photo });
     }
-    const matched = match ? match.kind === 'matched' : product && hasExactCatalogProduct(product);
+    const matched = match ? match.kind === 'matched' : product && matchesDemoSelection(product, patient.fake);
     const confirmed = answer === 'yes' && matched && product !== undefined;
-    const reason = answer === 'no' ? 'patient-rejected' : match?.kind === 'unconfirmed' ? match.reason : 'catalog-incomplete';
+    const unmatchedSelection = source === 'manual' && (!patient.fake || !product?.demo)
+      ? 'manual-selection' : 'catalog-incomplete';
+    const reason = answer === 'no' ? 'patient-rejected' : match?.kind === 'unconfirmed' ? match.reason : unmatchedSelection;
     const knownStrength = confirmed ? product.strength.value : null;
     records.push({
       id, productId, source, answer, strength, frequency,

@@ -4,14 +4,18 @@ import riskSeed from '../../supabase/seed/fake-risk-answers.json';
 import { parseMedicineId } from '../lib/contracts';
 import { drugCatalog, type Drug } from '../lib/contracts/drugs';
 import { draftPlan, fixtureFastingWindow, riskScore } from '../lib/engine';
-import { caseDraft } from '../lib/intake/assessment';
+import { healthQuestions } from '../lib/engine/red-flags';
+import { assessmentFor, caseDraft } from '../lib/intake/assessment';
 import { scanIntake } from '../lib/intake/model';
 import * as reading from '../lib/reading';
 import type { ReadBoxResponse } from '../lib/reading/box-reading-response';
 import { matchEvidence } from '../lib/reading/match-box';
 import { openScan, photoHash, sealScan, type ScanEvidence } from '../lib/reading/scan-receipt';
+import { stageConfirmedScan } from '../lib/reading/scan-submission';
 
+const { requestService } = vi.hoisted(() => ({ requestService: vi.fn() }));
 vi.mock('server-only', () => ({}));
+vi.mock('../lib/supabase/session', () => ({ requestSupabaseAsService: requestService }));
 
 const base = drugCatalog.drugs[0];
 const other = drugCatalog.drugs[1];
@@ -53,6 +57,36 @@ test.each([
     expected === 'matched' ? { kind: expected, productId: product.id } : { kind: expected },
   );
 });
+
+test.each([' CR', 'CR'])('a CR suffix (%j) cannot pass the fuzzy brand match', (suffix) => {
+  const brand = 'Sample Medication Brand';
+  const candidate: Drug = { ...product, brand: { value: brand, source } };
+  expect(reading.evaluateBox(base.gtin.value, read({ brand: field(brand + suffix) }), { drugs: [candidate] }))
+    .toEqual({ kind: 'unconfirmed', reason: 'readings-disagree' });
+});
+
+test.each([[false, 'manual-selection'], [true, 'confirmed']] as const)(
+  'manual selection for fake=%s records %s',
+  async (fake, result) => {
+    const fixture = seed.medicines.find(({ productId }) => productId === 'metformin')!;
+    const form = new FormData();
+    form.set('selections', JSON.stringify({
+      patientId: fixture.id, scanId: fixture.id, selections: [{
+        productId: fixture.productId, source: 'manual', answer: 'yes',
+        strength: null, frequency: String(fixture.timesPerDay), receipt: null,
+      }],
+    }));
+    requestService.mockReset()
+      .mockResolvedValueOnce(Response.json(false))
+      .mockResolvedValueOnce(Response.json(fixture.id))
+      .mockResolvedValueOnce(Response.json([]));
+
+    await expect(stageConfirmedScan(form, { id: fixture.id, fake })).resolves.toBe('saved');
+    expect(requestService).toHaveBeenCalledWith('/rest/v1/rpc/stage_confirmed_patient_scan', expect.objectContaining({
+      selections: [expect.objectContaining({ productId: fixture.productId, result })],
+    }));
+  },
+);
 
 test('readBox sends the photo for cross-checking', async () => {
   const send = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({
@@ -133,4 +167,23 @@ test('case intake preserves provisional patient-entered frequency and leaves a m
   expect(caseDraft(makeIntake(null), window, risk, true, true).lines).toEqual([
     { kind: 'unscheduled', medicineId: fixture.id, slot: null, dose: null, labels: null, reason: 'no-frequency' },
   ]);
+});
+
+test('the verified demo intake scores high while the picked levodopa stays unscheduled', () => {
+  const levodopa = seed.medicines.find(({ productId }) => productId === 'levodopa')!;
+  const window = fixtureFastingWindow();
+  const answers = Object.fromEntries(healthQuestions.questions.map(({ id }) => [
+    id, id === 'red-flags' ? ['none'] : Reflect.get(riskSeed.answers, id),
+  ]));
+  const { risk } = assessmentFor(answers, scanIntake.parse({
+    id: levodopa.id, submitted: false, selections: seed.medicines.map(({ id, productId }) => ({
+      id, productId, medicine: null, confirmation: null,
+    })),
+  }), window, true);
+  expect(risk).toMatchObject({ category: 'high', score: 7 });
+  const selections = [{ id: levodopa.id, productId: levodopa.productId, medicine: null, confirmation: null }];
+  const draft = caseDraft(scanIntake.parse({ id: levodopa.id, selections, submitted: false }), window, risk, true, true);
+  expect(draft.lines).toEqual([{
+    kind: 'unscheduled', medicineId: levodopa.id, slot: null, dose: null, labels: null, reason: 'not-confirmed',
+  }]);
 });

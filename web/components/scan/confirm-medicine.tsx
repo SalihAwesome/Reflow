@@ -4,14 +4,13 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { Missing } from '../../lib/contracts';
 import type { Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
-import { hasExactCatalogProduct } from '../../lib/reading/match-box';
 import { productName, scanCopy } from '../../lib/reading/scan-copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 
-export type Candidate = { product: Drug } & (
+export type Candidate = { product: Drug; matched: boolean } & (
   | { source: 'manual' | 'cache' }
-  | ({ source: 'camera'; matched: boolean; fromCache?: boolean } & CameraEvidence)
+  | ({ source: 'camera'; fromCache?: boolean } & CameraEvidence)
 );
 export type CameraEvidence = { photo: Blob; receipt: string };
 
@@ -94,7 +93,7 @@ export function ConfirmMedicine({ candidate, lang, onConfirm, onReject }: {
       product,
       source: candidate.source,
       answer: 'yes',
-      matched: candidate.source === 'camera' ? candidate.matched : hasExactCatalogProduct(product),
+      matched: candidate.matched,
       cached,
       evidence: candidate.source === 'camera' ? { photo: candidate.photo, receipt: candidate.receipt } : null,
       enteredStrength: typedField(strength, shownStrength ? 'Strength was available without patient entry' : 'Patient left strength blank'),

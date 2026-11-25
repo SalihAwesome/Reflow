@@ -198,7 +198,13 @@ as $$
     'selections', (
       select jsonb_agg(jsonb_build_object(
         'id', entry.value -> 'id',
-        'productId', case when intake.verified then to_jsonb(medicine.product_id) else entry.value -> 'productId' end,
+        -- D23 uses the fictional patient's picked medicines. The separate
+        -- confirmation below still comes only from the durable confirmation row.
+        'productId', case
+          when not intake.verified or (profile.fake and entry.value ->> 'answer' = 'yes')
+            then entry.value -> 'productId'
+          else to_jsonb(medicine.product_id)
+        end,
         'strengthEntered', intake.verified and coalesce(jsonb_typeof(entry.value -> 'strength') = 'string', false),
         'medicine', case when medicine.id is not null then to_jsonb(medicine) end,
         'confirmation', case when latest.product_id is not null then jsonb_build_object(
@@ -217,6 +223,7 @@ as $$
     'submitted', exists (select from public.risk_assessments where id = intake.id and patient_id = auth.uid())
   )
   from reflow_private.patient_scan_intakes as intake
+  join public.patients as profile on profile.id = intake.patient_id
   where intake.patient_id = auth.uid() and reflow_private.patient_can_submit_case(auth.uid());
 $$;
 
