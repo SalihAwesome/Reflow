@@ -1,0 +1,16 @@
+{
+  "wearing-off.title": {"text":"منحنى تراجع مفعول الدواء","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.loading": {"text":"جارٍ تحميل منحنى تراجع مفعول الدواء…","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.error": {"text":"تعذّر تحميل المنحنى. تحقّق من الاتصال وحاول مرة أخرى.","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.retry": {"text":"حاول مرة أخرى","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.simulated": {"text":"بيانات سوار محاكاة","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.planned": {"text":"بناءً على وقت الجرعة المجدول","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.empty": {"text":"لا توجد قراءات مرتبطة بجرعة ليفودوبا حتى الآن.","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.share": {"text":"نسبة الرعاش أثناء الراحة","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.axis": {"text":"الساعات منذ الجرعة","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.draft": {"text":"قاعدة مسودة لم تُراجع بعد","params":{},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.after-suhoor": {"text":"بعد {{hours}} س من جرعة ليفودوبا عند السحور","params":{"hours":"number"},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.after-slot": {"text":"بعد {{hours}} س من جرعة ليفودوبا عند {{slot}}","params":{"hours":"number","slot":"slot"},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.after-dose": {"text":"بعد {{hours}} س من جرعة ليفودوبا","params":{"hours":"number"},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."},
+  "wearing-off.description": {"text":"نسبة الرعاش أثناء الراحة حسب الساعات منذ الجرعة. آخر قراءة: {{share}} بالمئة.","params":{"share":"number"},"reviewedBy":null,"reviewReason":"Native Arabic review is pending."}
+}

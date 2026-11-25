@@ -1,0 +1,16 @@
+{
+  "wearing-off.title": {"text":"Wearing-off curve","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.loading": {"text":"Loading the wearing-off curve…","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.error": {"text":"Could not load the curve. Check your connection and try again.","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.retry": {"text":"Try again","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.simulated": {"text":"Simulated band","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.planned": {"text":"Based on the planned dose time","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.empty": {"text":"No readings aligned to a levodopa dose yet.","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.share": {"text":"Rest-tremor share","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.axis": {"text":"Hours since dose","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.draft": {"text":"Draft rule, not reviewed","params":{},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.after-suhoor": {"text":"{{hours}} h after the suhoor levodopa dose","params":{"hours":"number"},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.after-slot": {"text":"{{hours}} h after the {{slot}} levodopa dose","params":{"hours":"number","slot":"slot"},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.after-dose": {"text":"{{hours}} h after the levodopa dose","params":{"hours":"number"},"reviewedBy":null,"reviewReason":"Team copy review is pending."},
+  "wearing-off.description": {"text":"Rest-tremor share by hours since dose. Latest reading: {{share}} percent.","params":{"share":"number"},"reviewedBy":null,"reviewReason":"Team copy review is pending."}
+}

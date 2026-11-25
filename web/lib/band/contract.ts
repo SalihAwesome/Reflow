@@ -7,15 +7,17 @@ export const packetBody = z.strictObject({
   operation: z.literal('relay'), versionId: z.uuid(), source: bandSourceKey,
   hex: z.string().regex(new RegExp(`^(?:[0-9a-f]{2}){1,${bandProtocol.maxRecordBytes}}$`)),
 });
-export const ackBody = z.strictObject({ operation: z.literal('acknowledge'), id: z.uuid() });
+// Supabase band receipts use deterministic hashes stored as PostgreSQL UUIDs.
+export const bandReceiptId = z.guid();
+export const ackBody = z.strictObject({ operation: z.literal('acknowledge'), id: bandReceiptId });
 
-const timing = z.discriminatedUnion('kind', [
+export const bandTiming = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('fixed-clock'), localTime: z.string(), timeZone: z.string() }),
   z.object({ kind: z.literal('before-meal'), minutes: z.int().positive() }),
 ]);
 
 const reading = z.object({
-  id: z.uuid(), timeMs: z.number(), simulated: z.boolean(), tremorShareBps: z.number(),
+  id: bandReceiptId, timeMs: z.number(), simulated: z.boolean(), tremorShareBps: z.number(),
   heartRateBpm: z.number().nullable(), skinConductanceResponses: z.number(), activity: z.number(),
 });
 export const summarySchema = reading.extend({
@@ -32,12 +34,12 @@ export const stateSchema = z.object({
     id: z.uuid(),
     city: z.string(),
     lines: z.array(z.object({
-      drugClass: z.string().nullable(), slot: z.enum(['suhoor', 'iftar', 'night']).nullable(), timing: timing.nullable(),
+      drugClass: z.string().nullable(), slot: z.enum(['suhoor', 'iftar', 'night']).nullable(), timing: bandTiming.nullable(),
     })),
   }).nullable(),
   summaries: z.array(summarySchema),
   events: z.array(eventSchema),
-  acknowledged: z.array(z.uuid()),
+  acknowledged: z.array(bandReceiptId),
 });
 export type BandState = z.infer<typeof stateSchema>;
 

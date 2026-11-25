@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BandRequestError, bandPost, loadBandState, startBandClock } from '../../lib/band/client';
 import { connectBand, type BandConnectionStatus } from '../../lib/band/connection';
 import { emptyBandState } from '../../lib/band/contract';
-import { bandSchedule } from '../../lib/band/schedule';
+import { bandSchedule, scheduledDay } from '../../lib/band/schedule';
+import type { WearingOffPoint } from '../../lib/band/wearing-off';
 import {
   chooseBand, readRecording, recordingFileLimit, recordingSource, simulatedSource, type BandSource,
 } from '../../lib/band/source';
@@ -19,6 +20,7 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 import { BandAlerts } from './alerts';
 import { BandTrends } from './trends';
+import { WearingOffCurve } from './wearing-off';
 
 const scenes: [BandScene, string][] = [
   ['rest', 'rest'], ['lowSugarWarning', 'low-sugar'], ['fall', 'fall'],
@@ -39,6 +41,9 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
   const [message, setMessage] = useState<string>();
   const [time, setTime] = useState<number>();
   const [playhead, setPlayhead] = useState<number>();
+  const [curve, setCurve] = useState<{ points: WearingOffPoint[]; status: 'loading' | 'ready' | 'error' }>({
+    points: [], status: 'loading',
+  });
   const model = useRef({
     state: emptyBandState,
     source: undefined as BandSource | undefined,
@@ -59,6 +64,7 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
       const next = await loadBandState(now);
       if (!current.live) return;
       if (current.state.plan?.id !== next.plan?.id) {
+        setCurve({ points: [], status: 'loading' });
         const previous = current.state.plan?.id;
         if (previous) {
           current.pending.clear();
@@ -72,6 +78,17 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
       setState(next);
       setReading({ loading: false, error: false });
       void current.connection?.update().catch(() => {});
+      if (!next.plan?.lines.some(({ drugClass }) => drugClass === 'levodopa')) return;
+      try {
+        const { points, raised } = await bandPost<{ points: WearingOffPoint[]; raised: boolean }>({
+          operation: 'wearing-off', day: scheduledDay(now),
+        });
+        if (!current.live) return;
+        setCurve({ points, status: 'ready' });
+        if (raised) current.clock?.refresh();
+      } catch {
+        if (current.live) setCurve({ points: [], status: 'error' });
+      }
     }, () => setReading({ loading: false, error: true }));
     return () => {
       current.live = false;
@@ -153,7 +170,7 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
     }, ({ bytes }) => {
       if (current.source !== source) return;
       const item = decodeTelemetry('', source.key, bytes);
-      if (!item) return;
+      if (!item || (item.kind === 'event' && item.type === 'wearingOff')) return;
       const versionId = current.state.plan?.id;
       if (item.simulated && !current.state.fake) return;
       const knownId = current.receipts.get(item.id);
@@ -253,6 +270,8 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
       </section>
       <BandAlerts lang={lang} events={[...events.values()].sort((a, b) => b.timeMs - a.timeMs)}
         acknowledged={acknowledged} acknowledge={(id) => { void acknowledge(id); }} />
+      {state.plan?.lines.some(({ drugClass }) => drugClass === 'levodopa') &&
+        <WearingOffCurve lang={lang} simulated={simulated} {...curve} retry={() => model.current.clock?.refresh()} />}
       <BandTrends lang={lang} timeMs={playhead ?? time ?? 0} summaries={[...summaries.values()]} simulated={simulated} />
       {state.fake && (!hasSource || simulated) && !reading.loading && !reading.error &&
         <section className="grid gap-3 rounded-panel border border-line bg-surface p-4" aria-labelledby="band-preview">

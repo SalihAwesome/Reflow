@@ -1,0 +1,14 @@
+{
+  "status": "default",
+  "rule": {
+    "status": "clinical-draft",
+    "source": "docs/project-brief.md, Detection modes",
+    "reviewer": null,
+    "reason": "Pharmacist review of the wearing-off rule is pending."
+  },
+  "baselineMinutes": 3,
+  "minimumRiseBps": 500,
+  "sustainedMinutes": 2,
+  "matchingMinutes": 30,
+  "historyDays": 7
+}
