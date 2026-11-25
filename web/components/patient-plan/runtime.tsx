@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
+import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
 
 export function usePlanClock() {
   const [time, setTime] = useState<Date | null>(null);
@@ -27,13 +28,11 @@ export function PlanUpdates() {
   const router = useRouter();
   useEffect(() => {
     const refresh = () => router.refresh();
-    const updates = new EventSource('/api/patient-plan/updates');
-    updates.addEventListener('message', refresh);
-    updates.addEventListener('error', refresh);
+    const unsubscribe = subscribePatientPlanUpdates(refresh);
     window.addEventListener('focus', refresh);
     window.addEventListener('online', refresh);
     return () => {
-      updates.close();
+      unsubscribe();
       window.removeEventListener('focus', refresh);
       window.removeEventListener('online', refresh);
     };

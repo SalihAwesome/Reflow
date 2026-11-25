@@ -2,7 +2,7 @@ const iconCache = 'reflow-icons-v1';
 const icons = ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(iconCache).then((cache) => cache.addAll(icons)));
+  event.waitUntil(caches.open(iconCache).then((cache) => cache.addAll(icons)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -21,5 +21,85 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(iconCache);
     return (await cache.match(event.request)) ?? fetch(event.request);
+  })());
+});
+
+const displaying = new Map();
+const bindingCache = 'reflow-notification-binding';
+const bindingKey = '/api/notifications/local-binding';
+let bindingWrite = Promise.resolve();
+let bindingVersion = 0;
+
+function bindNotifications(patientId) {
+  bindingVersion += 1;
+  const write = bindingWrite.then(async () => {
+    const cache = await caches.open(bindingCache);
+    if (patientId) await cache.put(bindingKey, new Response(patientId));
+    else await cache.delete(bindingKey);
+    const previous = await self.registration.getNotifications();
+    for (const notice of previous) {
+      if (notice.data?.patientId && notice.data.patientId !== patientId) notice.close();
+    }
+    return true;
+  });
+  bindingWrite = write.catch(() => undefined);
+  return write;
+}
+
+function presentNotification(payload) {
+  if (!payload || typeof payload.title !== 'string' || typeof payload.body !== 'string'
+    || typeof payload.tag !== 'string' || typeof payload.lang !== 'string' || typeof payload.patientId !== 'string') return Promise.resolve(false);
+  const pending = displaying.get(payload.tag);
+  if (pending) return pending;
+  const presentation = (async () => {
+    const binding = bindingVersion;
+    await bindingWrite;
+    const stored = await (await caches.open(bindingCache)).match(bindingKey);
+    if (!stored || await stored.text() !== payload.patientId) return false;
+    const existing = await self.registration.getNotifications({ tag: payload.tag });
+    if (binding !== bindingVersion) return false;
+    if (!existing.length) {
+      await self.registration.showNotification(payload.title, {
+        body: payload.body,
+        tag: payload.tag,
+        lang: payload.lang,
+        dir: payload.lang === 'ar' ? 'rtl' : 'ltr',
+        icon: icons[0],
+        data: { lang: payload.lang, patientId: payload.patientId },
+      });
+    }
+    return true;
+  })().finally(() => displaying.delete(payload.tag));
+  displaying.set(payload.tag, presentation);
+  return presentation;
+}
+
+self.addEventListener('message', (event) => {
+  if (!event.source?.url || !event.ports[0]) return;
+  if (new URL(event.source.url).origin !== self.location.origin) return;
+  const message = event.data;
+  const process = message?.kind === 'show-dose' ? presentNotification(message.payload)
+    : message?.kind === 'bind-notifications' && (message.patientId === null || typeof message.patientId === 'string')
+      ? bindNotifications(message.patientId) : null;
+  if (!process) return;
+  event.waitUntil(process.then(
+    (shown) => event.ports[0].postMessage(shown),
+    () => event.ports[0].postMessage(false),
+  ));
+});
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(Promise.resolve().then(() =>
+    presentNotification(event.data?.json())).catch(() => undefined));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.lang === 'ar' ? '/ar' : '/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = clients.find((client) => client.url === url);
+    if (existing) await existing.focus();
+    else await self.clients.openWindow(url);
   })());
 });

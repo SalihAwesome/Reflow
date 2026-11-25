@@ -1,0 +1,44 @@
+{
+  "notifications.dose-due.fixed": {
+    "text": "افتح خطتك لمعرفة الدواء الذي حان موعده.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.enable": {
+    "text": "تفعيل تنبيهات الجرعات",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.saving": {
+    "text": "جارٍ تفعيل التنبيهات…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.enabled": {
+    "text": "تم تفعيل تنبيهات الجرعات.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.blocked": {
+    "text": "اسمح بالتنبيهات من إعدادات المتصفح، ثم حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.error": {
+    "text": "تعذّر تفعيل التنبيهات. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  },
+  "notifications.opt-in.unavailable": {
+    "text": "التنبيهات غير متاحة هنا. افتح ريفلو في متصفح كروم على أندرويد أو حاول لاحقًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Human template review is pending."
+  }
+}

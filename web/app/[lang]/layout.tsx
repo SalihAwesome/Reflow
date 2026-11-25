@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { PatientNotificationRuntime } from '../../components/patient-plan/notifications';
 import { ShellRuntime } from '../../components/shell/runtime';
 import { direction, isShellLanguage, languages } from '../../lib/shell/routes';
 import '../globals.css';
@@ -43,7 +44,10 @@ export default async function RootLayout({
   return (
     <html lang={lang} dir={direction(lang)} className={reflowFont.variable}>
       <body>
-        <ShellRuntime lang={lang}>{children}</ShellRuntime>
+        <ShellRuntime lang={lang}>
+          <PatientNotificationRuntime lang={lang} />
+          {children}
+        </ShellRuntime>
       </body>
     </html>
   );
