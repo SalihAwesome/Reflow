@@ -1,5 +1,8 @@
 #include <unity.h>
 
+#include <array>
+#include <cmath>
+
 #include "band_telemetry.h"
 
 using namespace reflow_band;
@@ -57,10 +60,36 @@ void test_common_fifo_sample_layouts() {
     TEST_ASSERT_EQUAL_UINT32(0x38912, unpackInfrared(ppg));
 }
 
+void test_activity_distinguishes_synthetic_still_noise_from_walking() {
+    using reflow_dsp::Acceleration;
+    using reflow_dsp::motionWindowSize;
+    std::array<Acceleration, motionWindowSize> still{};
+    std::array<Acceleration, motionWindowSize> walking{};
+    constexpr float radiansPerSample = 2.0f * 3.14159265f * 2.0f / 50.0f;
+    for (std::size_t index = 0; index < still.size(); ++index) {
+        // Use the same waveform at two amplitudes so normalization would hide the difference.
+        const float motion = std::sin(index * radiansPerSample);
+        still[index] = {0.004f * motion, 0.0f, 1.0f};
+        walking[index] = {0.4f * motion, 0.0f, 1.0f};
+    }
+
+    MinuteTelemetry stillMinute(0);
+    MinuteTelemetry walkingMinute(0);
+    stillMinute.addActivity(countBandActivity(still.data(), still.size()));
+    walkingMinute.addActivity(countBandActivity(walking.data(), walking.size()));
+    Summary stillSummary{};
+    Summary walkingSummary{};
+    TEST_ASSERT_TRUE(stillMinute.take(60000, 1700000000000ULL, stillSummary));
+    TEST_ASSERT_TRUE(walkingMinute.take(60000, 1700000000000ULL, walkingSummary));
+    TEST_ASSERT_EQUAL_UINT16(0, stillSummary.activity);
+    TEST_ASSERT_GREATER_THAN_UINT16((walking.size() - 1) / 2, walkingSummary.activity);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_clock_rejects_unsynchronized_and_out_of_range_time);
     RUN_TEST(test_summaries_use_monotonic_minute_cadence_and_wire_format);
     RUN_TEST(test_common_fifo_sample_layouts);
+    RUN_TEST(test_activity_distinguishes_synthetic_still_noise_from_walking);
     return UNITY_END();
 }

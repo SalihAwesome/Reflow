@@ -32,5 +32,6 @@
   "sosSpikeDeviationG": { "id": 31, "status": "default", "value": 1, "unit": "g", "reason": "Separate the synthetic tap from small movement by its deviation from the one-g reference." },
   "sosSpikeMaxWidthMs": { "id": 32, "status": "default", "value": 80, "unit": "ms", "reason": "Allow a sharp spike of up to four nominal sample intervals and reject broad shocks." },
   "sosTapQuietMs": { "id": 33, "status": "default", "value": 80, "unit": "ms", "reason": "Require a quiet interval before another spike can count separately." },
-  "sleepOnsetGapMs": { "id": 34, "status": "default", "value": 5560, "unit": "ms", "reason": "Allow one extra 2.56-second feature hop beyond the 3-second feature gap before expiring a confirmed sleep onset. Two consecutive missing nominal windows exceed this limit." }
+  "sleepOnsetGapMs": { "id": 34, "status": "default", "value": 5560, "unit": "ms", "reason": "Allow one extra 2.56-second feature hop beyond the 3-second feature gap before expiring a confirmed sleep onset. Two consecutive missing nominal windows exceed this limit." },
+  "activityTransitionG": { "id": 35, "status": "default", "value": 0.03, "unit": "g", "reason": "D9 demo starting point above all adjacent changes in the synthetic still window and below most adjacent changes in the synthetic walking window. Physical recordings are pending." }
 }

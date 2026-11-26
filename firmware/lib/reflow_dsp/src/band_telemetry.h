@@ -36,6 +36,7 @@ private:
     uint16_t responses_ = 0;
 };
 
+std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount);
 reflow_dsp::Acceleration unpackAcceleration(const uint8_t* frame);
 uint32_t unpackInfrared(const uint8_t* frame);
 

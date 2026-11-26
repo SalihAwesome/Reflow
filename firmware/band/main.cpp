@@ -110,23 +110,7 @@ private:
 
         activity_[activityCount_++] = axes;
         if (activityCount_ == activity_.size()) {
-            // RMS change gives a per-window reference in the same units as countActivity.
-            double squares = 0;
-            for (size_t index = 1; index < activity_.size(); ++index) {
-                const auto& current = activity_[index];
-                const auto& previous = activity_[index - 1];
-                const double x = current.x - previous.x;
-                const double y = current.y - previous.y;
-                const double z = current.z - previous.z;
-                squares += x * x + y * y + z * z;
-            }
-            if (squares > 0) {
-                const auto reference = static_cast<float>(std::sqrt(squares / (activity_.size() - 1)));
-                size_t count = 0;
-                if (countActivity(activity_.data(), activity_.size(), reference, count)) {
-                    minute_.addActivity(count);
-                }
-            }
+            minute_.addActivity(countBandActivity(activity_.data(), activity_.size()));
             activity_[0] = activity_.back();
             activityCount_ = 1;  // Keep the transition across consecutive windows.
         }
