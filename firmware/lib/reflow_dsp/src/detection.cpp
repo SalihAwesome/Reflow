@@ -191,17 +191,24 @@ std::optional<Detection> DetectionModes::seizure(const FeatureFrame& frame) {
 
 std::optional<SleepTransition> DetectionModes::sleep(const FeatureFrame& frame,
                                                     const Baseline& baseline) {
-    if (discontinuity(sleep_.last, frame.timeMs, limits::featureGapMs)) sleep_ = {};
+    if ((sleep_.last && frame.timeMs <= *sleep_.last)
+        || discontinuity(sleep_.lastUsable, frame.timeMs, limits::sleepOnsetGapMs)) {
+        sleep_ = {};
+    } else if (discontinuity(sleep_.last, frame.timeMs, limits::featureGapMs)) {
+        sleep_.candidate.reset();
+    }
     sleep_.last = frame.timeMs;
+    const bool reliableActivity = share(frame.activityShare);
     const bool reliablePulse = positive(frame.heartRateBpm) && positive(baseline.heartRateBpm);
+    if (reliableActivity || reliablePulse) sleep_.lastUsable = frame.timeMs;
+
     const bool entering = still(frame) && reliablePulse
         && frame.heartRateBpm <= baseline.heartRateBpm * limits::sleepEntryHeartRateRatio;
-    const bool waking = (share(frame.activityShare) && frame.activityShare >= limits::sleepWakeActivityShare)
+    const bool waking = (reliableActivity && frame.activityShare >= limits::sleepWakeActivityShare)
         || (reliablePulse && frame.heartRateBpm >= baseline.heartRateBpm * limits::sleepWakeHeartRateRatio);
 
     if (!(sleep_.onset ? waking : entering)) {
         sleep_.candidate.reset();
-        if (!share(frame.activityShare) && !reliablePulse) sleep_.onset.reset();
         return std::nullopt;
     }
     if (!sleep_.candidate) sleep_.candidate = frame.timeMs;

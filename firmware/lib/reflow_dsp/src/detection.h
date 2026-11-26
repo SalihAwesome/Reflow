@@ -100,6 +100,7 @@ private:
 
     struct SleepState {
         std::optional<uint64_t> last;
+        std::optional<uint64_t> lastUsable;
         std::optional<uint64_t> candidate;
         std::optional<uint64_t> onset;
     } sleep_;

@@ -39,6 +39,7 @@ enum class Id : uint8_t {
     sosSpikeDeviationG = 31,
     sosSpikeMaxWidthMs = 32,
     sosTapQuietMs = 33,
+    sleepOnsetGapMs = 34,
 };
 
 constexpr uint32_t baselineRestMs = 300000u;
@@ -74,5 +75,6 @@ constexpr uint32_t sosTapWindowMs = 1500u;
 constexpr float sosSpikeDeviationG = 1.0f;
 constexpr uint32_t sosSpikeMaxWidthMs = 80u;
 constexpr uint32_t sosTapQuietMs = 80u;
+constexpr uint32_t sleepOnsetGapMs = 5560u;
 }
 }

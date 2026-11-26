@@ -217,6 +217,54 @@ void sleep_and_wake_are_distinct_and_short_sleep_checks_duration() {
     evidence("Quiet sitting with waking heart rate", "no sleep or wake");
 }
 
+void sleep_survives_a_single_missing_frame_but_not_a_longer_outage() {
+    constexpr uint64_t featureHop = 2560;
+    constexpr uint64_t wakeAt = (3 * hour / featureHop) * featureHop;
+    constexpr uint64_t midSleep = wakeAt / (2 * featureHop) * featureHop;
+    const float missing = std::numeric_limits<float>::quiet_NaN();
+
+    for (const bool dropped : {true, false}) {
+        for (const bool longOutage : {false, true}) {
+            DetectionModes band;
+            unsigned sleeps = 0;
+            unsigned wakes = 0;
+            const uint64_t gapStart = longOutage ? wakeAt - 2 * featureHop : midSleep;
+            const uint64_t gapEnd = longOutage ? wakeAt : midSleep + featureHop;
+            for (uint64_t t = 0; t < wakeAt + minute; t += featureHop) {
+                const bool missingFrame = t >= gapStart && t < gapEnd;
+                if (missingFrame && dropped) continue;
+
+                auto frame = quiet;
+                frame.timeMs = t;
+                if (missingFrame) {
+                    frame.activityShare = missing;
+                    frame.heartRateBpm = missing;
+                } else if (t >= wakeAt) {
+                    frame.activityShare = 0.5f;
+                    frame.heartRateBpm = 75;
+                }
+                const auto transition = band.sleep(frame, resting);
+                if (!transition) continue;
+                if (transition->event.type == EventType::sleep) {
+                    eventIs(transition->event, EventType::sleep, 0);
+                    ++sleeps;
+                } else {
+                    eventIs(transition->event, EventType::wake, wakeAt);
+                    TEST_ASSERT_TRUE(transition->sleepDurationMs.has_value());
+                    TEST_ASSERT_EQUAL_UINT64(wakeAt, *transition->sleepDurationMs);
+                    eventIs(band.shortSleep(*transition), EventType::shortSleep, wakeAt);
+                    ++wakes;
+                }
+            }
+            TEST_ASSERT_EQUAL_UINT(1, sleeps);
+            TEST_ASSERT_EQUAL_UINT_MESSAGE(longOutage ? 0 : 1, wakes,
+                dropped ? "Dropped feature frames" : "Frames missing pulse and activity");
+        }
+    }
+    evidence("Three-hour sleep with one dropped or empty frame", "wake and shortSleep preserve the original onset");
+    evidence("Two consecutive dropped or empty frames before waking", "no wake or shortSleep from the stale onset");
+}
+
 void sos_counts_three_separate_short_spikes_in_time() {
     eventIs(replayTaps(1600, 40), EventType::sos, 1600);
     TEST_ASSERT_FALSE(replayTaps(1620, 40).has_value());
@@ -295,6 +343,7 @@ int main() {
     RUN_TEST(fall_needs_free_fall_then_impact_then_stillness);
     RUN_TEST(seizure_needs_sustained_rhythm_then_sweat);
     RUN_TEST(sleep_and_wake_are_distinct_and_short_sleep_checks_duration);
+    RUN_TEST(sleep_survives_a_single_missing_frame_but_not_a_longer_outage);
     RUN_TEST(sos_counts_three_separate_short_spikes_in_time);
     RUN_TEST(sos_keeps_recent_taps_when_the_oldest_expires);
     RUN_TEST(motion_spectrum_distinguishes_repetition_from_spread_power);
