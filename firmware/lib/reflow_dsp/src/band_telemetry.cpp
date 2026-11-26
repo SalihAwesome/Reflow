@@ -3,8 +3,6 @@
 #include <algorithm>
 #include <cmath>
 
-#include "thresholds.h"
-
 namespace reflow_band {
 namespace {
 
@@ -79,10 +77,10 @@ bool MinuteTelemetry::take(uint64_t uptimeMs, uint64_t timestamp, Summary& summa
     return true;
 }
 
-std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount) {
+std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount,
+                              float minimumChangeG) {
     std::size_t activeTransitions = 0;
-    reflow_dsp::countActivity(samples, sampleCount, reflow_detection::thresholds::activityTransitionG,
-                              activeTransitions);
+    reflow_dsp::countActivity(samples, sampleCount, minimumChangeG, activeTransitions);
     return activeTransitions;
 }
 

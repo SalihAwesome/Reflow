@@ -2,6 +2,7 @@
 
 #include "band_protocol.h"
 #include "reflow_dsp.h"
+#include "thresholds.h"
 
 namespace reflow_band {
 
@@ -36,7 +37,8 @@ private:
     uint16_t responses_ = 0;
 };
 
-std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount);
+std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount,
+                              float minimumChangeG = reflow_detection::thresholds::activityTransitionG);
 reflow_dsp::Acceleration unpackAcceleration(const uint8_t* frame);
 uint32_t unpackInfrared(const uint8_t* frame);
 

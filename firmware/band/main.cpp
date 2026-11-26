@@ -74,6 +74,7 @@ QueueHandle_t clockQueue;
 QueueHandle_t rawQueue;
 TaskHandle_t bluetoothHandle;
 std::atomic<bool> recordRaw{false};
+std::atomic<float> configuredActivityTransitionG{thresholds::activityTransitionG};
 std::atomic<bool> connected{false};
 std::atomic<bool> restartAdvertising{false};
 std::atomic<unsigned> connection{0};
@@ -155,7 +156,8 @@ private:
         motionWindow_[activityCount_++] = axes;
         if (activityCount_ == motionWindow_.size()) {
             const auto transitions = motionWindow_.size() - 1;
-            const auto count = countBandActivity(motionWindow_.data(), motionWindow_.size());
+            const auto count = countBandActivity(motionWindow_.data(), motionWindow_.size(),
+                                                 configuredActivityTransitionG.load());
             minute_.addActivity(count);
             activityCountForEvent_ = static_cast<uint16_t>(count);
             activity_ = static_cast<float>(count) / transitions;
@@ -327,6 +329,7 @@ public:
     void apply(const ConfigWrite& write) {
         const auto previousSettings = control_.settings();
         if (!control_.apply(write.config, write.uptimeMs)) return;
+        configuredActivityTransitionG = control_.settings().activityTransitionG;
         if (!(previousSettings == control_.settings())) {
             baselineBuilder_ = ShortBaseline(control_.settings());
             modes_ = DetectionModes(control_.settings());
