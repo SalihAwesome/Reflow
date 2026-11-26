@@ -1,0 +1,236 @@
+{
+  "ramadan.reports": {
+    "text": "Ramadan reports",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.pharmacy": {
+    "text": "Pharmacy activity",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.approved-count": {
+    "text": "Plans approved",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.review-time": {
+    "text": "Average time to approve a Ramadan plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.minutes": {
+    "text": "{{count}} min",
+    "params": {
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.closed-alerts": {
+    "text": "Alerts resolved",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.no-reviews": {
+    "text": "No approved Ramadan plans yet",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.patient-list": {
+    "text": "Patient summaries",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.no-summaries": {
+    "text": "Patient summaries appear after the last confirmed day of Ramadan.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.report-error": {
+    "text": "The report could not load. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.loading": {
+    "text": "Loading reports…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.sign-in": {
+    "text": "Sign in as a pharmacist to view reports.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.retry": {
+    "text": "Try again",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.review-queue": {
+    "text": "Back to review queue",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.summary": {
+    "text": "Ramadan summary",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.taken": {
+    "text": "Doses logged as taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.not-taken": {
+    "text": "Doses logged as not taken",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.alerts": {
+    "text": "Alerts recorded",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.summary-share": {
+    "text": "You can show this summary to your doctor.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.preparation": {
+    "text": "Prepare for Ramadan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prepare": {
+    "text": "Ask your pharmacist to review your Ramadan plan before fasting begins.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.start-plan": {
+    "text": "Start your plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal": {
+    "text": "Usual medicine schedule",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal-approved": {
+    "text": "Your pharmacist approved your usual schedule",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal-next": {
+    "text": "Scheduled for {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.switch": {
+    "text": "Approve usual schedule",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.switch-details": {
+    "text": "Enter each confirmed dose and its usual time in Doha. The patient must accept this version for it to take effect.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dose-time": {
+    "text": "Time",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dose-row": {
+    "text": "Dose {{count}}",
+    "params": {
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.tablets": {
+    "text": "Tablets",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prescribed-dose": {
+    "text": "Prescribed dose",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prescriber": {
+    "text": "Prescriber who authorized this schedule",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.approving": {
+    "text": "Approving…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.success": {
+    "text": "Schedule approved. The patient can now review and accept it.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.invalid": {
+    "text": "Check the confirmed medicines, dose times, and quantities before approving.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.changed": {
+    "text": "The Ramadan plan has changed. Reload the report before approving.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.save-error": {
+    "text": "The schedule could not be approved. Try again.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dates-pending": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "The team has not confirmed the first and last days of Ramadan in Doha.",
+    "reviewedBy": null
+  }
+}

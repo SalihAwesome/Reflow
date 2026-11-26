@@ -20,7 +20,7 @@ export async function doseOccurrenceId(lineId: string, at: number) {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
-const doseExpiresAt = (dose: ScheduledDose) => Math.min(dose.time + lifetimeMs, dose.fajr);
+const doseExpiresAt = (dose: ScheduledDose) => dose.fajr === null ? dose.time + lifetimeMs : Math.min(dose.time + lifetimeMs, dose.fajr);
 
 async function doseReminder(dose: ScheduledDose): Promise<Reminder> {
   const tag = await doseOccurrenceId(dose.line.id, dose.time);
@@ -44,8 +44,9 @@ export async function dueNotifications(
   );
   const warnings = new Map<number, ScheduledDose[]>();
   for (const dose of doses) {
+    if (dose.line.slot !== 'suhoor' || dose.fajr === null) continue;
     const warningAt = dose.fajr - warningMinutes * minute;
-    if (dose.line.slot !== 'suhoor' || now < warningAt || now >= Math.min(dose.fajr, warningAt + lifetimeMs)) continue;
+    if (now < warningAt || now >= Math.min(dose.fajr, warningAt + lifetimeMs)) continue;
     const matches = warnings.get(dose.fajr) ?? [];
     matches.push(dose);
     warnings.set(dose.fajr, matches);

@@ -1,10 +1,10 @@
-import { dohaTimetable, fastingWindow, fixedTimeInWindow, timetableTimeZone } from '../engine/fasting-window';
+import { dohaTimetable, fastingWindow, fixedTimeInWindow, timetableTimeZone, zonedTime } from '../engine/fasting-window';
 import { slotTimes } from '../engine/plan-check';
 import type { PatientLine, PatientPlan } from './model';
 
 export type { PatientPlan } from './model';
 export type ScheduledLine = Extract<PatientLine, { kind: 'scheduled' }>;
-export type ScheduledDose = { line: ScheduledLine; time: number; fajr: number };
+export type ScheduledDose = { line: ScheduledLine; time: number; fajr: number | null };
 const minuteMs = 60_000;
 
 function localDate(time: Date, timeZone: string) {
@@ -21,6 +21,18 @@ export function buildPatientDay(
   if (!active || city !== dohaTimetable.city) return null;
   const timeZone = timetableTimeZone(city);
   const date = localDate(at, timeZone);
+  if (active.scheduleKind === 'normal') {
+    const today: ScheduledDose[] = [];
+    const tomorrow: ScheduledDose[] = [];
+    for (const line of active.lines) {
+      if (line.kind !== 'scheduled' || line.slot !== null || line.timing.timeZone !== timeZone) continue;
+      today.push({ line, time: Date.parse(zonedTime(date, line.timing.localTime, 0, timeZone)), fajr: null });
+      tomorrow.push({ line, time: Date.parse(zonedTime(date, line.timing.localTime, 1, timeZone)), fajr: null });
+    }
+    today.sort((left, right) => left.time - right.time);
+    tomorrow.sort((left, right) => left.time - right.time);
+    return { date, today, doses: [...today, ...tomorrow] };
+  }
   const index = dohaTimetable.days.findIndex((day) => day.date === date);
   if (index < 0) return null;
 

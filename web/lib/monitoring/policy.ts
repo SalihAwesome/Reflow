@@ -19,7 +19,7 @@ export async function closedDoseWindows(city: string, plan: PatientPlan, accepte
   const day = buildPatientDay(city, [plan], new Date(now));
   const duration = topics.slots.ordinaryDueMinutes.value * 60_000;
   return (await Promise.all((day?.doses ?? []).flatMap(({ line, time, fajr }) => {
-    const end = line.slot === 'suhoor' ? fajr : time + duration;
+    const end = line.slot === 'suhoor' && fajr !== null ? fajr : time + duration;
     if (time < accepted || end > Math.min(ended, now)) return [];
     return [doseOccurrenceId(line.id, time).then((id) => ({
       id, slot: line.slot, scheduledAt: new Date(time).toISOString(), closedAt: new Date(end).toISOString(),

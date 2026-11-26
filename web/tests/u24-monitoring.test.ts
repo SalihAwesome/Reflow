@@ -40,6 +40,22 @@ test('a dose window becomes eligible once at the D3 deadline', async () => {
   expect(await closedDoseWindows('Doha', plan, at - 1, deadline + 1, deadline)).toEqual(result);
 });
 
+test('a normal-schedule dose closes after its ordinary window', async () => {
+  const at = Date.parse('2027-03-21T09:15:00Z');
+  const deadline = at + topics.slots.ordinaryDueMinutes.value * 60_000;
+  const normal: PatientPlan = {
+    ...plan, scheduleKind: 'normal',
+    lines: [{
+      ...plan.lines[0], slot: null,
+      timing: { kind: 'fixed-clock', localTime: '12:15', timeZone: 'Asia/Qatar' },
+    } as PatientPlan['lines'][number]],
+  };
+  expect(await closedDoseWindows('Doha', normal, at - 1, deadline - 1)).toEqual([]);
+  const closed = await closedDoseWindows('Doha', normal, at - 1, deadline);
+  expect(closed).toHaveLength(1);
+  expect(closed[0]).toMatchObject({ slot: null, closedAt: new Date(deadline).toISOString() });
+});
+
 test('caregiver pushes identify the patient and use caregiver wording', async () => {
   const { monitorPushContent } = await import('../lib/monitoring/copy');
   const push = monitorPushContent({ role: 'caregiver', type: 'glucoseOutOfRange', slot: null, patientName: 'Abu Khalid' }, 'en');

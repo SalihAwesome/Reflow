@@ -24,6 +24,25 @@ test('the app at countdown zero and the server use the same scheduled dose tag',
   expect(await localDoseNotification(plan, 'Doha', maghrib - 2, maghrib - 1)).toEqual([]);
 });
 
+test('normal-schedule dose expires after its notification lifetime without a fajr warning', async () => {
+  const at = Date.parse('2027-03-21T09:15:00Z');
+  const normal: PatientPlan = {
+    ...plan, scheduleKind: 'normal',
+    lines: [{
+      ...plan.lines[0], slot: null,
+      timing: { kind: 'fixed-clock', localTime: '12:15', timeZone: 'Asia/Qatar' },
+    } as PatientPlan['lines'][number]],
+  };
+  const due = await dueNotifications(normal, 'Doha', at);
+  expect(due).toHaveLength(1);
+  expect(due[0]).toMatchObject({
+    kind: 'dose', slot: null,
+    expiresAt: at + topics.notifications.delivery.value.ttlSeconds * 1_000,
+  });
+  expect((await localDoseNotification(normal, 'Doha', at - 1, at))[0]?.tag).toBe(due[0].tag);
+  expect(await dueNotifications(normal, 'Doha', at + topics.notifications.delivery.value.ttlSeconds * 1_000)).toEqual([]);
+});
+
 test('the server skips a scheduled occurrence the app has shown', async () => {
   const [due] = await dueNotifications(plan, 'Doha', maghrib);
   const sent: string[] = [];

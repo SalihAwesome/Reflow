@@ -4,6 +4,7 @@ import NumberFlow from '@number-flow/react';
 import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
 import { useMemo } from 'react';
+import { parseUtcTime } from '../../lib/contracts';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
 import { buildPatientDay, nextPatientDose } from '../../lib/patient-plan/schedule';
@@ -37,6 +38,7 @@ export function PatientCountdown({ active, city, lang }: { active: PatientPlan; 
   const { time: at, clockUnavailable } = usePlanClock();
   const day = useMemo(() => at && buildPatientDay(city, [active], at), [active, at, city]);
   const next = at && nextPatientDose(day, at);
+  const isNormal = active.scheduleKind === 'normal';
   const Icon = patientSlots.find(({ id }) => id === next?.slot)?.Icon ?? Clock;
   const slotTemplate = next?.slot ? 'plan.slot.' + next.slot : null;
   const status = clockUnavailable ? 'patient-plan.clock-error' : !at ? 'patient-plan.loading' : !day ? 'patient-plan.no-timetable' : 'countdown.none-today';
@@ -61,7 +63,9 @@ export function PatientCountdown({ active, city, lang }: { active: PatientPlan; 
           </li>)}
         </ul>
         <p className="text-body text-brand-on-dark">
-          <Message id="patient-plan.timetable-unverified" lang={lang} params={{}} />
+          {isNormal ? <Message id="ramadan.normal-next" lang={lang}
+            params={{ time: parseUtcTime(new Date(next.time).toISOString()) }} />
+            : <Message id="patient-plan.timetable-unverified" lang={lang} params={{}} />}
         </p>
       </> : <p className="text-body text-brand-on-dark">
         <Message id={status} lang={lang} params={{}} />
@@ -72,7 +76,7 @@ export function PatientCountdown({ active, city, lang }: { active: PatientPlan; 
         <ArrowRight className="directional-icon" size={20} aria-hidden="true" />
       </Link>
     </section>
-    {day && <section aria-labelledby="daily-schedule">
+    {day && !isNormal && <section aria-labelledby="daily-schedule">
       <h2 id="daily-schedule" className="text-section font-bold">
         <Message id="patient-plan.schedule" lang={lang} params={{}} />
       </h2>
