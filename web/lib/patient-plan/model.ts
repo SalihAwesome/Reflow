@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { slotIdSchema } from '../contracts';
+import { periodSchema } from '../ramadan/model';
 
 const commonLine = {
   id: z.uuid(),
@@ -30,10 +31,12 @@ export const patientLineSchema = z.union([
 export const patientPlanSchema = z.object({
   id: z.uuid(), version: z.int().positive(), pharmacist: z.string().min(1),
   lines: z.array(patientLineSchema),
+  scheduleKind: z.enum(['ramadan', 'normal']).optional(),
 });
 
 export const patientPlanStateSchema = z.object({
   patientId: z.uuid(), city: z.string(), fake: z.boolean(),
+  ramadan: periodSchema.nullable().optional(),
   active: patientPlanSchema.nullable(), approved: patientPlanSchema.nullable(),
 });
 

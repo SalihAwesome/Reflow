@@ -19,7 +19,7 @@ export function PlanAcceptance({ plan, active, lang }: { plan: PatientPlan; acti
     <section className="space-y-4 rounded-panel border border-line bg-surface p-4" aria-labelledby="new-plan-heading">
       <div className="space-y-1">
         <h2 id="new-plan-heading" className="scroll-mt-4 text-section font-bold">
-          <Message id="patient-plan.approved" lang={lang} params={{}} />
+          <Message id={plan.scheduleKind === "normal" ? "ramadan.normal-approved" : "patient-plan.approved"} lang={lang} params={{}} />
         </h2>
         <Pharmacist plan={plan} lang={lang} />
         <p className="text-body text-muted-ink">

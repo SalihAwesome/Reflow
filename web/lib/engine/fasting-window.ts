@@ -95,7 +95,7 @@ function zoneOffset(instant: number, timeZone: string): number {
 
 // A wall-clock time in the zone, as a UTC instant. The second pass corrects
 // the offset when the first guess lands across an offset change.
-function zonedTime(date: string, time: string, dayOffset: number, timeZone: string): UtcTime {
+export function zonedTime(date: string, time: string, dayOffset: number, timeZone: string): UtcTime {
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
   const wall = Date.UTC(year, month - 1, day + dayOffset, hour, minute);

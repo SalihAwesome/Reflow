@@ -4,6 +4,7 @@ import { SafetyLink } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
 import { PatientPlanNotice } from '../../components/patient-plan/state';
+import { RamadanHome } from '../../components/ramadan/home';
 import { ShellFrame } from '../../components/shell/frame';
 import { StatusTag } from '../../components/shell/status-tag';
 import { loadWaitingCase } from '../../lib/intake/server';
@@ -30,7 +31,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </header>
       {plan?.active && <PatientCountdown active={plan.active} city={plan.city} lang={lang} />}
       <SafetyLink lang={lang} />
-      {(!plan?.active || plan.approved) && <PatientPlanNotice lang={lang} localScreen="home" state={notice} />}
+      <RamadanHome lang={lang} period={plan?.ramadan ?? null} active={plan?.active ?? null}
+        approved={plan?.approved ?? null} waiting={notice === 'waiting'}>
+        {(!plan?.active || plan.approved) && <PatientPlanNotice lang={lang} localScreen="home" state={notice} />}
+      </RamadanHome>
       {plan && <NotificationOptIn lang={lang} />}
     </div>
   </ShellFrame>;

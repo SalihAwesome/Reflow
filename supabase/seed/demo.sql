@@ -67,4 +67,8 @@ where pharmacy.id = 'd0000000-0000-4000-8000-000000000001'
   and patient.id = 'd0000000-0000-4000-8000-000000000004'
   and link.caregiver_id = 'd0000000-0000-4000-8000-000000000003';
 
+-- Fictional dates for the demo clock. Live Ramadan dates stay unset.
+insert into reflow_private.ramadan_periods (fake, first_day, last_day)
+values (true, '2027-02-08', '2027-03-08');
+
 commit;

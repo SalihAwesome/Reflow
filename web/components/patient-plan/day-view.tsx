@@ -84,6 +84,7 @@ export function Pharmacist({ plan, lang }: { plan: PatientPlan; lang: ShellLangu
 export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLanguage; city: string }) {
   const { time: at, clockUnavailable } = usePlanClock();
   const day = at && buildPatientDay(city, [plan], at);
+  const isNormal = plan.scheduleKind === 'normal';
   const unscheduled = plan.lines.filter(({ kind }) => kind !== 'scheduled');
   const scheduled = plan.lines.filter((line) => line.kind === 'scheduled');
   const dosesFor = (slot: ScheduledLine['slot']) => day
@@ -94,7 +95,7 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
     <section className="space-y-4" aria-labelledby="patient-day-heading">
       <div className="space-y-1">
         <h2 id="patient-day-heading" className="text-section font-bold">
-          <Message id="patient-plan.active" lang={lang} params={{}} />
+          <Message id={isNormal ? "ramadan.normal" : "patient-plan.active"} lang={lang} params={{}} />
         </h2>
         <Pharmacist plan={plan} lang={lang} />
       </div>
@@ -105,7 +106,7 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
         <Message id="patient-plan.no-timetable" lang={lang} params={{}} />
       </p>}
       <div className="overflow-hidden rounded-panel border border-line bg-surface">
-        {patientSlots.map(({ id, Icon }) => {
+        {!isNormal && patientSlots.map(({ id, Icon }) => {
           const doses = dosesFor(id);
           return <section key={id} className="border-b border-line last:border-b-0">
             <h3 className="flex items-center gap-2 bg-brand-soft px-3 py-2 text-body font-bold text-brand-deep">
@@ -121,7 +122,7 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
         {dosesFor(null).length > 0 && <section>
           <h3 className="flex items-center gap-2 bg-brand-soft px-3 py-2 text-body font-bold text-brand-deep">
             <CalendarClock size={22} aria-hidden="true" />
-            <Message id="patient-plan.fixed" lang={lang} params={{}} />
+            <Message id={isNormal ? "ramadan.normal" : "patient-plan.fixed"} lang={lang} params={{}} />
           </h3>
           <ul className="divide-y divide-line">
             {dosesFor(null).map(({ line, time }) =>
@@ -129,7 +130,7 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
           </ul>
         </section>}
       </div>
-      {day && <p className="text-body text-muted-ink">
+      {day && !isNormal && <p className="text-body text-muted-ink">
         <Message id="patient-plan.timetable-unverified" lang={lang} params={{}} />
       </p>}
       {unscheduled.length > 0 && <ul className="divide-y divide-line rounded-panel border border-line bg-surface">

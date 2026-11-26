@@ -1,0 +1,236 @@
+{
+  "ramadan.reports": {
+    "text": "تقارير رمضان",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.pharmacy": {
+    "text": "نشاط الصيدلية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.approved-count": {
+    "text": "الخطط المعتمدة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.review-time": {
+    "text": "متوسط وقت اعتماد خطة رمضان",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.minutes": {
+    "text": "{{count}} دقيقة",
+    "params": {
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.closed-alerts": {
+    "text": "التنبيهات المغلقة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.no-reviews": {
+    "text": "لا توجد خطط رمضان معتمدة بعد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.patient-list": {
+    "text": "ملخصات المرضى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.no-summaries": {
+    "text": "تظهر ملخصات المرضى بعد آخر يوم مؤكد من رمضان.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.report-error": {
+    "text": "تعذّر تحميل التقرير. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.loading": {
+    "text": "جارٍ تحميل التقارير…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.sign-in": {
+    "text": "سجّل الدخول بصفتك صيدليًا لعرض التقارير.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.retry": {
+    "text": "حاول مرة أخرى",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.review-queue": {
+    "text": "العودة إلى قائمة المراجعة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.summary": {
+    "text": "ملخص رمضان",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.taken": {
+    "text": "جرعات سُجّلت كمأخوذة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.not-taken": {
+    "text": "جرعات سُجّلت كغير مأخوذة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.alerts": {
+    "text": "التنبيهات المسجّلة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.summary-share": {
+    "text": "يمكنك عرض هذا الملخص على طبيبك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.preparation": {
+    "text": "استعد لرمضان",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prepare": {
+    "text": "اطلب من صيدليك مراجعة خطتك لرمضان قبل بدء الصيام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.start-plan": {
+    "text": "ابدأ إعداد خطتك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal": {
+    "text": "جدول الأدوية المعتاد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal-approved": {
+    "text": "اعتمد صيدليك جدول أدويتك المعتاد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.normal-next": {
+    "text": "موعد الجرعة {{time}}",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.switch": {
+    "text": "اعتماد الجدول المعتاد",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.switch-details": {
+    "text": "أدخل كل جرعة مؤكدة ووقتها المعتاد في الدوحة. يجب أن يقبل المريض هذه النسخة حتى يبدأ العمل بها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dose-time": {
+    "text": "الوقت",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dose-row": {
+    "text": "الجرعة {{count}}",
+    "params": {
+      "count": "number"
+    },
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.tablets": {
+    "text": "أقراص",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prescribed-dose": {
+    "text": "الجرعة الموصوفة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.prescriber": {
+    "text": "الطبيب الذي أجاز هذا الجدول",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.approving": {
+    "text": "جارٍ الاعتماد…",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.success": {
+    "text": "تم اعتماد الجدول. يمكن للمريض الآن مراجعته وقبوله.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.invalid": {
+    "text": "تحقّق من الأدوية المؤكدة وأوقات الجرعات وكمياتها قبل الاعتماد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.changed": {
+    "text": "تغيّرت خطة رمضان. أعد تحميل التقرير قبل الاعتماد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.save-error": {
+    "text": "تعذّر اعتماد الجدول. حاول مرة أخرى.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "ramadan.dates-pending": {
+    "reviewReason": "Awaiting human template review.",
+    "params": {},
+    "text": "لم يؤكد الفريق بعد أول وآخر أيام رمضان في الدوحة.",
+    "reviewedBy": null
+  }
+}
