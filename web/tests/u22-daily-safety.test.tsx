@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('../lib/patient-plan/server', () => ({ loadPatientPlan: vi.fn(async () => ({ kind: 'sign-in' })) }));
 vi.mock('../lib/daily-use/server', () => ({ needsGlucoseChecks: () => false, readDailyDetails: vi.fn() }));
 vi.mock('../lib/daily-use/actions', () => ({ saveCheckIn: vi.fn(async () => true) }));
-vi.mock('../components/patient-plan/runtime', () => ({ PlanUpdates: () => null }));
+vi.mock('../components/patient-plan/runtime', () => ({ PlanUpdates: () => null, usePlanClock: () => ({ time: null, clockUnavailable: false }) }));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
