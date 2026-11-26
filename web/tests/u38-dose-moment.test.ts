@@ -53,11 +53,14 @@ describe('U38 dose moment spread diagnostic', () => {
 });
 
 describe('U38 foreground dose firing', () => {
+  type DisplayedNotification = { lang: string; patientId: string; path?: string };
+
   function worker() {
     const origin = 'https://reflow.test';
     const handlers = new Map<string, (event: object) => void>();
     const bindings = new Map<string, Response>();
-    const displayed = new Set<string>();
+    const displayed = new Map<string, DisplayedNotification>();
+    const opened: string[] = [];
     let clock = 25;
     let failDisplay = false;
     runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {
@@ -66,11 +69,15 @@ describe('U38 foreground dose firing', () => {
       self: {
         location: { origin },
         addEventListener: (type: string, handler: (event: object) => void) => handlers.set(type, handler),
+        clients: {
+          matchAll: async () => [],
+          openWindow: async (url: string) => { opened.push(url); },
+        },
         registration: {
           getNotifications: async ({ tag }: { tag: string } = { tag: '' }) => displayed.has(tag) ? [{}] : [],
-          showNotification: async (_title: string, { tag }: { tag: string }) => {
+          showNotification: async (_title: string, { tag, data }: { tag: string; data: DisplayedNotification }) => {
             if (failDisplay) throw new Error('Display failed');
-            displayed.add(tag);
+            displayed.set(tag, data);
             clock += 500;
           },
         },
@@ -95,6 +102,15 @@ describe('U38 foreground dose firing', () => {
     return {
       bind: () => send({ kind: 'bind-notifications', patientId }),
       fire: () => send({ kind: 'show-dose', payload, timing: { id: firingId, clockOffsetMs: correctedAtDispatch - 1_000 } }),
+      async openPush(lang: string, path: string) {
+        let work: Promise<unknown> | undefined;
+        const waitUntil = (pending: Promise<unknown>) => { work = pending; };
+        handlers.get('push')?.({ data: { json: () => ({ ...payload, lang, path }) }, waitUntil });
+        await work;
+        handlers.get('notificationclick')?.({ notification: { data: displayed.get(payload.tag), close() {} }, waitUntil });
+        await work;
+        return opened;
+      },
       failDisplay: () => { failDisplay = true; },
     };
   }
@@ -122,5 +138,14 @@ describe('U38 foreground dose firing', () => {
     await serviceWorker.bind();
     serviceWorker.failDisplay();
     expect(await serviceWorker.fire()).toEqual({ shown: false });
+  });
+
+  it.each([
+    ['en', '/alerts', 'https://reflow.test/alerts'],
+    ['ar', '/console/monitor', 'https://reflow.test/ar/console/monitor'],
+  ])('opens the %s notification destination %s on tap', async (lang, path, url) => {
+    const serviceWorker = worker();
+    await serviceWorker.bind();
+    expect(await serviceWorker.openPush(lang, path)).toEqual([url]);
   });
 });
