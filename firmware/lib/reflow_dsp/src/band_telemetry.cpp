@@ -3,8 +3,6 @@
 #include <algorithm>
 #include <cmath>
 
-#include "thresholds.h"
-
 namespace reflow_band {
 namespace {
 
@@ -36,9 +34,14 @@ bool BandClock::synchronize(uint64_t utcMs, int64_t offsetMs, uint64_t uptimeMs)
 }
 
 bool BandClock::at(uint64_t uptimeMs, uint64_t& timestamp) const {
-    if (!synchronized_ || uptimeMs < uptimeMs_ || uptimeMs - uptimeMs_ > maxWireTime - anchorMs_) {
-        return false;
+    if (!synchronized_) return false;
+    if (uptimeMs < uptimeMs_) {
+        const uint64_t age = uptimeMs_ - uptimeMs;
+        if (age > anchorMs_) return false;
+        timestamp = anchorMs_ - age;
+        return true;
     }
+    if (uptimeMs - uptimeMs_ > maxWireTime - anchorMs_) return false;
     timestamp = anchorMs_ + (uptimeMs - uptimeMs_);
     return true;
 }
@@ -74,10 +77,10 @@ bool MinuteTelemetry::take(uint64_t uptimeMs, uint64_t timestamp, Summary& summa
     return true;
 }
 
-std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount) {
+std::size_t countBandActivity(const reflow_dsp::Acceleration* samples, std::size_t sampleCount,
+                              float minimumChangeG) {
     std::size_t activeTransitions = 0;
-    reflow_dsp::countActivity(samples, sampleCount, reflow_detection::thresholds::activityTransitionG,
-                              activeTransitions);
+    reflow_dsp::countActivity(samples, sampleCount, minimumChangeG, activeTransitions);
     return activeTransitions;
 }
 

@@ -11,6 +11,7 @@ constexpr uint16_t raw_enabled_flag = 1;
 constexpr uint16_t heart_rate_missing = 0;
 constexpr uint16_t basis_points_max = 10000;
 constexpr uint16_t battery_percent_max = 100;
+constexpr uint16_t event_buffer_hours = 48;
 constexpr uint16_t mode_mask = 511;
 
 enum class Mode : uint16_t {

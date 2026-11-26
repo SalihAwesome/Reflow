@@ -85,11 +85,37 @@ void test_activity_distinguishes_synthetic_still_noise_from_walking() {
     TEST_ASSERT_GREATER_THAN_UINT16((walking.size() - 1) / 2, walkingSummary.activity);
 }
 
+void test_detection_activity_share_separates_rest_and_follows_the_configured_limit() {
+    using reflow_dsp::Acceleration;
+    using reflow_dsp::motionWindowSize;
+    namespace thresholds = reflow_detection::thresholds;
+    std::array<Acceleration, motionWindowSize> still{};
+    std::array<Acceleration, motionWindowSize> walking{};
+    constexpr float radiansPerSample = 2.0f * 3.14159265f * 2.0f / 50.0f;
+    for (std::size_t index = 0; index < still.size(); ++index) {
+        const float motion = std::sin(index * radiansPerSample);
+        still[index] = {0.004f * motion, 0.0f, 1.0f};
+        walking[index] = {0.4f * motion, 0.0f, 1.0f};
+    }
+    const auto transitions = static_cast<float>(motionWindowSize - 1);
+
+    // The band firmware feeds this share to the detection frame as activityShare.
+    const float stillShare = countBandActivity(still.data(), still.size()) / transitions;
+    const float walkingShare = countBandActivity(walking.data(), walking.size()) / transitions;
+    TEST_ASSERT_TRUE(stillShare <= thresholds::restActivityShare);
+    TEST_ASSERT_TRUE(walkingShare > thresholds::restActivityShare);
+
+    thresholds::Settings settings;
+    TEST_ASSERT_TRUE(settings.set(thresholds::Id::activityTransitionG, 0.5f));
+    TEST_ASSERT_EQUAL_UINT(0, countBandActivity(walking.data(), walking.size(), settings.activityTransitionG));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_clock_rejects_unsynchronized_and_out_of_range_time);
     RUN_TEST(test_summaries_use_monotonic_minute_cadence_and_wire_format);
     RUN_TEST(test_common_fifo_sample_layouts);
     RUN_TEST(test_activity_distinguishes_synthetic_still_noise_from_walking);
+    RUN_TEST(test_detection_activity_share_separates_rest_and_follows_the_configured_limit);
     return UNITY_END();
 }
