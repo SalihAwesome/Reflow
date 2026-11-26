@@ -46,31 +46,34 @@ function bindNotifications(patientId) {
   return write;
 }
 
-function presentNotification(payload) {
+function presentNotification(payload, timing) {
   if (!payload || typeof payload.title !== 'string' || typeof payload.body !== 'string'
-    || typeof payload.tag !== 'string' || typeof payload.lang !== 'string' || typeof payload.patientId !== 'string') return Promise.resolve(false);
-  const pending = displaying.get(payload.tag);
+    || typeof payload.tag !== 'string' || typeof payload.lang !== 'string' || typeof payload.patientId !== 'string') return Promise.resolve({ shown: false });
+  const key = JSON.stringify([payload.patientId, payload.tag]);
+  const pending = displaying.get(key);
   if (pending) return pending;
   const presentation = (async () => {
     const binding = bindingVersion;
     await bindingWrite;
     const stored = await (await caches.open(bindingCache)).match(bindingKey);
-    if (!stored || await stored.text() !== payload.patientId) return false;
+    if (!stored || await stored.text() !== payload.patientId) return { shown: false };
     const existing = await self.registration.getNotifications({ tag: payload.tag });
-    if (binding !== bindingVersion) return false;
-    if (!existing.length) {
-      await self.registration.showNotification(payload.title, {
-        body: payload.body,
-        tag: payload.tag,
-        lang: payload.lang,
-        dir: payload.lang === 'ar' ? 'rtl' : 'ltr',
-        icon: icons[0],
-        data: { lang: payload.lang, patientId: payload.patientId, path: payload.path },
-      });
-    }
-    return true;
-  })().finally(() => displaying.delete(payload.tag));
-  displaying.set(payload.tag, presentation);
+    if (binding !== bindingVersion) return { shown: false };
+    if (existing.length) return { shown: true };
+
+    // Sample at the browser display request and return the sample only after it succeeds.
+    const firedAtMs = timing && Math.round(performance.timeOrigin + performance.now() + timing.clockOffsetMs);
+    await self.registration.showNotification(payload.title, {
+      body: payload.body,
+      tag: payload.tag,
+      lang: payload.lang,
+      dir: payload.lang === 'ar' ? 'rtl' : 'ltr',
+      icon: icons[0],
+      data: { lang: payload.lang, patientId: payload.patientId, path: payload.path },
+    });
+    return timing ? { shown: true, timing: { id: timing.id, firedAtMs } } : { shown: true };
+  })().finally(() => displaying.delete(key));
+  displaying.set(key, presentation);
   return presentation;
 }
 
@@ -78,13 +81,16 @@ self.addEventListener('message', (event) => {
   if (!event.source?.url || !event.ports[0]) return;
   if (new URL(event.source.url).origin !== self.location.origin) return;
   const message = event.data;
-  const process = message?.kind === 'show-dose' ? presentNotification(message.payload)
+  const timing = typeof message?.timing?.id === 'string' && Number.isFinite(message.timing.clockOffsetMs)
+    ? message.timing : undefined;
+  const process = message?.kind === 'show-dose'
+    ? presentNotification(message.payload, timing).then((result) => timing ? result : result.shown)
     : message?.kind === 'bind-notifications' && (message.patientId === null || typeof message.patientId === 'string')
       ? bindNotifications(message.patientId) : null;
   if (!process) return;
   event.waitUntil(process.then(
     (shown) => event.ports[0].postMessage(shown),
-    () => event.ports[0].postMessage(false),
+    () => event.ports[0].postMessage(timing ? { shown: false } : false),
   ));
 });
 

@@ -7,8 +7,10 @@ import { appClock, now } from '../../lib/clock';
 import { Message } from '../../lib/messages';
 import { alertClient } from '../../lib/monitoring/browser';
 import {
-  notificationClient, publicKeyBytes, saveNotificationState, sendToNotificationWorker, subscriptionMatchesKey, workerRegistration,
+  notificationClient, publicKeyBytes, saveNotificationState, sendToNotificationWorker, showTimedDose,
+  subscriptionMatchesKey, workerRegistration,
 } from '../../lib/notifications/browser';
+import type { NotificationFiring } from '../../lib/notifications/model';
 import { notificationPayload } from '../../lib/notifications/payload';
 import { localDoseNotification } from '../../lib/notifications/schedule';
 import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
@@ -20,7 +22,7 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
     const cancellation = new AbortController();
-    const receipts = new Map<string, string>();
+    const receipts = new Map<string, { tag: string; version: string; timing?: NotificationFiring }>();
     let active: Awaited<ReturnType<typeof notificationClient>> = null;
     let checking = false;
     let previous: number | undefined;
@@ -75,12 +77,12 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
     }
 
     async function flushReceipts() {
-      for (const [tag, version] of receipts) {
+      for (const [id, receipt] of receipts) {
         try {
-          await saveNotificationState({ kind: 'shown', tag, version });
-          receipts.delete(tag);
+          await saveNotificationState({ kind: 'shown', ...receipt });
+          if (receipts.get(id) === receipt) receipts.delete(id);
         } catch {
-          return;
+          // Leave the receipt queued so a failed write cannot stall later firings.
         }
       }
     }
@@ -100,10 +102,12 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
         for (const reminder of reminders) {
           if (cancellation.signal.aborted || active?.plan.active?.id !== plan.id) break;
           const { active: worker } = await workerRegistration();
-          if (worker && await sendToNotificationWorker(worker, {
-            kind: 'show-dose', payload: notificationPayload(reminder, lang, snapshot.patientId),
-          })) {
-            receipts.set(reminder.tag, plan.id);
+          if (worker) {
+            const result = await showTimedDose(worker, notificationPayload(reminder, lang, snapshot.patientId));
+            if (result.shown) {
+              const id = result.timing?.id ?? reminder.tag;
+              receipts.set(id, { tag: reminder.tag, version: plan.id, timing: result.timing });
+            }
           }
         }
         if (reminders.length) await flushReceipts();

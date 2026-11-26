@@ -34,10 +34,14 @@ export async function POST(request: Request) {
         : response.ok ? 409 : response.status === 401 || response.status === 403 ? 403 : 503;
       return new Response(null, { status, headers });
     }
-    const response = await requestSupabase('/rest/v1/rpc/record_reflow_notification_shown', {
-      plan_version: data.version, scheduled_dose: data.tag,
-    }, token);
-    return new Response(null, { status: response.ok ? 204 : 503, headers });
+    const occurrence = { plan_version: data.version, scheduled_dose: data.tag };
+    const response = data.timing
+      ? await requestSupabase('/rest/v1/rpc/record_reflow_notification_firing', {
+        ...occurrence, firing_id: data.timing.id, corrected_fired_at_ms: data.timing.firedAtMs,
+      }, token)
+      : await requestSupabase('/rest/v1/rpc/record_reflow_notification_shown', occurrence, token);
+    const status = response.ok ? 204 : response.status === 401 || response.status === 403 ? 403 : 503;
+    return new Response(null, { status, headers });
   } catch {
     return new Response(null, { status: 503, headers });
   }
