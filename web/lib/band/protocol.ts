@@ -4,7 +4,7 @@ import type { BandEvent } from '../contracts/model';
 export const bandProtocol = schema;
 const records = schema.records;
 type RecordKind = keyof typeof records;
-type EventType = BandEvent['type'];
+type EventType = BandEvent['type'] | 'wake';
 const eventCodes: Record<EventType, number> = schema.eventTypes;
 const eventTypes = new Map(Object.entries(eventCodes).map(([type, code]) => [code, type as EventType]));
 const recordKinds = new Map(Object.entries(records).map(([kind, record]) => [record.id, kind as RecordKind]));

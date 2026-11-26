@@ -37,6 +37,7 @@ enum class EventType : uint8_t {
     shortSleep = 9,
     doseFired = 10,
     longBuzz = 11,
+    wake = 12,
 };
 
 enum class RawChannel : uint8_t {
@@ -44,7 +45,7 @@ enum class RawChannel : uint8_t {
     ppg = 2,
     skinConductance = 3,
 };
-constexpr bool is_event_code(uint8_t code) { return code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 || code == 8 || code == 9 || code == 10 || code == 11; }
+constexpr bool is_event_code(uint8_t code) { return code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 || code == 8 || code == 9 || code == 10 || code == 11 || code == 12; }
 constexpr bool is_raw_channel(uint8_t code) { return code == 1 || code == 2 || code == 3; }
 
 namespace wire {

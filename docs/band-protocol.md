@@ -42,6 +42,9 @@ Raw channel IDs are 1 for motion, 2 for PPG, and 3 for skin conductance. Channel
 | `shortSleep` | 9 |
 | `doseFired` | 10 |
 | `longBuzz` | 11 |
+| `wake` | 12 |
+
+The `sleep` event records the confirmed sleep-onset time, and `wake` records the start of confirmed waking. Both are produced by the sleep mode. The optional `shortSleep` warning carries the same timestamp as the corresponding wake event.
 
 A `doseFired` timestamp records when the band began the dose buzz. A `longBuzz` timestamp records when the check-the-app buzz began.
 
@@ -72,3 +75,13 @@ The mode bitmask uses these bit positions.
 The TypeScript codec reads [the shared protocol](../shared/band-protocol.json). Regenerate the C++ layout after changing it with `node tools/generate-band-protocol.mjs` from the repository root. The web test checks that the native layout matches the shared file and that the TypeScript encoders produce the vectors the native test decodes.
 
 Run `npm exec -- vitest run tests/band-protocol.test.ts` from `web/` and `pio test -e native` from `firmware/`. The simulator supplies timed packets for rest, a low-sugar warning, a fall, three taps, and a wearing-off rise. Playback takes a caller-supplied clock so a test can advance through the scenes without waiting for real minutes.
+
+## Detection inputs
+
+The detection library takes motion and feature timestamps from a monotonic clock in milliseconds. The sampling firmware converts detection timestamps to the synchronized wire clock and attaches the feature snapshot. It selects modes from the active plan. Sleep runs for every patient, and the sampling firmware evaluates the short-sleep warning on wake when that mode is enabled.
+
+Fall and SOS use raw 50 Hz acceleration in g. The remaining modes use regularly spaced feature frames. Activity is the fraction of active IMU transitions in the window. Motion and fine tremor use the total and 8–12 Hz acceleration power in g². Rhythm uses the share of non-DC power around the largest FFT peak. Each frame carries a skin-conductance response count and a conductance level in consistent units. Missing features are represented as NaN inside the library.
+
+The demo builder labels five minutes of continuous resting data as a short baseline. Threshold IDs, units, and reasons are in [the shared defaults](../shared/band-thresholds.json). Generate the firmware constants with `node tools/generate-band-thresholds.mjs`. CI checks the generated header. Wire confidence expresses rule evidence in basis points. It has no probability calibration.
+
+Replay the synthetic detection recordings with `pio test -e native -f test_detection -v` from `firmware/`. Raw-stream negative recordings are due after U34.

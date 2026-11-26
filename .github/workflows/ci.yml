@@ -47,7 +47,13 @@ jobs:
         with:
           fetch-depth: 0
       - id: changes
-        run: bash .github/scripts/changed.sh firmware
+        run: bash .github/scripts/changed.sh firmware shared/band-thresholds.json tools/generate-band-thresholds.mjs
+      - if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - if: steps.changes.outputs.run == 'true'
+        run: node tools/generate-band-thresholds.mjs --check
       - if: steps.changes.outputs.run == 'true'
         uses: actions/setup-python@v7.1.0
         with:
