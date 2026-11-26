@@ -13,7 +13,6 @@
       "wearingOff": "amber",
       "missedDose": "amber",
       "breakFastNoReading": "amber",
-      "wrongBoxPickup": "green",
       "lateDose": "green"
     }
   },

@@ -117,12 +117,12 @@ From the repository root, use these commands for firmware:
 ```sh
 cd firmware
 pio test -e native
-pio run -e band -e tag -e rig
+pio run -e band -e rig
 ```
 
 The native test needs a host compiler. On Windows, use MinGW-w64 via MSYS2 with
 `g++` on PATH, or install PlatformIO and GCC inside WSL (for example, install
 `build-essential` on Ubuntu). Verify with `g++ --version` from the shell where
 you run `pio`. See the [PlatformIO native toolchain guide](https://docs.platformio.org/en/latest/platforms/native.html).
-The `tag` and `rig` builds use the same ESP32-C3 profile. A build verifies the
+The `rig` build uses the ESP32-C3 profile. A build verifies the
 target configuration. Physical hardware checks belong to the units that use it.

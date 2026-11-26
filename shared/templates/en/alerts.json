@@ -139,20 +139,6 @@
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Pharmacist console, 3. Who gets alerts first: next steps \"check your glucose\" and \"contact your pharmacist\""
   },
-  "alerts.wrong-box-pickup.title": {
-    "text": "Not now: this one is for {{slot}}",
-    "params": {
-      "slot": "slot"
-    },
-    "reviewedBy": null,
-    "reviewReason": "No reviewer yet. U14's check lists every open review."
-  },
-  "alerts.wrong-box-pickup.next": {
-    "text": "Your next dose time is on the home screen.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "No reviewer yet. U14's check lists every open review."
-  },
   "alerts.late-dose.title": {
     "text": "Dose taken late: {{slot}}",
     "params": {

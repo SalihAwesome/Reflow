@@ -41,7 +41,6 @@ const medicines: Medicine[] = abuKhalid.medicines.map((entry) => ({
   frequency: { timesPerDay: entry.timesPerDay, source: 'patient-entered' },
   photo: missing('fake profile'),
   matchConfidence: missing('fake profile'),
-  tagId: missing('fake profile'),
 }));
 const byProduct = (productId: string) => medicines.find((entry) => entry.productId === productId)!;
 const glargine = byProduct('insulin-glargine');

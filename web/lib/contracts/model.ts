@@ -27,7 +27,6 @@ export type Medicine = {
   frequency: Frequency | Missing;
   photo: string | Missing;
   matchConfidence: number | Missing;
-  tagId: string | Missing;
 };
 
 // The engine reads the latest answer per medicine as the last entry in the list,
@@ -131,7 +130,7 @@ export type Rule = {
 
 type VersionedEvent = { id: string; planVersionId: PlanVersion['id']; occurredAt: UtcTime };
 export type DoseLog = VersionedEvent & { doseId: string } & (
-  | { status: 'taken'; source: 'tag' | 'patient'; takenAt: UtcTime }
+  | { status: 'taken'; source: 'patient'; takenAt: UtcTime }
   | { status: 'not-taken'; source: 'patient' }
 );
 export type BandSummary = VersionedEvent & {
@@ -148,10 +147,6 @@ export type BandEvent = VersionedEvent & {
   confidence: number;
   features: Readonly<Record<string, number>>;
   simulated: boolean;
-};
-export type TagEvent = VersionedEvent & {
-  tagId: string;
-  type: 'pickup' | 'wrongBoxPickup';
 };
 export type Alert = VersionedEvent & {
   patientId: Patient['id'];

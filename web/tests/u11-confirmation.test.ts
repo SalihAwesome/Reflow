@@ -108,7 +108,7 @@ test('draftPlan leaves the medicine unscheduled without a confirmation row', () 
   const id = parseMedicineId(medicine.id);
   const draft = draftPlan({ fake: true }, [{
     id, productId: medicine.productId, strength: medicine.strength,
-    activeIngredient: missing, form: missing, photo: missing, matchConfidence: missing, tagId: missing,
+    activeIngredient: missing, form: missing, photo: missing, matchConfidence: missing,
     frequency: { timesPerDay: medicine.timesPerDay, source: 'patient-entered' },
   }], fixtureFastingWindow(), { confirmations: [], risk: riskScore(riskSeed.answers), fastAnyway: true });
   expect(draft.lines).toEqual([{

@@ -1,11 +1,12 @@
 import { topics, loadSlots } from '../lib/contracts';
-import { parsePickup, parseTagPoll } from '../lib/contracts/tag';
+import type { DoseLog, Medicine } from '../lib/contracts/model';
 import { draftPlan, fixtureFastingWindow, riskScore } from '../lib/engine';
 import riskAnswers from '../../supabase/seed/fake-risk-answers.json';
 import { readBox } from '../lib/reading';
-import { expect, test } from 'vitest';
+import { expect, expectTypeOf, test } from 'vitest';
 
-test('loads all six shared files and preserves their declared defaults', () => {
+test('loads the remaining shared files and preserves their declared defaults', () => {
+  expect(Object.keys(topics)).toEqual(['slots', 'labels', 'events', 'band', 'notifications']);
   expect(topics.slots).toMatchObject({
     ids: ['suhoor', 'iftar', 'night'],
     suhoorFallbackMinutes: { status: 'default', value: 45 },
@@ -13,13 +14,26 @@ test('loads all six shared files and preserves their declared defaults', () => {
     ordinaryDueMinutes: { status: 'default', value: 120 },
   });
   expect(topics.labels.ids).toEqual(['move', 'adjust', 'prescriber', 'not-advised']);
-  expect(topics.events.levels.value).toMatchObject({ sos: 'red', missedDose: 'amber', wrongBoxPickup: 'green' });
+  expect(topics.events.levels.value).toMatchObject({
+    sos: 'red', fall: 'red', seizure: 'red', glucoseOutOfRange: 'red', breakFastOutOfRange: 'red',
+    lowSugarWarning: 'amber', heartRateTooLow: 'amber', wearingOff: 'amber', missedDose: 'amber',
+    breakFastNoReading: 'amber', lateDose: 'green',
+  });
+  expect(Object.entries(topics.events.levels.value).filter(([, level]) => level === 'green'))
+    .toEqual([['lateDose', 'green']]);
   expect(topics.band.summaryMinutes).toEqual({ status: 'default', value: 1 });
   expect(topics.band.classModes.value.antiepileptic).toEqual(['seizure', 'shortSleep']);
   expect(topics.notifications.delivery).toEqual({
     status: 'default', value: { urgency: 'high', ttlSeconds: 600 },
   });
-  expect(topics.tag.pollSeconds).toEqual({ status: 'default', value: 5 });
+});
+
+test('limits dose log provenance to the patient', () => {
+  expectTypeOf<DoseLog['source']>().toEqualTypeOf<'patient'>();
+});
+
+test('medicines carry no hardware binding', () => {
+  expectTypeOf<Extract<keyof Medicine, 'tagId'>>().toEqualTypeOf<never>();
 });
 
 test('rejects unknown fields even inside a default', () => {
@@ -30,18 +44,8 @@ test('rejects unknown fields even inside a default', () => {
   }).success).toBe(false);
 });
 
-test('rejects a default without its status and a null without its reason', () => {
+test('rejects a default without its status', () => {
   expect(loadSlots({ ...topics.slots, suhoorFallbackMinutes: { value: 45 } }).success).toBe(false);
-  expect(parsePickup({
-    eventId: '00000000-0000-4000-8000-000000000001',
-    occurredAt: '2027-02-10T00:00:00Z',
-    planVersion: { value: null },
-  }).success).toBe(false);
-  expect(parsePickup({
-    eventId: '00000000-0000-4000-8000-000000000001',
-    occurredAt: '2027-02-10T00:00:00Z',
-    planVersion: { value: null, reason: 'no-active-plan' },
-  }).success).toBe(true);
 });
 
 test('rejects an empty box photo, and the real draft engine marks a real patient\'s plan', async () => {
@@ -67,26 +71,4 @@ test('rejects an empty box photo, and the real draft engine marks a real patient
   expect(draft).toMatchObject({ fake: true, status: 'draft', lines: [] });
   expect(draftPlan(patient, [], window, context)).toEqual(draft);
   expect(draftPlan({ ...patient, fake: false }, [], window, context)).toMatchObject({ fake: false, lines: [] });
-});
-
-test('accepts an active poll and rejects a dose outside its due window', () => {
-  const id = '00000000-0000-4000-8000-000000000001';
-  const slot = {
-    doseId: id,
-    slot: 'iftar',
-    scheduledAt: '2027-02-10T12:00:00Z',
-    dueFrom: '2027-02-10T12:00:00Z',
-    dueUntil: '2027-02-10T14:00:00Z',
-  };
-  const poll = {
-    status: 'active',
-    planVersion: { value: id },
-    slots: [slot],
-    image: { kind: 'cached', etag: 'fixture-image' },
-    serverTime: '2027-02-10T12:00:00Z',
-    demoOffsetMs: 0,
-  };
-  expect(parseTagPoll(poll).success).toBe(true);
-  expect(parseTagPoll({ ...poll, slots: [{ ...slot, scheduledAt: slot.dueUntil }] }).success)
-    .toBe(false);
 });

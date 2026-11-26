@@ -34,7 +34,6 @@ const medicines = new Map(sourceMedicines.medicines.map((entry) => [entry.produc
   frequency: { timesPerDay: entry.timesPerDay, source: 'patient-entered' },
   photo: fixture,
   matchConfidence: fixture,
-  tagId: fixture,
 } satisfies Medicine]));
 
 function draftCase(caseId: string, productIds: readonly string[]) {
