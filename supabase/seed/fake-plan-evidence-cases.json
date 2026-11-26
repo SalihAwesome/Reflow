@@ -1,0 +1,18 @@
+{
+  "fake": true,
+  "source": "Medicine schedules reuse the fictional Abu Khalid list in fake-abu-khalid-medicines.json. The cases vary which medicines are present. Health answers reuse D23 with the treatment answer set to match each list.",
+  "cases": [
+    { "id": "demo", "medicines": ["metformin", "insulin-glargine", "gliclazide-mr", "bisoprolol", "levodopa"] },
+    { "id": "metformin", "medicines": ["metformin"] },
+    { "id": "metformin-insulin", "medicines": ["metformin", "insulin-glargine"] },
+    { "id": "metformin-gliclazide", "medicines": ["metformin", "gliclazide-mr"] },
+    { "id": "metformin-bisoprolol", "medicines": ["metformin", "bisoprolol"] },
+    { "id": "metformin-levodopa", "medicines": ["metformin", "levodopa"] },
+    { "id": "metformin-insulin-gliclazide", "medicines": ["metformin", "insulin-glargine", "gliclazide-mr"] },
+    { "id": "metformin-insulin-bisoprolol", "medicines": ["metformin", "insulin-glargine", "bisoprolol"] },
+    { "id": "metformin-insulin-levodopa", "medicines": ["metformin", "insulin-glargine", "levodopa"] },
+    { "id": "metformin-gliclazide-bisoprolol", "medicines": ["metformin", "gliclazide-mr", "bisoprolol"] },
+    { "id": "metformin-gliclazide-levodopa", "medicines": ["metformin", "gliclazide-mr", "levodopa"] },
+    { "id": "metformin-bisoprolol-levodopa", "medicines": ["metformin", "bisoprolol", "levodopa"] }
+  ]
+}
