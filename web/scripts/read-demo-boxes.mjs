@@ -1,5 +1,5 @@
 // Posts each demo photo in data/boxes/ to a running app and prints the reading.
-// Usage, from web/ with the app running and ANTHROPIC_API_KEY set on the server:
+// Usage, from web/ with the app running and FIREWORKS_API_KEY set on the server:
 //   node scripts/read-demo-boxes.mjs http://localhost:3000
 // The photos must be JPEG files of at most maxUploadBytes in shared/box-reading.json.
 import { readdir, readFile } from 'node:fs/promises';

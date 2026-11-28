@@ -22,7 +22,8 @@ const configSchema = z.strictObject({
   model: z.strictObject({
     status: z.literal('default'),
     id: z.literal('D14'),
-    value: z.strictObject({ name: nonempty, output: z.literal('json-schema') }),
+    // The first name is the primary model. Each later name is tried only when the call before it fails.
+    value: z.strictObject({ names: z.array(nonempty).min(1), output: z.literal('json-schema') }),
   }),
   maxUploadBytes: z.strictObject({ status: z.literal('verified'), value: positiveInt, source: nonempty }),
   call: z.strictObject({
@@ -31,16 +32,13 @@ const configSchema = z.strictObject({
     value: z.strictObject({
       maxDurationSeconds: positiveInt,
       requestTimeoutMs: positiveInt,
-      maxRetries: z.int().nonnegative(),
       maxTokens: positiveInt,
-      effort: z.enum(['low', 'medium', 'high', 'xhigh', 'max']),
-    }).refine(
-      ({ maxDurationSeconds, requestTimeoutMs, maxRetries }) =>
-        requestTimeoutMs * (maxRetries + 1) < maxDurationSeconds * 1000,
-      { message: 'Every attempt must fit inside the route duration.' },
-    ),
+    }),
   }),
-});
+}).refine(
+  ({ model, call }) => call.value.requestTimeoutMs * model.value.names.length < call.value.maxDurationSeconds * 1000,
+  { message: 'Every attempt must fit inside the route duration.' },
+);
 
 export type BoxReadingConfig = z.infer<typeof configSchema>;
 export const loadBoxReadingConfig = (input: unknown = data) => configSchema.safeParse(input);

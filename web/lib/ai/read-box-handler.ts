@@ -1,7 +1,8 @@
 import 'server-only';
 import { boxReadingConfig } from '../reading/box-reading-config';
 import type { ReadBoxError } from '../reading/box-reading-response';
-import { readBoxPhoto, type ExtractionLogEntry, type ModelClient } from './box-reader';
+import { readBoxPhoto, type ExtractionLogEntry } from './box-reader';
+import type { ModelClient } from './client';
 
 export type HandlerDeps = {
   getClient: () => ModelClient | null;

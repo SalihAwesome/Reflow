@@ -23,7 +23,7 @@ async function main() {
     saved: savedInput,
     load: photoDir ? (filename) => readFile(resolve(photoDir, filename)) : undefined,
     read: async (jpeg) => {
-      if (!client) throw new Error('Set ANTHROPIC_API_KEY in the server environment to read physical boxes.');
+      if (!client) throw new Error('Set FIREWORKS_API_KEY in the server environment to read physical boxes.');
       let partial: ScanEvidence['partial'] = null;
       try {
         const ai = await readBoxPhoto(jpeg, {

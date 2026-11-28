@@ -32,7 +32,7 @@ jobs:
         working-directory: web
         env:
           # A fake key. test:bundle fails if it, or any code from web/lib/ai/, reaches web/.next/static/.
-          ANTHROPIC_API_KEY: REFLOW_SENTINEL_KEY_0000
+          FIREWORKS_API_KEY: REFLOW_SENTINEL_KEY_0000
         run: |
           npm ci
           npm run lint

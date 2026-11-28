@@ -38,7 +38,7 @@ Reflow has four parts. The patient app and the pharmacist console are one Next.j
 | FFT | A small radix-2 FFT in `reflow_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
 | Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/reflow_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
 | Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
-| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, `@anthropic-ai/sdk`, `@zxing/library`, `web-push`, and a prayer-time library chosen in U07. The UI packages in "Design". A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
+| Stack | Next.js, React, TypeScript, Vitest with Testing Library, Playwright, zod, Supabase JS, the Fireworks chat completions API called with `fetch`, `@zxing/library`, `web-push`, and a prayer-time library chosen in U07. The UI packages in "Design". A hand-written service worker and `app/manifest.ts`, with no PWA package. PlatformIO with the Arduino framework. | Common tools that AI agents know well. Any other package needs a reason in the pull request. |
 | UI kit | Tailwind CSS 4 and shadcn/ui, with the rest of the UI packages in "Design". U05 sets them up once. Every later screen uses them. | Judges see the screens first. One kit and one set of tokens keep 14 screen units built by 3 people looking like one product. |
 | Team document | A unit may use text and values from `docs/project-brief.md` with that file as the source. A clinical value from the brief carries the tag CLINICAL DRAFT until a named reviewer confirms it. | The brief says of its own drug table: "Every rule in this table is a draft." |
 
@@ -76,7 +76,7 @@ Each row is NEEDS HUMAN. The unit leaves the field `null` with a `reason` and bu
 | Which band board was bought | U33 | The band assumes the XIAO ESP32-S3. Its IMU is a GY-521 with an MPU-6050 and its heart-rate sensor a MAX30102, both chosen by the team. Each driver sits behind a build flag. |
 | How the vibration rig's true frequency is measured: a tachometer, a hall sensor, or a phone accelerometer app | U37 | U37 builds the rig and leaves the reference column empty. |
 | Whether the demo may show one earlier day of band history, recorded on the rig and labelled "recorded earlier" | U36, U40 | The wearing-off rule needs a rise "at the same hours on 2 or more days". With one day, the console stays green, and the demo's amber step does not happen. |
-| The Anthropic API key, the Supabase project, and the Vercel account | U01, U03, U10 | HUMAN TASK. Keys go in Vercel's settings and `.env.local`, which git ignores. |
+| The Fireworks API key, the Supabase project, and the Vercel account | U01, U03, U10 | HUMAN TASK. Keys go in Vercel's settings and `.env.local`, which git ignores. |
 
 ## Defaults
 
@@ -97,7 +97,7 @@ The plan chose these values. None has a clinical or scientific source. Each one 
 | D11 | Traffic light. Red while the patient has an open red alert. Amber while the patient has an open amber alert. Green otherwise. Only a pharmacist closes a red or amber alert. | `shared/event-types.json` |
 | D12 | Each photo is shrunk to 1,000 px wide, as the brief says, and sent as JPEG at quality 0.8. | `shared/box-reading.json` |
 | D13 | The demo runs in Doha on one day of Ramadan 2027 that the team names. Only Doha has a timetable. | `shared/demo.json` |
-| D14 | The box-reading model is `claude-sonnet-5-5`, called with a JSON schema for its output. U10 confirms the call shape with the `claude-api` skill. | `shared/box-reading.json` |
+| D14 | The box-reading model is `accounts/fireworks/models/minimax-m3`, called through Fireworks with a JSON schema for its output. When that call fails, the server tries `accounts/fireworks/routers/kimi-k3-fast` once. A reply that comes back unreadable is final and goes to no second model. `docs/verified-facts.md` records the call shape. | `shared/box-reading.json` |
 | D15 | The band sends one summary per minute. The raw stream is off unless the console turns it on for a recording. The band stores up to 48 hours of events, as the brief says. | `shared/band-protocol.json` |
 | D16 | Demo accounts sign in with an email and a password from the seed. The real product would use phone sign-in. | `supabase/seed/` |
 | D17 | A medicine whose identity, strength, or frequency is not confirmed gets an "unscheduled, pharmacist decides" line, with no slot, no dose, and no label. The plan cannot be approved until the pharmacist resolves it. A strength or frequency that the patient typed shows as "patient-entered" until the pharmacist confirms it. | `web/lib/engine/` |
@@ -154,7 +154,6 @@ Load the skills a unit names before you write code. If your tool cannot load a s
 | `backend-design:data-modeling-discipline` and `backend-design:migration-safety` | The schema and every migration. | U03, U04, and any unit that adds a migration |
 | `backend-design:auth-and-authorization` and `backend-design:security-discipline` | Roles, row-level security, plan functions, device tokens, secrets. | U03, U04, U10, U20, U42 |
 | `backend-design:idempotency-and-side-effects` | Events that a device may send twice. | U24, U35 |
-| `claude-api` | The box-reading call. | U10 |
 | `impeccable` | The design of every screen, and the critique before each pull request. | U05, U06, U17 to U22, U24 to U26, U35, U36, U40 |
 | `design-taste-frontend` | The look of the app shell, the patient screens, and the console. | U05, U20, U21, U24 |
 | `frontend-design:frontend-design` | Turning the tokens into finished screens that do not look like a template. | U05, U17 to U22, U24, U35 |
@@ -433,11 +432,11 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 
 **Lane.** B. **Depends on.** U08.
 
-**Skills.** `claude-api`, `coding-skills:parse-dont-validate`, `backend-design:security-discipline`, `security-review`, `pstack:tdd`.
+**Skills.** `coding-skills:parse-dont-validate`, `backend-design:security-discipline`, `security-review`, `pstack:tdd`.
 
 **Inputs.**
 - The brief: brand name, active ingredient, strength, and dosage form, as strict JSON with a confidence per field, and "unreadable" allowed.
-- The model and the call shape [DEFAULT D14]. Load `claude-api` and use what it says. Do not write the request from memory.
+- The model and the call shape [DEFAULT D14]. Use the Fireworks call shape in `docs/verified-facts.md`. Do not write the request from memory.
 - The photo size [DEFAULT D12].
 
 **Build.**

@@ -31,8 +31,8 @@ describe('a reply that does not give four readable fields becomes "unreadable"',
     ['extraDoseField', 'reply-not-parsed'],
     ['confidenceAboveOne', 'reply-not-parsed'],
     ['notJson', 'reply-not-parsed'],
-    ['noTextBlock', 'reply-not-parsed'],
-    ['refusal', 'refusal'],
+    ['noContent', 'reply-not-parsed'],
+    ['otherFinishReason', 'reply-not-parsed'],
     ['truncated', 'truncated'],
   ] as const)('%s', (name, reason) => {
     expect(parseBoxReply(replies[name]).result).toEqual({ kind: 'unreadable', fake: false, reason });

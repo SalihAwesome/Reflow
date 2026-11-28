@@ -1,150 +1,140 @@
 {
   "fake": true,
-  "note": "Synthetic Messages API replies, written by hand to the SDK's Message shape. No model was called and no box was read. Replace with real recordings when the API key and the demo photos are in.",
+  "note": "Synthetic chat completion replies, written by hand to the Fireworks chat completions shape. No model was called and no box was read. Replace with real recordings when the demo photos are in.",
   "replies": {
     "read": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}"
+          }
         }
       ]
     },
     "missingField": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}}"
+          }
         }
       ]
     },
     "nullStrength": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}"
+          }
         }
       ]
     },
     "modelSaysUnreadable": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": false, \"brand\": {\"value\": null, \"confidence\": 0}, \"activeIngredient\": {\"value\": null, \"confidence\": 0}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": null, \"confidence\": 0}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": false, \"brand\": {\"value\": null, \"confidence\": 0}, \"activeIngredient\": {\"value\": null, \"confidence\": 0}, \"strength\": {\"value\": null, \"confidence\": 0}, \"form\": {\"value\": null, \"confidence\": 0}}"
+          }
         }
       ]
     },
     "extraDoseField": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}, \"dose\": {\"value\": \"synthetic-dose\", \"confidence\": 0.9}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}, \"dose\": {\"value\": \"synthetic-dose\", \"confidence\": 0.9}}"
+          }
         }
       ]
     },
     "confidenceAboveOne": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 1.5}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 1.5}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}"
+          }
         }
       ]
     },
     "notJson": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "I could not read the box.",
-          "citations": null
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "I could not read the box."
+          }
         }
       ]
-    },
-    "refusal": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "refusal",
-      "content": []
     },
     "truncated": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "max_tokens",
-      "content": [
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
-        },
-        {
-          "type": "text",
-          "text": "{\"readable\": true, \"brand\": {\"value\": \"SYN",
-          "citations": null
+          "index": 0,
+          "finish_reason": "length",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYN"
+          }
         }
       ]
     },
-    "noTextBlock": {
-      "model": "claude-sonnet-5-5",
-      "stop_reason": "end_turn",
-      "content": [
+    "noContent": {
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
         {
-          "type": "thinking",
-          "thinking": "",
-          "signature": "synthetic"
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": null
+          }
         }
       ]
+    },
+    "otherFinishReason": {
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "tool_calls",
+          "message": {
+            "role": "assistant",
+            "content": "{\"readable\": true, \"brand\": {\"value\": \"SYNTHETIC-BRAND\", \"confidence\": 0.97}, \"activeIngredient\": {\"value\": \"synthetic-ingredient\", \"confidence\": 0.95}, \"strength\": {\"value\": \"synthetic-strength\", \"confidence\": 0.93}, \"form\": {\"value\": \"synthetic-form\", \"confidence\": 0.9}}"
+          }
+        }
+      ]
+    },
+    "noChoices": {
+      "model": "accounts/fireworks/models/minimax-m3",
+      "choices": []
     }
   }
 }

@@ -9,7 +9,7 @@ test('shared/box-reading.json holds D12 and D14 as defaults', () => {
     status: 'default', id: 'D12', value: { maxWidthPx: 1000, mimeType: 'image/jpeg', jpegQuality: 0.8 },
   });
   expect(boxReadingConfig.model).toEqual({
-    status: 'default', id: 'D14', value: { name: 'claude-sonnet-5-5', output: 'json-schema' },
+    status: 'default', id: 'D14', value: { names: ['accounts/fireworks/models/minimax-m3', 'accounts/fireworks/routers/kimi-k3-fast'], output: 'json-schema' },
   });
 });
 
@@ -17,6 +17,9 @@ test('a config whose call timeouts do not fit the route duration fails to load',
   const tooSlow = structuredClone(boxReadingConfig);
   tooSlow.call.value.requestTimeoutMs = 40_000;
   expect(loadBoxReadingConfig(tooSlow).success).toBe(false);
+  const tooManyModels = structuredClone(boxReadingConfig);
+  tooManyModels.model.value.names.push('a-third-model');
+  expect(loadBoxReadingConfig(tooManyModels).success).toBe(false);
 });
 
 test('a photo is shrunk to 1000 px wide and never enlarged', () => {
@@ -31,12 +34,12 @@ test('the upload shrinks the photo, posts it, and parses the reply', async () =>
   const shrink = vi.fn(async () => shrunk);
   const send = vi.fn(async (_url: string, init: RequestInit) => {
     expect((init.body as FormData).get('photo')).toBeInstanceOf(Blob);
-    return Response.json({ kind: 'unreadable', fake: false, reason: 'refusal' });
+    return Response.json({ kind: 'unreadable', fake: false, reason: 'truncated' });
   });
   const result = await uploadBoxPhoto(new Blob(['raw']), { send, shrink });
   expect(shrink).toHaveBeenCalledOnce();
   expect(send.mock.calls[0][0]).toBe('/api/read-box');
-  expect(result).toEqual({ kind: 'reading', reading: { kind: 'unreadable', fake: false, reason: 'refusal' } });
+  expect(result).toEqual({ kind: 'reading', reading: { kind: 'unreadable', fake: false, reason: 'truncated' } });
 });
 
 test('the upload turns server errors, bad replies, and network failures into typed errors', async () => {

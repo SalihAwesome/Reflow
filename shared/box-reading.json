@@ -17,24 +17,25 @@
     "status": "default",
     "id": "D14",
     "value": {
-      "name": "claude-sonnet-5-5",
+      "names": [
+        "accounts/fireworks/models/minimax-m3",
+        "accounts/fireworks/routers/kimi-k3-fast"
+      ],
       "output": "json-schema"
     }
   },
   "maxUploadBytes": {
     "status": "verified",
     "value": 7500000,
-    "source": "https://platform.claude.com/docs/en/build-with-claude/vision, Image limits and costs: 10 MB per image, base64-encoded, on the Claude API. 7,500,000 raw bytes encode to 10,000,000 base64 bytes."
+    "source": "https://docs.fireworks.ai/guides/querying-vision-language-models.md, Known limitations: total base64-encoded images must be less than 10MB. The cap covers the whole multipart body, so the photo is under 7,500,000 bytes and encodes to under 10,000,000 base64 bytes."
   },
   "call": {
     "status": "default",
-    "note": "Chosen in U10. Not in the plan's Defaults table. Two attempts of 25 seconds each fit inside the route's 60 second maxDuration.",
+    "note": "Chosen in U10 and changed when D14 moved to Fireworks. Not in the plan's Defaults table. Each model in D14 gets one attempt, and two attempts of 25 seconds fit inside the route's 60 second maxDuration.",
     "value": {
       "maxDurationSeconds": 60,
       "requestTimeoutMs": 25000,
-      "maxRetries": 1,
-      "maxTokens": 16000,
-      "effort": "high"
+      "maxTokens": 4000
     }
   }
 }

@@ -18,7 +18,6 @@
     "templates:reviews": "node scripts/list-template-reviews.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.12.0",
     "@number-flow/react": "0.6.2",
     "@zxing/library": "0.23.0",
     "class-variance-authority": "0.7.1",

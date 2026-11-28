@@ -10,7 +10,6 @@ export const unreadableReasons = [
   'model-reported-unreadable',
   'field-unreadable',
   'reply-not-parsed',
-  'refusal',
   'truncated',
 ] as const;
 export type UnreadableReason = (typeof unreadableReasons)[number];

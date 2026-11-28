@@ -13,7 +13,7 @@ The [plan sheet](../../supabase/seed/evidence-plans.csv) has one row per draft l
 
 ## Measure box reading
 
-Photograph the fronts of the 30 physical boxes on a plain background. Use one upload-ready JPEG per box and remove pharmacy stickers or other identifying information. Use the app's photo settings in [D12](../software-plan.md#defaults). Keep the photos outside the repository. Set the server environment's `ANTHROPIC_API_KEY`. The box command sends each listed JPEG to the configured vision model.
+Photograph the fronts of the 30 physical boxes on a plain background. Use one upload-ready JPEG per box and remove pharmacy stickers or other identifying information. Use the app's photo settings in [D12](../software-plan.md#defaults). Keep the photos outside the repository. Set the server environment's `FIREWORKS_API_KEY`. The box command sends each listed JPEG to the configured vision model.
 
 In [box-input.json](box-input.json), set the top-level `reason` to `null` and replace `boxes` with an array. Each box has an `id`, a distinct JPEG filename in `photo`, an `expected` object, and a `confirmation` field. Set the reference `label` from the physical package before the run. Use the matching catalog `productId` and a `null` reason. For a package outside the catalog, use a `null` product ID and record the reason. Such a package can remain unresolved or be misidentified. The AI-only measure uses the application's exact-product matcher and includes the raw extraction in the sheet.
 
