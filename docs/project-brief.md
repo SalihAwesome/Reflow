@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
@@ -181,20 +181,20 @@ When a line needs a prescriber, the console creates a short referral note the pa
 
 ## Reflow Band hardware
 
-The band is a soft two-layer fabric band with no screen and no button (team decision, 29 Nov: replaces the single pod on a silicone strap, and then the terry sweatband, which was hot and held sweat). Three 3D-printed pods sit in pockets between its two layers and hold a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
+The band is a soft two-layer fabric band with no screen and no button (team decision, 29 Nov: replaces the single pod on a silicone strap, and then the terry sweatband, which was hot and held sweat). Four 3D-printed pods sit in pockets between its two layers and hold a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
 
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
 | Microcontroller + Bluetooth | GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module: 16 MB flash, 8 MB octal PSRAM, two USB-C ports (team decision, 29 Nov: the team has this board and no XIAO). It is about 65 × 28 mm and has no battery charger. | Bluetooth LE and the sensor processing | Already bought |
 | Motion sensor (IMU) | GY-521 board with an MPU-6050, 6-axis (team decision, 23 Nov: replaces the LSM6DSO). Its hardware interrupts cover free fall, motion and zero motion, not taps, so the firmware finds the taps in the accelerometer samples. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | Not checked |
 | Heart rate (PPG) | MAX30102 breakout, red and infrared LEDs (team decision, 22 Nov: the team has MAX30102 boards and no MAX30101). It reads worse at the wrist than a sensor with a green LED, so wear the band snug on the inside of the wrist and read heart rate while still. | Heart rate and heart-rate changes | Already bought |
-| Sweat sensor (EDA) | Two small stainless-steel snaps on the sensor pod + a tiny op-amp circuit. The team has two 8-pin DIP chips for it; confirm the part number from the marking before wiring. | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
+| Sweat sensor (EDA) | Two stainless M3 button-head screws on the sensor pod as skin electrodes + a tiny op-amp circuit (team decision, 29 Nov: the team's ECG snap leads don't fit inside the pod; they stay for bench tests with gel electrodes). The team has two 8-pin DIP chips for it; confirm the part number from the marking before wiring. | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
 | Vibration alert | 10 mm coin vibration motor + transistor driver | Silent dose-time and alert buzzes, including at night | 5–10 |
 | Battery | Flat 3.7 V 400 mAh LiPo, type 802035, about 35 × 20 × 8 mm (team decision, 29 Nov: the team has this cell; an 18650 is too thick and heavy for the wrist) | At least 1 hour per charge (team decision, 20 Nov). U34 measures it. | Already bought |
 | Charger | TP4056 USB-C module with battery protection (DW01A and 8205A chips, pads B+ B− OUT+ OUT−) | Charges the battery and protects it from overcharge, overdischarge and shorts | Not checked |
 | 5 V boost | MT3608 boost module, set to 5.0 V | Turns the battery's 3.3–4.2 V into the 5 V that the board's own regulator expects | Not checked |
 | Power switch | Mini slide switch, type SS12D00 | Turns the band off for storage, flashing and resets | Not checked |
-| Case and band | Three 3D-printed PETG pods (the team's printer probably can't print TPU well) in pockets between two fabric layers: thin polyester-spandex sports fabric outside and 3D air mesh against the skin. The band is about 7 to 8 cm tall and closes with hook-and-loop | Comfortable, holds the sensors against the skin | Not checked |
+| Case and band | Four 3D-printed PETG pods (the team's printer probably can't print TPU well) in pockets between two fabric layers: thin polyester-spandex sports fabric outside and 3D air mesh against the skin. The band is about 9 cm tall and closes with hook-and-loop. `docs/band-pods.md` has the full pod design | Comfortable, holds the sensors against the skin | Not checked |
 
 Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the XIAO, the MAX30102 and the LSM6DSO. It does not cover the GOOUUU board, the GY-521, the power modules or the sweatband.
 
@@ -222,44 +222,47 @@ USB cable ──► TP4056 ── B+/B− ──► 400 mAh LiPo
 
 ### Layout and comfort
 
-| Pod | Place on the wrist | Contents | Size along the arm × around the wrist × height |
+`docs/band-pods.md` is the full design for printing: the inside layout of each pod, how each part is held, the lids, the openings, the wire exits and the fit allowances. Change sizes there first. This section is the summary.
+
+| Pod | Place on the left forearm | Contents | Size along the arm × around the wrist × height |
 |---|---|---|---|
-| A | Back of the wrist | ESP32-S3 board, laid along the forearm, with its pin headers removed | About 70 × 32 × 10 mm |
-| B | Pinky side | LiPo, TP4056, MT3608 and switch, with a slot in the fabric for the USB-C port and the switch | About 66 × 40 × 12 mm |
-| C | Inside of the wrist, against the skin | MAX30102 behind a window, GY-521, coin motor, and the op-amp and motor-driver perfboard | About 45 × 32 × 10 mm |
+| A | Back of the wrist | ESP32-S3 board, with its pin headers removed | About 73 × 32 × 9.5 mm |
+| D | Between A and B | MT3608 boost and the GY-521 motion sensor | About 64 × 21 × 9.3 mm |
+| B | Pinky side | LiPo, TP4056 and switch, with the USB-C port and the switch at the pocket opening | About 74 × 26 × 11.6 mm |
+| C | Inside of the wrist, against the skin | MAX30102 behind a window, the two electrodes, the coin motor, and the op-amp and motor-driver perfboard | About 41 × 32 × 10.6 mm |
 
 The band has two layers sewn together:
 
 - The outer layer is thin polyester-spandex sports fabric, like a running shirt. It stretches and dries fast.
 - The inner layer, against the skin, is 3D air mesh, like the back straps of a backpack. Air moves through it, it cushions the pods, and it does not soak up sweat.
-- The pods sit in pockets between the layers. Each pocket is open at one end, so the pods slide out and the band can be washed.
-- The mesh covers pods A and B, so no hard edge touches the skin. Pod C sits in a cut-out in the mesh and stands 1 to 2 mm out from it, so the band presses the heart-rate sensor and the snaps on the skin.
+- The pods sit in pockets between the layers. Each pocket opens at its elbow end, where the pod's ports and wires are, and a hook-and-loop flap closes it so the pod can't slide out.
+- The mesh covers pods A, B and D, so no hard edge touches the skin. Pod C sits in a cut-out in the mesh and stands 1 to 2 mm out from it, so the band presses the heart-rate sensor and the electrodes on the skin.
 
 Wiring:
 
-- Pods A and B connect with 2 wires: 5 V and GND. Pods A and C connect with 6 wires: 3V3, GND, SDA, SCL, motor and EDA.
-- All wires run on the pinky side, from pod A past pod B to pod C, in a sewn channel between the layers. The thumb side has no wires.
-- Use thin silicone wire laid in a zigzag, glued where it leaves each pod, with slack at each end, so it survives the band stretching.
+- Pod B sends the switched battery to pod D. Pod D sends 5 V to the board in pod A and connects the GY-521 to it. Pod A sends 3V3, GND, SDA, SCL, motor and EDA to pod C.
+- The wires from A to C run in a sewn channel along the elbow-side edge of the band. The thumb side has no wires.
+- Use thin silicone wire laid in a zigzag, glued where it leaves each pod with a flexible glue, with slack at each end, so it survives the band stretching.
 
 Pods:
 
-- Print the final pods in PETG. PLA softens at about 55 to 60 °C, which a parked car in Doha passes. PLA is fine for test fits.
-- Each pod has rounded edges and an underside curved around the wrist, not along the arm. Print each base on its side, so the curve lies on the print bed and comes out smooth with no supports.
-- Close each lid with two M2 self-tapping screws instead of snap clips, because the team will open the pods often while testing.
-- Print with 4 walls, about 1.6 mm with a 0.4 mm nozzle, 4 to 5 top and bottom layers, and 15 to 20% infill. The pods are thin hollow boxes, so the walls give the strength and the infill setting barely matters.
-- A dark ring around the MAX30102 window keeps outside light out.
-- The two EDA snaps sit above and below the MAX30102 window, about 25 mm apart. Pod C has a small printed raised ring around each snap. The fabric edge of the cut-out stays at least 5 mm from both snaps, so damp fabric cannot connect them and fake a sweat reading.
-- Point the board's antenna end away from the battery, the skin and any metal.
+- Print the final pods in PETG. PLA softens at about 55 to 60 °C, which a parked car in Doha passes. PLA is fine for test fits. Print pod C in black PETG, so it blocks outside light from the heart-rate sensor.
+- Each pod has a flat underside with chamfered long edges and prints floor-down with no supports. A flat pod wastes less height than a curved one, and the air mesh fills the gap to the arm.
+- Each lid hooks under one end wall and closes with two M2 screws at the other end, so the team can open the pods often while testing. In pods A and D the same two screws also clamp the circuit board.
+- Print with 4 walls, about 1.6 mm with a 0.4 mm nozzle, 5 top and bottom layers, and 15 to 20% infill. The pods are thin hollow boxes, so the walls give the strength and the infill setting barely matters.
+- The two electrodes sit on either side of the MAX30102 window along the arm, 29 mm apart. The fabric edge of the cut-out stays at least 5 mm from each electrode, so damp fabric cannot connect them and fake a sweat reading.
+- Point the board's antenna end toward the hand, away from the wires, the battery and any metal.
 
 Fit and build:
 
-- The three pods take up about 100 mm of the roughly 160 mm around the wrist, so the band cannot stretch over the hand. A hook-and-loop opening on the thumb side lets the patient put it on and set how tight it is.
+- Wear the band on the left forearm, with its hand-side edge about 15 mm above the wrist crease, clear of the wrist bones. The board's layout puts every wire on the pinky side only on the left arm.
+- The four pods take up about 127 mm around the arm, gaps included, so the band cannot stretch over the hand. A hook-and-loop opening on the thumb side lets the patient put it on and set how tight it is. It fits forearms of about 150 mm and more.
 - If the band rotates and moves the heart-rate sensor off the inside of the wrist, add a thin silicone gripper strip along the inner edges.
-- Targets: each pod under about 12 mm tall, and about 60 to 70 g for the whole band. The weight is an estimate. Weigh every part before printing.
-- Print pod A first in PLA and try it on with the real board inside before you print the other two. Test on several wrist sizes. Then print all three pods in PETG.
-- Take the PETG pods and a sketch to a tailor, who can sew the band around them in about a day.
+- Targets: each pod under 12 mm tall, and under 70 g for the whole band. Weigh every part before printing.
+- Print pod A first in PLA and try it on with the real board inside before you print the others. Test on several forearm sizes. Then print all four pods in PETG.
+- Take the PETG pods, `docs/band-pods.md` and a sketch to a tailor, who can sew the band around them in about a day.
 - Charging: USB-C on the TP4056 in pod B, once a day with the switch off, for example during iftar.
-- Safety: a protected LiPo cell, no exposed battery contacts, smooth stainless snaps. The band only measures and alerts; it never doses or treats.
+- Safety: a protected LiPo cell in a padded pocket that nothing presses on, no exposed battery contacts, smooth stainless electrodes. The band only measures and alerts; it never doses or treats.
 
 ### How the band talks without a screen
 
@@ -554,15 +557,15 @@ The ESP32-C3 SuperMini is the part least likely to be in stock locally. Ask abou
 - 2× GOOUUU ESP32-S3-N16R8 dev board (the team already has these, team decision 29 Nov, replaces the XIAO)
 - 2× GY-521 motion sensor board with an MPU-6050 (team decision 23 Nov, replaces the LSM6DSO)
 - 2× MAX30102 heart-rate breakout (the team already has these, team decision 22 Nov)
-- 4× stainless-steel snaps + 2× small op-amp (the team has 8-pin DIP chips) + resistors
+- 4× M3 × 6 ISO 7380 stainless button-head screws, 4× M3 nuts and 4× M3 ring terminals for the electrodes + 2× small op-amp (the team has 8-pin DIP chips) + resistors
 - 2× 10 mm coin vibration motor + small transistor
 - 2× 400 mAh LiPo, type 802035 (the team already has these, team decision 29 Nov)
 - 2× TP4056 USB-C charger module with protection (DW01A and 8205A)
-- 2× MT3608 boost module
+- 2× MT3608 boost module, at most 6 mm tall, with a small flat trimmer. The common version with a tall blue trimmer is about 12 mm tall and does not fit pod D.
 - 2× SS12D00 mini slide switch
 - 2× 3 kΩ or 5 kΩ resistor to lower each TP4056's charging current
-- Thin polyester-spandex sports fabric and 3D air mesh for 2 bands, each about 8 cm tall, plus hook-and-loop tape. A tailor can sew both bands around the printed pods.
-- Thin silicone wire, PETG filament, PLA filament for test fits, and M2 self-tapping screws
+- Thin polyester-spandex sports fabric and 3D air mesh for 2 bands, each about 9 cm tall, plus hook-and-loop tape. A tailor can sew both bands around the printed pods.
+- Thin silicone wire, PETG filament with one black roll for pod C, PLA filament for test fits, 8× M2 × 8 machine screws with 8× M2 nuts, 8× M2 × 6 self-tapping screws, 0.5 mm double-sided foam tape, 1 mm EVA foam, and E6000 or neutral-cure silicone
 
 ### Tools and wiring
 
