@@ -58,7 +58,7 @@ struct DetectionInput {
 };
 
 #ifndef REFLOW_MOTOR_PIN
-#define REFLOW_MOTOR_PIN D3
+#define REFLOW_MOTOR_PIN 4
 #endif
 static_assert(REFLOW_MOTOR_PIN != SDA && REFLOW_MOTOR_PIN != SCL, "Motor pin conflicts with the sensors");
 #ifdef REFLOW_EDA_PIN

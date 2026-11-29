@@ -1,14 +1,14 @@
 # Reflow Band firmware
 
-The `band` build uses the XIAO ESP32-S3 profile, the GY-521 MPU-6050 and the MAX30102. The sensors share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
+The `band` build uses the `esp32-s3-devkitc-1` profile for the team's GOOUUU ESP32-S3 dev board. The GY-521 MPU-6050 and MAX30102 share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
 
-The team has a GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module, not a XIAO (team decision, 29 Nov). The `band` build still targets the XIAO. The analog wiring has not been confirmed.
+The team's board has an ESP32-S3-N16R8 module (team decision, 29 Nov). The analog wiring still needs confirmation.
 
 ```json
 {
   "boardBought": {
     "value": "GOOUUU ESP32-S3 dev board, ESP32-S3-N16R8 module (16 MB flash, 8 MB octal PSRAM)",
-    "reason": "The team has this board and no XIAO. No PlatformIO environment for it exists yet."
+    "reason": "The team has this board and uses it for the band build."
   },
   "edaInputPin": {
     "value": null,
@@ -29,7 +29,7 @@ The power chain and pod layout are in the Reflow Band hardware section of `docs/
 |---|---|---|
 | I²C SDA for the MPU-6050 and MAX30102 | G8 | The ESP32-S3 Arduino default `SDA`, so `Wire.begin(SDA, SCL)` in `sensors.cpp` needs no change |
 | I²C SCL | G9 | The ESP32-S3 Arduino default `SCL` |
-| Motor transistor | G4 | The same GPIO as the XIAO's D3 |
+| Motor transistor | G4 | The firmware defaults to GPIO4 |
 | EDA op-amp output | G7 | An ADC1 pin, which keeps working while Bluetooth is on |
 | Sensor power | 3V3 and GND | The GY-521 and MAX30102 run on 3.3 V |
 
@@ -41,12 +41,10 @@ Keep these pins free:
 - G43 and G44. They are TX and RX for the TTL USB port.
 - G38 and G48. One of them drives the board's RGB LED.
 
-A build environment for this board needs these settings:
+The `band` environment sets `board = esp32-s3-devkitc-1` and `board_upload.flash_size = 16MB`. It uses `board_build.partitions = default_16MB.csv` so LittleFS has room for the event store.
 
-- `board = esp32-s3-devkitc-1` with `board_upload.flash_size = 16MB` and `board_build.partitions = default_16MB.csv`, so LittleFS has room for the event store.
-- `-D REFLOW_MOTOR_PIN=4`, because `main.cpp` defaults the motor to the XIAO pin name `D3`, which the generic ESP32-S3 profile may not define.
-- `-D REFLOW_EDA_PIN=7` once the skin-conductance circuit is wired and calibrated.
-- `-D ARDUINO_USB_CDC_ON_BOOT=1` only to flash and monitor through the OTG port. The TTL port works without it.
+- Add `-D REFLOW_EDA_PIN=7` once the team wires and calibrates the skin-conductance circuit.
+- Add `-D ARDUINO_USB_CDC_ON_BOOT=1` only to flash and monitor through the OTG port. The TTL port works without it.
 
 The firmware does not use PSRAM, so the environment does not need a PSRAM memory setting.
 
@@ -64,7 +62,7 @@ The raw characteristic starts disabled and is enabled by the raw flag on a valid
 
 The band applies the full config after decoding a complete write. The write replaces the enabled modes, dose times and threshold overrides. Omitted threshold IDs use the shared defaults. An unknown threshold ID, an invalid value or an attempt to change the fixed three-tap SOS count leaves the previous config in effect.
 
-The motor output uses the XIAO D3 pin (GPIO4) through the transistor driver. A build can override it with `REFLOW_MOTOR_PIN`. A dose plays two 150 ms pulses separated by 150 ms. A check-the-app alert plays one 650 ms pulse. `doseFired` and `longBuzz` carry the timestamp of the start of their pattern. The band skips dose times that already passed when it receives the schedule. Resyncing with the same demo offset preserves fired times. A change in offset re-evaluates the schedule against the new demo clock.
+The motor output uses GPIO4 through the transistor driver. A build can override it with `REFLOW_MOTOR_PIN`. A dose plays two 150 ms pulses separated by 150 ms. A check-the-app alert plays one 650 ms pulse. `doseFired` and `longBuzz` carry the timestamp of the start of their pattern. The band skips dose times that already passed when it receives the schedule. Resyncing with the same demo offset preserves fired times. A change in offset re-evaluates the schedule against the new demo clock.
 
 The band detects SOS from the raw accelerometer samples. Detection modes that need skin conductance or a complete resting baseline need the wired and calibrated EDA input described above. A missing sensor reading cannot supply that evidence.
 

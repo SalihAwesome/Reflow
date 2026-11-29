@@ -185,7 +185,7 @@ The band is a soft terry-cloth sweatband with no screen and no button (team deci
 
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
-| Microcontroller + Bluetooth | GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module: 16 MB flash, 8 MB octal PSRAM, two USB-C ports (team decision, 29 Nov: the team has this board and no XIAO). It is about 65 × 28 mm and has no battery charger. The `band` build in `firmware/platformio.ini` still targets the XIAO, so this board needs its own build environment. | Bluetooth LE and the sensor processing | Already bought |
+| Microcontroller + Bluetooth | GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module: 16 MB flash, 8 MB octal PSRAM, two USB-C ports (team decision, 29 Nov: the team has this board and no XIAO). It is about 65 × 28 mm and has no battery charger. | Bluetooth LE and the sensor processing | Already bought |
 | Motion sensor (IMU) | GY-521 board with an MPU-6050, 6-axis (team decision, 23 Nov: replaces the LSM6DSO). Its hardware interrupts cover free fall, motion and zero motion, not taps, so the firmware finds the taps in the accelerometer samples. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | Not checked |
 | Heart rate (PPG) | MAX30102 breakout, red and infrared LEDs (team decision, 22 Nov: the team has MAX30102 boards and no MAX30101). It reads worse at the wrist than a sensor with a green LED, so wear the band snug on the inside of the wrist and read heart rate while still. | Heart rate and heart-rate changes | Already bought |
 | Sweat sensor (EDA) | Two small stainless-steel snaps on the sensor pod + a tiny op-amp circuit. The team has two 8-pin DIP chips for it; confirm the part number from the marking before wiring. | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
@@ -312,7 +312,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 | Prayer times | Qatar's official timetable, or a calculation library set to match it | Check the calculation method against the official times |
 | Notifications | Firebase Cloud Messaging (web push) | Countdown alerts, suhoor deadline, caregiver alerts |
 | Hosting | HTTPS deployment (e.g. Vercel) for the hackathon; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
-| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | Runs on the XIAO ESP32-S3 only |
+| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | The `band` build targets the GOOUUU ESP32-S3-N16R8 dev board |
 
 ### Core data model
 

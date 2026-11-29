@@ -34,7 +34,7 @@ Reflow has four parts. The patient app and the pharmacist console are one Next.j
 | Band link | Web Bluetooth in Chrome on Android, with the custom GATT service in the brief. Each notification fits in 20 bytes. The app relays summaries and events to Supabase. | Chrome on Android may keep the default MTU, which leaves 20 bytes per notification. |
 | Wearing-off runs in the app | The band sends the tremor share per minute. The app computes the wearing-off curve against the real dose times from `DoseLog`. | The brief compares signals "with the real dose, not the planned one". The real dose time lives in the database, not on the band. |
 | Push | Web Push with VAPID keys from a Next.js route, sent with high urgency. While the app is open, the app shows the dose notification at the countdown's zero. During the demo, the app holds a screen wake lock. | Chrome on Android delivers Web Push through FCM already, so a Firebase account adds nothing. A push from a per-minute job can land up to a minute late. A local notification at zero does not. |
-| Firmware | PlatformIO with the Arduino framework, in `firmware/`, with the platform version pinned. The band firmware targets a Seeed XIAO ESP32-S3, and the team's band board is a GOOUUU ESP32-S3-N16R8 dev board. The vibration rig uses an ESP32-C3 SuperMini. Signal processing and detection live in plain C++ libraries with no Arduino include. | One build tool for both boards and for host tests. `pio test -e native` runs the detection code on a laptop and in CI. |
+| Firmware | PlatformIO with the Arduino framework, in `firmware/`, with the platform version pinned. The band uses the team's GOOUUU ESP32-S3-N16R8 dev board with the `esp32-s3-devkitc-1` profile. The vibration rig uses an ESP32-C3 SuperMini. Signal processing and detection live in plain C++ libraries with no Arduino include. | One build tool for both boards and for host tests. `pio test -e native` runs the detection code on a laptop and in CI. |
 | FFT | A small radix-2 FFT in `reflow_dsp`, not esp-dsp. | esp-dsp runs only on the ESP32, so host tests could not cover it. A 256-point FFT every 2.5 seconds is light work for the ESP32-S3. |
 | Thresholds | Every band threshold lives in `shared/band-thresholds.json`. A script writes `firmware/lib/reflow_dsp/thresholds.h` from it, and CI fails if the two differ. | One file holds each number. |
 | Fake data | Seed data lives in `supabase/seed/`. Every fake row and JSON file is marked fake. Demo controls act only on rows of the demo pharmacy. Any screen that shows simulated band data says "simulated". | Judges ask whether the live data is real. The answer must be visible. |
@@ -56,7 +56,7 @@ Today is Friday 20 November 2026. The build runs for 5 days, Saturday 21 Novembe
 | Day 5, Wed 25 Nov | Pitch deck, full rehearsals, backup video recorded. | Lane A: U40 rehearsals. Lane C: U41. HUMAN TASK: deck, rehearsals, video. |
 
 - The longest chain is U01, U02, U03, U17, U18, U19, U20, U21, U22, U24, U40. It holds 11 units, and the first 7 must land on Day 1 for the brief's Day 1 line. Each merge waits for one review. If the review queue is the limit, U21 moves to the morning of Day 2, and the "schedule" part of the Day 1 line moves with it.
-- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. If the XIAO or an IMU is not in stock locally, use any ESP32-S3 dev board with any IMU breakout on a breadboard for Days 2 and 3. The `band` environment selects the board with a build flag. The heart-rate sensor is the MAX30102, which the team already has.
+- The band chain is U30, U33, U34, U38, U40. It needs a soldered band by the end of Day 2. The band uses the team's GOOUUU ESP32-S3-N16R8 dev board. The heart-rate sensor is the MAX30102, which the team already has.
 - The demo does not happen in Ramadan. The demo clock moves every device to a day of Ramadan 2027 [D13].
 
 ## What the team must supply
@@ -73,7 +73,7 @@ Each row is NEEDS HUMAN. The unit leaves the field `null` with a `reason` and bu
 | Whether basal insulin is "Adjust" as in the demo table, or "Adjust + Prescriber" as in the rule table | U13, U15 | The brief says both. The rule uses "Adjust + Prescriber", the stricter one. |
 | A native Arabic speaker who reviews every template | U14 | Each Arabic template has `reviewedBy: null`, and U14's check lists the open ones. |
 | The text and the citation of the religious guidance on breaking the fast, glucose checks, inhalers, and injections, from Awqaf or another recognised authority, and the scholar who reviews it | U19, U22 | The IDF-DAR 2026 guidance per risk level in `docs/verified-facts.md` covers whether to fast. Each other topic shows "Religious guidance: ask a scholar", with no ruling of its own. A scholar reviews both before they show. |
-| Which band board was bought | U33 | Answered on 29 November: a GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module. The `band` build still targets the XIAO ESP32-S3, and `firmware/band/README.md` lists the pins and build settings a new environment needs. Its IMU is a GY-521 with an MPU-6050 and its heart-rate sensor a MAX30102, both chosen by the team. Each driver sits behind a build flag. |
+| Which band board was bought | U33 | On 29 November the team confirmed it had a GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module. The `band` build targets this board. See `firmware/band/README.md` for pins and build settings. Its IMU is a GY-521 with an MPU-6050 and its heart-rate sensor a MAX30102, both chosen by the team. Each driver sits behind a build flag. |
 | How the vibration rig's true frequency is measured: a tachometer, a hall sensor, or a phone accelerometer app | U37 | U37 builds the rig and leaves the reference column empty. |
 | Whether the demo may show one earlier day of band history, recorded on the rig and labelled "recorded earlier" | U36, U40 | The wearing-off rule needs a rise "at the same hours on 2 or more days". With one day, the console stays green, and the demo's amber step does not happen. |
 | The Fireworks API key, the Supabase project, and the Vercel account | U01, U03, U10 | HUMAN TASK. Keys go in Vercel's settings and `.env.local`, which git ignores. |
@@ -762,12 +762,12 @@ The team dropped the Reflow Tags on 24 November. U27 to U29 are removed. Their i
 **Skills.** `coding-skills:clocks-and-time`, `pstack:tdd`.
 
 **Inputs.**
-- The band parts table and the firmware structure in the brief. The board that was bought [NEEDS HUMAN].
+- The band parts table and the firmware structure in the brief. On 29 November the team confirmed it had a GOOUUU ESP32-S3-N16R8 dev board.
 - The IMU is a GY-521 board with an MPU-6050, chosen by the team on 23 November 2026 in place of the LSM6DSO. Read it from its FIFO at 50 Hz, the rate U31 uses. Read the installed library's exports before you call it. Its accelerometer noise is 400 µg/√Hz (`docs/verified-facts.md`), so U37 measures the 8 and 10 Hz readings on the rig, the band that the low-sugar warning uses.
 - The heart-rate sensor is a MAX30102, chosen by the team on 22 November 2026 because the team has MAX30102 boards and no MAX30101. It has red and infrared LEDs and no green LED, so it reads worse at the wrist. Read the installed library's exports before you call it.
 
 **Build.**
-- [ ] FreeRTOS tasks for sampling, features, detection, and Bluetooth. Read the IMU and the PPG from their FIFOs. Leave out light sleep for the demo build. It can break the Bluetooth link, and the XIAO has no low-power clock crystal.
+- [ ] FreeRTOS tasks for sampling, features, detection, and Bluetooth. Read the IMU and the PPG from their FIFOs. Leave out light sleep for the demo build. It can break the Bluetooth link.
 - [ ] The GATT service from U30. Send one summary per minute and each event at once.
 - [ ] HUMAN TASK. Solder and case the first band by the end of Day 2, flash it, and connect it with nRF Connect.
 
@@ -786,7 +786,7 @@ The team dropped the Reflow Tags on 24 November. U27 to U29 are removed. Their i
 - [ ] Buzz once, long, with each event that needs the patient to check the app.
 - [ ] Send an SOS event on three taps.
 - [ ] Store events in flash for up to 48 hours when the phone is away, and send them on reconnect, oldest first.
-- [ ] HUMAN TASK. Run the band through a bench checklist: protected LiPo, no exposed battery contacts, smooth snaps, height and weight against the brief's targets, several wrist sizes, charging, and at least 1 hour of battery life with every sensor and Bluetooth on. The team needs 1 hour per charge, not the brief's full demo day. Record it in `docs/evidence-band.md`.
+- [ ] HUMAN TASK. Check for a protected LiPo, covered battery contacts, smooth snaps, and a fit on several wrist sizes. Check that each pod is under about 12 mm tall. Weigh the band and record the result. The 35 g target still needs checking against the sweatband. Use a multimeter to verify the MT3608 is set to 5.0 V before connecting the board. Check that the TP4056 uses the replacement R_PROG resistor to lower the charge current. Charge with the switch off. Measure at least 1 hour of battery life with every sensor and Bluetooth on. Record the results in `docs/evidence-band.md`.
 
 **Check.** `pio run -e band` passes. Native tests cover the dose timer after a time sync and after an offset change, and the store-and-forward order. After the HUMAN TASK, paste a log that shows one SOS from three taps and one `doseFired` at a time written by config.
 
