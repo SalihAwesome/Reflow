@@ -2,24 +2,53 @@
 
 The `band` build uses the XIAO ESP32-S3 profile, the GY-521 MPU-6050 and the MAX30102. The sensors share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
 
-The board purchase and analog wiring have not been confirmed.
+The team has a GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module, not a XIAO (team decision, 29 Nov). The `band` build still targets the XIAO. The analog wiring has not been confirmed.
 
 ```json
 {
   "boardBought": {
-    "value": null,
-    "reason": "The team has not confirmed which board it bought."
+    "value": "GOOUUU ESP32-S3 dev board, ESP32-S3-N16R8 module (16 MB flash, 8 MB octal PSRAM)",
+    "reason": "The team has this board and no XIAO. No PlatformIO environment for it exists yet."
   },
   "edaInputPin": {
     "value": null,
-    "reason": "The team has not confirmed the skin-conductance circuit's ADC connection and response calibration."
+    "reason": "The team has not confirmed the skin-conductance circuit's ADC connection and response calibration. The planned pin is GPIO7."
   },
   "batteryGauge": {
     "value": null,
-    "reason": "The XIAO ESP32-S3 does not route battery voltage to a GPIO. A battery measurement circuit has not been specified."
+    "reason": "The band powers the board through a TP4056 charger and an MT3608 5 V boost, and no battery measurement circuit has been specified."
   }
 }
 ```
+
+## Planned wiring on the GOOUUU board
+
+The power chain and pod layout are in the Reflow Band hardware section of `docs/project-brief.md`. The board is powered at 5 V through V5IN.
+
+| Signal | Board pin | Note |
+|---|---|---|
+| I²C SDA for the MPU-6050 and MAX30102 | G8 | The ESP32-S3 Arduino default `SDA`, so `Wire.begin(SDA, SCL)` in `sensors.cpp` needs no change |
+| I²C SCL | G9 | The ESP32-S3 Arduino default `SCL` |
+| Motor transistor | G4 | The same GPIO as the XIAO's D3 |
+| EDA op-amp output | G7 | An ADC1 pin, which keeps working while Bluetooth is on |
+| Sensor power | 3V3 and GND | The GY-521 and MAX30102 run on 3.3 V |
+
+Keep these pins free:
+
+- G35, G36 and G37. The module's octal PSRAM uses them.
+- G0, G3, G45 and G46. They are strapping pins that set how the chip boots.
+- G19 and G20. They carry the OTG USB port.
+- G43 and G44. They are TX and RX for the TTL USB port.
+- G38 and G48. One of them drives the board's RGB LED.
+
+A build environment for this board needs these settings:
+
+- `board = esp32-s3-devkitc-1` with `board_upload.flash_size = 16MB` and `board_build.partitions = default_16MB.csv`, so LittleFS has room for the event store.
+- `-D REFLOW_MOTOR_PIN=4`, because `main.cpp` defaults the motor to the XIAO pin name `D3`, which the generic ESP32-S3 profile may not define.
+- `-D REFLOW_EDA_PIN=7` once the skin-conductance circuit is wired and calibrated.
+- `-D ARDUINO_USB_CDC_ON_BOOT=1` only to flash and monitor through the OTG port. The TTL port works without it.
+
+The firmware does not use PSRAM, so the environment does not need a PSRAM memory setting.
 
 If the skin-conductance circuit is ready, set `REFLOW_EDA_PIN` and the calibrated `REFLOW_EDA_RESPONSE_RISE_MV` in the build flags. The ADC samples at 8 Hz. With the circuit disabled, the required v1 response-count field carries zero. The required v1 battery byte also carries zero on this build as a placeholder for an unavailable reading.
 

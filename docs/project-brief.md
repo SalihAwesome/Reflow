@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
@@ -181,26 +181,64 @@ When a line needs a prescriber, the console creates a short referral note the pa
 
 ## Reflow Band hardware
 
-The band is a light wrist pod with no screen and no button: a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
+The band is a soft terry-cloth sweatband with no screen and no button (team decision, 29 Nov: replaces the single pod on a silicone strap). Three thin 3D-printed pods sit in pockets inside it and hold a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
 
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
-| Microcontroller + Bluetooth | Seeed XIAO ESP32-S3. The firmware supports only this board. | Thumbnail-sized, Bluetooth LE, battery charging on board | 35–45 |
+| Microcontroller + Bluetooth | GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module: 16 MB flash, 8 MB octal PSRAM, two USB-C ports (team decision, 29 Nov: the team has this board and no XIAO). It is about 65 × 28 mm and has no battery charger. The `band` build in `firmware/platformio.ini` still targets the XIAO, so this board needs its own build environment. | Bluetooth LE and the sensor processing | Already bought |
 | Motion sensor (IMU) | GY-521 board with an MPU-6050, 6-axis (team decision, 23 Nov: replaces the LSM6DSO). Its hardware interrupts cover free fall, motion and zero motion, not taps, so the firmware finds the taps in the accelerometer samples. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | Not checked |
 | Heart rate (PPG) | MAX30102 breakout, red and infrared LEDs (team decision, 22 Nov: the team has MAX30102 boards and no MAX30101). It reads worse at the wrist than a sensor with a green LED, so wear the band snug on the inside of the wrist and read heart rate while still. | Heart rate and heart-rate changes | Already bought |
-| Sweat sensor (EDA) | Two small stainless-steel snaps on the strap + a tiny op-amp circuit (e.g. MCP6001) | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
+| Sweat sensor (EDA) | Two small stainless-steel snaps on the sensor pod + a tiny op-amp circuit. The team has two 8-pin DIP chips for it; confirm the part number from the marking before wiring. | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
 | Vibration alert | 10 mm coin vibration motor + transistor driver | Silent dose-time and alert buzzes, including at night | 5–10 |
-| Power | Flat 3.7 V LiPo with a protection circuit, 150–250 mAh | At least 1 hour per charge (team decision, 20 Nov); only a few grams | 20–30 |
-| Case and strap | 3D-printed case with a flexible TPU back plate + soft 20 or 22 mm silicone strap | Comfortable, holds the sensors gently against the skin | 20–30 |
+| Battery | Flat 3.7 V 400 mAh LiPo, type 802035, about 35 × 20 × 8 mm (team decision, 29 Nov: the team has this cell; an 18650 is too thick and heavy for the wrist) | At least 1 hour per charge (team decision, 20 Nov). U34 measures it. | Already bought |
+| Charger | TP4056 USB-C module with battery protection (DW01A and 8205A chips, pads B+ B− OUT+ OUT−) | Charges the battery and protects it from overcharge, overdischarge and shorts | Not checked |
+| 5 V boost | MT3608 boost module, set to 5.0 V | Turns the battery's 3.3–4.2 V into the 5 V that the board's own regulator expects | Not checked |
+| Power switch | Mini slide switch, type SS12D00 | Turns the band off for storage, flashing and resets | Not checked |
+| Case and band | Three 3D-printed pods (PETG tops, TPU undersides) in pockets inside a terry-cloth sweatband about 8 cm tall, with silicone gripper strips and a hook-and-loop opening | Comfortable, holds the sensors against the skin | Not checked |
 
-Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the MAX30102 and the LSM6DSO, not the GY-521.
+Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the XIAO, the MAX30102 and the LSM6DSO. It does not cover the GOOUUU board, the GY-521, the power modules or the sweatband.
 
-### Comfort and weight
+### Power
 
-- Targets: under about 14 mm tall and under about 35 g, similar to a light smartwatch.
-- Layout: heart-rate sensor at the bottom touching the skin, the board above it, the battery on top.
-- Rounded edges and a slightly domed back so the sensor presses gently on the skin. Test on several wrist sizes.
-- Charging: USB-C on the XIAO board, once a day, for example during iftar.
+The band does not connect the battery to the board directly. The board needs a steady 3.3 V, and the battery gives 4.2 V when full and about 3.3 V when nearly empty. The board's own regulator was made for USB, and a 3.7 V battery on its 5V pin (V5IN) leaves the chip too little voltage once the battery drains. The battery on the 3V3 pin gives the chip up to 4.2 V, which is above its 3.6 V limit.
+
+```
+USB cable ──► TP4056 ── B+/B− ──► 400 mAh LiPo
+                 │
+             OUT+/OUT−
+                 │
+           SS12D00 switch
+                 │
+          MT3608 (5.0 V) ──► board V5IN and GND
+```
+
+- The TP4056 charges the battery whether the switch is on or off.
+- Set the MT3608 to 5.0 V with a multimeter before you connect the board. Out of the bag it can output much more and destroy the board.
+- Most TP4056 modules come set to 1 A, which is too fast for a 400 mAh cell. Replace the module's R_PROG resistor (often marked R3) with 3 kΩ for about 400 mA, or 5 kΩ for about 250 mA.
+- Neither module switches itself off at low current. Avoid IP5306 charge-and-boost modules. They turn off after about 30 seconds below about 50 mA, and the band draws less.
+- Charge with the switch off. While the band runs, the TP4056 counts the band's current as charge current, never sees the battery as full, and holds the cell at 4.2 V. A supervised hour on the charger is fine. Overnight is not.
+- Switch the battery off before you plug USB into the ESP32 board to flash it, so USB and the battery never power the board together.
+- Until the band goes into the sweatband, the battery's plug can stand in for the switch.
+
+### Layout and comfort
+
+| Pod | Place on the wrist | Contents | Size along the arm × around the wrist × height |
+|---|---|---|---|
+| A | Back of the wrist | ESP32-S3 board, laid along the forearm, with its pin headers removed | About 70 × 32 × 10 mm |
+| B | Pinky side | LiPo, TP4056, MT3608 and switch, with a slot in the fabric for the USB-C port and the switch | About 66 × 40 × 12 mm |
+| C | Inside of the wrist, against the skin | MAX30102 behind a window, GY-521, coin motor, and the op-amp and motor-driver perfboard | About 45 × 32 × 10 mm |
+
+- Pods A and B connect with 2 wires: 5 V and GND. Pods A and C connect with 6 wires: 3V3, GND, SDA, SCL, motor and EDA. Run them as flat silicone ribbon in a zigzag inside fabric channels, so they survive the band stretching.
+- Each pod has rounded edges and a curved underside that follows the wrist. Pod C presses gently on the skin.
+- A dark ring around the MAX30102 window keeps outside light out.
+- The two EDA snaps sit above and below the MAX30102 window, about 25 mm apart. A raised silicone ring around each snap stops damp terry cloth from connecting the two and faking a sweat reading.
+- Silicone gripper strips along the top and bottom inner edges stop the band rotating and moving the heart-rate sensor off the inside of the wrist.
+- The three pods take up about 100 mm of the roughly 160 mm around the wrist, so the band probably cannot stretch over the hand. A hidden hook-and-loop opening on the thumb side lets the patient put it on.
+- Point the board's antenna end away from the battery, the skin and any metal.
+- The pods come out of their pockets so the band can be washed.
+- Targets: each pod under about 12 mm tall. The 35 g target from the single-pod design has not been checked against the sweatband.
+- Print pod A first and try it on with the real board inside before you print the other two. Test on several wrist sizes.
+- Charging: USB-C on the TP4056 in pod B, once a day with the switch off, for example during iftar.
 - Safety: a protected LiPo cell, no exposed battery contacts, smooth stainless snaps. The band only measures and alerts; it never doses or treats.
 
 ### How the band talks without a screen
@@ -489,17 +527,21 @@ The team is 5 people, all able to work on hardware (the hackathon allows teams o
 | Voltaat | Duhail, near Landmark Mall | +974 5034 8228 | Saturday to Thursday, 10am to 7pm |
 | SMARTQAT | Gulf Market, Gharrafa, 1st floor, office 112 | +974 5994 8356 | Sunday to Thursday 7am to 3pm, Saturday 8am to 3pm |
 
-The XIAO ESP32-S3 and the ESP32-C3 SuperMini are the parts least likely to be in stock locally. Ask about them first. Besomi in the UAE lists the XIAO ESP32-S3 Sense, but its delivery terms for Qatar are not confirmed.
+The ESP32-C3 SuperMini is the part least likely to be in stock locally. Ask about it first.
 
 ### Band (parts for 2 bands)
 
-- 2× Seeed XIAO ESP32-S3. The firmware supports only this board. If no shop has it, buy any ESP32-S3 dev board for a breadboard band on Days 2 and 3.
+- 2× GOOUUU ESP32-S3-N16R8 dev board (the team already has these, team decision 29 Nov, replaces the XIAO)
 - 2× GY-521 motion sensor board with an MPU-6050 (team decision 23 Nov, replaces the LSM6DSO)
 - 2× MAX30102 heart-rate breakout (the team already has these, team decision 22 Nov)
-- 4× stainless-steel snaps + 2× small op-amp (MCP6001 or similar) + resistors
+- 4× stainless-steel snaps + 2× small op-amp (the team has 8-pin DIP chips) + resistors
 - 2× 10 mm coin vibration motor + small transistor
-- 2× flat LiPo with a protection circuit, 150–250 mAh
-- Silicone strap (20 or 22 mm), thin silicone wire, TPU and PETG filament
+- 2× 400 mAh LiPo, type 802035 (the team already has these, team decision 29 Nov)
+- 2× TP4056 USB-C charger module with protection (DW01A and 8205A)
+- 2× MT3608 boost module
+- 2× SS12D00 mini slide switch
+- 2× 3 kΩ or 5 kΩ resistor to lower each TP4056's charging current
+- 2× terry-cloth sweatband about 8 cm tall, silicone gripper strip, hook-and-loop tape, thin silicone ribbon wire, TPU and PETG filament
 
 ### Tools and wiring
 
