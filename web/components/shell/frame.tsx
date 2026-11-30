@@ -1,30 +1,25 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import {
-  Bell, ClipboardList, Globe2, House, ListChecks, Stethoscope, UserRound, Watch, Waves,
-} from 'lucide-react';
+import { Bell, ClipboardList, Globe2, Stethoscope, UserRound, Waves } from 'lucide-react';
 import { monitorMarkup } from '../../lib/monitoring/copy';
 import { alertsHref, monitorHref } from '../../lib/monitoring/routes';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
-
-const patientNav = [
-  { screen: 'home', Icon: House },
-  { screen: 'plan', Icon: ClipboardList },
-  { screen: 'daily', Icon: ListChecks },
-  { screen: 'devices', Icon: Watch },
-] as const;
+import { TourLaunch } from '../tour/launch';
+import { RouteMotion } from '../ui/motion';
+import { PatientNavigation } from './patient-navigation';
 
 type FrameProps = {
   lang: ShellLanguage;
   screen: ScreenId;
   consoleSubpage?: { alternateHref: string; monitoring?: boolean; inbox?: boolean };
+  consoleTour?: boolean;
   alternateHref?: string;
   children: ReactNode;
 };
 
-export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, children }: FrameProps) {
+export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternateHref, children }: FrameProps) {
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
@@ -57,6 +52,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
           </Link>
           <div className="flex items-center gap-1">
             <Link
+              data-tour="language"
               href={languageHref + (languageHref.includes('?') ? '&' : '?') + 'language=' + otherLanguage}
               prefetch={false}
               lang={otherLanguage}
@@ -73,6 +69,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
             )}
             {!isConsole && !isProfile && (
               <Link
+                data-tour="profile"
                 href={screenHref('profile', lang)}
                 aria-label={copy.editProfile}
                 className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
@@ -91,6 +88,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
             consoleSubpage && 'order-last grid grid-cols-2 gap-1 md:order-none md:grid-cols-1',
           )}>
             <Link
+              data-tour="review-queue"
               href={screenHref('console', lang)}
               aria-current={consoleSubpage ? undefined : 'page'}
               className={cn(
@@ -101,7 +99,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
               <ClipboardList size={20} aria-hidden="true" className="shrink-0" />
               {copy.reviewQueue}
             </Link>
-            <Link href={monitorHref(lang)} prefetch={false} aria-current={consoleSubpage?.monitoring ? 'page' : undefined}
+            <Link href={monitorHref(lang)} data-tour="patient-monitoring" prefetch={false} aria-current={consoleSubpage?.monitoring ? 'page' : undefined}
               className={cn('flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-brand-soft active:bg-brand-soft',
                 consoleSubpage?.monitoring ? 'bg-brand-soft font-semibold text-brand-deep' : 'text-muted-ink')}>
               <Bell size={20} aria-hidden="true" className="shrink-0" />
@@ -117,35 +115,18 @@ export function ShellFrame({ lang, screen, consoleSubpage, alternateHref, childr
               <Stethoscope size={20} aria-hidden="true" className="shrink-0" />
               {copy.patientApp}
             </Link>
+            {consoleTour && <TourLaunch id="console" lang={lang} replay />}
           </nav>
           <main id="content" tabIndex={-1} className="min-w-0 md:col-span-3">
-            {children}
+            <RouteMotion key={consoleSubpage?.alternateHref} lang={lang}>{children}</RouteMotion>
           </main>
         </div>
       ) : (
         <>
           <main id="content" tabIndex={-1} className="shell-gutter mx-auto w-full max-w-patient flex-1 py-6">
-            {children}
+            <RouteMotion key={screen} lang={lang}>{children}</RouteMotion>
           </main>
-          {!isProfile && <nav aria-label={copy.patientNavigation} className="patient-nav sticky bottom-0 z-10 border-t border-line bg-surface">
-            <ul className="shell-gutter mx-auto grid max-w-patient grid-cols-4 gap-1 py-2">
-              {patientNav.map(({ screen: item, Icon }) => (
-                <li key={item} className="min-w-0">
-                  <Link
-                    href={screenHref(item, lang)}
-                    aria-current={screen === item && !consoleSubpage?.inbox ? 'page' : undefined}
-                    className={cn(
-                      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-control text-caption font-semibold hover:bg-brand-soft active:bg-brand-soft',
-                      screen === item && !consoleSubpage?.inbox ? 'bg-brand-soft text-brand-deep' : 'text-muted-ink',
-                    )}
-                  >
-                    <Icon size={21} aria-hidden="true" />
-                    {copy[item]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>}
+          {!isProfile && <PatientNavigation lang={lang} screen={screen} inbox={consoleSubpage?.inbox} />}
         </>
       )}
     </div>

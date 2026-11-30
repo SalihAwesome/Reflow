@@ -5,6 +5,9 @@ export const reviewCopy = {
   en: {
     queue: 'Review queue', queueHint: 'Cases with red flags or unresolved medicines appear first.',
     case: 'Case review', selectCase: 'Choose a patient to review their case.',
+    sections: { summary: 'Summary', checks: 'Checks', medicines: 'Medicines', plan: 'Plan lines', decision: 'Decision' },
+    checksOnDraft: 'Checks will appear when a draft is available.', checksOnApproved: 'Checks are complete for this version.',
+    linesOnDraft: 'Plan lines will appear when a draft is available.',
     risk: 'Fasting risk', score: 'IDF-DAR score', riskFactors: 'Risk factors', noFactors: 'No scored factors recorded.',
     category: { high: 'High risk', incomplete: 'Incomplete', moderate: 'Moderate risk', low: 'Low risk' },
     flags: 'Red flags', unconfirmed: 'Unconfirmed medicine', confirmed: 'Medicine confirmed', demo: 'Demo patient',
@@ -38,6 +41,9 @@ export const reviewCopy = {
   ar: {
     queue: 'قائمة المراجعة', queueHint: 'تظهر الحالات ذات علامات الخطر أو الأدوية غير المحسومة أولًا.',
     case: 'مراجعة الحالة', selectCase: 'اختر مريضًا لمراجعة حالته.',
+    sections: { summary: 'الملخص', checks: 'الفحوصات', medicines: 'الأدوية', plan: 'بنود الخطة', decision: 'القرار' },
+    checksOnDraft: 'تظهر الفحوصات عند توفر المسودة.', checksOnApproved: 'اكتملت فحوصات هذه النسخة.',
+    linesOnDraft: 'تظهر بنود الخطة عند توفر المسودة.',
     risk: 'مخاطر الصيام', score: 'درجة الاتحاد الدولي للسكري ودار', riskFactors: 'عوامل الخطر', noFactors: 'لم تُسجّل عوامل مُحتسبة.',
     category: { high: 'مخاطر عالية', incomplete: 'تقييم غير مكتمل', moderate: 'مخاطر متوسطة', low: 'مخاطر منخفضة' },
     flags: 'علامات الخطر', unconfirmed: 'دواء غير مؤكّد', confirmed: 'تم تأكيد الدواء', demo: 'مريض تجريبي',

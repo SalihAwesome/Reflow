@@ -6,20 +6,28 @@ import { Message } from '../../../lib/messages';
 import { PatientProfile } from '../../../components/onboarding/profile';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { HomeTourReplay } from '../../../components/tour/launch';
+import { hasScanProfile } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
 import { isShellLanguage } from '../../../lib/shell/routes';
 
-export default async function ProfilePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function ProfilePage({ params, searchParams }: {
+  params: Promise<{ lang: string }>; searchParams?: Promise<{ step?: string | string[] }>;
+}) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadOnboarding();
+  const startAtConsent = (await searchParams)?.step === 'consent' && hasScanProfile(state);
   return (
     <ShellFrame lang={lang} screen="profile">
       {state.kind === 'ready' && <SessionStarted key={state.accountId} />}
-      <PatientProfile lang={lang} state={state} demoEnabled={demoSignInEnabled()} />
+      <PatientProfile lang={lang} state={state} demoEnabled={demoSignInEnabled()} startAtConsent={startAtConsent} />
       <Link href={caregiverHref(lang)} className="mt-4 inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline">
         <Message id="caregiver.manage" lang={lang} params={{}} />
       </Link>
+      {(state.kind === 'ready' || state.kind === 'sign-in') && <div className="mt-1">
+        <HomeTourReplay id={state.kind === 'ready' ? 'patient' : 'welcome'} lang={lang} />
+      </div>}
     </ShellFrame>
   );
 }

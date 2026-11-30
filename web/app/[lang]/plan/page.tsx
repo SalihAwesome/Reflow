@@ -27,7 +27,7 @@ export default async function PlanPage({ params }: { params: Promise<{ lang: str
         {plan?.fake && <StatusTag lang={lang} kind="fake" />}
       </header>
       {plan?.approved && <PlanAcceptance key={plan.approved.id} plan={plan.approved} active={!!plan.active} lang={lang} />}
-      {plan?.active && <DayView plan={plan.active} city={plan.city} lang={lang} />}
+      {plan?.active && <DayView plan={plan.active} city={plan.city} lang={lang} fake={plan.fake} />}
       {!plan?.approved && !plan?.active && <PatientPlanNotice lang={lang} localScreen="plan" state={notice} />}
     </div>
   </ShellFrame>;

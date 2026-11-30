@@ -57,3 +57,13 @@ Patient body text is at least **18 px** and patient tap targets are at least **4
 - Use the shared Sonner toaster for short confirmations. Keep safety alerts in a persistent screen or banner.
 - Keep pressed feedback visible. Use the short color transition only where it helps the user follow an interaction and disable it under reduced-motion preferences.
 - Verify screens at the plan’s 412 × 915 px mobile viewport in both languages. Verify console layouts at 1440 × 900 px as well.
+
+## Motion
+
+Use Motion for route and wizard entrances (240 ms), tab and spotlight movement (260 ms), and guide reactions (300 ms). Use a short ease-out curve (`0.22, 1, 0.36, 1`) and a 290 ms spring for the coach mark bubble. Forward entrances start at the inline end. Backward entrances start at the inline start. Keep presses and list-item reveals at 150 ms, and animate countdown digits over 220 ms. New content and controls are available as soon as they mount.
+
+Under reduced motion, use 150 ms opacity fades for entrances and guide reactions. Update the active tab, spotlight position and countdown digits immediately. Keep skeletons still.
+
+## Guided tour
+
+Add a step to the appropriate tour in `components/tour/steps.ts` with its English and Arabic title and body, decorative asset, and guide reaction. Give the corresponding UI element a matching `data-tour` value. The engine scrolls the target into view, skips missing or hidden elements, and mirrors logical placement in Arabic. Use the existing images and license in `public/tour/`.

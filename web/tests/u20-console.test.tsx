@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import ConsolePage from '../app/[lang]/console/page';
 
@@ -51,4 +51,28 @@ test('a low-score red-flag draft displays the fasting advice beside its score', 
   render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
   expect(screen.getByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
   expect(screen.getByText('Low risk')).toBeTruthy();
+});
+
+test('orders the five review sections and keeps the decision blocked', async () => {
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: {
+    ...detail, issues: [{ code: 'unsigned-rule', severity: 'block', medicineIds: [medicine.id] }],
+    lines: [{
+      id: medicine.id, medicine_id: medicine.id, kind: 'scheduled', slot: 'iftar', editable: false,
+      dose_quantity: 1, dose_unit: 'prescribed-dose', labels: ['move'], warning_template_ids: [],
+      rule_id: 'review-test-rule', rule_version: 1,
+    }],
+  } });
+  render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
+
+  const ids = ['review-summary', 'review-checks', 'review-medicines', 'review-plan', 'review-decision'];
+  expect([...document.querySelectorAll('main section[id]')].map(({ id }) => id)).toEqual(ids);
+  const steps = within(screen.getByRole('navigation', { name: 'Case review' })).getAllByRole('link');
+  expect(steps.map((link) => link.getAttribute('href'))).toEqual(ids.map((id) => '#' + id));
+  expect(steps[1].textContent).toContain('Blocks approval');
+  expect(steps[3].textContent).toContain('Blocks approval');
+  expect(steps[4].textContent).toContain('Blocks approval');
+  expect(screen.getByText('review-test-rule · 1').closest('details')?.open).toBe(false);
+  expect(screen.getByText(/Edit history/).closest('details')?.open).toBe(false);
+  const decision = document.getElementById('review-decision')!;
+  expect(within(decision).getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
 });

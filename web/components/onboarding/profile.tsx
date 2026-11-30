@@ -11,6 +11,7 @@ import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { DemoAccess } from '../demo-clock/demo-access';
 import { Button, buttonVariants } from '../ui/button';
+import { CheckPop, SlideIn } from '../ui/motion';
 
 const inputClass = 'w-full min-h-tap rounded-control border border-line bg-surface px-3 py-2 text-body text-ink';
 const labelClass = 'grid min-w-0 gap-1 text-body font-semibold';
@@ -190,7 +191,9 @@ function SignUp({ lang, initialEmail, onSignIn }: { lang: ShellLanguage; initial
   );
 }
 
-function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }> }) {
+function Wizard({ lang, account, startAtConsent }: {
+  lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }>; startAtConsent: boolean;
+}) {
   const copy = onboardingCopy[lang];
   const numbers = new Intl.NumberFormat(lang === 'ar' ? 'ar-QA-u-nu-arab' : 'en', {
     useGrouping: false, maximumSignificantDigits: 21,
@@ -200,7 +203,13 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
   const [pharmacy, setPharmacy] = useState(account.patient?.pharmacyId ?? '');
   const [consent, setConsent] = useState(account.consent);
   const [keepPhotos, setKeepPhotos] = useState(account.keepPhotos);
-  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>('profile');
+  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>(startAtConsent ? 'consent' : 'profile');
+  // Null until the first step change, so the wizard does not slide in on top of the page transition.
+  const [moved, setMoved] = useState<'forward' | 'back' | null>(null);
+  function go(next: 'profile' | 'consent' | 'saved') {
+    setMoved(next === 'profile' ? 'back' : 'forward');
+    setStep(next);
+  }
   const [error, setError] = useState<string | null>(null);
   const [invalidFields, setInvalidFields] = useState<readonly (PropertyKey | undefined)[]>([]);
   const [pending, startSave] = useTransition();
@@ -225,7 +234,7 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
     }
     setInvalidFields([]);
     setError(null);
-    setStep('consent');
+    go('consent');
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -233,7 +242,7 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
     if (!consent || keepPhotos === null || pending) return;
     const profile = parseProfileFields(age, weight, pharmacy);
     if (!profile.success) {
-      setStep('profile');
+      go('profile');
       setInvalidFields(profile.error.issues.map((issue) => issue.path[0]));
       return;
     }
@@ -244,7 +253,7 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
           ...profile.data, city: 'Doha', language: lang, consent, keepPhotos,
           photoConsentId: account.photoConsentId, accountId: account.accountId,
         });
-        if (result.kind === 'saved') setStep('saved');
+        if (result.kind === 'saved') go('saved');
         else if (result.kind === 'sign-in') setError('onboarding.sessionExpired');
         else if (result.kind === 'conflict') setError('onboarding.consentConflict');
         else if (result.kind === 'invalid') setError('onboarding.invalidProfile');
@@ -265,7 +274,7 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
   const needsReload = error === 'onboarding.consentConflict' || error === 'onboarding.sessionExpired';
 
   return (
-    <>
+    <SlideIn key={step} lang={lang} backwards={moved === 'back'} appear={moved !== null}>
       <h1 ref={title} tabIndex={-1} className="text-title font-bold focus:outline-none">{heading}</h1>
       {step !== 'saved' && <p className="mt-1 text-body font-semibold text-brand-deep">
         {step === 'profile' ? copy.profileStep : copy.consentStep}
@@ -350,8 +359,8 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
                 <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
               </Button>
             )}
-            <button type="button" disabled={pending} onClick={() => { setError(null); setStep('profile'); }}
-              className="flex min-h-tap w-full items-center justify-center gap-2 rounded-control px-3 text-body font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
+            <button type="button" disabled={pending} onClick={() => { setError(null); go('profile'); }}
+              className="press-feedback flex min-h-tap w-full items-center justify-center gap-2 rounded-control px-3 text-body font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
               <ArrowLeft size={20} className="directional-icon shrink-0" aria-hidden="true" />{copy.back}
             </button>
           </div>
@@ -360,19 +369,21 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
       {step === 'saved' && (
         <div className={panelClass + ' mt-4 flex flex-wrap items-center gap-4'}>
           <span className="grid size-tap shrink-0 place-items-center rounded-control bg-brand-soft text-brand-deep">
-            <Check aria-hidden="true" />
+            <CheckPop><Check aria-hidden="true" /></CheckPop>
           </span>
           <Link href={screenHref('scan', lang)} prefetch={false} className={buttonVariants({ className: 'flex-1 gap-2 text-body' })}>
             {copy.scan}<ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
           </Link>
         </div>
       )}
-    </>
+    </SlideIn>
   );
 }
 
-export function PatientProfile({ lang, state, demoEnabled }: { lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean }) {
-  if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} />;
+export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false }: {
+  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean;
+}) {
+  if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} startAtConsent={startAtConsent} />;
   const copy = onboardingCopy[lang];
   const wantsSignIn = state.kind === 'sign-in' || state.kind === 'forbidden';
   return (

@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { healthQuestions, type PickedAnswers } from '../../lib/engine/red-flags';
 import { reviewHealthAnswers, submitHealthAnswers } from '../../lib/intake/actions';
 import type { RiskSummary } from '../../lib/intake/model';
 import { Message, renderTemplate } from '../../lib/messages';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Button, buttonVariants } from '../ui/button';
+import { CheckPop, SlideIn } from '../ui/motion';
 import { RiskCard } from './risk-card';
 
 const questions = healthQuestions.questions;
@@ -23,19 +24,30 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
   pharmacyName: string;
 }) {
   const [view, setView] = useState<View>({ kind: 'questions', index: 0 });
+  const [backwards, setBackwards] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [answers, setAnswers] = useState<PickedAnswers>({});
   const [fastAnyway, setFastAnyway] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorMessage>();
   const focus = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (view.kind !== 'questions' || view.index > 0) focus.current?.focus();
-  }, [view]);
+    if (view.kind !== 'questions' || view.index > 0 || backwards) focus.current?.focus();
+  }, [view, backwards]);
 
   const question = view.kind === 'questions' ? questions[view.index] : undefined;
   const selected = question ? answers[question.id] : undefined;
   const selectedIds = typeof selected === 'string' ? [selected] : selected ?? [];
   const exclusiveIds = question?.answers.filter((answer) => answer.exclusive).map(({ id }) => id) ?? [];
+  const panel = (children: ReactNode) => <SlideIn key={question?.id ?? view.kind} lang={lang} backwards={backwards} appear={moved}>
+    {children}
+  </SlideIn>;
+
+  function goTo(next: View, back = false) {
+    setBackwards(back);
+    setMoved(true);
+    setView(next);
+  }
 
   function pick(id: string) {
     if (!question) return;
@@ -50,7 +62,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
     event.preventDefault();
     if (view.kind !== 'questions' || selectedIds.length === 0 || busy) return;
     if (view.index + 1 < questions.length) {
-      setView({ kind: 'questions', index: view.index + 1 });
+      goTo({ kind: 'questions', index: view.index + 1 });
       return;
     }
     setError(undefined);
@@ -59,7 +71,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
       const result = await reviewHealthAnswers(intakeId, answers);
       if (result.kind === 'assessed') {
         setFastAnyway(false);
-        setView({ kind: 'review', summary: result.summary });
+        goTo({ kind: 'review', summary: result.summary });
       } else {
         setError(result.kind === 'stale' ? 'stale' : 'reviewError');
       }
@@ -77,7 +89,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
     setBusy(true);
     try {
       const result = await submitHealthAnswers(intakeId, answers, fastAnyway);
-      if (result.kind === 'submitted') setView({ kind: 'submitted' });
+      if (result.kind === 'submitted') goTo({ kind: 'submitted' });
       else setError(result.kind === 'stale' ? 'stale' : 'submitError');
     } catch {
       setError('submitError');
@@ -98,10 +110,10 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
   );
 
   if (view.kind === 'submitted') {
-    return (
+    return panel(
       <section className="space-y-4 rounded-panel border border-line bg-surface p-4">
         <p ref={(node) => { focus.current = node; }} tabIndex={-1} role="status" className="flex items-start gap-3 text-body font-semibold">
-          <ClipboardCheck className="shrink-0 text-brand" size={24} aria-hidden="true" />
+          <CheckPop><ClipboardCheck className="shrink-0 text-brand" size={24} aria-hidden="true" /></CheckPop>
           <Message id="intake.submitted" lang={lang} params={{}} />
         </p>
         <Link href={screenHref('draft', lang)} prefetch={false} className={buttonVariants({ className: 'w-full text-body' })}>
@@ -114,7 +126,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
   if (view.kind === 'review') {
     const showChoice = view.summary.redFlags.length === 0
       && (view.summary.category === 'high' || view.summary.category === 'incomplete');
-    return (
+    return panel(
       <form onSubmit={submit} className="space-y-4" aria-busy={busy} ref={(node) => { focus.current = node; }} tabIndex={-1}>
         <RiskCard lang={lang} summary={view.summary} />
         {showChoice && (
@@ -130,7 +142,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
           <Message id={busy ? 'intake.sending' : 'intake.submit'} lang={lang} params={{}} />
         </Button>
         <Button className="w-full border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft"
-          disabled={busy} onClick={() => { setError(undefined); setView({ kind: 'questions', index: 0 }); }}>
+          disabled={busy} onClick={() => { setError(undefined); goTo({ kind: 'questions', index: 0 }, true); }}>
           <Message id="intake.edit" lang={lang} params={{}} />
         </Button>
       </form>
@@ -139,7 +151,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
   if (!question) return null;
 
   const progress = { current: view.index + 1, total: questions.length };
-  return (
+  return panel(
     <form onSubmit={next} className="space-y-4" aria-busy={busy}>
       <div className="space-y-2">
         <p className="text-body font-semibold text-brand-deep"><Message id="intake.progress" lang={lang} params={progress} /></p>
@@ -169,7 +181,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
       <div className="flex gap-2">
         {view.index > 0 && (
           <Button className="gap-2 border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft"
-            disabled={busy} onClick={() => { setError(undefined); setView({ kind: 'questions', index: view.index - 1 }); }}>
+            disabled={busy} onClick={() => { setError(undefined); goTo({ kind: 'questions', index: view.index - 1 }, true); }}>
             <ArrowLeft size={20} className="directional-icon shrink-0" aria-hidden="true" />
             <Message id="intake.back" lang={lang} params={{}} />
           </Button>

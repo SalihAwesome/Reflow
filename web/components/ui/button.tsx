@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex min-h-tap touch-manipulation select-none items-center justify-center rounded-control px-4 py-2 text-ui font-semibold transition-colors duration-150 motion-reduce:transition-none disabled:opacity-50',
+  'press-feedback inline-flex min-h-tap touch-manipulation select-none items-center justify-center rounded-control px-4 py-2 text-ui font-semibold disabled:opacity-50',
   {
     variants: {
       variant: {
