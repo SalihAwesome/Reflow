@@ -151,6 +151,10 @@ function SignUp({ lang, initialEmail, onSignIn }: { lang: ShellLanguage; initial
 
   return (
     <form ref={form} action={action} noValidate aria-busy={pending} className="space-y-4">
+      <p className="flex items-start gap-2 rounded-control bg-fake-surface p-3 text-body text-fake-ink">
+        <CircleAlert size={20} className="mt-1 shrink-0" aria-hidden="true" />
+        {copy.demoWarning}
+      </p>
       <div>
         <label className={labelClass}>{copy.name}
           <input name="name" autoComplete="name" dir="auto" className={inputClass} value={name} maxLength={120} required

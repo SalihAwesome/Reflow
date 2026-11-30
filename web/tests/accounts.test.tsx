@@ -126,6 +126,14 @@ test.each(['en', 'ar'] as const)('shows the duplicate-email message and switches
   expect(window.location.pathname).toBe(initialPath);
 });
 
+test.each(['en', 'ar'] as const)('warns against entering real health information before sign-up in %s', async (lang) => {
+  const copy = onboardingCopy[lang];
+  render(await ProfilePage({ params: Promise.resolve({ lang }) }));
+  expect(screen.queryByText(copy.demoWarning)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: copy.createAccount }));
+  expect(screen.getByText(copy.demoWarning)).toBeTruthy();
+});
+
 const surfaces = [
   { page: ProfilePage, role: 'patient', destination: '/profile', navigate: redirect },
   { page: ConsolePage, role: 'pharmacist', destination: '/console', navigate: redirect },
