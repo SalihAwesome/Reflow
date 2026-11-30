@@ -14,7 +14,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
   if (!isShellLanguage(lang)) notFound();
   const state = await loadRamadanReports();
   const other = lang === 'en' ? 'ar' : 'en';
-  return <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: reportsHref(other) }}>
+  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSubpage={{ alternateHref: reportsHref(other) }}>
     <header className="mb-5 space-y-1">
       <Link href={screenHref('console', lang)} className="inline-flex min-h-tap items-center text-ui font-semibold text-brand underline underline-offset-4 md:hidden">
         <Message id="ramadan.review-queue" lang={lang} params={{}} />

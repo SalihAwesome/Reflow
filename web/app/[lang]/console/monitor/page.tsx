@@ -14,7 +14,8 @@ export default async function MonitorPage({ params }: { params: Promise<{ lang: 
   const state = await loadMonitorBoard();
   const patients = state.kind === 'ready' ? state.patients : [];
   const href = state.kind === 'sign-in' ? screenHref('console', lang) : monitorHref(lang);
-  return <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: monitorHref(lang === 'en' ? 'ar' : 'en'), monitoring: true }}>
+  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'}
+    consoleSubpage={{ alternateHref: monitorHref(lang === 'en' ? 'ar' : 'en'), monitoring: true }}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-title font-bold">{copy.board}</h1>
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}

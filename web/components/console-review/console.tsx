@@ -8,6 +8,7 @@ import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
 import { signInDemoPharmacist } from '../../lib/console-review/actions';
 import { DemoAccess } from '../demo-clock/demo-access';
+import { StaggeredItem } from '../ui/motion';
 import { arabicFactorName, issueLabel, reviewCopy } from './copy';
 import { FastingSignOff, LineActions, RedFlagDraft, ReviewApproval, ReviewMessage, ReviewSignIn } from './forms';
 import { ReviewPhoto } from './photo';
@@ -41,11 +42,11 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
         <h2 id="review-queue-heading" className="text-section font-semibold">{copy.queue}</h2>
         <span className="ms-auto rounded-pill bg-brand-soft px-3 py-1 text-ui font-semibold text-brand-deep">{number(queue.length, lang)}</span>
       </div>
-      <p className="mt-2 text-ui text-muted-ink">{copy.queueHint}</p>
+      <p data-tour={queue.length === 0 ? 'case-review' : undefined} className="mt-2 text-ui text-muted-ink">{copy.queueHint}</p>
       {queue.length === 0 ? <p className="mt-4 border-t border-line pt-4 text-ui"><Message id="review.empty" lang={lang} params={{}} /></p>
         : <ul className="mt-4 divide-y divide-line border-t border-line">
-          {queue.map((item) => <li key={item.id}>
-            <Link href={reviewHref(lang, item.id)} prefetch={false}
+          {queue.map((item, index) => <StaggeredItem key={item.id} index={index}>
+            <Link href={reviewHref(lang, item.id)} data-tour={index === 0 ? 'case-review' : undefined} prefetch={false}
               className="flex min-h-tap items-center gap-3 rounded-control px-2 py-4 hover:bg-brand-soft active:bg-brand-soft">
               <div className="min-w-0 flex-1">
                 <span className="block break-words text-body font-semibold"><bdi>{item.name}</bdi></span>
@@ -60,7 +61,7 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
               </div>
               <ArrowRight size={20} className="directional-icon shrink-0 text-brand" aria-hidden="true" />
             </Link>
-          </li>)}
+          </StaggeredItem>)}
         </ul>}
     </section>
   );
@@ -69,7 +70,7 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
 function Risk({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }) {
   const copy = reviewCopy[lang];
   return (
-    <section aria-labelledby="review-risk-heading" className={cn(panel, 'grid content-start gap-3')}>
+    <div className="grid content-start gap-3">
       <h3 id="review-risk-heading" className="text-section font-semibold">{copy.risk}</h3>
       <div className="flex flex-wrap items-center gap-3">
         <RiskBadge lang={lang} category={detail.category} />
@@ -92,14 +93,14 @@ function Risk({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }) {
           </div>)}
         </dl>}
       </details>
-    </section>
+    </div>
   );
 }
 
 function Medicines({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }) {
   const copy = reviewCopy[lang];
   return (
-    <section aria-labelledby="review-medicines-heading" className={panel}>
+    <section aria-labelledby="review-medicines-heading" id="review-medicines" className={panel}>
       <h3 id="review-medicines-heading" className="text-section font-semibold">{copy.medicines}</h3>
       {detail.medicines.length === 0 ? <p className="mt-3 text-ui text-muted-ink">{copy.noMedicines}</p> : <ul className="mt-3 divide-y divide-line">
         {detail.medicines.map((medicine) => {
@@ -154,87 +155,81 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
   const target = detail.version ? { ...caseTarget, versionId: detail.version.id } : null;
   const draft = detail.version?.status === 'draft';
   const flagReview = detail.redFlagReview;
+  const blocking = detail.issues.filter(({ severity }) => severity === 'block');
+  const sections = [
+    ['summary', false],
+    ['checks', draft && (!!detail.newerRedFlagCase || detail.missingContext || detail.needsFastingSignOff || blocking.length > 0)],
+    ['medicines', draft && detail.medicines.some(({ confirmed }) => !confirmed)],
+    ['plan', draft && (!detail.lines.length || blocking.some(({ medicineIds }) => !!medicineIds?.length))],
+    ['decision', draft && !detail.approvable],
+  ] as const;
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Link href={reviewHref(lang)} className="inline-flex min-h-tap items-center gap-2 rounded-control text-ui font-semibold text-brand-deep">
-            <ArrowLeft size={19} className="directional-icon shrink-0" aria-hidden="true" />{copy.back}
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="break-words text-title font-bold"><bdi>{detail.patientName}</bdi></h2>
-            {detail.fake && <span className={cn(tag, 'bg-fake-surface text-fake-ink')}>{copy.demo}</span>}
-          </div>
+      <Link href={reviewHref(lang)} className="inline-flex min-h-tap items-center gap-2 justify-self-start rounded-control text-ui font-semibold text-brand-deep">
+        <ArrowLeft size={19} className="directional-icon shrink-0" aria-hidden="true" />{copy.back}
+      </Link>
+      <nav aria-label={copy.case}>
+        <ol className="flex flex-wrap gap-2">
+          {sections.map(([section, blocked], index) => <li key={section}>
+            <a href={'#review-' + section} className={cn('inline-flex min-h-tap items-center gap-2 rounded-control border border-line px-3 text-ui font-semibold hover:bg-brand-soft',
+              blocked ? 'bg-amber-surface text-amber-ink' : 'bg-surface text-brand-deep')}>
+              <span className="tabular-nums">{number(index + 1, lang)}</span>
+              {copy.sections[section]}
+              {blocked && <><CircleAlert size={16} aria-hidden="true" /><span className="sr-only">{copy.blocked}</span></>}
+            </a>
+          </li>)}
+        </ol>
+      </nav>
+      <section id="review-summary" aria-labelledby="review-patient-heading" className={cn(panel, 'grid gap-3')}>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="review-patient-heading" data-tour="case-review" className="break-words text-title font-bold"><bdi>{detail.patientName}</bdi></h2>
+          {detail.fake && <span className={cn(tag, 'bg-fake-surface text-fake-ink')}>{copy.demo}</span>}
         </div>
-      </div>
-      {target && <nav aria-label={copy.case} className="flex flex-wrap gap-x-4 text-ui font-semibold text-brand-deep">
-        <a href="#review-plan-heading" className="inline-flex min-h-tap items-center underline underline-offset-4">{draft ? copy.plan : copy.approved}</a>
-        <a href="#review-medicines-heading" className="inline-flex min-h-tap items-center underline underline-offset-4">{copy.medicines}</a>
-      </nav>}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Risk lang={lang} detail={detail} />
-        <section aria-labelledby="review-approve-heading" className={cn(panel, 'grid gap-3')}>
-          <h3 id="review-approve-heading" className="text-section font-semibold">{copy.approval}</h3>
-          {flagReview && <p className="text-ui">{copy.flagsReviewed}{' '}<bdi>{flagReview.pharmacistName}</bdi>
-            {' · '}{copy.licence} <bdi>{flagReview.licence}</bdi>{' · '}
-            <time dateTime={flagReview.reviewedAt} dir="ltr">{flagReview.reviewedAt}</time>
-          </p>}
-          {target && draft ? <>
-            <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
-            {detail.newerRedFlagCase && <p role="alert" className="text-ui text-red-ink">{copy.newerRedFlags}{' '}
-              <Link href={reviewHref(lang, detail.newerRedFlagCase)} className="font-semibold underline underline-offset-4">{copy.openNewerCase}</Link>
-            </p>}
-            {!detail.approvable && <p className="text-ui text-muted-ink">{copy.needsReview}{' '}
-              <a href="#review-checks-heading" className="font-semibold text-brand-deep underline underline-offset-4">{copy.checks}</a></p>}
-            <ReviewApproval lang={lang} target={target} disabled={!detail.approvable} cleanup={false} />
-          </> : target && detail.version ? <>
-            <p className="flex items-center gap-2 font-semibold text-green-ink"><Check size={20} aria-hidden="true" />{copy.approved}</p>
-            <p className="text-ui"><bdi>{detail.version.pharmacist_name}</bdi> · {copy.licence} <bdi>{detail.version.licence_number}</bdi></p>
-            {detail.photoCleanup && <><ReviewMessage id="review.cleanupPending" lang={lang} /><ReviewApproval lang={lang} target={target} cleanup /></>}
-          </> : <>
-            <p className="text-ui text-muted-ink">{copy.noDraft}</p>
-            {detail.canStartRedFlagDraft && <>
-              <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
-              <RedFlagDraft lang={lang} target={caseTarget} />
-            </>}
-          </>}
-        </section>
-      </div>
-      {draft && target && <section aria-labelledby="review-checks-heading" className={cn(panel, 'grid gap-3')}>
+      </section>
+      <section aria-labelledby="review-checks-heading" id="review-checks" className={cn(panel, 'grid gap-3')}>
         <h3 id="review-checks-heading" className="flex items-center gap-2 text-section font-semibold"><Clock3 size={21} className="text-brand" aria-hidden="true" />{copy.checks}</h3>
-        {detail.missingContext && <p className="text-ui text-muted-ink">{copy.unavailableCheck}</p>}
-        {detail.needsFastingSignOff && <FastingSignOff lang={lang} target={target} />}
-        {detail.approvable && <p className="text-ui font-semibold text-green-ink">{copy.noBlocks}</p>}
-        {detail.issues.length > 0 && <ul className="grid gap-2">
-          {[...detail.issues].sort((a, b) => Number(b.severity === 'block') - Number(a.severity === 'block')).map((issue, index) => {
-            const names = issue.medicineIds?.map((id) => detail.medicines.find((medicine) => medicine.id === id)?.name).filter(Boolean);
-            return <li key={issue.code + index} className="flex items-start gap-2 text-ui">
-              <CircleAlert size={18} className={cn('mt-1 shrink-0', issue.severity === 'block' ? 'text-red-ink' : 'text-amber-ink')} aria-hidden="true" />
-              <span><strong>{issue.severity === 'block' ? copy.blocked : copy.warning}</strong> · {issueLabel(issue.code, lang)}
-                {names?.length ? <> <bdi className="font-medium">{names.join(' · ')}</bdi></> : null}</span>
-            </li>;
-          })}
-        </ul>}
-      </section>}
+        {draft && target ? <>
+          {detail.newerRedFlagCase && <p role="alert" className="text-ui text-red-ink">{copy.newerRedFlags}{' '}
+            <Link href={reviewHref(lang, detail.newerRedFlagCase)} className="font-semibold underline underline-offset-4">{copy.openNewerCase}</Link>
+          </p>}
+          {detail.missingContext && <p className="text-ui text-muted-ink">{copy.unavailableCheck}</p>}
+          {detail.needsFastingSignOff && <FastingSignOff lang={lang} target={target} />}
+          {detail.approvable && <p className="text-ui font-semibold text-green-ink">{copy.noBlocks}</p>}
+          {detail.issues.length > 0 && <ul className="grid gap-2">
+            {[...detail.issues].sort((a, b) => Number(b.severity === 'block') - Number(a.severity === 'block')).map((issue, index) => {
+              const names = issue.medicineIds?.map((id) => detail.medicines.find((medicine) => medicine.id === id)?.name).filter(Boolean);
+              return <li key={issue.code + index} className="flex items-start gap-2 text-ui">
+                <CircleAlert size={18} className={cn('mt-1 shrink-0', issue.severity === 'block' ? 'text-red-ink' : 'text-amber-ink')} aria-hidden="true" />
+                <span><strong>{issue.severity === 'block' ? copy.blocked : copy.warning}</strong> · {issueLabel(issue.code, lang)}
+                  {names?.length ? <> <bdi className="font-medium">{names.join(' · ')}</bdi></> : null}</span>
+              </li>;
+            })}
+          </ul>}
+        </> : <p className="text-ui text-muted-ink">{target ? copy.checksOnApproved : copy.checksOnDraft}</p>}
+      </section>
       <Medicines lang={lang} detail={detail} />
-      {target && <section aria-labelledby="review-plan-heading" className={panel}>
-        <h3 id="review-plan-heading" className="text-section font-semibold">{draft ? copy.plan : copy.approved}</h3>
-        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+      <section aria-labelledby="review-plan-heading" id="review-plan" className={panel}>
+        <h3 id="review-plan-heading" className="text-section font-semibold">{!target || draft ? copy.plan : copy.approved}</h3>
+        {target ? <div className="mt-3 grid gap-4 lg:grid-cols-2">
           {detail.lines.map((line) => <article key={line.id} className="grid content-start gap-2 rounded-control border border-line p-3">
             <h4 className="text-body font-semibold"><bdi>{detail.medicines.find(({ id }) => id === line.medicine_id)?.name ?? copy.missing}</bdi></h4>
             <p className="break-words text-ui text-muted-ink">{line.sent ? copy.sent : lineValue(line, lang)}</p>
             {line.labels && <div className="flex flex-wrap gap-1">{line.labels.map((label) => <span key={label} className={cn(tag, labelTones[label])}>
               <ClipboardList size={14} aria-hidden="true" />{copy.labels[label]}
             </span>)}</div>}
-            {line.rule_id && <p className="break-words text-ui text-muted-ink">{copy.rule} <bdi>{line.rule_id} · {line.rule_version}</bdi></p>}
+            {line.rule_id && <details className="text-ui text-muted-ink">
+              <summary className="min-h-tap cursor-pointer py-3 font-semibold text-brand-deep">{copy.rule}</summary>
+              <p className="break-words"><bdi>{line.rule_id} · {line.rule_version}</bdi></p>
+            </details>}
             {line.draftRule && <p className="flex items-center gap-2 text-ui font-medium text-amber-ink"><CircleAlert size={16} className="shrink-0" aria-hidden="true" />{copy.unsigned}</p>}
             {line.warning_template_ids.length > 0 && <ul className="ms-5 list-disc text-ui text-muted-ink">
               {line.warning_template_ids.map((id) => <li key={id}><Message id={id} lang={lang} params={{}} /></li>)}
             </ul>}
             {draft && <LineActions lang={lang} line={line} target={target} />}
           </article>)}
-        </div>
-      </section>}
+        </div> : <p className="mt-2 text-ui text-muted-ink">{copy.linesOnDraft}</p>}
+      </section>
       {target && <details className={panel}>
         <summary className="cursor-pointer text-section font-semibold">{copy.audit} · {number(detail.edits.length, lang)}</summary>
         {detail.edits.length === 0 ? <p className="mt-2 text-ui text-muted-ink">{copy.noChanges}</p> : <ul className="mt-3 divide-y divide-line">
@@ -252,6 +247,29 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
           </li>)}
         </ul>}
       </details>}
+      <section aria-labelledby="review-approve-heading" id="review-decision" className={cn(panel, 'grid gap-3')}>
+        <h3 id="review-approve-heading" className="text-section font-semibold">{copy.sections.decision}</h3>
+        {flagReview && <p className="text-ui">{copy.flagsReviewed}{' '}<bdi>{flagReview.pharmacistName}</bdi>
+          {' · '}{copy.licence} <bdi>{flagReview.licence}</bdi>{' · '}
+          <time dateTime={flagReview.reviewedAt} dir="ltr">{flagReview.reviewedAt}</time>
+        </p>}
+        {target && draft ? <>
+          <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
+          {!detail.approvable && <p className="text-ui text-muted-ink">{copy.needsReview}{' '}
+            <a href="#review-checks-heading" className="font-semibold text-brand-deep underline underline-offset-4">{copy.checks}</a></p>}
+          <ReviewApproval lang={lang} target={target} disabled={!detail.approvable} cleanup={false} />
+        </> : target && detail.version ? <>
+          <p className="flex items-center gap-2 font-semibold text-green-ink"><Check size={20} aria-hidden="true" />{copy.approved}</p>
+          <p className="text-ui"><bdi>{detail.version.pharmacist_name}</bdi> · {copy.licence} <bdi>{detail.version.licence_number}</bdi></p>
+          {detail.photoCleanup && <><ReviewMessage id="review.cleanupPending" lang={lang} /><ReviewApproval lang={lang} target={target} cleanup /></>}
+        </> : <>
+          <p className="text-ui text-muted-ink">{copy.noDraft}</p>
+          {detail.canStartRedFlagDraft && <>
+            <p className="text-ui"><bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi></p>
+            <RedFlagDraft lang={lang} target={caseTarget} />
+          </>}
+        </>}
+      </section>
     </div>
   );
 }

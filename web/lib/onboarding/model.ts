@@ -30,10 +30,14 @@ export type WindowPreview = { kind: 'ready'; date: string; iftar: UtcTime; suhoo
 export type OnboardingState = { kind: 'ready'; window: WindowPreview } & OnboardingAccount
   | { kind: 'sign-in' | 'forbidden' | 'unavailable' };
 
-export function canScan(state: OnboardingState) {
-  if (state.kind !== 'ready' || !state.consent || state.keepPhotos === null) return false;
+export function hasScanProfile(state: OnboardingState) {
+  if (state.kind !== 'ready') return false;
   const patient = savedPatient.safeParse(state.patient);
   return patient.success && state.pharmacies.some(({ id }) => id === patient.data.pharmacyId);
+}
+
+export function canScan(state: OnboardingState) {
+  return state.kind === 'ready' && state.consent && state.keepPhotos !== null && hasScanProfile(state);
 }
 
 const arabicDigits = '٠١٢٣٤٥٦٧٨٩';

@@ -35,6 +35,17 @@ export async function loadHealth() {
   const { patient, pharmacies, fake } = profile;
   const pharmacy = pharmacies.find(({ id }) => id === patient.pharmacyId);
   if (!pharmacy) return { kind: 'profile' } as const;
+  const scan = await loadScanIntake();
+  if (scan.kind !== 'ready') return scan;
+  try {
+    const window = profile.window.kind === 'ready' ? fastingWindow(patient.city, profile.window.date) : null;
+    return { kind: 'ready', intake: scan.intake, window, pharmacy, patient, fake } as const;
+  } catch {
+    return { kind: 'unavailable' } as const;
+  }
+}
+
+export async function loadScanIntake() {
   try {
     const token = await readSupabaseAccessToken();
     if (!token) return { kind: 'profile' } as const;
@@ -42,8 +53,7 @@ export async function loadHealth() {
     if (!response.ok) return { kind: 'unavailable' } as const;
     const intake = scanIntake.nullable().parse(await response.json());
     if (!intake) return { kind: 'scan' } as const;
-    const window = profile.window.kind === 'ready' ? fastingWindow(patient.city, profile.window.date) : null;
-    return { kind: 'ready', intake, window, pharmacy, patient, fake } as const;
+    return { kind: 'ready', intake } as const;
   } catch {
     return { kind: 'unavailable' } as const;
   }

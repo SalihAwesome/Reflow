@@ -6,9 +6,11 @@ import { useState } from 'react';
 import { parseUtcTime } from '../../lib/contracts';
 import type { PatientLine, PatientPlan } from '../../lib/patient-plan/model';
 import { Message } from '../../lib/messages';
-import { buildPatientDay, type ScheduledLine } from '../../lib/patient-plan/schedule';
+import { buildPatientDay, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { StaggeredItem } from '../ui/motion';
 import { usePlanClock } from './runtime';
+import { PlanSkeleton } from './skeleton';
 
 export const patientSlots = [
   { id: 'suhoor', Icon: Sunrise },
@@ -53,9 +55,9 @@ function LineTiming({ line, lang }: { line: ScheduledLine; lang: ShellLanguage }
   return <Message id={'plan.slot.' + line.slot} lang={lang} params={{}} />;
 }
 
-function MedicineRow({ line, lang, time }: { line: PatientLine; lang: ShellLanguage; time?: number }) {
+function MedicineRow({ line, lang, time, index }: { line: PatientLine; lang: ShellLanguage; time?: number; index: number }) {
   return (
-    <li className="flex items-center gap-3 p-3">
+    <StaggeredItem index={index} className="flex items-center gap-3 p-3">
       <BoxPicture key={line.medicineId + line.photo} line={line} />
       <div className="min-w-0 flex-1">
         <p className="wrap-anywhere text-body font-semibold"><bdi>{line.name}</bdi></p>
@@ -69,7 +71,7 @@ function MedicineRow({ line, lang, time }: { line: PatientLine; lang: ShellLangu
             params={{ time: parseUtcTime(new Date(time).toISOString()) }} />}
         </div>
       </div>
-    </li>
+    </StaggeredItem>
   );
 }
 
@@ -81,8 +83,9 @@ export function Pharmacist({ plan, lang }: { plan: PatientPlan; lang: ShellLangu
   </p>;
 }
 
-export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLanguage; city: string }) {
-  const { time: at, clockUnavailable } = usePlanClock();
+export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: ShellLanguage; city: string; fake: boolean }) {
+  const { time, clockUnavailable } = usePlanClock();
+  const at = time && patientScheduleTime(city, plan, time, fake);
   const day = at && buildPatientDay(city, [plan], at);
   const isNormal = plan.scheduleKind === 'normal';
   const unscheduled = plan.lines.filter(({ kind }) => kind !== 'scheduled');
@@ -99,13 +102,13 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
         </h2>
         <Pharmacist plan={plan} lang={lang} />
       </div>
-      {!at && <p role="status" className="text-body text-muted-ink">
-        <Message id={clockUnavailable ? "patient-plan.clock-error" : "patient-plan.loading"} lang={lang} params={{}} />
+      {clockUnavailable && <p role="status" className="text-body text-muted-ink">
+        <Message id="patient-plan.clock-error" lang={lang} params={{}} />
       </p>}
       {at && !day && <p className="rounded-panel border border-line bg-surface p-4 text-body text-muted-ink">
         <Message id="patient-plan.no-timetable" lang={lang} params={{}} />
       </p>}
-      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+      {!at && !clockUnavailable ? <PlanSkeleton lang={lang} /> : <div className="overflow-hidden rounded-panel border border-line bg-surface">
         {!isNormal && patientSlots.map(({ id, Icon }) => {
           const doses = dosesFor(id);
           return <section key={id} className="border-b border-line last:border-b-0">
@@ -113,7 +116,7 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
               <Icon size={22} aria-hidden="true" /><Message id={'plan.slot.' + id} lang={lang} params={{}} />
             </h3>
             {doses.length ? <ul className="divide-y divide-line">
-              {doses.map(({ line, time }) => <MedicineRow key={line.id} line={line} lang={lang} time={time} />)}
+              {doses.map(({ line, time }, index) => <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} />)}
             </ul> : <p className="p-3 text-body text-muted-ink">
               <Message id="patient-plan.empty-slot" lang={lang} params={{}} />
             </p>}
@@ -125,16 +128,16 @@ export function DayView({ plan, lang, city }: { plan: PatientPlan; lang: ShellLa
             <Message id={isNormal ? "ramadan.normal" : "patient-plan.fixed"} lang={lang} params={{}} />
           </h3>
           <ul className="divide-y divide-line">
-            {dosesFor(null).map(({ line, time }) =>
-              <MedicineRow key={line.id} line={line} lang={lang} time={time} />)}
+            {dosesFor(null).map(({ line, time }, index) =>
+              <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} />)}
           </ul>
         </section>}
-      </div>
+      </div>}
       {day && !isNormal && <p className="text-body text-muted-ink">
         <Message id="patient-plan.timetable-unverified" lang={lang} params={{}} />
       </p>}
       {unscheduled.length > 0 && <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
-        {unscheduled.map((line) => <MedicineRow key={line.id} line={line} lang={lang} />)}
+        {unscheduled.map((line, index) => <MedicineRow key={line.id} line={line} lang={lang} index={index} />)}
       </ul>}
     </section>
   );

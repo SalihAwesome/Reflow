@@ -8,7 +8,7 @@ test('uses normal times after the last day when the patient accepts the switch-b
   const normal: PatientPlan & { scheduleKind: 'normal' } = {
     id, scheduleKind: 'normal', version: 2, pharmacist: 'Demo pharmacist',
     lines: [{
-      id, medicineId: id, name: 'Fixture medicine', photo: false, kind: 'scheduled', slot: null,
+      id, medicineId: id, name: 'Metformin', photo: false, kind: 'scheduled', slot: null,
       timing: { kind: 'fixed-clock', localTime: '12:15', timeZone: 'Asia/Qatar' },
       quantity: 1, unit: 'tablet',
     }],

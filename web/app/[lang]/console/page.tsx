@@ -21,7 +21,7 @@ export default async function ConsolePage({ params, searchParams }: {
   const caseId = parsed.success ? parsed.data : undefined;
   const state = await loadConsole(caseId);
   const subpage = caseId ? { alternateHref: reviewHref(lang === 'en' ? 'ar' : 'en', caseId) } : undefined;
-  return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage}>
+  return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage} consoleTour={state.kind === 'ready'}>
     {state.kind === 'ready' && <SessionStarted key={state.staff.id} />}
     <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
       <h1 className="text-title font-bold">{shellCopy[lang].screens.console[0]}</h1>

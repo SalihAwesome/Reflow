@@ -1,3 +1,4 @@
+import { demoDay } from '../clock/handlers';
 import { dohaTimetable, fastingWindow, fixedTimeInWindow, timetableTimeZone, zonedTime } from '../engine/fasting-window';
 import { slotTimes } from '../engine/plan-check';
 import type { PatientLine, PatientPlan } from './model';
@@ -11,6 +12,17 @@ function localDate(time: Date, timeZone: string) {
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(time);
+}
+
+export function patientScheduleTime(city: string, plan: PatientPlan, at: Date, fake: boolean) {
+  if (!fake || city !== dohaTimetable.city || plan.scheduleKind === 'normal') return at;
+  const timeZone = timetableTimeZone(city);
+  const date = localDate(at, timeZone);
+  if (dohaTimetable.days.some((day) => day.date === date)) return at;
+  // Preserve local time within the day and any clock reset or jump to a
+  // timetable date. Only the off-timetable demo display needs a date fallback.
+  const midnight = (day: string) => Date.parse(zonedTime(day, '00:00', 0, timeZone));
+  return new Date(at.getTime() - midnight(date) + midnight(demoDay.date));
 }
 
 export function buildPatientDay(

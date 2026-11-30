@@ -105,4 +105,106 @@
   [dir="rtl"] .directional-icon {
     transform: scaleX(-1);
   }
+
+  .route-motion {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  .press-feedback {
+    transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out;
+  }
+
+  .press-feedback:active:not(:disabled) {
+    scale: 0.98;
+  }
+
+  .tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    outline: none;
+    overflow: clip;
+  }
+
+  .tour-spotlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--radius-panel);
+    box-shadow: 0 0 0 200vmax #10251ddd, inset 0 0 0 2px var(--color-brand-on-dark);
+    pointer-events: none;
+  }
+
+  .tour-position {
+    position: absolute;
+    inline-size: min(24.5rem, calc(100% - 24px));
+  }
+
+  .tour-bubble {
+    position: relative;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: 0 4px 8px #10251d33;
+  }
+
+  .tour-bubble-content {
+    position: relative;
+    max-block-size: calc(100dvh - 24px);
+    overflow: auto;
+    padding: 16px;
+  }
+
+  .tour-arrow {
+    position: absolute;
+    inline-size: 14px;
+    block-size: 14px;
+    rotate: 45deg;
+    background: var(--color-surface);
+  }
+
+  [data-side="inline-end"] .tour-arrow { inset-inline-start: -7px; }
+  [data-side="inline-start"] .tour-arrow { inset-inline-end: -7px; }
+  [data-side="below"] .tour-arrow { inset-block-start: -7px; }
+  [data-side="above"] .tour-arrow { inset-block-end: -7px; }
+
+  .tour-character {
+    position: absolute;
+    inset-inline-start: 16px;
+    inset-block-start: -14px;
+    z-index: 1;
+  }
+
+  .tour-heading {
+    padding-inline-start: 68px;
+  }
+
+  .tour-bubble[data-guide-end] .tour-character {
+    inset-inline: auto 16px;
+  }
+
+  .tour-bubble[data-guide-end] .tour-heading {
+    padding-inline: 0 68px;
+  }
+
+  .tour-object {
+    position: absolute;
+    inset-inline-end: -5px;
+    inset-block-end: -2px;
+  }
+
+  .plan-tracker-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 13px;
+    inset-block: 50% -50%;
+    inline-size: 2px;
+    background: var(--color-line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press-feedback { transition: none; }
+    .press-feedback:active:not(:disabled) { scale: 1; }
+    .motion-transform, .patient-tab-indicator { transform: none !important; }
+  }
 }

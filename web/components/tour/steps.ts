@@ -1,0 +1,98 @@
+export type TourId = 'welcome' | 'patient' | 'console';
+
+export type TourStep = {
+  target: string;
+  object: string;
+  reaction: 'slide' | 'wave' | 'bounce' | 'point';
+  en: readonly [title: string, body: string];
+  ar: readonly [title: string, body: string];
+};
+
+export const tours: Record<TourId, { character: string; steps: readonly TourStep[] }> = {
+  welcome: {
+    character: 'guide-woman',
+    steps: [
+      {
+        target: 'home-title', object: 'wave', reaction: 'wave',
+        en: ['Welcome to Reflow', 'Follow a pharmacist-reviewed medicine plan during Ramadan.'],
+        ar: ['مرحبًا بك في ريفلو', 'تابع خطة أدويتك خلال رمضان بعد أن يراجعها الصيدلي.'],
+      },
+      {
+        target: 'language', object: 'mobile-phone', reaction: 'point',
+        en: ['Choose your language', 'Switch between English and Arabic here at any time.'],
+        ar: ['اختر لغتك', 'يمكنك التبديل بين العربية والإنجليزية هنا في أي وقت.'],
+      },
+      {
+        target: 'patient-access', object: 'party-popper', reaction: 'bounce',
+        en: ['Start at Profile', 'Open Profile to sign in or create an account. If demo access is available, you can try it there too.'],
+        ar: ['ابدأ من الملف الشخصي', 'افتح ملفك الشخصي لتسجيل الدخول أو إنشاء حساب. إذا كان العرض التجريبي متاحًا، يمكنك تجربته من هناك أيضًا.'],
+      },
+    ],
+  },
+  patient: {
+    character: 'guide-woman',
+    steps: [
+      {
+        target: 'plan-tracker', object: 'pill', reaction: 'slide',
+        en: ['Your path to a plan', 'See what you’ve completed and use the button to go to your next step.'],
+        ar: ['خطوات إعداد خطتك', 'اطّلع على الخطوات التي أكملتها واضغط الزر للانتقال إلى خطوتك التالية.'],
+      },
+      {
+        target: 'next-dose', object: 'alarm-clock', reaction: 'slide',
+        en: ['Your next dose', 'See what is due next and how much time is left.'],
+        ar: ['جرعتك التالية', 'اعرف الجرعة التالية والوقت المتبقي حتى موعدها.'],
+      },
+      {
+        target: 'plan-tab', object: 'pill', reaction: 'point',
+        en: ['Plan', 'Open your plan here to see your medicines and when they are due.'],
+        ar: ['الخطة', 'افتح خطتك هنا للاطّلاع على أدويتك ومواعيدها.'],
+      },
+      {
+        target: 'daily-tab', object: 'clipboard', reaction: 'point',
+        en: ['Daily log', 'Record doses and check in on how you’re feeling.'],
+        ar: ['السجل اليومي', 'سجّل جرعاتك ودوّن كيف تشعر اليوم.'],
+      },
+      {
+        target: 'devices-tab', object: 'watch', reaction: 'point',
+        en: ['Band', 'Open the Band tab to connect your band and see its readings.'],
+        ar: ['السوار', 'افتح تبويب السوار لتوصيل سوارك وعرض قراءاته.'],
+      },
+      {
+        target: 'profile', object: 'party-popper', reaction: 'bounce',
+        en: ['Profile', 'Update your information and consent here. You can also replay this tour from Profile.'],
+        ar: ['الملف الشخصي', 'حدّث معلوماتك وخيارات الموافقة هنا. يمكنك أيضًا إعادة الجولة من ملفك الشخصي.'],
+      },
+    ],
+  },
+  console: {
+    character: 'pharmacist-man',
+    steps: [
+      {
+        target: 'review-queue', object: 'clipboard', reaction: 'wave',
+        en: ['Review queue', 'Open the queue to see cases waiting for review.'],
+        ar: ['قائمة المراجعة', 'افتح القائمة لرؤية الحالات التي تنتظر المراجعة.'],
+      },
+      {
+        target: 'patient-monitoring', object: 'bell', reaction: 'point',
+        en: ['Patient monitoring', 'Follow patient check-ins and see who may need follow-up.'],
+        ar: ['متابعة المرضى', 'تابع تسجيلات المرضى اليومية واعرف من قد يحتاج إلى متابعة.'],
+      },
+      {
+        target: 'case-review', object: 'party-popper', reaction: 'bounce',
+        en: ['Review a case', 'Open a case and work through risk, checks, medicines, and plan lines before making a decision.'],
+        ar: ['مراجعة حالة', 'افتح الحالة وراجع المخاطر والفحوصات والأدوية وبنود الخطة قبل اتخاذ القرار.'],
+      },
+    ],
+  },
+};
+
+export const tourCopy = {
+  en: {
+    back: 'Back', next: 'Next', done: 'Done', skip: 'Skip', replay: 'Show me the tour again',
+    progress: (current: string, total: string) => `Step ${current} of ${total}`,
+  },
+  ar: {
+    back: 'السابق', next: 'التالي', done: 'تم', skip: 'تخطّي', replay: 'أرني الجولة مرة أخرى',
+    progress: (current: string, total: string) => `الخطوة ${current} من ${total}`,
+  },
+};
