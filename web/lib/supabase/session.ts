@@ -21,21 +21,21 @@ export async function requestSupabase(path: string, body: object, accessToken?: 
   const { endpoint, publicKey } = supabaseConfiguration();
   const headers = new Headers({ apikey: publicKey, 'Content-Type': 'application/json' });
   if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
-  return postSupabase(endpoint, path, body, headers);
+  return sendSupabase(endpoint, path, headers, { method: 'POST', body: JSON.stringify(body) });
 }
 
-export async function requestSupabaseAsService(path: string, body: object) {
+export async function requestSupabaseAsService(path: string, body: object | null, method: 'POST' | 'DELETE' = 'POST') {
   const endpoint = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!endpoint || !key) throw new Error('Missing Supabase server configuration');
   const headers = new Headers({ apikey: key, 'Content-Type': 'application/json' });
   if (!key.startsWith('sb_secret_')) headers.set('Authorization', 'Bearer ' + key);
-  return postSupabase(endpoint, path, body, headers);
+  return sendSupabase(endpoint, path, headers, { method, body: body === null ? undefined : JSON.stringify(body) });
 }
 
-function postSupabase(endpoint: string, path: string, body: object, headers: Headers) {
+function sendSupabase(endpoint: string, path: string, headers: Headers, init: RequestInit) {
   return fetch(new URL(path, endpoint), {
-    method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store',
+    ...init, headers, cache: 'no-store',
     redirect: 'error', signal: AbortSignal.timeout(8_000),
   });
 }

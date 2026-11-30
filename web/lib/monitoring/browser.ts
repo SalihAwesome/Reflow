@@ -1,5 +1,7 @@
 import { alertClientSchema } from './model';
 
+export const sessionStartedEvent = 'reflow-session-started';
+
 export async function alertClient(signal?: AbortSignal) {
   const response = await fetch('/api/monitor', { cache: 'no-store', signal });
   if (response.status === 401) return null;

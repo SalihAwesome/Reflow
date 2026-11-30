@@ -12,3 +12,6 @@ web/next-env.d.ts
 
 # Local copies of source documents. The tracked copy lives in docs/sources/.
 /*.pdf
+
+# Vercel CLI project link.
+web/.vercel/

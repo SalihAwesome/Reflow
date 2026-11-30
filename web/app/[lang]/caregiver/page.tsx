@@ -7,10 +7,12 @@ import { DemoSignIn } from '../../../components/demo-clock/sign-in';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
 import { ApprovedPreview, Pharmacist } from '../../../components/patient-plan/day-view';
 import { ShellFrame } from '../../../components/shell/frame';
+import { SessionStarted } from '../../../components/shell/session-started';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { loadCaregiver } from '../../../lib/caregiver/server';
+import { demoSignInEnabled, signInWithDemoAccount } from '../../../lib/clock/demo-account';
 import { signInToDemo } from '../../../lib/clock/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
@@ -24,16 +26,19 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
   const language = lang;
   const state = await loadCaregiver();
   const data = state.kind === 'ready' ? state.data : null;
-  async function signIn(_state: 'demoClock.signInError' | 'demoClock.unavailable' | null, form: FormData) {
+  async function signIn(demo: boolean, _state: string | null, form: FormData) {
     'use server';
     try {
-      if (!await signInToDemo(form)) return 'demoClock.signInError' as const;
+      const role = demo ? await signInWithDemoAccount('caregiver') : await signInToDemo(form);
+      if (!role) return 'demoClock.signInError' as const;
       revalidatePath(caregiverHref(language));
       return null;
     } catch {
       return 'demoClock.unavailable' as const;
     }
   }
+  const signInAction = signIn.bind(null, false);
+  const demoAction = demoSignInEnabled() ? signIn.bind(null, true) : undefined;
   return <ShellFrame lang={lang} screen="profile" consoleSubpage={{ alternateHref: caregiverHref(lang === 'en' ? 'ar' : 'en') }}>
     <div className="space-y-5">
       <header className="space-y-3">
@@ -45,21 +50,21 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
       <ReceiveInvitation lang={lang} role={data?.role ?? null} accountName={data?.name ?? null} accountId={data?.id ?? null} />
       {state.kind === 'sign-in' && <section className="space-y-3">
         <h2 className="text-section font-bold"><Message id="caregiver.signIn" lang={lang} params={{}} /></h2>
-        <DemoSignIn lang={lang} signIn={signIn} />
+        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
       </section>}
       {(state.kind === 'wrong-role' || state.kind === 'unavailable') && <section className={panel}>
         <p role="alert" className="text-body text-muted-ink">
           <Message id={state.kind === 'wrong-role' ? 'caregiver.wrongRole' : 'caregiver.loadError'} lang={lang} params={{}} />
         </p>
         <Link href={caregiverHref(lang)} className={buttonVariants()}><Message id="caregiver.refresh" lang={lang} params={{}} /></Link>
-        {state.kind === 'wrong-role' && <DemoSignIn lang={lang} signIn={signIn} />}
+        {state.kind === 'wrong-role' && <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />}
       </section>}
-      {data && <MonitorRefresh />}
+      {data && <><SessionStarted key={data.id} /><MonitorRefresh /></>}
       {data && <details>
         <summary className="w-fit min-h-tap cursor-pointer py-3 text-body font-semibold text-brand-deep">
           <Message id="caregiver.switchAccount" lang={lang} params={{}} />
         </summary>
-        <DemoSignIn lang={lang} signIn={signIn} />
+        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
       </details>}
       {data?.role === 'patient' && <>
         <CreateInvitation lang={lang} />

@@ -4,16 +4,18 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Clock3, ShieldCheck } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from 'react';
 import { Message } from '../../lib/messages';
-import { signInPatient, savePatientProfile } from '../../lib/onboarding/actions';
+import { signInDemoPatient, signInPatient, signUpPatient, savePatientProfile } from '../../lib/onboarding/actions';
 import { onboardingCopy } from '../../lib/onboarding/copy';
 import { parseProfileFields, type OnboardingState, type WindowPreview } from '../../lib/onboarding/model';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
+import { DemoAccess } from '../demo-clock/demo-access';
 import { Button, buttonVariants } from '../ui/button';
 
 const inputClass = 'w-full min-h-tap rounded-control border border-line bg-surface px-3 py-2 text-body text-ink';
 const labelClass = 'grid min-w-0 gap-1 text-body font-semibold';
 const panelClass = 'rounded-panel border border-line bg-surface p-4 sm:p-5';
+const accountToggleClass = 'w-full border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft active:bg-brand-soft';
 const subscribeToHydration = () => () => undefined;
 
 function Status({ id, lang, error = true }: { id: string; lang: ShellLanguage; error?: boolean }) {
@@ -67,28 +69,124 @@ function MealTimes({ window, demo, lang }: { window: WindowPreview; demo: boolea
   );
 }
 
-function SignIn({ lang, wrongAccount }: { lang: ShellLanguage; wrongAccount: boolean }) {
+function PatientAccess({ lang, wrongAccount, demoEnabled }: {
+  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean;
+}) {
+  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
+  const [email, setEmail] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const switched = useRef(false);
+
+  useEffect(() => {
+    if (switched.current) heading.current?.focus();
+  }, [mode]);
+
+  function switchMode(next: typeof mode, currentEmail: string) {
+    switched.current = true;
+    setEmail(currentEmail);
+    setMode(next);
+  }
+
   const copy = onboardingCopy[lang];
-  const [error, action, pending] = useActionState(signInPatient.bind(null, lang), null);
   return (
     <div className="mt-4 space-y-4">
       {wrongAccount && <Status id="onboarding.wrongAccount" lang={lang} />}
-      <form action={action} className={`${panelClass} space-y-4`}>
-        <h2 className="text-section font-semibold">{copy.signIn}</h2>
-        <label className={labelClass}>
-          {copy.email}
-          <input name="email" type="email" dir="ltr" autoComplete="username" className={inputClass} required />
-        </label>
-        <label className={labelClass}>
-          {copy.password}
-          <input name="password" type="password" autoComplete="current-password" className={inputClass} required />
-        </label>
-        {error && <Status id={error} lang={lang} />}
-        <Button type="submit" disabled={pending} className="w-full text-body">
-          {pending ? copy.signingIn : copy.signInAction}
-        </Button>
-      </form>
+      <section className={`${panelClass} space-y-4`} aria-labelledby="patient-access-title">
+        <h2 id="patient-access-title" ref={heading} tabIndex={-1} className="text-section font-semibold">
+          {mode === 'sign-in' ? copy.signIn : copy.createAccount}
+        </h2>
+        {mode === 'sign-in' ? (
+          <SignIn lang={lang} initialEmail={email} onSignUp={wrongAccount ? undefined : (value) => switchMode('sign-up', value)} />
+        ) : <SignUp lang={lang} initialEmail={email} onSignIn={(value) => switchMode('sign-in', value)} />}
+        {mode === 'sign-in' && demoEnabled && <div className="border-t border-line pt-4">
+          <DemoAccess lang={lang} signInAction={signInDemoPatient.bind(null, lang)} />
+        </div>}
+      </section>
     </div>
+  );
+}
+
+function SignIn({ lang, initialEmail, onSignUp }: { lang: ShellLanguage; initialEmail: string; onSignUp?: (email: string) => void }) {
+  const copy = onboardingCopy[lang];
+  const [error, action, pending] = useActionState(signInPatient.bind(null, lang), null);
+  const email = useRef<HTMLInputElement>(null);
+  return (
+    <form action={action} className="space-y-4" aria-busy={pending}>
+      <label className={labelClass}>
+        {copy.email}
+        <input ref={email} name="email" type="email" dir="ltr" autoComplete="username" defaultValue={initialEmail}
+          className={inputClass} required />
+      </label>
+      <label className={labelClass}>
+        {copy.password}
+        <input name="password" type="password" autoComplete="current-password" className={inputClass} required />
+      </label>
+      {error && <Status id={error} lang={lang} />}
+      <Button type="submit" disabled={pending} className="w-full text-body">
+        {pending ? copy.signingIn : copy.signInAction}
+      </Button>
+      {onSignUp && <Button disabled={pending} className={accountToggleClass} onClick={() => onSignUp(email.current?.value ?? '')}>
+        {copy.createAccount}
+      </Button>}
+    </form>
+  );
+}
+
+function SignUp({ lang, initialEmail, onSignIn }: { lang: ShellLanguage; initialEmail: string; onSignIn: (email: string) => void }) {
+  const copy = onboardingCopy[lang];
+  const [result, action, pending] = useActionState(signUpPatient.bind(null, lang), null);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState(initialEmail);
+  const form = useRef<HTMLFormElement>(null);
+  const invalid = result?.kind === 'invalid' ? result.fields : [];
+  const message = result?.kind === 'email-exists' ? copy.emailExists
+    : result?.kind === 'sign-in' ? copy.accountCreated
+      : result?.kind === 'unavailable' ? copy.signUpUnavailable : null;
+
+  useEffect(() => {
+    if (result?.kind !== 'invalid') return;
+    const field = form.current?.elements.namedItem(result.fields[0]);
+    if (field instanceof HTMLElement) field.focus();
+  }, [result]);
+
+  return (
+    <form ref={form} action={action} noValidate aria-busy={pending} className="space-y-4">
+      <p className="flex items-start gap-2 rounded-control bg-fake-surface p-3 text-body text-fake-ink">
+        <CircleAlert size={20} className="mt-1 shrink-0" aria-hidden="true" />
+        {copy.demoWarning}
+      </p>
+      <div>
+        <label className={labelClass}>{copy.name}
+          <input name="name" autoComplete="name" dir="auto" className={inputClass} value={name} maxLength={120} required
+            onChange={(event) => setName(event.target.value)} aria-invalid={invalid.includes('name') || undefined}
+            aria-describedby={invalid.includes('name') ? 'sign-up-name-error' : undefined} />
+        </label>
+        {invalid.includes('name') && <p id="sign-up-name-error" role="alert" className="text-body text-red-ink">{copy.nameError}</p>}
+      </div>
+      <div>
+        <label className={labelClass}>{copy.email}
+          <input name="email" type="email" dir="ltr" autoComplete="username" className={inputClass} value={email} required
+            onChange={(event) => setEmail(event.target.value)} aria-invalid={invalid.includes('email') || undefined}
+            aria-describedby={invalid.includes('email') ? 'sign-up-email-error' : undefined} />
+        </label>
+        {invalid.includes('email') && <p id="sign-up-email-error" role="alert" className="text-body text-red-ink">{copy.emailError}</p>}
+      </div>
+      <div>
+        <label className={labelClass}>{copy.password}
+          <input name="password" type="password" autoComplete="new-password" className={inputClass} minLength={8} required
+            aria-invalid={invalid.includes('password') || undefined} aria-describedby="sign-up-password-hint" />
+        </label>
+        <p id="sign-up-password-hint" role={invalid.includes('password') ? 'alert' : undefined}
+          className={'text-body ' + (invalid.includes('password') ? 'text-red-ink' : 'text-muted-ink')}>
+          {result?.kind === 'invalid' && result.weakPassword ? copy.weakPassword : copy.passwordMinimum}
+        </p>
+      </div>
+      {message && <p role={result?.kind === 'sign-in' ? 'status' : 'alert'} className="text-body text-ink">{message}</p>}
+      {result?.kind !== 'sign-in' && <Button type="submit" disabled={pending} className="w-full text-body">
+        {pending ? copy.creatingAccount : copy.createAccount}
+      </Button>}
+      <Button disabled={pending} className={accountToggleClass} onClick={() => onSignIn(email)}>{copy.signInAction}</Button>
+    </form>
   );
 }
 
@@ -273,14 +371,14 @@ function Wizard({ lang, account }: { lang: ShellLanguage; account: Extract<Onboa
   );
 }
 
-export function PatientProfile({ lang, state }: { lang: ShellLanguage; state: OnboardingState }) {
+export function PatientProfile({ lang, state, demoEnabled }: { lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean }) {
   if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} />;
   const copy = onboardingCopy[lang];
   const wantsSignIn = state.kind === 'sign-in' || state.kind === 'forbidden';
   return (
     <>
       <h1 className="text-title font-bold">{shellCopy[lang].screens.profile[0]}</h1>
-      {wantsSignIn ? <SignIn lang={lang} wrongAccount={state.kind === 'forbidden'} /> : (
+      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} /> : (
         <div className={panelClass + ' mt-4 space-y-4'}>
           <ShieldCheck size={24} className="text-brand" aria-hidden="true" />
           <Status lang={lang} id={state.kind === 'unavailable' ? 'onboarding.loadError' : 'onboarding.noPharmacies'}
