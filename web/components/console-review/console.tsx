@@ -6,6 +6,8 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { idfDar } from '../../lib/engine/risk';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
+import { signInDemoPharmacist } from '../../lib/console-review/actions';
+import { DemoAccess } from '../demo-clock/demo-access';
 import { arabicFactorName, issueLabel, reviewCopy } from './copy';
 import { FastingSignOff, LineActions, RedFlagDraft, ReviewApproval, ReviewMessage, ReviewSignIn } from './forms';
 import { ReviewPhoto } from './photo';
@@ -254,10 +256,14 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
   );
 }
 
-export function ReviewConsole({ lang, state, caseRequested }: { lang: ShellLanguage; state: ConsoleState; caseRequested: boolean }) {
+export function ReviewConsole({ lang, state, caseRequested, demoEnabled }: {
+  lang: ShellLanguage; state: ConsoleState; caseRequested: boolean; demoEnabled: boolean;
+}) {
   if (state.kind === 'unavailable') return <ReviewMessage id="review.unavailable" lang={lang} />;
   if (state.kind === 'forbidden' || state.kind === 'sign-in') return <div className="grid gap-3">
-    {state.kind === 'forbidden' && <ReviewMessage id="review.forbidden" lang={lang} />}<ReviewSignIn lang={lang} />
+    {state.kind === 'forbidden' && <ReviewMessage id="review.forbidden" lang={lang} />}
+    <ReviewSignIn lang={lang} />
+    {demoEnabled && <DemoAccess lang={lang} signInAction={signInDemoPharmacist.bind(null, lang)} />}
   </div>;
   if (state.kind !== 'ready') return null;
   if (state.detail) return <CaseReview lang={lang} detail={state.detail} staff={state.staff} />;

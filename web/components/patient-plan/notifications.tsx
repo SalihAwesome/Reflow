@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
 import { Message } from '../../lib/messages';
-import { alertClient } from '../../lib/monitoring/browser';
+import { alertClient, sessionStartedEvent } from '../../lib/monitoring/browser';
 import {
   notificationClient, publicKeyBytes, saveNotificationState, sendToNotificationWorker, showTimedDose,
   subscriptionMatchesKey, workerRegistration,
@@ -22,6 +22,7 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
     const cancellation = new AbortController();
+    const canCheckPlan = !pathname?.split('/').includes('console');
     const receipts = new Map<string, { tag: string; version: string; timing?: NotificationFiring }>();
     let active: Awaited<ReturnType<typeof notificationClient>> = null;
     let checking = false;
@@ -30,6 +31,9 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
     let locking = false;
     let generation = 0;
     let unsubscribe: (() => void) | undefined;
+    let ticker: number | undefined;
+    let refresher: number | undefined;
+    let checkPlan = canCheckPlan;
 
     async function keepScreenOn() {
       const shouldLock = active?.plan.fake && active.plan.active && document.visibilityState === 'visible';
@@ -51,11 +55,22 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
     }
 
     async function refresh() {
+      if (refresher === undefined) return;
       const request = ++generation;
       try {
-        const state = pathname.split('/').includes('console') ? null : await notificationClient(cancellation.signal);
+        const state = checkPlan ? await notificationClient(cancellation.signal) : null;
+        if (cancellation.signal.aborted || request !== generation) return;
+        if (!state) checkPlan = false;
+        // Non-patients can still receive alerts through the monitor endpoint.
         const recipient = state?.plan.patientId ?? (await alertClient(cancellation.signal))?.viewer.id ?? null;
         if (cancellation.signal.aborted || request !== generation) return;
+        if (!recipient) {
+          stop();
+          receipts.clear();
+          active = null;
+          previous = undefined;
+          void keepScreenOn();
+        }
         if (active?.plan.active?.id !== state?.plan.active?.id) previous = undefined;
         if (state && !unsubscribe) unsubscribe = subscribePatientPlanUpdates(planChanged);
         if (!state && unsubscribe) { unsubscribe(); unsubscribe = undefined; }
@@ -128,19 +143,30 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
       void keepScreenOn();
       if (document.visibilityState === 'visible') void refresh();
     }
-    void refresh();
-    const ticker = setInterval(() => void tick(), 350);
-    const refresher = setInterval(() => { void refresh(); void flushReceipts(); }, 20_000);
+    function start() {
+      checkPlan = canCheckPlan;
+      ticker ??= window.setInterval(tick, 350);
+      refresher ??= window.setInterval(() => { void refresh(); void flushReceipts(); }, 20_000);
+      void refresh();
+    }
+    function stop() {
+      window.clearInterval(ticker);
+      window.clearInterval(refresher);
+      ticker = undefined;
+      refresher = undefined;
+    }
+    start();
     window.addEventListener('online', visible);
     document.addEventListener('visibilitychange', visible);
+    window.addEventListener(sessionStartedEvent, start);
     return () => {
       cancellation.abort();
-      clearInterval(ticker);
-      clearInterval(refresher);
+      stop();
       void lock?.release().catch(() => undefined);
       window.removeEventListener('online', visible);
       unsubscribe?.();
       document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener(sessionStartedEvent, start);
     };
   }, [lang, pathname]);
   return null;

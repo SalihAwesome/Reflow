@@ -44,7 +44,7 @@ export async function clockHandlers() {
   });
 }
 
-export async function signInToDemo(form: FormData, requiredRole?: 'patient' | 'pharmacist') {
+export async function signInToDemo(form: FormData, requiredRole?: NonNullable<z.infer<typeof clockAccountSchema>>['role']) {
   const credentials = credentialsSchema.safeParse({
     email: form.get('email'),
     password: form.get('password'),

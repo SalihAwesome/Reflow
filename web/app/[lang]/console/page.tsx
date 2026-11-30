@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { ReviewConsole } from '../../../components/console-review/console';
 import { ShellFrame } from '../../../components/shell/frame';
+import { SessionStarted } from '../../../components/shell/session-started';
+import { demoSignInEnabled } from '../../../lib/clock/demo-account';
 import { Message } from '../../../lib/messages';
 import { reviewHref } from '../../../lib/console-review/routes';
 import { loadConsole } from '../../../lib/console-review/server';
@@ -20,6 +22,7 @@ export default async function ConsolePage({ params, searchParams }: {
   const state = await loadConsole(caseId);
   const subpage = caseId ? { alternateHref: reviewHref(lang === 'en' ? 'ar' : 'en', caseId) } : undefined;
   return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage}>
+    {state.kind === 'ready' && <SessionStarted key={state.staff.id} />}
     <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
       <h1 className="text-title font-bold">{shellCopy[lang].screens.console[0]}</h1>
       {state.kind === 'ready' && <Link href={reportsHref(lang)}
@@ -27,6 +30,6 @@ export default async function ConsolePage({ params, searchParams }: {
         <Message id="ramadan.reports" lang={lang} params={{}} />
       </Link>}
     </header>
-    <ReviewConsole lang={lang} state={state} caseRequested={requested !== undefined} />
+    <ReviewConsole lang={lang} state={state} caseRequested={requested !== undefined} demoEnabled={demoSignInEnabled()} />
   </ShellFrame>;
 }

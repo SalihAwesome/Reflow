@@ -1,0 +1,22 @@
+[
+  {
+    "id": "d0000000-0000-4000-8000-000000000002",
+    "email": "pharmacist@reflow.test",
+    "role": "pharmacist",
+    "display_name": "Demo Pharmacist",
+    "pharmacy_id": "d0000000-0000-4000-8000-000000000001",
+    "licence_number": "demo-licence"
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000003",
+    "email": "caregiver@reflow.test",
+    "role": "caregiver",
+    "display_name": "Demo Caregiver"
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000004",
+    "email": "patient@reflow.test",
+    "role": "patient",
+    "display_name": "Abu Khalid"
+  }
+]

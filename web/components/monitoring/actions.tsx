@@ -10,7 +10,7 @@ import {
   publicKeyBytes, sendToNotificationWorker, subscriptionMatchesKey, workerRegistration,
 } from '../../lib/notifications/browser';
 import type { ShellLanguage } from '../../lib/shell/routes';
-import { alertClient, updateMonitor } from '../../lib/monitoring/browser';
+import { alertClient, sessionStartedEvent, updateMonitor } from '../../lib/monitoring/browser';
 import { monitorMarkup } from '../../lib/monitoring/copy';
 import type { MonitorAlert } from '../../lib/monitoring/model';
 import { alertsHref } from '../../lib/monitoring/routes';
@@ -152,11 +152,14 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
     if (!show) return;
     const controller = new AbortController();
     let latest = 0;
+    let interval: number | undefined;
     async function refresh() {
+      if (interval === undefined) return;
       const index = ++latest;
       try {
         const client = await alertClient(controller.signal);
         if (index === latest && !controller.signal.aborted) {
+          if (!client) stop();
           const alerts = client?.viewer.alerts ?? [];
           setPending(alerts.some(({ level }) => level === 'red') ? 'red' : alerts.some(({ level }) => level === 'amber') ? 'amber' : null);
         }
@@ -164,15 +167,24 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
         // Keep a visible alert while its refresh is temporarily unavailable.
       }
     }
-    void refresh();
-    const id = window.setInterval(() => void refresh(), 20_000);
+    function start() {
+      interval ??= window.setInterval(refresh, 20_000);
+      void refresh();
+    }
+    function stop() {
+      window.clearInterval(interval);
+      interval = undefined;
+    }
+    start();
     window.addEventListener('focus', refresh);
     window.addEventListener('reflow-monitor-change', refresh);
+    window.addEventListener(sessionStartedEvent, start);
     return () => {
       controller.abort();
-      window.clearInterval(id);
+      stop();
       window.removeEventListener('focus', refresh);
       window.removeEventListener('reflow-monitor-change', refresh);
+      window.removeEventListener(sessionStartedEvent, start);
     };
   }, [show, pathname]);
   const tone = pending === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink';

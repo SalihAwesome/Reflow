@@ -15,3 +15,11 @@ test('web/.next/static holds neither the sentinel key nor any code from web/lib/
   expect(files).toBeGreaterThan(0);
   expect(leaks).toEqual([]);
 });
+
+test('demo credentials and service-role code stay out of the browser bundle', async () => {
+  const { leaks } = await scanClientBundle(staticDir, [
+    'REFLOW_DEMO_PASSWORD', 'SUPABASE_SERVICE_ROLE_KEY', 'pharmacist@reflow.test',
+    'REFLOW_BUNDLE_DEMO_SENTINEL_0000', 'REFLOW_BUNDLE_SERVICE_SENTINEL_0000',
+  ]);
+  expect(leaks).toEqual([]);
+});

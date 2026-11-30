@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import ConsolePage from '../app/[lang]/console/page';
 
 const { loadConsole } = vi.hoisted(() => ({ loadConsole: vi.fn() }));
+vi.mock('../lib/clock/demo-account', () => ({ demoSignInEnabled: () => false }));
 vi.mock('../lib/console-review/server', () => ({ loadConsole }));
 vi.mock('../lib/console-review/actions', () => ({
   editReview: vi.fn(), approveReview: vi.fn(), signInPharmacist: vi.fn(),
