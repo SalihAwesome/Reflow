@@ -35,7 +35,7 @@ export function TourLaunch({ id, lang, replay = false }: { id: TourId; lang: She
   }, [id]);
   return <>
     {replay && <button type="button" onClick={() => setOpen(true)}
-      className="press-feedback flex min-h-tap items-center gap-3 rounded-control px-3 text-start text-ui text-brand-deep hover:bg-brand-soft">
+      className="press-feedback flex min-h-tap items-center gap-3 rounded-control px-3 text-start text-ui text-brand-on-dark hover:bg-paper/10 active:bg-paper/15 focus-visible:outline-paper">
       <CircleHelp size={20} aria-hidden="true" className="shrink-0" />{tourCopy[lang].replay}
     </button>}
     {open && <GuidedTour id={id} lang={lang} onClose={close} />}

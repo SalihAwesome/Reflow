@@ -7,7 +7,7 @@ import { buttonVariants } from '../ui/button';
 
 export function SafetyLink({ lang }: { lang: ShellLanguage }) {
   return <Link href={breakFastHref(lang)} className={buttonVariants({
-    className: 'w-full justify-start gap-3 bg-red-surface text-body text-red-ink hover:bg-red-surface active:bg-red-surface',
+    className: 'w-full justify-start gap-3 border border-red-ink/25 bg-red-surface text-body text-red-ink hover:bg-red-surface active:bg-red-surface',
   })}>
     <TriangleAlert size={22} aria-hidden="true" />
     <Message id="safety.break-fast.title" lang={lang} params={{}} />

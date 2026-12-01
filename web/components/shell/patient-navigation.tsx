@@ -31,7 +31,9 @@ export function PatientNavigation({ lang, screen, inbox }: { lang: ShellLanguage
               active ? 'text-brand-deep' : 'text-muted-ink')}>
             {active && <motion.span aria-hidden="true" layoutId={reduced ? undefined : 'patient-active-tab'}
               transition={{ layout: tabTransition }}
-              className="patient-tab-indicator pointer-events-none absolute inset-0 rounded-control bg-brand-soft" />}
+              className="patient-tab-indicator pointer-events-none absolute inset-0 rounded-control bg-brand-soft">
+              <span className="absolute inset-x-5 -top-2 h-1 rounded-pill bg-brass" />
+            </motion.span>}
             <Icon size={21} aria-hidden="true" className="relative" />
             <span className="relative">{copy[item]}</span>
           </Link>
