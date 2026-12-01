@@ -15,6 +15,15 @@ const reflowFont = localFont({
   display: 'swap',
 });
 
+const displayFont = localFont({
+  src: [
+    { path: '../fonts/ReemKufi-500.woff2', weight: '500' },
+    { path: '../fonts/ReemKufi-700.woff2', weight: '700' },
+  ],
+  variable: '--font-kufi',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'Reflow',
   applicationName: 'Reflow',
@@ -23,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f1f4ed',
+  themeColor: '#0b5566',
   viewportFit: 'cover',
 };
 
@@ -43,7 +52,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   return (
-    <html lang={lang} dir={direction(lang)} className={reflowFont.variable}>
+    <html lang={lang} dir={direction(lang)} className={reflowFont.variable + ' ' + displayFont.variable}>
       <body>
         <ShellRuntime lang={lang}>
           <PatientNotificationRuntime lang={lang} />
