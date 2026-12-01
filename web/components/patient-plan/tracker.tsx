@@ -18,11 +18,11 @@ export function PlanTracker({ lang, progress }: { lang: ShellLanguage; progress:
     <h2 id="plan-tracker-heading" className="text-section font-bold">{copy.title}</h2>
     <ol className="plan-tracker my-3 grid gap-1">
       {progress.steps.map(({ id, status }, index) => (
-        <StaggeredItem key={id} index={index} className={cn('plan-tracker-step relative flex items-center gap-3 text-body',
+        <StaggeredItem key={id} index={index} className={cn('plan-tracker-step relative flex min-h-11 items-center gap-3 text-body',
           status === 'current' ? 'font-bold text-brand-deep' : 'text-muted-ink')}>
-          <span aria-hidden="true" className={cn('relative z-1 grid size-7 shrink-0 place-items-center rounded-pill border border-line bg-surface text-caption font-semibold',
-            status === 'current' && 'border-brand bg-brand text-paper',
-            status === 'done' && 'border-brand-soft bg-brand-soft text-brand-deep')}>
+          <span aria-hidden="true" className={cn('octagon relative z-1 grid size-8 shrink-0 place-items-center border-2 border-line bg-surface text-caption font-bold',
+            status === 'current' && 'border-brass bg-brass text-brand-deep',
+            status === 'done' && 'border-brand bg-brand text-paper')}>
             {status === 'done' ? <CheckPop><Check size={17} /></CheckPop> : digits.format(index + 1)}
           </span>
           <span aria-current={status === 'current' ? 'step' : undefined}>

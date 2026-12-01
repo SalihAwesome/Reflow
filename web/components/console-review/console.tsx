@@ -173,7 +173,7 @@ function CaseReview({ lang, detail, staff }: { lang: ShellLanguage; detail: Revi
           {sections.map(([section, blocked], index) => <li key={section}>
             <a href={'#review-' + section} className={cn('inline-flex min-h-tap items-center gap-2 rounded-control border border-line px-3 text-ui font-semibold hover:bg-brand-soft',
               blocked ? 'bg-amber-surface text-amber-ink' : 'bg-surface text-brand-deep')}>
-              <span className="tabular-nums">{number(index + 1, lang)}</span>
+              <span className="octagon grid size-6 place-items-center bg-brand-deep text-caption tabular-nums text-paper">{number(index + 1, lang)}</span>
               {copy.sections[section]}
               {blocked && <><CircleAlert size={16} aria-hidden="true" /><span className="sr-only">{copy.blocked}</span></>}
             </a>

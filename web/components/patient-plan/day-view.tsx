@@ -57,7 +57,7 @@ function LineTiming({ line, lang }: { line: ScheduledLine; lang: ShellLanguage }
 
 function MedicineRow({ line, lang, time, index }: { line: PatientLine; lang: ShellLanguage; time?: number; index: number }) {
   return (
-    <StaggeredItem index={index} className="flex items-center gap-3 p-3">
+    <StaggeredItem index={index} className="flex items-center gap-3 px-4 py-3">
       <BoxPicture key={line.medicineId + line.photo} line={line} />
       <div className="min-w-0 flex-1">
         <p className="wrap-anywhere text-body font-semibold"><bdi>{line.name}</bdi></p>
@@ -67,10 +67,11 @@ function MedicineRow({ line, lang, time, index }: { line: PatientLine; lang: She
             : <Message id={line.kind === 'waiting-for-prescriber'
               ? 'plan.line.waiting-for-doctor' : 'plan.line.pharmacist-decides'} lang={lang} params={{}} />}
           {time === undefined && line.kind === 'scheduled' && line.timing && <LineTiming line={line} lang={lang} />}
-          {time !== undefined && <Message id="patient-plan.time" lang={lang}
-            params={{ time: parseUtcTime(new Date(time).toISOString()) }} />}
         </div>
       </div>
+      {time !== undefined && <span className="shrink-0 text-end text-body font-semibold tabular-nums text-brand-deep">
+        <Message id="patient-plan.time" lang={lang} params={{ time: parseUtcTime(new Date(time).toISOString()) }} />
+      </span>}
     </StaggeredItem>
   );
 }
@@ -112,8 +113,9 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
         {!isNormal && patientSlots.map(({ id, Icon }) => {
           const doses = dosesFor(id);
           return <section key={id} className="border-b border-line last:border-b-0">
-            <h3 className="flex items-center gap-2 bg-brand-soft px-3 py-2 text-body font-bold text-brand-deep">
-              <Icon size={22} aria-hidden="true" /><Message id={'plan.slot.' + id} lang={lang} params={{}} />
+            <h3 className="flex items-center gap-3 border-b border-line bg-brand-deep px-4 py-3 text-body font-bold text-paper">
+              <span className="octagon grid size-8 place-items-center bg-brand-on-dark text-brand-deep"><Icon size={18} aria-hidden="true" /></span>
+              <Message id={'plan.slot.' + id} lang={lang} params={{}} />
             </h3>
             {doses.length ? <ul className="divide-y divide-line">
               {doses.map(({ line, time }, index) => <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} />)}
@@ -123,8 +125,8 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
           </section>;
         })}
         {dosesFor(null).length > 0 && <section>
-          <h3 className="flex items-center gap-2 bg-brand-soft px-3 py-2 text-body font-bold text-brand-deep">
-            <CalendarClock size={22} aria-hidden="true" />
+          <h3 className="flex items-center gap-3 border-b border-line bg-brand-deep px-4 py-3 text-body font-bold text-paper">
+            <span className="octagon grid size-8 place-items-center bg-brand-on-dark text-brand-deep"><CalendarClock size={18} aria-hidden="true" /></span>
             <Message id={isNormal ? "ramadan.normal" : "patient-plan.fixed"} lang={lang} params={{}} />
           </h3>
           <ul className="divide-y divide-line">
