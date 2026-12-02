@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Bell, ClipboardList, Globe2, Stethoscope, UserRound, Waves } from 'lucide-react';
+import { Bell, ClipboardList, Globe2, Stethoscope, UserRound } from 'lucide-react';
 import { monitorMarkup } from '../../lib/monitoring/copy';
 import { alertsHref, monitorHref } from '../../lib/monitoring/routes';
 import { shellCopy } from '../../lib/shell/copy';
@@ -8,6 +8,7 @@ import { screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/r
 import { cn } from '../../lib/utils';
 import { TourLaunch } from '../tour/launch';
 import { RouteMotion } from '../ui/motion';
+import { BrandMark } from './brand-mark';
 import { PatientNavigation } from './patient-navigation';
 
 type FrameProps = {
@@ -25,7 +26,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
   const isConsole = screen === 'console';
   const isProfile = screen === 'profile';
   const languageHref = alternateHref ?? consoleSubpage?.alternateHref ?? screenHref(screen, otherLanguage);
-  const width = isConsole ? 'max-w-console' : 'max-w-patient';
+  const width = isConsole ? 'md:px-6' : 'max-w-patient';
 
   return (
     <div className={cn('flex min-h-dvh flex-col', isProfile && 'patient-nav')}>
@@ -35,20 +36,15 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
       >
         {copy.skipToContent}
       </a>
-      <header className="shell-header border-b border-line bg-surface">
-        <div className={cn('shell-gutter mx-auto flex min-h-18 items-center justify-between gap-2', width)}>
+      <header className="shell-header on-board bg-board text-board-ink">
+        <div className={cn('shell-gutter mx-auto flex min-h-16 items-center justify-between gap-2', width)}>
           <Link
             href={screenHref('home', lang)}
             aria-label={copy.brand}
-            className={cn(
-              'flex min-h-tap items-center gap-2 rounded-control font-bold',
-              screen === 'home' && 'min-w-tap justify-center',
-            )}
+            className="flex min-h-tap min-w-tap items-center gap-3 rounded-control"
           >
-            <span className="grid size-9 place-items-center rounded-control bg-brand-deep text-paper">
-              <Waves size={22} aria-hidden="true" />
-            </span>
-            {screen !== 'home' && <span className="text-section">{copy.brand}</span>}
+            <BrandMark className="size-9" />
+            {screen !== 'home' && <span className="font-display text-section font-semibold tracking-tight">{copy.brand}</span>}
           </Link>
           <div className="flex items-center gap-1">
             <Link
@@ -56,14 +52,14 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
               href={languageHref + (languageHref.includes('?') ? '&' : '?') + 'language=' + otherLanguage}
               prefetch={false}
               lang={otherLanguage}
-              className="flex min-h-tap items-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
+              className="press-feedback flex min-h-tap items-center gap-2 rounded-control px-3 text-ui font-semibold text-board-ink hover:bg-board-raised active:bg-board-raised"
             >
-              <Globe2 size={18} aria-hidden="true" />
+              <Globe2 size={18} aria-hidden="true" className="text-board-muted" />
               {copy.switchLanguage}
             </Link>
             {screen === 'daily' && !consoleSubpage?.inbox && (
               <Link href={alertsHref(lang)} prefetch={false} aria-label={monitorMarkup[lang].inbox}
-                className="grid size-tap place-items-center rounded-control text-brand-deep hover:bg-brand-soft">
+                className="press-feedback grid size-tap place-items-center rounded-control text-board-ink hover:bg-board-raised active:bg-board-raised">
                 <Bell size={21} aria-hidden="true" />
               </Link>
             )}
@@ -72,63 +68,64 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
                 data-tour="profile"
                 href={screenHref('profile', lang)}
                 aria-label={copy.editProfile}
-                className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
+                className="press-feedback flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-board-ink hover:bg-board-raised active:bg-board-raised"
               >
                 <UserRound size={21} aria-hidden="true" />
-                <span className="hidden compact:inline">{copy.editProfile}</span>
+                <span className={cn('hidden', screen !== 'daily' && 'compact:inline')}>{copy.editProfile}</span>
               </Link>
             )}
           </div>
         </div>
       </header>
       {isConsole ? (
-        <div className="shell-gutter mx-auto grid w-full max-w-console flex-1 content-start gap-6 py-6 md:grid-cols-4 md:py-10">
+        <div className="flex flex-1 flex-col md:flex-row">
           <nav aria-label={copy.consoleNavigation} className={cn(
-            'rounded-panel border border-line bg-surface p-3 md:self-start',
-            consoleSubpage && 'order-last grid grid-cols-2 gap-1 md:order-none md:grid-cols-1',
+            'on-board shrink-0 bg-board text-board-ink md:w-64 md:border-t md:border-board-line',
+            consoleSubpage && 'order-last md:order-none',
           )}>
-            <Link
-              data-tour="review-queue"
-              href={screenHref('console', lang)}
-              aria-current={consoleSubpage ? undefined : 'page'}
-              className={cn(
-                'flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-brand-soft active:bg-brand-soft',
-                consoleSubpage ? 'text-muted-ink' : 'bg-brand-soft font-semibold text-brand-deep',
-              )}
-            >
-              <ClipboardList size={20} aria-hidden="true" className="shrink-0" />
-              {copy.reviewQueue}
-            </Link>
-            <Link href={monitorHref(lang)} data-tour="patient-monitoring" prefetch={false} aria-current={consoleSubpage?.monitoring ? 'page' : undefined}
-              className={cn('flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-brand-soft active:bg-brand-soft',
-                consoleSubpage?.monitoring ? 'bg-brand-soft font-semibold text-brand-deep' : 'text-muted-ink')}>
-              <Bell size={20} aria-hidden="true" className="shrink-0" />
-              {monitorMarkup[lang].board}
-            </Link>
-            <Link
-              href={screenHref('home', lang)}
-              className={cn(
-                'flex min-h-tap items-center gap-3 rounded-control px-3 text-ui text-muted-ink hover:bg-brand-soft active:bg-brand-soft',
-                !consoleSubpage && 'mt-1',
-              )}
-            >
-              <Stethoscope size={20} aria-hidden="true" className="shrink-0" />
-              {copy.patientApp}
-            </Link>
-            {consoleTour && <TourLaunch id="console" lang={lang} replay />}
+            <div className="shell-gutter grid grid-cols-2 gap-1 py-2 md:sticky md:top-0 md:grid-cols-1 md:px-3 md:py-5">
+              <ConsoleLink href={screenHref('console', lang)} tour="review-queue" current={!consoleSubpage}>
+                <ClipboardList size={20} aria-hidden="true" className="shrink-0" />
+                {copy.reviewQueue}
+              </ConsoleLink>
+              <ConsoleLink href={monitorHref(lang)} tour="patient-monitoring" current={!!consoleSubpage?.monitoring} prefetch={false}>
+                <Bell size={20} aria-hidden="true" className="shrink-0" />
+                {monitorMarkup[lang].board}
+              </ConsoleLink>
+              <ConsoleLink href={screenHref('home', lang)} current={false}>
+                <Stethoscope size={20} aria-hidden="true" className="shrink-0" />
+                {copy.patientApp}
+              </ConsoleLink>
+              {consoleTour && <div className="col-span-2 md:col-span-1"><TourLaunch id="console" lang={lang} replay /></div>}
+            </div>
           </nav>
-          <main id="content" tabIndex={-1} className="min-w-0 md:col-span-3">
+          <main id="content" tabIndex={-1} className="shell-gutter mx-auto w-full min-w-0 max-w-console flex-1 py-6 md:px-10 md:py-10">
             <RouteMotion key={consoleSubpage?.alternateHref} lang={lang}>{children}</RouteMotion>
           </main>
         </div>
       ) : (
         <>
-          <main id="content" tabIndex={-1} className="shell-gutter mx-auto w-full max-w-patient flex-1 py-6">
+          <main id="content" tabIndex={-1} className="shell-gutter mx-auto w-full max-w-patient flex-1 pb-10 pt-6">
             <RouteMotion key={screen} lang={lang}>{children}</RouteMotion>
           </main>
           {!isProfile && <PatientNavigation lang={lang} screen={screen} inbox={consoleSubpage?.inbox} />}
         </>
       )}
     </div>
+  );
+}
+
+function ConsoleLink({ href, tour, current, prefetch, children }: {
+  href: string; tour?: string; current: boolean; prefetch?: boolean; children: ReactNode;
+}) {
+  return (
+    <Link href={href} data-tour={tour} prefetch={prefetch} aria-current={current ? 'page' : undefined}
+      className={cn(
+        'press-feedback relative flex min-h-tap items-center gap-3 rounded-control px-3 text-ui hover:bg-board-raised active:bg-board-raised',
+        current ? 'bg-board-raised font-semibold text-board-ink' : 'text-board-muted',
+      )}>
+      {current && <span aria-hidden="true" className="absolute inset-y-3 start-0 w-1 rounded-pill bg-lamp" />}
+      {children}
+    </Link>
   );
 }

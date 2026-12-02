@@ -30,11 +30,13 @@ export function ShellRuntime({ lang, children }: { lang: ShellLanguage; children
         position="top-center"
         toastOptions={{
           style: {
-            background: 'var(--color-surface)',
-            color: 'var(--color-ink)',
-            borderColor: 'var(--color-line)',
-            borderRadius: 'var(--radius-control)',
+            background: 'var(--color-board)',
+            color: 'var(--color-board-ink)',
+            borderColor: 'var(--color-board-line)',
+            borderRadius: 'var(--radius-panel)',
             boxShadow: 'var(--shadow-panel)',
+            fontFamily: 'var(--font-reflow), sans-serif',
+            fontSize: 'var(--text-ui)',
           },
         }}
       />

@@ -15,6 +15,16 @@ const reflowFont = localFont({
   display: 'swap',
 });
 
+const boardFont = localFont({
+  src: '../fonts/Changa.woff2',
+  variable: '--font-board',
+  weight: '200 800',
+  display: 'swap',
+  // Changa's Kufi Arabic-Indic digits are hard to tell apart, so those digits fall back to Noto Sans Arabic.
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-065F, U+066A-06EF, U+06FA-FFFF' }],
+});
+
 export const metadata: Metadata = {
   title: 'Reflow',
   applicationName: 'Reflow',
@@ -23,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f1f4ed',
+  themeColor: '#0f1d18',
   viewportFit: 'cover',
 };
 
@@ -43,7 +53,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   return (
-    <html lang={lang} dir={direction(lang)} className={reflowFont.variable}>
+    <html lang={lang} dir={direction(lang)} className={reflowFont.variable + ' ' + boardFont.variable}>
       <body>
         <ShellRuntime lang={lang}>
           <PatientNotificationRuntime lang={lang} />

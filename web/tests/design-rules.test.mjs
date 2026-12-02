@@ -48,8 +48,11 @@ test('the text tokens meet 4.5:1 contrast on their surfaces', () => {
   ));
   const pairs = [
     ['ink', 'canvas'], ['ink', 'surface'], ['muted-ink', 'canvas'], ['muted-ink', 'surface'],
-    ['paper', 'brand'], ['paper', 'brand-deep'], ['brand-on-dark', 'brand-deep'],
-    ['brand-deep', 'brand-soft'], ['muted-ink', 'brand-soft'], ['brand', 'canvas'],
+    ['ink', 'paper'], ['muted-ink', 'paper'], ['ink', 'brand-soft'],
+    ['paper', 'brand'], ['paper', 'board'], ['paper', 'red-strong'], ['brand', 'brand-soft'],
+    ['muted-ink', 'brand-soft'], ['brand', 'canvas'],
+    ['board-ink', 'board'], ['board-ink', 'board-raised'], ['board-muted', 'board'], ['board-muted', 'board-raised'],
+    ['lamp', 'board'], ['lamp', 'board-raised'], ['board', 'board-ink'],
     ...['keep', 'move', 'adjust', 'prescriber', 'unscheduled', 'green', 'amber', 'red', 'fake', 'simulated']
       .map((state) => [`${state}-ink`, `${state}-surface`]),
   ];

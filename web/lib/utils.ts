@@ -4,7 +4,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const merge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['caption', 'ui', 'body', 'section', 'title', 'countdown'],
+      text: ['caption', 'ui', 'body', 'section', 'time', 'title', 'countdown'],
     },
   },
 });
