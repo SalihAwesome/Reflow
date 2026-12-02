@@ -21,6 +21,14 @@ const priority = { red: 0, amber: 1, green: 2 };
 const compareAlerts = (a: MonitorAlert, b: MonitorAlert) =>
   priority[a.level] - priority[b.level] || Date.parse(b.occurredAt) - Date.parse(a.occurredAt);
 
+function AlertTime({ value, lang, large = false }: { value: string; lang: ShellLanguage; large?: boolean }) {
+  const { time, day } = alertTime(value, lang);
+  return <time dateTime={value} className="block shrink-0 text-end">
+    <span className={cn('block whitespace-nowrap font-bold tabular-nums', large ? 'text-section' : 'text-ui')}>{time}</span>
+    <span className="block whitespace-nowrap text-caption text-muted-ink">{day}</span>
+  </time>;
+}
+
 export function MonitorState({ lang, kind, href, console = false }: {
   lang: ShellLanguage; kind: 'sign-in' | 'unavailable' | 'loading' | 'empty'; href: string; console?: boolean;
 }) {
@@ -54,9 +62,12 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
     {viewer.alerts.toSorted(compareAlerts).map((alert) => {
       const content = alertCopy(alert, lang);
       return <li key={alert.id} className={panel}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Level level={alert.level} lang={lang} />
-          {alert.simulated && <span className={cn(pill, 'bg-simulated-surface text-simulated-ink')}>{copy.simulated}</span>}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Level level={alert.level} lang={lang} />
+            {alert.simulated && <span className={cn(pill, 'bg-simulated-surface text-simulated-ink')}>{copy.simulated}</span>}
+          </div>
+          <AlertTime value={alert.occurredAt} lang={lang} large />
         </div>
         {alert.patientName && <p className="mt-3 text-caption font-semibold text-muted-ink"><bdi>{alert.patientName}</bdi></p>}
         <h2 className="mt-3 text-section font-semibold">{content.title}</h2>
@@ -67,7 +78,6 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
             {renderTemplate('safety.break-fast.title', {}, lang)}
           </Link>
         )}
-        <time dateTime={alert.occurredAt} className="mt-2 block text-caption text-muted-ink">{alertTime(alert.occurredAt, lang)}</time>
         {alert.acknowledged && <p className="mt-2 text-caption text-muted-ink">{copy.patientAcknowledged}</p>}
         {viewer.role === 'patient' && <AlertAction id={alert.id} lang={lang} />}
       </li>;
@@ -78,17 +88,19 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
 function TimelineRow({ alert, lang }: { alert: MonitorPatient['alerts'][number]; lang: ShellLanguage }) {
   const copy = monitorMarkup[lang];
   return <li className="grid gap-2 py-3 first:pt-0 last:pb-0">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 text-ui font-semibold wrap-anywhere">{alertCopy(alert, lang).title}</p>
-      <time dateTime={alert.occurredAt} className="text-caption text-muted-ink">{alertTime(alert.occurredAt, lang)}</time>
+    <div className="flex items-start justify-between gap-4">
+      <div className="grid min-w-0 gap-2">
+        <p className="text-ui font-semibold wrap-anywhere">{alertCopy(alert, lang).title}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {alert.status === 'open' ? <Level level={alert.level} lang={lang} /> : (
+            <span className={cn(pill, 'bg-unscheduled-surface text-unscheduled-ink')}>{copy.closed}</span>
+          )}
+          {alert.simulated && <span className={cn(pill, 'bg-simulated-surface text-simulated-ink')}>{copy.simulated}</span>}
+        </div>
+        {alert.note && <p className="text-ui text-muted-ink wrap-anywhere"><bdi>{alert.note}</bdi></p>}
+      </div>
+      <AlertTime value={alert.occurredAt} lang={lang} />
     </div>
-    <div className="flex flex-wrap items-center gap-2">
-      {alert.status === 'open' ? <Level level={alert.level} lang={lang} /> : (
-        <span className={cn(pill, 'bg-unscheduled-surface text-unscheduled-ink')}>{copy.closed}</span>
-      )}
-      {alert.simulated && <span className={cn(pill, 'bg-simulated-surface text-simulated-ink')}>{copy.simulated}</span>}
-    </div>
-    {alert.note && <p className="text-ui text-muted-ink wrap-anywhere"><bdi>{alert.note}</bdi></p>}
     {alert.status === 'open' && <details>
       <summary className="w-fit min-h-tap cursor-pointer rounded-control py-3 text-ui font-semibold text-brand-deep">{copy.close}</summary>
       <AlertAction id={alert.id} lang={lang} close />
