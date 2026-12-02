@@ -28,7 +28,7 @@ function RemainingTime({ minutes, lang }: { minutes: number; lang: ShellLanguage
     : <Message id="countdown.in-minutes" lang={lang} params={{ minutes: remaining }} />;
   const reduced = useReducedMotion();
   // NumberFlow parses each digit as ASCII, so Arabic shows the reviewed sentence and fades it in on change.
-  if (lang === 'ar') return <p className="text-countdown font-bold">
+  if (lang === 'ar') return <p className="whitespace-nowrap text-countdown font-bold">
     <motion.span key={minutes} className="motion-transform inline-block"
       initial={reduced ? false : { opacity: 0.55, y: 6 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: easeOut }}>{label}</motion.span>
