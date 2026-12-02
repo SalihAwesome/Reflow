@@ -75,7 +75,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
                 className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
               >
                 <UserRound size={21} aria-hidden="true" />
-                <span className="hidden compact:inline">{copy.editProfile}</span>
+                <span className={cn('hidden', screen !== 'daily' && 'compact:inline')}>{copy.editProfile}</span>
               </Link>
             )}
           </div>

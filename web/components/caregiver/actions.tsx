@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, Link as LinkIcon, UserRound } from 'lucide-react';
+import { CalendarClock, Copy, Link as LinkIcon, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
@@ -8,7 +8,12 @@ import settings from '../../generated/shared/caregiver.json';
 import { inviteTokenSchema } from '../../lib/caregiver/model';
 import { caregiverHref } from '../../lib/caregiver/routes';
 import { Message } from '../../lib/messages';
+import type { PatientPlan } from '../../lib/patient-plan/model';
+import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { cn } from '../../lib/utils';
+import { ApprovedPreview, clockTone, DoseClock, DoseQuantity, doseState, patientSlots } from '../patient-plan/day-view';
+import { usePlanClock } from '../patient-plan/runtime';
 import { Button } from '../ui/button';
 
 const storageKey = 'reflow-caregiver-invitation';
@@ -180,4 +185,61 @@ export function RemoveCaregiver({ id, lang }: { id: string; lang: ShellLanguage 
     </Button>
     {state === 'error' && <p role="alert" className="text-body text-red-ink"><Message id="caregiver.error" lang={lang} params={{}} /></p>}
   </div>;
+}
+
+type DoseGroup = { key: string; slot: ScheduledLine['slot']; time?: number; lines: ScheduledLine[] };
+
+function group(entries: { line: ScheduledLine; time?: number }[]) {
+  const groups = new Map<string, DoseGroup>();
+  for (const { line, time } of entries) {
+    const key = time === undefined ? String(line.slot) : String(time);
+    const found = groups.get(key) ?? { key, slot: line.slot, time, lines: [] };
+    found.lines.push(line);
+    groups.set(key, found);
+  }
+  return [...groups.values()];
+}
+
+export function SharedDoses({ plan, city, fake, lang }: { plan: PatientPlan; city: string; fake: boolean; lang: ShellLanguage }) {
+  const { time, clockUnavailable } = usePlanClock();
+  const at = time && patientScheduleTime(city, plan, time, fake);
+  const day = at && buildPatientDay(city, [plan], at);
+  if (clockUnavailable || (at && !day?.today.length)) return <ApprovedPreview plan={plan} lang={lang} />;
+  const next = at && nextPatientDose(day, at);
+  const order = (slot: ScheduledLine['slot']) => slot === null ? patientSlots.length : patientSlots.findIndex(({ id }) => id === slot);
+  const rows = day ? group(day.today)
+    : group(plan.lines.filter((line) => line.kind === 'scheduled').map((line) => ({ line })))
+      .sort((left, right) => order(left.slot) - order(right.slot));
+  const unscheduled = plan.lines.filter((line) => line.kind !== 'scheduled');
+
+  return <ul className="divide-y divide-line overflow-hidden rounded-control border border-line bg-surface">
+    {rows.map((row) => {
+      const state = doseState(row.time, at, next?.time);
+      const lit = state === 'next';
+      const Icon = patientSlots.find(({ id }) => id === row.slot)?.Icon ?? CalendarClock;
+      return <li key={row.key} className={cn('flex items-start gap-3 p-3', lit && 'bg-brand-deep text-paper', state === 'past' && 'text-muted-ink')}>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-body font-semibold">
+            <Icon size={22} aria-hidden="true" className="shrink-0" />
+            <Message id={row.slot ? 'plan.slot.' + row.slot : plan.scheduleKind === 'normal' ? 'ramadan.normal' : 'patient-plan.fixed'} lang={lang} params={{}} />
+          </p>
+          <ul className={cn('mt-1 space-y-1 text-body', lit ? 'text-brand-on-dark' : 'text-muted-ink')}>
+            {row.lines.map((line) => <li key={line.id} className="flex flex-wrap items-baseline gap-x-2">
+              <bdi className={cn('wrap-anywhere font-semibold', lit ? 'text-paper' : state !== 'past' && 'text-ink')}>{line.name}</bdi>
+              <DoseQuantity line={line} lang={lang} />
+            </li>)}
+          </ul>
+        </div>
+        {row.time === undefined
+          ? <span aria-hidden="true" className="h-7 w-16 shrink-0 rounded-control bg-brand-soft" />
+          : <DoseClock time={row.time} lang={lang} className={clockTone(state)} />}
+      </li>;
+    })}
+    {unscheduled.map((line) => <li key={line.id} className="p-3">
+      <p className="wrap-anywhere text-body font-semibold"><bdi>{line.name}</bdi></p>
+      <p className="text-body text-muted-ink">
+        <Message id={line.kind === 'waiting-for-prescriber' ? 'plan.line.waiting-for-doctor' : 'plan.line.pharmacist-decides'} lang={lang} params={{}} />
+      </p>
+    </li>)}
+  </ul>;
 }

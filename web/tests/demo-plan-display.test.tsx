@@ -56,3 +56,16 @@ test('shows the reviewed Arabic countdown sentence with Arabic-Indic digits', ()
   expect(countdown?.textContent).toMatch(/^بعد [٠-٩]+ س [٠-٩]+ د$/);
   expect(countdown?.querySelector('[aria-hidden="true"]')).toBeNull();
 });
+
+test('the home board lists later doses with their clock times after the lit one', () => {
+  const night: PatientPlan['lines'][number] = { id: id.slice(0, -1) + '9', medicineId: id, kind: 'scheduled', slot: 'night',
+    timing: null, name: 'Atorvastatin', quantity: 1, unit: 'tablet', photo: false };
+  for (const lang of ['en', 'ar'] as const) {
+    render(<PatientCountdown active={{ ...plan, lines: [plan.lines[0], night] }} city="Doha" lang={lang} fake />);
+    const later = screen.getByRole('region', { name: lang === 'en' ? 'Later today' : 'لاحقًا اليوم' });
+    expect(within(later).getByText('Atorvastatin')).toBeTruthy();
+    expect(within(later).queryByText('Metformin')).toBeNull();
+    expect(later.textContent).toMatch(lang === 'en' ? /\d{1,2}:\d{2}\s?PM/ : /[٠-٩]{1,2}:[٠-٩]{2} م/);
+    cleanup();
+  }
+});

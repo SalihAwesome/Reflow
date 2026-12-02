@@ -51,9 +51,12 @@ export const monitorMarkup = {
 } as const;
 
 export function alertTime(value: string, lang: ShellLanguage) {
-  return new Intl.DateTimeFormat(lang, {
-    timeZone: 'Asia/Qatar', dateStyle: 'medium', timeStyle: 'short', numberingSystem: lang === 'ar' ? 'arab' : 'latn',
-  }).format(new Date(value));
+  const options = { timeZone: 'Asia/Qatar', numberingSystem: lang === 'ar' ? 'arab' : 'latn' } as const;
+  const date = new Date(value);
+  return {
+    time: new Intl.DateTimeFormat(lang, { ...options, timeStyle: 'short' }).format(date),
+    day: new Intl.DateTimeFormat(lang, { ...options, dateStyle: 'medium' }).format(date),
+  };
 }
 
 export function monitorPushContent(
