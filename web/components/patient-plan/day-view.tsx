@@ -129,7 +129,7 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
       {at && !day && <p className="rounded-panel border border-line bg-surface p-5 text-body text-muted-ink">
         <Message id="patient-plan.no-timetable" lang={lang} params={{}} />
       </p>}
-      {!at && !clockUnavailable ? <PlanSkeleton lang={lang} /> : <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-lift">
+      {!at && !clockUnavailable ? <PlanSkeleton lang={lang} /> : <div className="overflow-hidden rounded-panel border border-line bg-surface">
         {!isNormal && patientSlots.map(({ id, Icon }) => {
           const doses = dosesFor(id);
           return <section key={id} className="border-b border-line last:border-b-0">

@@ -29,7 +29,7 @@ export function BreakFastGuide({ lang, inline = false }: { lang: ShellLanguage; 
       <p className="text-body font-semibold"><Message id="safety.break-fast.intro" lang={lang} params={{}} /></p>
     </header>
     <ul className={inline ? 'divide-y divide-red-ink/20 border-y border-red-ink/20'
-      : 'divide-y divide-line overflow-hidden rounded-panel border border-red-ink/30 bg-surface shadow-lift'}>
+      : 'divide-y divide-line overflow-hidden rounded-panel border border-red-ink/30 bg-surface'}>
       {(['low', 'high', 'symptoms'] as const).map((limit) => {
         const Icon = limitIcons[limit];
         return <li key={limit} className={'flex items-start gap-3 py-3 text-body ' + (inline ? '' : 'px-4')}>

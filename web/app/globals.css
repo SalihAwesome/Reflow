@@ -4,12 +4,12 @@
   --font-sans: var(--font-reflow);
   --font-display: var(--font-board), var(--font-reflow);
   --color-*: initial;
-  --color-canvas: #edf0ec;
-  --color-surface: #fafbf9;
+  --color-canvas: #f3f3ef;
+  --color-surface: #fcfcfa;
   --color-paper: #ffffff;
   --color-ink: #111d19;
   --color-muted-ink: #4a5953;
-  --color-line: #cdd5cf;
+  --color-line: #d5d8d1;
   --color-line-strong: #a9b5ae;
   --color-brand: #173a2f;
   --color-brand-soft: #dfe7e2;
@@ -54,8 +54,10 @@
   --text-time--line-height: 1.1;
   --text-title: 2.25rem;
   --text-title--line-height: 1.15;
-  --text-countdown: clamp(3rem, 15vw, 4.75rem);
-  --text-countdown--line-height: 1;
+  --text-board-time: clamp(2.125rem, 9.5vw, 3.25rem);
+  --text-board-time--line-height: 1;
+  --text-countdown: clamp(1.875rem, 8.5vw, 2.75rem);
+  --text-countdown--line-height: 1.1;
   --spacing: 0.25rem;
   --spacing-tap: 3rem;
   --radius-*: initial;
@@ -272,6 +274,6 @@
 
 /* The reviewed Arabic countdown sentence is longer than the English figures; keep it on one line. */
 [lang="ar"] p.text-countdown {
-  font-size: clamp(2.25rem, 11vw, 3.75rem);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
   white-space: nowrap;
 }

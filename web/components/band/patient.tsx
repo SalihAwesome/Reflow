@@ -255,7 +255,7 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
   return (
     <div className="space-y-8">
       <h1 className="text-title font-semibold">{shellCopy[lang].screens.devices[0]}</h1>
-      <section className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface shadow-lift">
+      <section className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
         <div className="flex items-center gap-3 px-4 py-4">
           <span className={cn('grid size-12 shrink-0 place-items-center rounded-control', tone)}>
             <Watch size={24} aria-hidden="true" />

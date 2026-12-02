@@ -28,7 +28,7 @@ function RemainingTime({ minutes, lang }: { minutes: number; lang: ShellLanguage
     : <Message id="countdown.in-minutes" lang={lang} params={{ minutes: remaining }} />;
   const reduced = useReducedMotion();
   // NumberFlow parses each digit as ASCII, so Arabic shows the reviewed sentence and fades it in on change.
-  if (lang === 'ar') return <p className="board-figures text-countdown font-semibold text-lamp">
+  if (lang === 'ar') return <p className="board-figures text-countdown font-semibold text-board-ink">
     <motion.span key={minutes} className="motion-transform inline-block"
       initial={reduced ? false : { opacity: 0.55, y: 6 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: easeOut }}>{label}</motion.span>
@@ -37,7 +37,7 @@ function RemainingTime({ minutes, lang }: { minutes: number; lang: ShellLanguage
     animated={!reduced} transformTiming={digitTiming} opacityTiming={digitTiming}
     format={{ style: 'unit', unitDisplay: 'narrow', unit }} />;
   return (
-    <p className="board-figures text-countdown font-semibold tabular-nums text-lamp">
+    <p className="board-figures text-countdown font-semibold tabular-nums text-board-ink">
       <span className="sr-only">{label}</span>
       <span aria-hidden="true" className="flex flex-wrap items-baseline gap-x-3">
         {hours > 0 && unit(hours, 'hour')}
@@ -56,7 +56,7 @@ function BoardDate({ at, lang }: { at: Date; lang: ShellLanguage }) {
     timeZone: 'Asia/Qatar', day: 'numeric', month: 'long', year: 'numeric',
   }).format(at);
   return <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-board-line px-5 py-3 text-caption text-board-muted">
-    <time dateTime={at.toISOString().slice(0, 10)} className="font-semibold text-board-ink">{gregorian}</time>
+    <time dateTime={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Qatar' }).format(at)} className="font-semibold text-board-ink">{gregorian}</time>
     <span>{hijri}</span>
   </div>;
 }
@@ -109,20 +109,19 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
           <h2 id="next-dose" className="text-section font-semibold">
             <Message id="patient-plan.next" lang={lang} params={{}} />
           </h2>
-          {next && <span className="flex items-center gap-3 text-body font-semibold text-board-muted">
-            {next.slot && <SlotName slot={next.slot} lang={lang} />}
-            <DoseClock time={next.time} lang={lang} className="text-time text-board-ink" />
-          </span>}
+          {next?.slot && <SlotName slot={next.slot} lang={lang} className="text-body font-semibold text-board-muted" />}
         </div>
         {next ? <>
+          <div className="flex items-center justify-between gap-4 rounded-control bg-board-raised px-4 py-3">
+            <ul className="min-w-0 flex-1 space-y-1 text-body">
+              {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index} className="min-w-0">
+                <bdi className="block wrap-anywhere font-semibold text-board-ink">{line.name}</bdi>
+                <span className="block text-ui text-board-muted"><DoseQuantity line={line} lang={lang} /></span>
+              </StaggeredItem>)}
+            </ul>
+            <DoseClock time={next.time} lang={lang} className="text-board-time font-semibold text-lamp" />
+          </div>
           <RemainingTime minutes={next.minutes} lang={lang} />
-          <ul className="divide-y divide-board-line border-y border-board-line text-body">
-            {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index}
-              className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
-              <bdi className="min-w-0 wrap-anywhere font-semibold text-board-ink">{line.name}</bdi>
-              <span className="text-board-muted"><DoseQuantity line={line} lang={lang} /></span>
-            </StaggeredItem>)}
-          </ul>
           <p className="text-ui text-board-muted">
             {isNormal ? <Message id="ramadan.normal-next" lang={lang}
               params={{ time: parseUtcTime(new Date(next.time).toISOString()) }} />

@@ -131,7 +131,7 @@ export function ConfirmMedicine({ candidate, lang, onConfirm, onReject }: {
   return (
     <section>
       <h1 ref={heading} tabIndex={-1} className="text-title font-semibold">{copy.question}</h1>
-      <div className="mt-4 overflow-hidden rounded-panel border border-line bg-surface shadow-lift">
+      <div className="mt-4 overflow-hidden rounded-panel border border-line bg-surface">
         <div className="grid min-h-24 place-items-center border-b border-line bg-paper p-3">
           <BoxPhoto candidate={candidate} lang={lang} />
         </div>

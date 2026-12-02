@@ -98,7 +98,7 @@ export function DailyDoses({ lang, doses }: { lang: ShellLanguage; doses: DailyD
       <Clock3 size={22} aria-hidden="true" className="text-muted-ink" />
       <Message id="daily-use.doses" lang={lang} params={{}} />
     </h2>
-    {doses?.length ? <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface shadow-lift">
+    {doses?.length ? <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
       {doses.map((dose) => <DoseRow key={dose.id} lang={lang} dose={dose} state={stateOf(dose)} />)}
     </ul> : <p className="rounded-panel border border-line bg-surface px-4 py-3 text-body text-muted-ink">
       <Message id={doses ? 'daily-use.dose-empty' : 'daily-use.schedule-unavailable'} lang={lang} params={{}} />

@@ -110,10 +110,10 @@ function Risk({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }) {
           <ShieldAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
           <Message id="plan.fasting-not-advised" lang={lang} params={{}} />
         </p>}
-        {detail.riskReason && <p className="break-words text-ui text-muted-ink">{detail.riskReason}</p>}
+        {detail.riskReason && <p dir="auto" className="break-words text-start text-ui text-muted-ink">{detail.riskReason}</p>}
         {detail.redFlags.length > 0 && <div className="rounded-control bg-red-surface px-3 py-2 text-ui text-red-ink">
           <p className="flex items-center gap-2 font-semibold"><ShieldAlert size={18} aria-hidden="true" />{copy.flags}</p>
-          <ul className="ms-7 mt-1 list-disc">{detail.redFlags.map((flag) => <li key={flag}>{flag.replaceAll('-', ' ')}</li>)}</ul>
+          <ul className="ms-7 mt-1 list-disc">{detail.redFlags.map((flag) => <li key={flag}><bdi>{flag.replaceAll('-', ' ')}</bdi></li>)}</ul>
         </div>}
         <details className="group">
           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-control text-ui font-semibold text-brand hover:underline hover:underline-offset-4">

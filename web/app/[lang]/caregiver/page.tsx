@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { ArrowLeft, Bell, LockKeyhole, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronDown, LockKeyhole, UserRound, Users } from 'lucide-react';
 import { CreateInvitation, ReceiveInvitation, RemoveCaregiver, SharedDoses } from '../../../components/caregiver/actions';
 import { DemoSignIn } from '../../../components/demo-clock/sign-in';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
@@ -61,9 +61,10 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
         {state.kind === 'wrong-role' && <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />}
       </section>}
       {data && <><SessionStarted key={data.id} /><MonitorRefresh /></>}
-      {data && <details>
-        <summary className="w-fit min-h-tap cursor-pointer rounded-control py-3 text-body font-semibold text-brand">
+      {data && <details className="group">
+        <summary className="flex w-fit min-h-tap cursor-pointer list-none items-center gap-2 rounded-control py-3 text-body font-semibold text-brand [&::-webkit-details-marker]:hidden">
           <Message id="caregiver.switchAccount" lang={lang} params={{}} />
+          <ChevronDown size={20} aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
       </details>}
