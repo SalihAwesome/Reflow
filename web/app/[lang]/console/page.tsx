@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { ChartColumn } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { ReviewConsole } from '../../../components/console-review/console';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { buttonVariants } from '../../../components/ui/button';
 import { demoSignInEnabled } from '../../../lib/clock/demo-account';
 import { Message } from '../../../lib/messages';
 import { reviewHref } from '../../../lib/console-review/routes';
@@ -23,10 +25,10 @@ export default async function ConsolePage({ params, searchParams }: {
   const subpage = caseId ? { alternateHref: reviewHref(lang === 'en' ? 'ar' : 'en', caseId) } : undefined;
   return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage} consoleTour={state.kind === 'ready'}>
     {state.kind === 'ready' && <SessionStarted key={state.staff.id} />}
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.console[0]}</h1>
-      {state.kind === 'ready' && <Link href={reportsHref(lang)}
-        className="inline-flex min-h-tap items-center text-ui font-semibold text-brand underline underline-offset-4">
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h1 className="text-title font-semibold">{shellCopy[lang].screens.console[0]}</h1>
+      {state.kind === 'ready' && <Link href={reportsHref(lang)} className={buttonVariants({ variant: 'outline', className: 'gap-2' })}>
+        <ChartColumn size={18} aria-hidden="true" className="shrink-0 text-brand" />
         <Message id="ramadan.reports" lang={lang} params={{}} />
       </Link>}
     </header>

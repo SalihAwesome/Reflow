@@ -18,11 +18,11 @@ export function DemoSignIn({ lang, signIn, demoAction, admin = false }: {
   const copy = demoCopy[lang];
   const [error, action, pending] = useActionState(signIn, null);
   const textClass = admin ? 'text-ui' : 'text-body';
-  const inputClass = 'min-h-tap rounded-control border border-line px-3 ' + textClass;
+  const inputClass = 'min-h-tap w-full min-w-0 rounded-control border border-line-strong bg-paper px-3 text-body font-normal text-ink';
   return (
-    <div className="grid max-w-patient gap-3">
+    <div className="grid max-w-patient grid-cols-1 gap-4">
       <form action={action} aria-busy={pending}
-        className="grid gap-4 rounded-panel border border-line bg-surface p-5 sm:p-6">
+        className="grid grid-cols-1 gap-4 rounded-panel border border-line bg-surface p-5 sm:p-6">
         {admin && <p className="text-ui text-muted-ink">{copy.signInHelp}</p>}
         <label className={'grid gap-1 font-semibold ' + textClass}>
           {copy.email}
@@ -37,7 +37,7 @@ export function DemoSignIn({ lang, signIn, demoAction, admin = false }: {
           {pending ? copy.signingIn : copy.signIn}
         </Button>
       </form>
-      {demoAction && <DemoAccess lang={lang} signInAction={demoAction} />}
+      {demoAction && <div className="border-t border-line pt-4"><DemoAccess lang={lang} signInAction={demoAction} /></div>}
     </div>
   );
 }

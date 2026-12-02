@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
+import { Database, TriangleAlert } from 'lucide-react';
 import { demoCopy } from '../../../../components/demo-clock/copy';
 import { DemoClockPanel } from '../../../../components/demo-clock/panel';
 import { DemoSignIn } from '../../../../components/demo-clock/sign-in';
@@ -32,19 +33,26 @@ export default async function DemoClockPage({ params }: { params: Promise<{ lang
 
   return (
     <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: demoClockHref(lang === 'ar' ? 'en' : 'ar') }}>
-      <h1 className="text-title font-bold">{copy.title}</h1>
-      {context.kind === 'ready' && <p className="mt-1 text-ui text-muted-ink">{copy.description}</p>}
-      <div className="mt-5">
+      <header className="mb-5 grid gap-1">
+        <div className="flex min-h-tap items-center">
+          <h1 className="text-title font-semibold">{copy.title}</h1>
+        </div>
+        {context.kind === 'ready' && <p className="text-ui text-muted-ink">{copy.description}</p>}
+      </header>
+      <div>
         {context.kind === 'ready' && (
           <DemoClockPanel lang={lang} initialOffsetMs={context.demo.offsetMs} {...demoDay} />
         )}
         {context.kind === 'sign-in' && <DemoSignIn admin lang={lang} signIn={signIn.bind(null, false)}
           demoAction={demoSignInEnabled() ? signIn.bind(null, true) : undefined} />}
         {context.kind === 'empty' && (
-          <p className="rounded-panel border border-line bg-surface p-5 text-ui">{copy.empty}</p>
+          <p className="flex max-w-patient items-start gap-3 rounded-panel border border-line bg-surface p-5 text-ui text-muted-ink">
+            <Database size={20} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />{copy.empty}
+          </p>
         )}
         {context.kind === 'unavailable' && (
-          <p role="alert" className="rounded-panel bg-red-surface p-5 text-ui text-red-ink">
+          <p role="alert" className="flex max-w-patient items-start gap-3 rounded-panel bg-red-surface p-5 text-ui text-red-ink">
+            <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
             <Message id="demoClock.unavailable" params={{}} lang={lang} />
           </p>
         )}

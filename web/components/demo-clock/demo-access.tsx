@@ -15,8 +15,7 @@ export function DemoAccess({ lang, signInAction }: {
   return (
     <form action={action} aria-busy={pending} className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={pending} aria-describedby={description}
-          className="border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
+        <Button type="submit" variant="outline" disabled={pending} aria-describedby={description} className="text-body">
           {pending ? copy.signingIn : copy.tryDemo}
         </Button>
         <StatusTag kind="fake" lang={lang} />

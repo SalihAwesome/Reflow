@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Clock3, RotateCcw, TriangleAlert } from 'lucide-react';
+import { Clock3, RotateCcw, Sunrise, Sunset, TriangleAlert } from 'lucide-react';
 import { z } from 'zod';
+import { wallTime } from '../../lib/clock';
 import { minuteCountSchema, type DemoAction } from '../../lib/clock/types';
 import { Message } from '../../lib/messages';
 import type { ShellLanguage } from '../../lib/shell/routes';
@@ -35,6 +36,22 @@ export function DemoClockPanel({ lang, date, initialOffsetMs, dateMissing }: {
   const day = new Intl.DateTimeFormat(lang, {
     dateStyle: 'long', timeZone: 'Asia/Qatar', numberingSystem,
   }).format(new Date(date));
+  const clockTime = new Intl.DateTimeFormat(lang, {
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Qatar', numberingSystem,
+  });
+  // The demo time is this device's wall clock plus the server's offset; it starts empty so server and client render alike.
+  const [wall, setWall] = useState<number | null>(null);
+  const clock = wall === null ? null : wall + offsetMs;
+
+  useEffect(() => {
+    const tick = () => setWall(wallTime());
+    const initial = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1_000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!focusReset.current) return;
@@ -105,60 +122,66 @@ export function DemoClockPanel({ lang, date, initialOffsetMs, dateMissing }: {
         message = action.slot === 'iftar' ? copy.jumpedIftar(duration) : copy.jumpedSuhoor(duration);
       }
     }
-    return <p role="status" className={message ? 'mt-3 text-ui font-semibold text-brand-deep' : 'sr-only'}>{message}</p>;
+    return <p role="status" className={message ? 'mt-3 text-ui font-semibold text-ink' : 'sr-only'}>{message}</p>;
   }
 
   return (
-    <div className="grid gap-5">
-      <dl className="grid gap-4 rounded-panel bg-brand-deep p-5 text-paper sm:grid-cols-2 sm:p-6">
-        <div>
-          <dt className="text-caption text-brand-on-dark">{copy.state}</dt>
-          <dd className="mt-1 flex items-center gap-2 text-section font-semibold">
-            <Clock3 size={21} aria-hidden="true" />
-            {offsetMs === 0 ? copy.real : copy.shifted}
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <dl className="on-board overflow-clip rounded-panel bg-board text-board-ink shadow-panel lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-board-line px-5 py-3 sm:px-6">
+          <dt className="text-caption text-board-muted">{copy.date}</dt>
+          <dd className="flex flex-wrap items-center gap-2 text-ui font-semibold">
+            <time dateTime={date} className="board-figures">{day}</time>
+            <span className="rounded-pill bg-fake-surface px-2 py-0.5 text-caption text-fake-ink">{copy.data}</span>
           </dd>
         </div>
-        <div>
-          <dt className="text-caption text-brand-on-dark">{copy.date}</dt>
-          <dd className="mt-1 flex flex-wrap items-center gap-2 text-ui font-semibold">
-            <time dateTime={date}>{day}</time>
-            <span className="rounded-pill bg-fake-surface px-2 py-1 text-caption text-fake-ink">{copy.data}</span>
+        <div className="grid gap-1 px-5 py-5 sm:px-6">
+          <dt className="flex items-center gap-2 text-caption text-board-muted">
+            <Clock3 size={18} aria-hidden="true" className="shrink-0" />{copy.state}
+          </dt>
+          <dd className="text-section font-semibold">{offsetMs === 0 ? copy.real : copy.shifted}</dd>
+          <dd className="mt-1">
+            {clock === null
+              ? <span aria-hidden="true" className="block h-16 w-48 rounded-control bg-board-muted/20" />
+              : <time dir="ltr" dateTime={new Date(clock).toISOString()}
+                className="board-figures block text-countdown font-semibold tabular-nums text-lamp">{clockTime.format(clock)}</time>}
           </dd>
-          {dateMissing && <dd className="mt-1 text-caption text-brand-on-dark">{copy.noDate}</dd>}
-          <dd className="mt-1 text-caption text-brand-on-dark">{copy.timetablePending}</dd>
+          {dateMissing && <dd className="mt-2 text-caption text-board-muted">{copy.noDate}</dd>}
+          <dd className={dateMissing ? 'text-caption text-board-muted' : 'mt-2 text-caption text-board-muted'}>{copy.timetablePending}</dd>
         </div>
       </dl>
 
       <form onSubmit={jump} noValidate className="rounded-panel border border-line bg-surface p-5 sm:p-6">
-        <h2 className="text-section font-bold">{copy.jump}</h2>
-        <div className="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+        <h2 className="text-section font-semibold">{copy.jump}</h2>
+        <div className="mt-4 grid grid-cols-2 items-end gap-3">
           <label className="col-span-2 grid min-w-0 gap-1 text-ui font-semibold">
             {copy.minutes}
             <input name="minutes" inputMode="numeric" defaultValue={new Intl.NumberFormat(lang, { numberingSystem }).format(5)} required
               disabled={pending || confirmingReset}
-              className="min-h-tap w-full rounded-control border border-line bg-surface px-3 text-ui tabular-nums" />
+              className="board-figures min-h-tap w-full rounded-control border border-line-strong bg-paper px-3 text-body tabular-nums disabled:cursor-not-allowed disabled:opacity-50" />
           </label>
-          <Button type="submit" name="slot" value="iftar" disabled={pending || confirmingReset}>{copy.iftar}</Button>
-          <Button type="submit" name="slot" value="suhoor" variant="inverse" disabled={pending || confirmingReset}
-            className="border border-line focus-visible:outline-brand">{copy.suhoor}</Button>
+          <Button type="submit" name="slot" value="iftar" variant="outline" disabled={pending || confirmingReset}>
+            <Sunset size={18} aria-hidden="true" className="shrink-0 text-brand" />{copy.iftar}
+          </Button>
+          <Button type="submit" name="slot" value="suhoor" variant="outline" disabled={pending || confirmingReset}>
+            <Sunrise size={18} aria-hidden="true" className="shrink-0 text-brand" />{copy.suhoor}
+          </Button>
         </div>
         {actionFeedback('jump')}
       </form>
 
       <section className="rounded-panel border border-line bg-surface p-5 sm:p-6">
-        <h2 className="text-section font-bold">{copy.reset}</h2>
+        <h2 className="text-section font-semibold">{copy.reset}</h2>
         <p className="mt-1 text-ui text-muted-ink">{copy.resetWarning}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {confirmingReset ? (
             <>
-              <Button disabled={pending} onClick={() => void change({ kind: 'reset' })}>{copy.confirmReset}</Button>
-              <Button ref={cancelButton} variant="inverse" disabled={pending} onClick={() => showResetConfirmation(false)}
-                className="border border-line focus-visible:outline-brand">{copy.cancel}</Button>
+              <Button variant="danger" disabled={pending} onClick={() => void change({ kind: 'reset' })}>{copy.confirmReset}</Button>
+              <Button ref={cancelButton} variant="outline" disabled={pending} onClick={() => showResetConfirmation(false)}>{copy.cancel}</Button>
             </>
           ) : (
-            <Button ref={resetButton} variant="inverse" disabled={pending} onClick={() => showResetConfirmation(true)}
-              className="gap-2 border border-line focus-visible:outline-brand">
-              <RotateCcw size={18} aria-hidden="true" className="directional-icon" />
+            <Button ref={resetButton} variant="outline" disabled={pending} onClick={() => showResetConfirmation(true)}>
+              <RotateCcw size={18} aria-hidden="true" className="directional-icon shrink-0 text-brand" />
               {copy.reset}
             </Button>
           )}
