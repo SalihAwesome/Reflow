@@ -54,7 +54,7 @@
   --text-time--line-height: 1.1;
   --text-title: 2.25rem;
   --text-title--line-height: 1.15;
-  --text-board-time: clamp(2.125rem, 9.5vw, 3.25rem);
+  --text-board-time: clamp(2rem, 8.5vw, 3.25rem);
   --text-board-time--line-height: 1;
   --text-countdown: clamp(1.875rem, 8.5vw, 2.75rem);
   --text-countdown--line-height: 1.1;
