@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight, CalendarClock, Moon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
 import type { RamadanPeriod } from '../../lib/ramadan/model';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
+import { cn } from '../../lib/utils';
 import settings from '../../generated/shared/ramadan.json';
 import { usePlanClock } from '../patient-plan/runtime';
 import { buttonVariants } from '../ui/button';
@@ -26,7 +28,8 @@ export function RamadanHome({ lang, period, active, approved, waiting, children 
 }) {
   const { time } = usePlanClock();
   if (period && (!period.firstDay || !period.lastDay)) return <>
-    <p className="rounded-panel border border-line bg-surface p-4 text-body text-muted-ink">
+    <p className="flex items-start gap-3 rounded-panel border border-line bg-surface px-4 py-3 text-body text-muted-ink">
+      <CalendarClock size={20} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
       <Message id="ramadan.dates-pending" lang={lang} params={{}} />
     </p>
     {children}
@@ -39,17 +42,22 @@ export function RamadanHome({ lang, period, active, approved, waiting, children 
   const summary = today > period.lastDay ? period.summary : null;
   if (!showPreparation && !summary) return children;
 
-  return <><section aria-labelledby="ramadan-home" className="space-y-2 rounded-panel border border-line bg-surface p-4">
-    <h2 id="ramadan-home" className="text-section font-bold">
-      <Message id={summary ? 'ramadan.summary' : 'ramadan.preparation'} lang={lang} params={{}} />
-    </h2>
-    {summary ? <><ReportPeriod lang={lang} firstDay={period.firstDay} lastDay={period.lastDay} />
-      <SummaryFigures lang={lang} summary={summary} />
+  return <><section aria-labelledby="ramadan-home" className="space-y-4 rounded-panel border border-line bg-surface p-5">
+    <div className="space-y-1">
+      <h2 id="ramadan-home" className="flex items-center gap-2 text-section font-semibold">
+        <Moon size={22} aria-hidden="true" className="shrink-0 text-muted-ink" />
+        <Message id={summary ? 'ramadan.summary' : 'ramadan.preparation'} lang={lang} params={{}} />
+      </h2>
+      {summary && <ReportPeriod lang={lang} firstDay={period.firstDay} lastDay={period.lastDay} />}
+    </div>
+    {summary ? <>
+      <div className="border-y border-line"><SummaryFigures lang={lang} summary={summary} /></div>
       <p className="text-body text-muted-ink"><Message id="ramadan.summary-share" lang={lang} params={{}} /></p>
     </> : <>
       <p className="text-body text-muted-ink"><Message id="ramadan.prepare" lang={lang} params={{}} /></p>
-      <Link href={screenHref(waiting ? 'draft' : 'scan', lang)} className={buttonVariants()}>
+      <Link href={screenHref(waiting ? 'draft' : 'scan', lang)} className={cn(buttonVariants(), 'w-full justify-between text-body')}>
         <Message id={waiting ? "patient-plan.draft" : "ramadan.start-plan"} lang={lang} params={{}} />
+        <ArrowRight size={20} aria-hidden="true" className="directional-icon shrink-0" />
       </Link>
     </>}
   </section>

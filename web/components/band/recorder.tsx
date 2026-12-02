@@ -1,6 +1,6 @@
 'use client';
 
-import { Bluetooth, Radio } from 'lucide-react';
+import { Bluetooth, Circle, Download, Radio, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { bandPost, loadBandState, startBandClock } from '../../lib/band/client';
 import { connectBand, type BandConnectionStatus } from '../../lib/band/connection';
@@ -10,9 +10,17 @@ import { packetHex } from '../../lib/band/telemetry';
 import { renderTemplate } from '../../lib/messages';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { now } from '../../lib/clock';
+import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 
 type Capture = { id: string; started: number; recording: Recording };
+
+const statusTone: Record<BandConnectionStatus, string> = {
+  idle: 'bg-canvas text-muted-ink',
+  connecting: 'bg-amber-surface text-amber-ink',
+  reconnecting: 'bg-amber-surface text-amber-ink',
+  connected: 'bg-green-surface text-green-ink',
+};
 
 export function BandRecorder({ lang }: { lang: ShellLanguage }) {
   const copy = (key: string) => renderTemplate('band.' + key, {}, lang);
@@ -155,29 +163,41 @@ export function BandRecorder({ lang }: { lang: ShellLanguage }) {
   }
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-title font-bold">{copy('recordings')}</h1>
-      <section className="grid gap-3 rounded-panel border border-line bg-surface p-5">
-        <div className="flex items-center gap-3 text-section font-bold">
-          <Radio size={26} className="text-brand" aria-hidden="true" />{copy(status)}
+    <div className="space-y-6">
+      <h1 className="text-title font-semibold">{copy('recordings')}</h1>
+      <section className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="flex items-start gap-3 px-4 py-4">
+          <span className={cn('grid size-12 shrink-0 place-items-center rounded-control', recording ? 'bg-red-surface text-red-ink' : statusTone[status])}>
+            <Radio size={24} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-section font-semibold">{copy(status)}</p>
+            <p className="text-body text-muted-ink">{copy(allowed === undefined ? 'loading' : allowed ? 'record-description' : 'record-forbidden')}</p>
+          </div>
         </div>
-        <p className="text-body text-muted-ink">{copy(allowed === undefined ? 'loading' : allowed ? 'record-description' : 'record-forbidden')}</p>
-        {error && <p role="alert" className="text-body text-amber-ink">{copy(error)}</p>}
-        {allowed === undefined && error && <Button className="justify-self-start" onClick={() => current.current.clock?.refresh()}>{copy('retry')}</Button>}
-        {allowed && <div className="flex flex-wrap items-center gap-2">
+        {error && <div className="space-y-3 px-4 py-3">
+          <p role="alert" className="text-body text-amber-ink">{copy(error)}</p>
+          {allowed === undefined && <Button variant="outline" onClick={() => current.current.clock?.refresh()}>{copy('retry')}</Button>}
+        </div>}
+        {allowed && <div className="flex flex-wrap items-center gap-2 px-4 py-4">
           {status === 'idle'
             ? <Button className="gap-2" onClick={() => { void pair(); }}><Bluetooth size={20} aria-hidden="true" />{copy('pair')}</Button>
-            : <Button variant="inverse" className="border border-line" disabled={recording} onClick={disconnect}>{copy('disconnect')}</Button>}
+            : <Button variant="outline" disabled={recording} onClick={disconnect}>{copy('disconnect')}</Button>}
           {(recording || (status === 'connected' && !interrupted && upload !== 'failed' && upload !== 'saving')) &&
             <Button role="switch" aria-checked={recording} aria-label={copy('record-start')}
+              variant={recording ? 'danger' : 'default'} className="gap-2"
               onClick={() => { void (recording ? finish() : start()); }}>
+              {recording ? <Square size={16} aria-hidden="true" className="fill-current" /> : <Circle size={16} aria-hidden="true" className="fill-current" />}
               {copy(recording ? 'record-stop' : 'record-start')}
             </Button>}
           {(interrupted || upload === 'failed') &&
             <Button onClick={() => { void finish(); }}>{copy(upload === 'failed' ? 'record-retry' : 'record-stop')}</Button>}
-          {saved && <Button variant="inverse" className="border border-line" onClick={() => download(saved)}>{copy('record-download')}</Button>}
+          {saved && <Button variant="outline" className="gap-2" onClick={() => download(saved)}>
+            <Download size={20} aria-hidden="true" />{copy('record-download')}
+          </Button>}
         </div>}
-        <p className="text-ui font-semibold" role="status">
+        <p className={cn('flex items-center gap-2 px-4 text-ui font-semibold', (recording || upload === 'saving' || upload === 'saved') ? 'py-3' : 'sr-only')} role="status">
+          {recording && <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-red-strong" />}
           {recording ? copy('recording') : upload === 'saving' || upload === 'saved' ? copy(upload) : ''}
         </p>
       </section>

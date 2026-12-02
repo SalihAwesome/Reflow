@@ -35,7 +35,7 @@ export function TourLaunch({ id, lang, replay = false }: { id: TourId; lang: She
   }, [id]);
   return <>
     {replay && <button type="button" onClick={() => setOpen(true)}
-      className="press-feedback flex min-h-tap items-center gap-3 rounded-control px-3 text-start text-ui text-brand-deep hover:bg-brand-soft">
+      className="press-feedback flex min-h-tap w-full items-center gap-3 rounded-control px-3 text-start text-ui text-board-muted hover:bg-board-raised hover:text-board-ink active:bg-board-raised">
       <CircleHelp size={20} aria-hidden="true" className="shrink-0" />{tourCopy[lang].replay}
     </button>}
     {open && <GuidedTour id={id} lang={lang} onClose={close} />}
@@ -44,7 +44,7 @@ export function TourLaunch({ id, lang, replay = false }: { id: TourId; lang: She
 
 export function HomeTourReplay({ id, lang }: { id: HomeTour; lang: ShellLanguage }) {
   return <Link href={screenHref('home', lang) + replayHash(id)} prefetch={false}
-    className="press-feedback inline-flex min-h-tap items-center gap-2 rounded-control text-body font-semibold text-brand-deep underline">
-    <CircleHelp size={20} aria-hidden="true" className="shrink-0" />{tourCopy[lang].replay}
+    className="press-feedback flex min-h-tap items-center gap-3 px-4 py-3 text-body font-semibold text-ink hover:bg-brand-soft active:bg-brand-soft">
+    <CircleHelp size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted-ink" />{tourCopy[lang].replay}
   </Link>;
 }

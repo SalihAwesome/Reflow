@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell } from 'lucide-react';
+import { Bell, BellRing } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
@@ -216,12 +216,12 @@ export function NotificationOptIn({ lang }: { lang: ShellLanguage }) {
   }
 
   return <section className="space-y-2" aria-label={lang === 'ar' ? 'التنبيهات' : 'Notifications'}>
-    {state !== 'enabled' && <Button type="button" onClick={enable} disabled={state === 'saving'}
-      className="gap-2 border border-line bg-surface text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
-      <Bell size={20} aria-hidden="true" />
+    {state !== 'enabled' && <Button type="button" variant="outline" onClick={enable} disabled={state === 'saving'}>
+      <Bell size={20} aria-hidden="true" className="text-brand" />
       <Message id={state === 'saving' ? 'notifications.saving' : 'notifications.enable'} lang={lang} params={{}} />
     </Button>}
-    {state !== 'ready' && state !== 'saving' && <p role="status" className="text-body text-muted-ink">
+    {state !== 'ready' && state !== 'saving' && <p role="status" className={state === 'enabled' ? 'flex items-center gap-2 text-body text-green-ink' : 'text-body text-muted-ink'}>
+      {state === 'enabled' && <BellRing size={20} aria-hidden="true" className="shrink-0" />}
       <Message id={'notifications.opt-in.' + state} lang={lang} params={{}} />
     </p>}
   </section>;

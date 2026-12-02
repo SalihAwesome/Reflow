@@ -17,7 +17,7 @@ export default async function HealthPage({ params }: { params: Promise<{ lang: s
     <ShellFrame lang={lang} screen="health">
       <div className="space-y-5">
         <header className="space-y-2">
-          <h1 className="text-title font-bold"><Message id="intake.title" lang={lang} params={{}} /></h1>
+          <h1 className="text-title font-semibold"><Message id="intake.title" lang={lang} params={{}} /></h1>
           <p className="text-body text-muted-ink"><Message id="intake.intro" lang={lang} params={{}} /></p>
         </header>
         <HealthForm lang={lang} intakeId={state.intake.id} pharmacyName={state.pharmacy.name} />

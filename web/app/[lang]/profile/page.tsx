@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowRight, UsersRound } from 'lucide-react';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { demoSignInEnabled } from '../../../lib/clock/demo-account';
 import { Message } from '../../../lib/messages';
@@ -22,12 +23,16 @@ export default async function ProfilePage({ params, searchParams }: {
     <ShellFrame lang={lang} screen="profile">
       {state.kind === 'ready' && <SessionStarted key={state.accountId} />}
       <PatientProfile lang={lang} state={state} demoEnabled={demoSignInEnabled()} startAtConsent={startAtConsent} />
-      <Link href={caregiverHref(lang)} className="mt-4 inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline">
-        <Message id="caregiver.manage" lang={lang} params={{}} />
-      </Link>
-      {(state.kind === 'ready' || state.kind === 'sign-in') && <div className="mt-1">
-        <HomeTourReplay id={state.kind === 'ready' ? 'patient' : 'welcome'} lang={lang} />
-      </div>}
+      <div className="mt-10 divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
+        <Link href={caregiverHref(lang)}
+          className="press-feedback flex min-h-tap items-center gap-3 px-4 py-3 text-body font-semibold text-ink hover:bg-brand-soft active:bg-brand-soft">
+          <UsersRound size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted-ink" />
+          <span className="grow"><Message id="caregiver.manage" lang={lang} params={{}} /></span>
+          <ArrowRight size={20} aria-hidden="true" className="directional-icon shrink-0 text-brand" />
+        </Link>
+        {(state.kind === 'ready' || state.kind === 'sign-in') &&
+          <HomeTourReplay id={state.kind === 'ready' ? 'patient' : 'welcome'} lang={lang} />}
+      </div>
     </ShellFrame>
   );
 }

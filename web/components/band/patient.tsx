@@ -1,6 +1,6 @@
 'use client';
 
-import { Bluetooth, Watch } from 'lucide-react';
+import { Bluetooth, FlaskConical, Play, Watch } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BandRequestError, bandPost, loadBandState, startBandClock } from '../../lib/band/client';
@@ -17,6 +17,7 @@ import { renderTemplate } from '../../lib/messages';
 import { now } from '../../lib/clock';
 import { shellCopy } from '../../lib/shell/copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { BandAlerts } from './alerts';
 import { BandTrends } from './trends';
@@ -28,6 +29,13 @@ const scenes: [BandScene, string][] = [
 ];
 
 type Pending = { versionId: string; source: string; hex: string };
+
+const statusTone: Record<BandConnectionStatus, string> = {
+  idle: 'bg-canvas text-muted-ink',
+  connecting: 'bg-amber-surface text-amber-ink',
+  reconnecting: 'bg-amber-surface text-amber-ink',
+  connected: 'bg-green-surface text-green-ink',
+};
 
 export function BandPatient({ lang }: { lang: ShellLanguage }) {
   const copy = (key: string) => renderTemplate('band.' + key, {}, lang);
@@ -240,33 +248,43 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
   const hasSource = simulated !== null;
   const bluetooth = typeof navigator !== 'undefined' && 'bluetooth' in navigator;
 
+  const tone = simulated ? 'bg-simulated-surface text-simulated-ink' : statusTone[status];
+  const notice = reading.loading || reading.error || message;
+  const actions = hasSource || (!reading.loading && !reading.error);
+
   return (
-    <div className="grid gap-5">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.devices[0]}</h1>
-      <section className="rounded-panel border border-line bg-surface p-5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-deep"><Watch size={26} aria-hidden="true" /></span>
-          <div role="status" className="min-w-0">
-            <p className="text-body font-bold">{copy(simulated ? 'simulated' : status)}</p>
-            {simulated && <p className="text-ui text-simulated-ink">{copy(status)}</p>}
+    <div className="space-y-8">
+      <h1 className="text-title font-semibold">{shellCopy[lang].screens.devices[0]}</h1>
+      <section className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface shadow-lift">
+        <div className="flex items-center gap-3 px-4 py-4">
+          <span className={cn('grid size-12 shrink-0 place-items-center rounded-control', tone)}>
+            <Watch size={24} aria-hidden="true" />
+          </span>
+          <div role="status" className="min-w-0 flex-1">
+            <p className={cn('text-body font-semibold', simulated && 'text-simulated-ink')}>{copy(simulated ? 'simulated' : status)}</p>
+            {simulated && <p className="text-ui text-muted-ink">{copy(status)}</p>}
           </div>
         </div>
-        {reading.loading && <p role="status" className="mt-3 text-body text-muted-ink">{copy('loading')}</p>}
-        {reading.error && <div className="mt-3 grid gap-2">
-          <p role="alert" className="text-body text-red-ink">{copy('load-error')}</p>
-          <Button className="justify-self-start" onClick={() => model.current.clock?.refresh()}>{copy('retry')}</Button>
+        {notice && <div className="space-y-3 px-4 py-3">
+          {reading.loading && <p role="status" className="text-body text-muted-ink">{copy('loading')}</p>}
+          {reading.error && <>
+            <p role="alert" className="text-body text-red-ink">{copy('load-error')}</p>
+            <Button variant="outline" onClick={() => model.current.clock?.refresh()}>{copy('retry')}</Button>
+          </>}
+          {message && <p role="status" className="text-body text-amber-ink">{copy(message)}</p>}
         </div>}
-        {message && <p role="status" className="mt-3 text-body text-amber-ink">{copy(message)}</p>}
-        {hasSource
-          ? <Button variant="inverse" className="mt-4 border border-line" onClick={stop}>{copy(simulated ? 'stop-preview' : 'disconnect')}</Button>
-          : !reading.loading && !reading.error && <div className="mt-4">
-            {state.plan
-              ? bluetooth
-                ? <Button className="gap-2" onClick={() => { void pair(); }}><Bluetooth size={20} aria-hidden="true" />{copy('pair')}</Button>
-                : <p className="text-body text-muted-ink">{copy('unsupported')}</p>
-              : !state.canRecord && <p className="text-body text-muted-ink">{copy('active-required')}</p>}
-            {state.canRecord && <Link className="inline-flex min-h-tap items-center font-semibold text-brand underline" href={'/' + lang + '/console/band'}>{copy('console-link')}</Link>}
-          </div>}
+        {actions && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
+          {hasSource
+            ? <Button variant="outline" onClick={stop}>{copy(simulated ? 'stop-preview' : 'disconnect')}</Button>
+            : <>
+              {state.plan
+                ? bluetooth
+                  ? <Button className="gap-2" onClick={() => { void pair(); }}><Bluetooth size={20} aria-hidden="true" />{copy('pair')}</Button>
+                  : <p className="text-body text-muted-ink">{copy('unsupported')}</p>
+                : !state.canRecord && <p className="text-body text-muted-ink">{copy('active-required')}</p>}
+              {state.canRecord && <Link className="inline-flex min-h-tap items-center font-semibold text-brand underline" href={'/' + lang + '/console/band'}>{copy('console-link')}</Link>}
+            </>}
+        </div>}
       </section>
       <BandAlerts lang={lang} events={[...events.values()].sort((a, b) => b.timeMs - a.timeMs)}
         acknowledged={acknowledged} acknowledge={(id) => { void acknowledge(id); }} />
@@ -274,23 +292,28 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
         <WearingOffCurve lang={lang} simulated={simulated} {...curve} retry={() => model.current.clock?.refresh()} />}
       <BandTrends lang={lang} timeMs={playhead ?? time ?? 0} summaries={[...summaries.values()]} simulated={simulated} />
       {state.fake && (!hasSource || simulated) && !reading.loading && !reading.error &&
-        <section className="grid gap-3 rounded-panel border border-line bg-surface p-4" aria-labelledby="band-preview">
-          <h2 id="band-preview" className="text-section font-bold">{copy('preview')}</h2>
-          <div className="flex flex-wrap gap-2">
-            <select aria-label={copy('preview')} className="min-h-tap min-w-0 flex-1 rounded-control border border-line bg-surface px-3 text-body"
-              value={scene} onChange={(event) => setScene(event.target.value as BandScene)}>
-              {scenes.map(([value, label]) => <option value={value} key={value}>{copy(label)}</option>)}
-            </select>
-            <Button onClick={() => {
-              const clock = model.current.clock?.read();
-              start(simulatedSource(scene, clock ? clock.correctedUtcMs + clock.demoOffsetMs : now().getTime()));
-            }}>{copy('play-scene')}</Button>
+        <section className="space-y-3" aria-labelledby="band-preview">
+          <h2 id="band-preview" className="flex items-center gap-2 text-section font-semibold">
+            <FlaskConical size={22} aria-hidden="true" className="text-muted-ink" />{copy('preview')}
+          </h2>
+          <div className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
+            <div className="flex flex-wrap gap-2 px-4 py-4">
+              <select aria-label={copy('preview')} className="min-h-tap min-w-0 flex-1 rounded-control border border-line-strong bg-paper px-3 text-body"
+                value={scene} onChange={(event) => setScene(event.target.value as BandScene)}>
+                {scenes.map(([value, label]) => <option value={value} key={value}>{copy(label)}</option>)}
+              </select>
+              <Button className="gap-2" onClick={() => {
+                const clock = model.current.clock?.read();
+                start(simulatedSource(scene, clock ? clock.correctedUtcMs + clock.demoOffsetMs : now().getTime()));
+              }}><Play size={18} aria-hidden="true" />{copy('play-scene')}</Button>
+            </div>
+            <label className="block space-y-1 px-4 py-4 text-ui font-semibold">
+              <span className="block">{copy('replay')}</span>
+              <input type="file" accept=".json,application/json"
+                className="block min-h-tap w-full rounded-control border border-line-strong bg-paper p-1 text-ui font-normal file:me-3 file:min-h-10 file:cursor-pointer file:rounded-control file:border-0 file:bg-brand-soft file:px-3 file:font-semibold file:text-brand"
+                onChange={(event) => { void replay(event); }} />
+            </label>
           </div>
-          <label className="grid gap-1 text-body font-semibold">
-            {copy('replay')}
-            <input type="file" accept=".json,application/json" className="block min-h-tap w-full rounded-control border border-line px-2 py-2 text-ui"
-              onChange={(event) => { void replay(event); }} />
-          </label>
         </section>
       }
     </div>

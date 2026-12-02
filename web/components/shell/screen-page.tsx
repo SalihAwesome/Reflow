@@ -28,12 +28,14 @@ function EmptyScreen({ lang, screen }: { lang: ShellLanguage; screen: keyof type
   const { next, Icon } = placeholders[screen];
   return (
     <>
-      <h1 className="text-title font-bold">{title}</h1>
-      <div className="mt-5 rounded-panel border border-line bg-surface p-5 sm:p-7">
-        <Icon size={30} aria-hidden="true" className="text-brand" />
-        <p className="mt-3 text-body text-muted-ink">{message}</p>
+      <h1 className="text-title font-semibold">{title}</h1>
+      <div className="mt-5 rounded-panel border border-line bg-surface p-4 sm:p-5">
+        <p className="flex items-start gap-3 text-body text-muted-ink">
+          <Icon size={22} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
+          {message}
+        </p>
         {next && (
-          <Link href={screenHref(next, lang)} className={buttonVariants({ className: 'mt-5 gap-3' })}>
+          <Link href={screenHref(next, lang)} className={buttonVariants({ className: 'mt-4 w-full justify-between gap-3 text-body' })}>
             {action}
             <ArrowRight className="directional-icon shrink-0" size={20} aria-hidden="true" />
           </Link>

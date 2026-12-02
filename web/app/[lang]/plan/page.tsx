@@ -23,7 +23,7 @@ export default async function PlanPage({ params }: { params: Promise<{ lang: str
     {state.kind === 'ready' && <PlanUpdates />}
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-title font-bold">{shellCopy[lang].screens.plan[0]}</h1>
+        <h1 className="text-title font-semibold">{shellCopy[lang].screens.plan[0]}</h1>
         {plan?.fake && <StatusTag lang={lang} kind="fake" />}
       </header>
       {plan?.approved && <PlanAcceptance key={plan.approved.id} plan={plan.approved} active={!!plan.active} lang={lang} />}

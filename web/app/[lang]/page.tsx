@@ -38,9 +38,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     {state.kind === 'ready' && <PlanUpdates />}
     {signedIn ? <TourLaunch key="patient" id="patient" lang={lang} />
       : signedOut && <TourLaunch key="welcome" id="welcome" lang={lang} />}
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 data-tour="home-title" className="text-title font-bold">{shellCopy[lang].brand}</h1>
+        <h1 data-tour="home-title" className="text-title font-semibold">{shellCopy[lang].brand}</h1>
         {(plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)) && <StatusTag lang={lang} kind="fake" />}
       </header>
       {plan?.active ? <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake}>

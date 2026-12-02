@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, ClipboardList } from 'lucide-react';
+import { ArrowRight, Bell, ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -40,9 +40,9 @@ export function AlertAction({ lang, id, close = false }: { lang: ShellLanguage; 
     {close && <label className="grid gap-1 text-ui font-semibold text-ink">
       {copy.note}
       <textarea name="note" rows={2} maxLength={1000} required disabled={disabled}
-        className="min-h-tap w-full rounded-control border border-line bg-surface px-3 py-2 font-normal" />
+        className="min-h-tap w-full rounded-control border border-line-strong bg-paper px-3 py-2 text-body font-normal disabled:bg-canvas disabled:text-muted-ink" />
     </label>}
-    <Button type="submit" disabled={disabled} className={close ? 'justify-self-start' : 'justify-self-start border border-line bg-surface text-brand-deep hover:bg-brand-soft active:bg-brand-soft'}>
+    <Button type="submit" disabled={disabled} variant={close ? 'default' : 'outline'} className="justify-self-start">
       {state === 'saving' ? copy.saving : close ? copy.close : copy.ack}
     </Button>
     {state === 'error' && <p role="alert" className="text-ui text-red-ink">{copy.error}</p>}
@@ -96,9 +96,8 @@ export function MonitorOptIn({ lang }: { lang: ShellLanguage }) {
   }
   if (state === 'enabled') return null;
   return <div className="grid gap-2">
-    <Button type="button" onClick={enable} disabled={state === 'saving'}
-      className="justify-self-start gap-2 border border-line bg-surface text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
-      <Bell size={18} aria-hidden="true" />{state === 'saving' ? copy.saving : copy.enable}
+    <Button type="button" variant="outline" onClick={enable} disabled={state === 'saving'} className="justify-self-start">
+      <Bell size={20} aria-hidden="true" className="text-brand" />{state === 'saving' ? copy.saving : copy.enable}
     </Button>
     {state === 'unavailable' && <p role="status" className="text-ui text-muted-ink">{copy.pushUnavailable}</p>}
     {state === 'error' && <p role="alert" className="text-ui text-red-ink">{copy.error}</p>}
@@ -120,9 +119,8 @@ export function OpenPlan({ lang, patient }: { lang: ShellLanguage; patient: stri
     }
   }
   return <div className="grid gap-1">
-    <Button onClick={open} disabled={state === 'saving'}
-      className="gap-2 border border-line bg-surface px-3 text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
-      <ClipboardList size={18} aria-hidden="true" />{state === 'saving' ? copy.saving : copy.plan}
+    <Button variant="outline" onClick={open} disabled={state === 'saving'} className="px-3">
+      <ClipboardList size={20} aria-hidden="true" className="text-brand" />{state === 'saving' ? copy.saving : copy.plan}
     </Button>
     {state === 'error' && <p role="alert" className="text-caption text-red-ink">{copy.error}</p>}
   </div>;
@@ -189,8 +187,10 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
   }, [show, pathname]);
   const tone = pending === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink';
   return show && pending ? <div className={'border-b ' + tone}>
-    <Link href={alertsHref(lang)} className="shell-gutter mx-auto flex min-h-tap max-w-patient items-center gap-2 font-semibold">
-      <Bell size={22} aria-hidden="true" />{monitorMarkup[lang].view}
+    <Link href={alertsHref(lang)} className="shell-gutter mx-auto flex min-h-tap max-w-patient items-center gap-3 text-body font-semibold">
+      <Bell size={22} aria-hidden="true" className="shrink-0" />
+      <span className="grow">{monitorMarkup[lang].view}</span>
+      <ArrowRight size={20} aria-hidden="true" className="directional-icon shrink-0" />
     </Link>
   </div> : null;
 }

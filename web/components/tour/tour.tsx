@@ -225,15 +225,15 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
             </motion.div>
             <div className="tour-bubble-content">
               <div className="tour-heading">
-                <p className="text-body font-semibold text-brand">{copy.progress(digits.format(index + 1), digits.format(frame.available.length))}</p>
-                <h2 ref={heading} id={titleId} tabIndex={-1} className="text-section font-bold focus:outline-none">{step[lang][0]}</h2>
+                <h2 ref={heading} id={titleId} tabIndex={-1} className="text-section font-semibold focus:outline-none">{step[lang][0]}</h2>
+                <p className="board-figures text-ui font-semibold text-muted-ink">{copy.progress(digits.format(index + 1), digits.format(frame.available.length))}</p>
               </div>
-              <p id={titleId + '-description'} className="mt-2 text-body text-muted-ink">{step[lang][1]}</p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-1">
-                <Button variant="inverse" className="text-body" onClick={onClose}>{copy.skip}</Button>
-                <div className="ms-auto flex gap-1">
-                  <Button variant="inverse" className="text-body" disabled={!back} onClick={() => move(back)}>{copy.back}</Button>
-                  <Button className="text-body" onClick={advance}>{next ? copy.next : copy.done}</Button>
+              <p id={titleId + '-description'} className="mt-3 text-body text-ink">{step[lang][1]}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                <Button variant="outline" className="border-transparent bg-transparent px-3 text-body text-muted-ink hover:text-ink" onClick={onClose}>{copy.skip}</Button>
+                <div className="ms-auto flex gap-2">
+                  <Button variant="outline" className="px-4 text-body" disabled={!back} onClick={() => move(back)}>{copy.back}</Button>
+                  <Button className="px-4 text-body" onClick={advance}>{next ? copy.next : copy.done}</Button>
                 </div>
               </div>
             </div>

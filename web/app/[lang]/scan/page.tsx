@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowRight, ScanLine } from 'lucide-react';
 import demoMedicines from '../../../generated/seed/fake-abu-khalid-medicines.json';
 import { ScanScreen } from '../../../components/scan/scan-screen';
 import { ShellFrame } from '../../../components/shell/frame';
@@ -30,18 +31,20 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
   const copy = onboardingCopy[lang];
   return (
     <ShellFrame lang={lang} screen="scan">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.scan[0]}</h1>
-      <div className="mt-4 space-y-4 rounded-panel border border-line bg-surface p-4">
-        <p role={unavailable ? 'alert' : undefined} className="text-body text-muted-ink">
+      <h1 className="text-title font-semibold">{shellCopy[lang].screens.scan[0]}</h1>
+      <div className="mt-5 space-y-4 rounded-panel border border-line bg-surface p-4 sm:p-5">
+        <p role={unavailable ? 'alert' : undefined} className="flex items-start gap-3 text-body text-muted-ink">
+          <ScanLine size={22} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
           <Message id={unavailable ? 'onboarding.scanError' : 'onboarding.scanBlocked'} lang={lang} params={{}} />
         </p>
         {unavailable ? (
           <form action={screenHref('scan', lang)}>
-            <Button type="submit" className="text-body">{copy.retry}</Button>
+            <Button type="submit" className="w-full text-body">{copy.retry}</Button>
           </form>
         ) : (
-          <Link href={screenHref('profile', lang)} className={buttonVariants({ className: 'text-body' })}>
+          <Link href={screenHref('profile', lang)} className={buttonVariants({ className: 'w-full justify-between text-body' })}>
             {copy.complete}
+            <ArrowRight size={20} aria-hidden="true" className="directional-icon shrink-0" />
           </Link>
         )}
       </div>

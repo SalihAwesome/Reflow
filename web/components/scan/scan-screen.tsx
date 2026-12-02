@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Camera, Check, FlaskConical, Search, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Camera, Check, FlaskConical, LoaderCircle, Search, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { drugCatalog, type Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
@@ -13,7 +13,9 @@ import { shrinkPhoto } from '../../lib/reading/shrink-photo';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Button, buttonVariants } from '../ui/button';
-import { ConfirmMedicine, scanInputClass, secondaryButton, typedField, type CameraEvidence, type Candidate, type PatientAnswer } from './confirm-medicine';
+import {
+  BoxThumb, ConfirmMedicine, scanInputClass, scanLabelClass, typedField, type CameraEvidence, type Candidate, type PatientAnswer,
+} from './confirm-medicine';
 
 type ScanState =
   | { kind: 'capture' | 'reading' | 'confirmed' }
@@ -143,25 +145,26 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
 
   function productList(products: readonly Drug[], source: 'manual' | 'cache', evidence?: CameraEvidence) {
     return (
-      <ul className="divide-y divide-line overflow-hidden rounded-control border border-line bg-surface">
+      <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
         {products.map((product) => (
           <li key={product.id}>
             <button
               type="button"
-              className="flex min-h-tap w-full touch-manipulation items-center justify-between gap-3 px-3 py-2 text-start text-body font-semibold hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-offset-0"
+              className="flex min-h-tap w-full touch-manipulation items-center gap-3 px-4 py-3 text-start text-body font-semibold hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-offset-0"
               onClick={() => setState({
                 kind: 'confirm', candidate: evidence
                   ? { source: 'camera', product, ...evidence, matched: false, fromCache: source === 'cache' }
                   : { source, product, matched: matchesDemoSelection(product, fake) },
               })}
             >
-              <span className="min-w-0 wrap-anywhere">
+              <BoxThumb product={product} photo={null} />
+              <span className="min-w-0 grow wrap-anywhere">
                 <bdi>{productName(product)}</bdi>
                 {product.noSplit && (
                   <> <span className="block text-ui font-normal text-muted-ink">{copy.extendedRelease}</span></>
                 )}
               </span>
-              <ArrowRight className="directional-icon shrink-0 text-brand" size={19} aria-hidden="true" />
+              <ArrowRight className="directional-icon shrink-0 text-brand" size={20} aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -171,42 +174,49 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
 
   return (
     <div className="space-y-5">
-      {state.kind !== 'confirm' && <h1 className="text-title font-bold">{shellCopy[lang].screens.scan[0]}</h1>}
+      {state.kind !== 'confirm' && <h1 className="text-title font-semibold">{shellCopy[lang].screens.scan[0]}</h1>}
       <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={copy.takePhoto}
         hidden onChange={capturePhoto} />
 
       {state.kind === 'capture' && (
-        <section className="space-y-4 rounded-panel border border-line bg-surface p-5">
-          <div className="flex items-center gap-4">
-            <div className="grid size-16 shrink-0 place-items-center rounded-panel bg-brand-soft text-brand-deep">
-              <Camera size={32} aria-hidden="true" />
-            </div>
-            <p className="min-w-0 text-body font-semibold">{copy.intro}</p>
-          </div>
-          <p id={cameraLabel} className="text-body text-muted-ink"><Message id="readBox.photoFront" lang={lang} params={{}} /></p>
-          <Button ref={captureButton} className="w-full text-body" aria-describedby={cameraLabel} onClick={() => camera.current?.click()}>
-            {copy.takePhoto}
-          </Button>
-          <Button className={`${secondaryButton} w-full`} onClick={() => openSearch()}>
+        <section className="space-y-3">
+          <p className="text-body font-semibold">{copy.intro}</p>
+          <button ref={captureButton} type="button" aria-describedby={cameraLabel} onClick={() => camera.current?.click()}
+            className="press-feedback relative flex aspect-4/3 w-full touch-manipulation flex-col items-center justify-center gap-4 rounded-panel border border-line-strong bg-paper px-5 text-section font-semibold text-ink hover:border-brand hover:bg-brand-soft active:bg-brand-soft">
+            <ViewfinderCorners />
+            <span className="grid size-16 place-items-center rounded-panel bg-brand text-paper shadow-lift">
+              <Camera size={30} aria-hidden="true" />
+            </span>
+            <span className="font-display">{copy.takePhoto}</span>
+          </button>
+          <p id={cameraLabel} className="text-ui text-muted-ink"><Message id="readBox.photoFront" lang={lang} params={{}} /></p>
+          <Button variant="outline" className="w-full text-body" onClick={() => openSearch()}>
             <Search size={20} aria-hidden="true" />{copy.search}
           </Button>
         </section>
       )}
 
       {state.kind === 'reading' && (
-        <p role="status" className="rounded-panel border border-line bg-surface p-5 text-body">{copy.reading}</p>
+        <div className="relative grid aspect-4/3 w-full place-items-center rounded-panel border border-line bg-surface px-5">
+          <ViewfinderCorners />
+          <p role="status" className="flex flex-col items-center gap-4 text-center text-body font-semibold">
+            <LoaderCircle size={32} aria-hidden="true" className="text-brand motion-safe:animate-spin" />
+            {copy.reading}
+          </p>
+        </div>
       )}
 
       {state.kind === 'search' && (
-        <section className="space-y-3" aria-label={copy.searchTitle}>
-          <h2 className="text-section font-bold">{copy.searchTitle}</h2>
+        <section className="space-y-4" aria-label={copy.searchTitle}>
+          <h2 className="text-section font-semibold">{copy.searchTitle}</h2>
           {state.error && (
-            <p role="alert" className="rounded-control bg-amber-surface p-3 text-body text-amber-ink">
+            <p role="alert" className="flex items-start gap-2 rounded-control bg-amber-surface px-3 py-2 text-body text-amber-ink">
+              <TriangleAlert size={20} aria-hidden="true" className="mt-1 shrink-0" />
               <Message id={`scan.${state.error}`} lang={lang} params={{}} />
             </p>
           )}
           {state.evidence && (
-            <Button className={secondaryButton} onClick={() => {
+            <Button variant="outline" className="w-full text-body" onClick={() => {
               if (!state.evidence) return;
               setReviewStrength('');
               setReviewFrequency('');
@@ -216,21 +226,25 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
               <Message id="scan.sendForReview" lang={lang} params={{}} />
             </Button>
           )}
-          <label className="block text-body font-semibold" htmlFor={`${cameraLabel}-search`}>{copy.searchLabel}</label>
-          <input ref={search} id={`${cameraLabel}-search`} type="search" dir="auto" autoComplete="off"
-            className={scanInputClass} value={query} onChange={(event) => setQuery(event.target.value)} />
+          <div className="grid gap-1.5">
+            <label className="text-ui font-semibold" htmlFor={`${cameraLabel}-search`}>{copy.searchLabel}</label>
+            <input ref={search} id={`${cameraLabel}-search`} type="search" dir="auto" autoComplete="off"
+              className={scanInputClass} value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
           {!term && <p className="text-body text-muted-ink">{copy.searchHint}</p>}
           {term && (results.length ? productList(results, 'manual', state.evidence) : (
-            <p role="status" className="text-body text-muted-ink"><Message id="scan.noResults" lang={lang} params={{}} /></p>
+            <p role="status" className="rounded-panel border border-line bg-surface px-4 py-3 text-body text-muted-ink">
+              <Message id="scan.noResults" lang={lang} params={{}} />
+            </p>
           ))}
-          <Button className={secondaryButton} onClick={() => camera.current?.click()}>
+          <Button variant="outline" className="w-full text-body" onClick={() => camera.current?.click()}>
             <Camera size={20} aria-hidden="true" />{copy.tryPhoto}
           </Button>
         </section>
       )}
 
       {(state.kind === 'capture' || state.kind === 'search') && cache.length > 0 && (
-        <Button className={`${secondaryButton} w-full`} onClick={() => setState({
+        <Button variant="outline" className="w-full text-body" onClick={() => setState({
           kind: 'cache', evidence: state.kind === 'search' ? state.evidence : undefined,
         })}>
           <FlaskConical size={20} aria-hidden="true" />{copy.useCache}
@@ -238,10 +252,10 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
       )}
 
       {state.kind === 'cache' && (
-        <section className="space-y-3">
-          <h2 ref={heading} tabIndex={-1} className="text-section font-bold">{copy.cacheTitle}</h2>
+        <section className="space-y-4">
+          <h2 ref={heading} tabIndex={-1} className="text-section font-semibold">{copy.cacheTitle}</h2>
           {productList(cache, 'cache', state.evidence)}
-          <Button className={secondaryButton} onClick={() => openSearch(state.evidence ? 'unreadable' : undefined, state.evidence)}>
+          <Button variant="outline" className="w-full text-body" onClick={() => openSearch(state.evidence ? 'unreadable' : undefined, state.evidence)}>
             <Search size={20} aria-hidden="true" />{copy.search}
           </Button>
         </section>
@@ -253,57 +267,65 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
 
       {state.kind === 'review-photo' && (
         <section className="space-y-4">
-          <h2 ref={heading} tabIndex={-1} className="text-section font-bold"><Message id="scan.unconfirmed" lang={lang} params={{}} /></h2>
+          <h2 ref={heading} tabIndex={-1} className="text-section font-semibold"><Message id="scan.unconfirmed" lang={lang} params={{}} /></h2>
           <p className="text-body text-muted-ink">{copy.details}</p>
-          <label className="block space-y-1 text-body font-semibold">
+          <label className={scanLabelClass}>
             <span>{copy.strength}</span>
             <input className={scanInputClass} dir="auto" maxLength={200} value={reviewStrength}
               onChange={(event) => setReviewStrength(event.target.value)} />
           </label>
-          <label className="block space-y-1 text-body font-semibold">
+          <label className={scanLabelClass}>
             <span>{copy.frequency}</span>
             <input className={scanInputClass} dir="auto" inputMode="numeric" maxLength={200} value={reviewFrequency}
               onChange={(event) => setReviewFrequency(event.target.value)} />
           </label>
-          <Button className="w-full gap-2 text-body" onClick={() => recordAnswer({
-            product: null, source: 'camera', answer: 'unreadable', matched: false, cached: false, evidence: state.evidence,
-            enteredStrength: typedField(reviewStrength, unanswered.reason),
-            enteredFrequency: typedField(reviewFrequency, unanswered.reason),
-          })}>
-            <Message id="scan.sendForReview" lang={lang} params={{}} />
-          </Button>
-          <Button className={secondaryButton} onClick={() => openSearch('unreadable', state.evidence)}>
-            <Search size={20} aria-hidden="true" />{copy.search}
-          </Button>
+          <div className="grid gap-2 pt-2">
+            <Button className="w-full gap-2 text-body" onClick={() => recordAnswer({
+              product: null, source: 'camera', answer: 'unreadable', matched: false, cached: false, evidence: state.evidence,
+              enteredStrength: typedField(reviewStrength, unanswered.reason),
+              enteredFrequency: typedField(reviewFrequency, unanswered.reason),
+            })}>
+              <Message id="scan.sendForReview" lang={lang} params={{}} />
+            </Button>
+            <Button variant="outline" className="w-full text-body" onClick={() => openSearch('unreadable', state.evidence)}>
+              <Search size={20} aria-hidden="true" />{copy.search}
+            </Button>
+          </div>
         </section>
       )}
 
       {state.kind === 'confirmed' && (
         <section className="space-y-4">
-          <h2 ref={heading} tabIndex={-1} className="text-section font-bold">
+          <h2 ref={heading} tabIndex={-1} className="text-section font-semibold">
             <Message id="scan.savedMedicines" lang={lang} params={{}} />
           </h2>
-          <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
-            {answers.map(({ product, cached, answer, matched, enteredStrength, enteredFrequency }, index) => (
-              <li key={index} className="flex flex-wrap items-start gap-3 p-4">
-                {answer === 'yes' && matched
-                  ? <Check size={22} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
-                  : <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0 text-amber-ink" />}
-                <div className="min-w-0 flex-1 space-y-1">
+          <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
+            {answers.map(({ product, cached, answer, matched, evidence, enteredStrength, enteredFrequency }, index) => (
+              <li key={index} className="flex items-start gap-3 px-4 py-3">
+                <span className="relative shrink-0">
+                  <BoxThumb product={answer === 'yes' ? product : null} photo={evidence?.photo ?? null} />
+                  <span className="absolute -bottom-1.5 -end-1.5 grid size-6 place-items-center rounded-pill border border-line bg-paper">
+                    {answer === 'yes' && matched
+                      ? <Check size={15} aria-hidden="true" className="text-green-ink" />
+                      : <TriangleAlert size={15} aria-hidden="true" className="text-amber-ink" />}
+                  </span>
+                </span>
+                <div className="min-w-0 flex-1">
                   <bdi className="block wrap-anywhere text-body font-semibold">
                     {product && answer === 'yes' ? productName(product) : <Message id="scan.unconfirmed" lang={lang} params={{}} />}
                   </bdi>
-                  {product && answer === 'yes' && !matched && <p className="text-body text-amber-ink">
+                  {product && answer === 'yes' && !matched && <p className="text-ui text-amber-ink">
                     <Message id="scan.unconfirmed" lang={lang} params={{}} />
                   </p>}
                   {cached && <p className="text-ui text-fake-ink">{copy.cached}</p>}
                   {[enteredStrength, enteredFrequency].map((field, fieldIndex) => field.value !== null && (
-                    <p key={fieldIndex} className="wrap-anywhere text-body">
-                      <bdi>{field.value}</bdi> <span className="text-ui text-muted-ink">{copy.patientEntered}</span>
+                    <p key={fieldIndex} className="wrap-anywhere text-ui">
+                      <bdi>{field.value}</bdi> <span className="text-muted-ink">{copy.patientEntered}</span>
                     </p>
                   ))}
                 </div>
-                <Button className={secondaryButton} aria-label={product && answer === 'yes' ? `${copy.remove} (${productName(product)})` : copy.remove}
+                <Button variant="outline" className="shrink-0 px-3 text-ui"
+                  aria-label={product && answer === 'yes' ? `${copy.remove} (${productName(product)})` : copy.remove}
                   disabled={saving} onClick={() => removeAnswer(index)}>{copy.remove}</Button>
               </li>
             ))}
@@ -311,23 +333,35 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
           {saveError && (
             <p role="alert" className="text-body text-red-ink"><Message id="intake.scanError" lang={lang} params={{}} /></p>
           )}
-          <Link href={screenHref('health', lang)} prefetch={false} aria-disabled={saving}
-            onClick={(event) => { event.preventDefault(); void continueToHealth(); }}
-            className={buttonVariants({ className: 'w-full gap-2 text-body' })}>
-            {saving ? <Message id="intake.savingScan" lang={lang} params={{}} /> : copy.continue}
-            <ArrowRight className="directional-icon shrink-0" size={20} aria-hidden="true" />
-          </Link>
-          <Button className={`${secondaryButton} w-full`} disabled={saving} onClick={() => setState({ kind: 'capture' })}>
-            <Camera size={20} aria-hidden="true" />{copy.addAnother}
-          </Button>
+          <div className="grid gap-2 pt-2">
+            <Link href={screenHref('health', lang)} prefetch={false} aria-disabled={saving}
+              onClick={(event) => { event.preventDefault(); void continueToHealth(); }}
+              className={buttonVariants({ className: 'w-full justify-between gap-2 text-body aria-disabled:cursor-wait aria-disabled:opacity-50' })}>
+              {saving ? <Message id="intake.savingScan" lang={lang} params={{}} /> : copy.continue}
+              <ArrowRight className="directional-icon shrink-0" size={20} aria-hidden="true" />
+            </Link>
+            <Button variant="outline" className="w-full text-body" disabled={saving} onClick={() => setState({ kind: 'capture' })}>
+              <Camera size={20} aria-hidden="true" />{copy.addAnother}
+            </Button>
+          </div>
         </section>
       )}
 
       {(state.kind === 'capture' || state.kind === 'search' || state.kind === 'cache') && answers.length > 0 && (
-        <Button className={`${secondaryButton} w-full`} onClick={() => setState({ kind: 'confirmed' })}>
+        <Button variant="outline" className="w-full text-body" onClick={() => setState({ kind: 'confirmed' })}>
           {copy.reviewAdded}
         </Button>
       )}
     </div>
   );
+}
+
+function ViewfinderCorners() {
+  const corner = 'absolute size-7 border-brand';
+  return <span aria-hidden="true">
+    <span className={corner + ' start-4 top-4 rounded-ss-control border-s-2 border-t-2'} />
+    <span className={corner + ' end-4 top-4 rounded-se-control border-e-2 border-t-2'} />
+    <span className={corner + ' bottom-4 start-4 rounded-es-control border-b-2 border-s-2'} />
+    <span className={corner + ' bottom-4 end-4 rounded-ee-control border-b-2 border-e-2'} />
+  </span>;
 }

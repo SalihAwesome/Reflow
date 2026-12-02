@@ -7,7 +7,7 @@ export default async function BreakFastPage({ params }: { params: Promise<{ lang
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   return <ShellFrame lang={lang} screen="daily" alternateHref={breakFastHref(lang === 'en' ? 'ar' : 'en')}>
-    <div className="space-y-6">
+    <div className="space-y-10">
       <BreakFastGuide lang={lang} />
       <ReligiousGuidance lang={lang} />
     </div>

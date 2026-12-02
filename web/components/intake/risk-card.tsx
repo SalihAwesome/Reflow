@@ -1,4 +1,4 @@
-import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck, TriangleAlert } from 'lucide-react';
 import guidance from '../../generated/shared/clinical/fasting-guidance.json';
 import type { RiskSummary } from '../../lib/intake/model';
 import { Message } from '../../lib/messages';
@@ -10,12 +10,12 @@ export function RiskCard({ lang, summary }: { lang: ShellLanguage; summary: Risk
   const notAdvised = category === 'high' || category === 'incomplete';
   const Icon = flagged || notAdvised ? TriangleAlert : ShieldCheck;
   const tone = flagged ? 'bg-red-surface text-red-ink'
-    : notAdvised ? 'bg-amber-surface text-amber-ink' : 'bg-brand-soft text-brand-deep';
+    : notAdvised ? 'bg-amber-surface text-amber-ink' : 'bg-green-surface text-green-ink';
 
   return (
-    <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
-      <h2 className="text-section font-bold"><Message id="intake.riskTitle" lang={lang} params={{}} /></h2>
-      <div className={`space-y-2 rounded-control p-3 ${tone}`}>
+    <section className="overflow-hidden rounded-panel border border-line bg-surface">
+      <h2 className="px-4 pb-3 pt-4 text-section font-semibold"><Message id="intake.riskTitle" lang={lang} params={{}} /></h2>
+      <div className={`space-y-1 border-y border-line px-4 py-3 ${tone}`}>
         <p className="flex items-center gap-2 text-body font-semibold">
           <Icon className="shrink-0" size={22} aria-hidden="true" />
           <Message id={`intake.risk.${category}`} lang={lang} params={{}} />
@@ -28,17 +28,18 @@ export function RiskCard({ lang, summary }: { lang: ShellLanguage; summary: Risk
         )}
       </div>
       {category !== 'incomplete' && (
-        <>
+        <div className="space-y-1 px-4 py-3">
           {(!flagged || category === 'high') && (
             <p className="text-body"><Message id={`intake.risk.${category}.advice`} lang={lang} params={{}} /></p>
           )}
-          <a className="inline-flex min-h-tap items-center text-body font-semibold text-brand underline underline-offset-4"
+          <a className="inline-flex min-h-tap items-center gap-1 text-body font-semibold text-brand underline underline-offset-4"
             href={guidance.citation}>
             <Message id="intake.risk.citation" lang={lang} params={{}} />
+            <ArrowUpRight size={18} aria-hidden="true" className="directional-icon shrink-0" />
           </a>
-        </>
+        </div>
       )}
-      <p className="border-t border-line pt-3 text-body text-muted-ink">
+      <p className={`px-4 py-3 text-body text-muted-ink ${category === 'incomplete' ? '' : 'border-t border-line'}`}>
         <Message id={!flagged && guidance.scholarReview.value && category !== 'incomplete'
           ? `intake.religious.${category}` : 'safety.religious.ask-a-scholar'} lang={lang} params={{}} />
       </p>

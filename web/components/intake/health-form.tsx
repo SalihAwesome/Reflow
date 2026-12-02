@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardCheck, Store } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { healthQuestions, type PickedAnswers } from '../../lib/engine/red-flags';
 import { reviewHealthAnswers, submitHealthAnswers } from '../../lib/intake/actions';
@@ -13,8 +13,8 @@ import { CheckPop, SlideIn } from '../ui/motion';
 import { RiskCard } from './risk-card';
 
 const questions = healthQuestions.questions;
-const answerClass = 'flex min-h-tap cursor-pointer items-start gap-3 rounded-control border border-line bg-surface px-3 py-2 text-body has-checked:border-brand has-checked:bg-brand-soft';
-const checkClass = 'mt-1.5 size-5 shrink-0 accent-brand';
+const answerClass = 'flex min-h-14 cursor-pointer items-start gap-3 rounded-control border border-line bg-paper px-4 py-3 text-body hover:border-line-strong has-checked:border-brand has-checked:bg-brand-soft has-disabled:cursor-not-allowed has-disabled:opacity-60';
+const checkClass = 'mt-1.5 size-5 shrink-0 cursor-pointer accent-brand';
 type View = { kind: 'questions'; index: number } | { kind: 'review'; summary: RiskSummary } | { kind: 'submitted' };
 type ErrorMessage = 'reviewError' | 'submitError' | 'stale';
 
@@ -99,7 +99,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
   }
 
   const errorNotice = error && (
-    <div role="alert" className="space-y-2 rounded-control bg-red-surface p-3 text-body text-red-ink">
+    <div role="alert" className="space-y-1 rounded-control bg-red-surface px-3 py-2 text-body text-red-ink">
       <p><Message id={`intake.${error}`} lang={lang} params={{}} /></p>
       {error === 'stale' && (
         <a href={screenHref('health', lang)} className="inline-flex min-h-tap items-center font-semibold underline">
@@ -111,13 +111,16 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
 
   if (view.kind === 'submitted') {
     return panel(
-      <section className="space-y-4 rounded-panel border border-line bg-surface p-4">
-        <p ref={(node) => { focus.current = node; }} tabIndex={-1} role="status" className="flex items-start gap-3 text-body font-semibold">
-          <CheckPop><ClipboardCheck className="shrink-0 text-brand" size={24} aria-hidden="true" /></CheckPop>
-          <Message id="intake.submitted" lang={lang} params={{}} />
+      <section className="space-y-4 rounded-panel border border-line bg-surface p-4 sm:p-5">
+        <p ref={(node) => { focus.current = node; }} tabIndex={-1} role="status" className="flex items-start gap-3 text-body font-semibold focus:outline-none">
+          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-brand text-paper">
+            <CheckPop><ClipboardCheck size={22} aria-hidden="true" /></CheckPop>
+          </span>
+          <span className="pt-1.5"><Message id="intake.submitted" lang={lang} params={{}} /></span>
         </p>
-        <Link href={screenHref('draft', lang)} prefetch={false} className={buttonVariants({ className: 'w-full text-body' })}>
+        <Link href={screenHref('draft', lang)} prefetch={false} className={buttonVariants({ className: 'w-full justify-between text-body' })}>
           <Message id="intake.seeCase" lang={lang} params={{}} />
+          <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
         </Link>
       </section>
     );
@@ -127,7 +130,7 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
     const showChoice = view.summary.redFlags.length === 0
       && (view.summary.category === 'high' || view.summary.category === 'incomplete');
     return panel(
-      <form onSubmit={submit} className="space-y-4" aria-busy={busy} ref={(node) => { focus.current = node; }} tabIndex={-1}>
+      <form onSubmit={submit} className="space-y-4 focus:outline-none" aria-busy={busy} ref={(node) => { focus.current = node; }} tabIndex={-1}>
         <RiskCard lang={lang} summary={view.summary} />
         {showChoice && (
           <label className={answerClass}>
@@ -136,15 +139,20 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
             <Message id="intake.fastAnyway" lang={lang} params={{}} />
           </label>
         )}
-        <p className="text-body font-semibold"><bdi>{pharmacyName}</bdi></p>
+        <p className="flex items-center gap-3 rounded-panel border border-line bg-surface px-4 py-3 text-body font-semibold">
+          <Store size={20} strokeWidth={1.75} className="shrink-0 text-muted-ink" aria-hidden="true" />
+          <bdi className="min-w-0 wrap-anywhere">{pharmacyName}</bdi>
+        </p>
         {errorNotice}
-        <Button type="submit" className="w-full text-body" disabled={busy || error === 'stale'}>
-          <Message id={busy ? 'intake.sending' : 'intake.submit'} lang={lang} params={{}} />
-        </Button>
-        <Button className="w-full border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft"
-          disabled={busy} onClick={() => { setError(undefined); goTo({ kind: 'questions', index: 0 }, true); }}>
-          <Message id="intake.edit" lang={lang} params={{}} />
-        </Button>
+        <div className="grid gap-2 pt-2">
+          <Button type="submit" className="w-full text-body" disabled={busy || error === 'stale'}>
+            <Message id={busy ? 'intake.sending' : 'intake.submit'} lang={lang} params={{}} />
+          </Button>
+          <Button variant="outline" className="w-full text-body"
+            disabled={busy} onClick={() => { setError(undefined); goTo({ kind: 'questions', index: 0 }, true); }}>
+            <Message id="intake.edit" lang={lang} params={{}} />
+          </Button>
+        </div>
       </form>
     );
   }
@@ -152,20 +160,20 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
 
   const progress = { current: view.index + 1, total: questions.length };
   return panel(
-    <form onSubmit={next} className="space-y-4" aria-busy={busy}>
+    <form onSubmit={next} className="space-y-6" aria-busy={busy}>
       <div className="space-y-2">
-        <p className="text-body font-semibold text-brand-deep"><Message id="intake.progress" lang={lang} params={progress} /></p>
+        <p className="board-figures text-ui font-semibold text-muted-ink"><Message id="intake.progress" lang={lang} params={progress} /></p>
         <div className="flex gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total}
           aria-valuenow={progress.current} aria-label={renderTemplate('intake.progress', progress, lang)}>
           {questions.map(({ id }, index) => (
             <span key={id} aria-hidden="true"
-              className={`h-2 flex-1 rounded-pill ${index < progress.current ? 'bg-brand' : 'bg-line'}`} />
+              className={`h-1.5 flex-1 rounded-pill ${index < progress.current ? 'bg-brand' : 'bg-line'}`} />
           ))}
         </div>
       </div>
       <fieldset key={question.id} className="min-w-0 space-y-2" disabled={busy}>
-        <legend className="mb-3 w-full text-section font-bold">
-          <span ref={(node) => { focus.current = node; }} tabIndex={-1}>
+        <legend className="mb-4 w-full font-display text-section font-semibold">
+          <span ref={(node) => { focus.current = node; }} tabIndex={-1} className="focus:outline-none">
             <Message id={question.templateId} lang={lang} params={{}} />
           </span>
         </legend>
@@ -180,13 +188,13 @@ export function HealthForm({ lang, intakeId, pharmacyName }: {
       {errorNotice}
       <div className="flex gap-2">
         {view.index > 0 && (
-          <Button className="gap-2 border border-line bg-surface text-body text-brand-deep hover:bg-brand-soft"
+          <Button variant="outline" className="text-body"
             disabled={busy} onClick={() => { setError(undefined); goTo({ kind: 'questions', index: view.index - 1 }, true); }}>
             <ArrowLeft size={20} className="directional-icon shrink-0" aria-hidden="true" />
             <Message id="intake.back" lang={lang} params={{}} />
           </Button>
         )}
-        <Button type="submit" className="flex-1 gap-2 text-body" disabled={!selectedIds.length || busy || error === 'stale'}>
+        <Button type="submit" className="flex-1 justify-between gap-2 text-body" disabled={!selectedIds.length || busy || error === 'stale'}>
           <Message id={busy ? 'intake.assessing' : progress.current === progress.total ? 'intake.review' : 'intake.next'}
             lang={lang} params={{}} />
           {!busy && <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />}

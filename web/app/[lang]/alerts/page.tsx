@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { Message } from '../../../lib/messages';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
@@ -16,11 +17,12 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
   const state = await loadMonitorViewer();
   const caregiver = state.kind === 'ready' && state.viewer.role === 'caregiver';
   return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 id="monitor-inbox-heading" tabIndex={-1} className="text-title font-bold">{monitorMarkup[lang].inbox}</h1>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 id="monitor-inbox-heading" tabIndex={-1} className="text-title font-semibold">{monitorMarkup[lang].inbox}</h1>
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}
     </div>
-    {caregiver && <Link href={caregiverHref(lang)} className="mb-4 inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline">
+    {caregiver && <Link href={caregiverHref(lang)} className="mb-4 inline-flex min-h-tap items-center gap-2 text-body font-semibold text-brand underline">
+      <ArrowLeft size={20} aria-hidden="true" className="directional-icon shrink-0" />
       <Message id="caregiver.patients" lang={lang} params={{}} />
     </Link>}
     {state.kind === 'ready' ? <>
