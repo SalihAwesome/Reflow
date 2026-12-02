@@ -55,6 +55,7 @@ const messages = {
   en: mergeCatalog(catalogs.en, 'en'),
   ar: mergeCatalog(catalogs.ar, 'ar'),
 };
+const numberingSystem = (lang: Language) => lang === 'ar' ? 'arab' : 'latn';
 const timeFormat = { timeZone: 'Asia/Qatar', hour: 'numeric', minute: '2-digit' } as const;
 
 export function renderTemplate(id: string, params: TemplateParams, lang: Language): string {
@@ -70,10 +71,11 @@ export function renderTemplate(id: string, params: TemplateParams, lang: Languag
     const parsed = parameterSchemas[kind].safeParse(params[key]);
     if (!parsed.success) throw new Error('Invalid parameter ' + key + ' for template ' + id);
     if (typeof parsed.data === 'number') {
-      return new Intl.NumberFormat(lang, { numberingSystem: lang === 'ar' ? 'arab' : 'latn' })
-        .format(parsed.data);
+      return new Intl.NumberFormat(lang, { numberingSystem: numberingSystem(lang) }).format(parsed.data);
     }
-    if (kind === 'time') return new Intl.DateTimeFormat(lang, timeFormat).format(new Date(parsed.data));
+    if (kind === 'time') {
+      return new Intl.DateTimeFormat(lang, { ...timeFormat, numberingSystem: numberingSystem(lang) }).format(new Date(parsed.data));
+    }
     // A slot shows as its name in the reader's language, from plan.json.
     if (kind === 'slot') return renderTemplate('plan.slot.' + parsed.data, {}, lang);
     return parsed.data;
