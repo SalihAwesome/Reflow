@@ -32,7 +32,7 @@ export function ShellRuntime({ lang, children }: { lang: ShellLanguage; children
           style: {
             background: 'var(--color-board)',
             color: 'var(--color-board-ink)',
-            borderColor: 'var(--color-board-line)',
+            border: 'none',
             borderRadius: 'var(--radius-panel)',
             boxShadow: 'var(--shadow-panel)',
             fontFamily: 'var(--font-reflow), sans-serif',

@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T07:30:42.180Z",
+  "title": "Design System: Reflow",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "Pine",
+        "canonical": "oklch(31.9% 0.046 170.3)",
+        "tonalRamp": [
+          "#070d0a",
+          "#1c2824",
+          "#31483f",
+          "#476a5d",
+          "#688b7e",
+          "#92aca2",
+          "#becdc7",
+          "#e7f1ed"
+        ]
+      },
+      "brand-soft": {
+        "role": "primary",
+        "displayName": "Pine wash",
+        "canonical": "oklch(92.0% 0.011 158.8)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232624",
+          "#3f4340",
+          "#5c635f",
+          "#7d8480",
+          "#a1a6a3",
+          "#c7cac8",
+          "#edefee"
+        ]
+      },
+      "board": {
+        "role": "secondary",
+        "displayName": "Board face",
+        "canonical": "oklch(21.6% 0.022 169.7)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212724",
+          "#3a4541",
+          "#56655f",
+          "#768780",
+          "#9ca8a3",
+          "#c4cbc8",
+          "#ebf0ee"
+        ]
+      },
+      "board-raised": {
+        "role": "secondary",
+        "displayName": "Raised board",
+        "canonical": "oklch(27.5% 0.027 168.0)",
+        "tonalRamp": [
+          "#090c0b",
+          "#202724",
+          "#394540",
+          "#53665e",
+          "#74887f",
+          "#9aa9a3",
+          "#c3ccc8",
+          "#eaf0ed"
+        ]
+      },
+      "board-line": {
+        "role": "secondary",
+        "displayName": "Board rule",
+        "canonical": "oklch(36.6% 0.031 166.4)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1f2724",
+          "#37463f",
+          "#51675d",
+          "#72887e",
+          "#99aaa2",
+          "#c2ccc7",
+          "#eaf0ed"
+        ]
+      },
+      "board-ink": {
+        "role": "secondary",
+        "displayName": "Board ink",
+        "canonical": "oklch(96.6% 0.006 153.8)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242524",
+          "#404341",
+          "#5f6260",
+          "#808381",
+          "#a3a6a4",
+          "#c8c9c8",
+          "#eeefee"
+        ]
+      },
+      "board-muted": {
+        "role": "secondary",
+        "displayName": "Board muted",
+        "canonical": "oklch(76.1% 0.026 164.2)",
+        "tonalRamp": [
+          "#090c0a",
+          "#202724",
+          "#39453f",
+          "#54665d",
+          "#75877e",
+          "#9ba9a2",
+          "#c3cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "lamp": {
+        "role": "tertiary",
+        "displayName": "Lamp amber",
+        "canonical": "oklch(82.2% 0.154 74.4)",
+        "tonalRamp": [
+          "#140800",
+          "#352000",
+          "#5a3b01",
+          "#835702",
+          "#af7503",
+          "#cd9b53",
+          "#e2c49c",
+          "#feebd3"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Plaster",
+        "canonical": "oklch(96.3% 0.005 106.5)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424240",
+          "#61615e",
+          "#82827f",
+          "#a5a5a2",
+          "#c9c9c8",
+          "#eeeeed"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(99.1% 0.003 106.4)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(21.8% 0.019 171.7)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212625",
+          "#3b4441",
+          "#576560",
+          "#788681",
+          "#9da8a4",
+          "#c4cbc8",
+          "#ebefee"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted ink",
+        "canonical": "oklch(44.9% 0.021 169.2)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212624",
+          "#3b4541",
+          "#56655f",
+          "#778780",
+          "#9da8a3",
+          "#c4cbc8",
+          "#ebf0ee"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(87.8% 0.010 125.7)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242523",
+          "#41433f",
+          "#60625c",
+          "#81837d",
+          "#a4a6a1",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong hairline",
+        "canonical": "oklch(76.2% 0.017 160.5)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#222624",
+          "#3d4440",
+          "#5a645e",
+          "#7a857f",
+          "#9fa7a3",
+          "#c5cac8",
+          "#ecefed"
+        ]
+      },
+      "keep-ink": {
+        "role": "state",
+        "displayName": "Keep ink",
+        "canonical": "oklch(40.8% 0.057 173.2)",
+        "tonalRamp": [
+          "#050d0b",
+          "#192924",
+          "#2b4940",
+          "#3d6c5e",
+          "#5e8e7f",
+          "#8caea3",
+          "#bbcec8",
+          "#e5f2ed"
+        ]
+      },
+      "keep-surface": {
+        "role": "state",
+        "displayName": "Keep surface",
+        "canonical": "oklch(93.9% 0.023 157.6)",
+        "tonalRamp": [
+          "#090c0a",
+          "#212623",
+          "#3b453f",
+          "#57655c",
+          "#78877d",
+          "#9da8a1",
+          "#c4cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "move-ink": {
+        "role": "state",
+        "displayName": "Move ink",
+        "canonical": "oklch(39.4% 0.071 252.0)",
+        "tonalRamp": [
+          "#060c12",
+          "#1b2633",
+          "#2e445c",
+          "#436488",
+          "#6485ab",
+          "#8fa8c4",
+          "#bccbdc",
+          "#e6f0fa"
+        ]
+      },
+      "move-surface": {
+        "role": "state",
+        "displayName": "Move surface",
+        "canonical": "oklch(94.5% 0.018 250.6)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222529",
+          "#3d4349",
+          "#5a626b",
+          "#7b838d",
+          "#9fa6ad",
+          "#c6cace",
+          "#eceff1"
+        ]
+      },
+      "adjust-ink": {
+        "role": "state",
+        "displayName": "Adjust ink",
+        "canonical": "oklch(42.3% 0.088 60.6)",
+        "tonalRamp": [
+          "#120903",
+          "#322112",
+          "#5a3a1e",
+          "#84552a",
+          "#a8764b",
+          "#c29d7e",
+          "#dbc4b2",
+          "#faebe0"
+        ]
+      },
+      "adjust-surface": {
+        "role": "state",
+        "displayName": "Adjust surface",
+        "canonical": "oklch(94.6% 0.031 84.6)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28251e",
+          "#474135",
+          "#69604d",
+          "#8b816e",
+          "#aba496",
+          "#cdc9c0",
+          "#f1eee9"
+        ]
+      },
+      "prescriber-ink": {
+        "role": "state",
+        "displayName": "Prescriber ink",
+        "canonical": "oklch(41.6% 0.067 353.0)",
+        "tonalRamp": [
+          "#11080c",
+          "#302026",
+          "#563844",
+          "#7f5164",
+          "#a27286",
+          "#bd99a7",
+          "#d9c2cb",
+          "#f8eaef"
+        ]
+      },
+      "prescriber-surface": {
+        "role": "state",
+        "displayName": "Prescriber surface",
+        "canonical": "oklch(94.3% 0.016 347.6)",
+        "tonalRamp": [
+          "#0d0a0b",
+          "#282426",
+          "#474043",
+          "#685e63",
+          "#8a7f84",
+          "#aba2a6",
+          "#cdc7ca",
+          "#f1edef"
+        ]
+      },
+      "unscheduled-ink": {
+        "role": "state",
+        "displayName": "Unscheduled ink",
+        "canonical": "oklch(41.2% 0.024 253.1)",
+        "tonalRamp": [
+          "#090b0e",
+          "#22252a",
+          "#3c434b",
+          "#58626f",
+          "#798390",
+          "#9ea6b0",
+          "#c5cad0",
+          "#eceff2"
+        ]
+      },
+      "unscheduled-surface": {
+        "role": "state",
+        "displayName": "Unscheduled surface",
+        "canonical": "oklch(94.4% 0.006 239.8)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#404244",
+          "#5e6264",
+          "#7f8385",
+          "#a3a5a7",
+          "#c8c9ca",
+          "#edeeef"
+        ]
+      },
+      "green-ink": {
+        "role": "state",
+        "displayName": "Green ink",
+        "canonical": "oklch(43.9% 0.098 151.3)",
+        "tonalRamp": [
+          "#040e06",
+          "#152b1b",
+          "#234c2f",
+          "#317144",
+          "#539365",
+          "#86b290",
+          "#b7d1bc",
+          "#e3f4e6"
+        ]
+      },
+      "green-surface": {
+        "role": "state",
+        "displayName": "Green surface",
+        "canonical": "oklch(94.3% 0.023 149.4)",
+        "tonalRamp": [
+          "#090c0a",
+          "#222623",
+          "#3c453d",
+          "#58655a",
+          "#79867b",
+          "#9ea8a0",
+          "#c5cbc6",
+          "#ecf0ec"
+        ]
+      },
+      "amber-ink": {
+        "role": "state",
+        "displayName": "Amber ink",
+        "canonical": "oklch(43.6% 0.091 69.8)",
+        "tonalRamp": [
+          "#110903",
+          "#312210",
+          "#583b18",
+          "#815720",
+          "#a57843",
+          "#bf9f7a",
+          "#dac5af",
+          "#f9ecdf"
+        ]
+      },
+      "amber-surface": {
+        "role": "state",
+        "displayName": "Amber surface",
+        "canonical": "oklch(95.2% 0.052 92.9)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#292519",
+          "#49422b",
+          "#6b613f",
+          "#8d825f",
+          "#ada58c",
+          "#cec9ba",
+          "#f1eee5"
+        ]
+      },
+      "red-ink": {
+        "role": "state",
+        "displayName": "Red ink",
+        "canonical": "oklch(43.3% 0.133 23.5)",
+        "tonalRamp": [
+          "#170605",
+          "#3c1918",
+          "#6b2b29",
+          "#9e3d3c",
+          "#c45f5c",
+          "#d98e89",
+          "#ebbcb8",
+          "#fee9e7"
+        ]
+      },
+      "red-surface": {
+        "role": "state",
+        "displayName": "Red surface",
+        "canonical": "oklch(94.6% 0.022 27.8)",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#292323",
+          "#4a3f3d",
+          "#6d5d5a",
+          "#8f7e7b",
+          "#afa2a0",
+          "#cfc7c6",
+          "#f2edec"
+        ]
+      },
+      "red-strong": {
+        "role": "state",
+        "displayName": "Red strong",
+        "canonical": "oklch(47.3% 0.161 24.4)",
+        "tonalRamp": [
+          "#190404",
+          "#401614",
+          "#722322",
+          "#a92f31",
+          "#d05451",
+          "#e38882",
+          "#f2b9b4",
+          "#ffe9e6"
+        ]
+      },
+      "fake-ink": {
+        "role": "state",
+        "displayName": "Fake ink",
+        "canonical": "oklch(43.0% 0.076 70.7)",
+        "tonalRamp": [
+          "#100a04",
+          "#2f2214",
+          "#543d21",
+          "#7c5a2f",
+          "#9f7b4f",
+          "#bba081",
+          "#d7c6b4",
+          "#f7ede1"
+        ]
+      },
+      "fake-surface": {
+        "role": "state",
+        "displayName": "Fake surface",
+        "canonical": "oklch(94.6% 0.027 83.5)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28251f",
+          "#474137",
+          "#696050",
+          "#8a8170",
+          "#aba498",
+          "#cdc9c1",
+          "#f1eee9"
+        ]
+      },
+      "simulated-ink": {
+        "role": "state",
+        "displayName": "Simulated ink",
+        "canonical": "oklch(43.4% 0.053 232.2)",
+        "tonalRamp": [
+          "#060c10",
+          "#1a272e",
+          "#2e4652",
+          "#42677a",
+          "#63889c",
+          "#8faab8",
+          "#bcccd5",
+          "#e6f0f6"
+        ]
+      },
+      "simulated-surface": {
+        "role": "state",
+        "displayName": "Simulated surface",
+        "canonical": "oklch(94.5% 0.014 224.5)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222627",
+          "#3d4346",
+          "#596367",
+          "#7a8489",
+          "#9fa6aa",
+          "#c5cacc",
+          "#eceff0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page h1, the patient name on a console case, the break-fast heading. Changa."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "h2 panel headings, the wordmark, form legends. Changa."
+      },
+      "board-time": {
+        "displayName": "Board time",
+        "purpose": "The next dose time on the Home board, in lamp amber. The largest figure on any screen."
+      },
+      "countdown": {
+        "displayName": "Countdown",
+        "purpose": "Time remaining under the board time, and the demo clock. English uses NumberFlow figures."
+      },
+      "countdown-ar": {
+        "displayName": "Countdown (Arabic)",
+        "purpose": "The reviewed Arabic countdown sentence. [lang=\"ar\"] p.text-countdown, white-space: nowrap, so it stays on one line."
+      },
+      "time": {
+        "displayName": "Time",
+        "purpose": "The shared time column at the inline end of plan, daily, caregiver and later rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All patient text and medicine names. The 18 px floor for patient reading text."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Buttons, dose quantities, console navigation, helper lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tab labels, tags, the board date strip, table header cells. Never uppercase."
+      }
+    },
+    "fonts": [
+      {
+        "name": "Changa",
+        "variable": "--font-board",
+        "file": "app/fonts/Changa.woff2",
+        "license": "SIL OFL, app/fonts/Changa-OFL.txt",
+        "weights": "200 800",
+        "unicodeRange": "U+0000-065F, U+066A-06EF, U+06FA-FFFF",
+        "note": "Arabic-Indic digits (U+0660-0669, U+06F0-06F9) are excluded so they fall back to Noto Sans Arabic. adjustFontFallback is off."
+      },
+      {
+        "name": "Noto Sans Arabic",
+        "variable": "--font-reflow",
+        "file": "app/fonts/NotoSansArabic.woff2",
+        "license": "SIL OFL, app/fonts/OFL.txt",
+        "weights": "100 900"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 0.75rem 1.75rem -0.75rem #0f1d1873",
+        "purpose": "The next-dose board, its loading state, and the demo clock panel."
+      },
+      {
+        "name": "lift",
+        "value": "0 0.25rem 0.75rem -0.25rem #0f1d1833",
+        "purpose": "Filled primary and danger buttons, the scan camera tile, the console decision panel."
+      },
+      {
+        "name": "tour-scrim",
+        "value": "0 0 0 200vmax #0f1d18d9, inset 0 0 0 2px var(--color-lamp)",
+        "purpose": "Tour spotlight cut-out, ringed in lamp amber."
+      },
+      {
+        "name": "tour-bubble",
+        "value": "0 0.75rem 2rem -0.5rem #0f1d1880",
+        "purpose": "The coach-mark bubble."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-plaster",
+        "value": "outline: 2px solid var(--color-brand); outline-offset: 3px",
+        "purpose": "Every focusable element on the plaster ground."
+      },
+      {
+        "name": "focus-board",
+        "value": "outline-color: var(--color-lamp)",
+        "purpose": "Inside any .on-board element, and on the inverse button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Every shared transition in components/ui/motion.tsx."
+      },
+      {
+        "name": "route-entrance",
+        "value": "240ms, opacity 0.7 to 1, 12px slide (20px for wizards)",
+        "purpose": "Forward from the inline end, backward from the inline start."
+      },
+      {
+        "name": "tab-and-spotlight",
+        "value": "260ms",
+        "purpose": "The active tab fill and the tour spotlight."
+      },
+      {
+        "name": "guide-reaction",
+        "value": "300ms",
+        "purpose": "Tour guide character reactions."
+      },
+      {
+        "name": "coach-bubble",
+        "value": "spring 290ms, bounce 0.24",
+        "purpose": "The tour bubble scale-in."
+      },
+      {
+        "name": "press",
+        "value": "150ms ease-out, scale 0.98",
+        "purpose": ".press-feedback on buttons, tabs and links."
+      },
+      {
+        "name": "list-reveal",
+        "value": "150ms, 25ms stagger capped at the fifth item",
+        "purpose": "StaggeredItem rows."
+      },
+      {
+        "name": "countdown-digits",
+        "value": "220ms",
+        "purpose": "NumberFlow digits in English; the Arabic sentence fades in and rises 6px."
+      },
+      {
+        "name": "check-pop",
+        "value": "240ms",
+        "purpose": "The taken check."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "150ms opacity fades; tab, spotlight and digits update at once; no press scale",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "384px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "containers": [
+      {
+        "name": "patient",
+        "value": "608px"
+      },
+      {
+        "name": "console",
+        "value": "1280px"
+      }
+    ],
+    "verification": [
+      "412 x 915 px, English and Arabic",
+      "1440 x 900 px for the console"
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on plaster. Pine fill, board-face hover.",
+      "html": "<button class=\"ds-btn-primary\">Save profile</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--radius-control, 0.5rem); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; line-height: 1.5; font-weight: 600; border: none; cursor: pointer; transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; background: var(--color-brand, #173a2f); color: var(--color-paper, #ffffff); box-shadow: var(--shadow-lift, 0 0.25rem 0.75rem -0.25rem #0f1d1833); } .ds-btn-primary:hover { background: var(--color-board, #0f1d18); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-brand, #173a2f); outline-offset: 3px; } .ds-btn-primary:active { scale: 0.98; }"
+    },
+    {
+      "name": "Inverse Button",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "The one button on a board surface. Focus ring in lamp amber.",
+      "html": "<div class=\"ds-board-ground\"><button class=\"ds-btn-inverse\">View your plan <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></div>",
+      "css": ".ds-board-ground { background: var(--color-board, #0f1d18); padding: 20px; border-radius: var(--radius-panel, 0.75rem); } .ds-btn-inverse { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--radius-control, 0.5rem); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; line-height: 1.5; font-weight: 600; border: none; cursor: pointer; transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; width: 100%; justify-content: space-between; font-size: 1.125rem; background: var(--color-board-ink, #f1f5f2); color: var(--color-board, #0f1d18); } .ds-btn-inverse:hover { background: var(--color-paper, #ffffff); } .ds-btn-inverse:focus-visible { outline: 2px solid var(--color-lamp, #ffb43c); outline-offset: 3px; } .ds-btn-inverse:active { scale: 0.98; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on plaster. Strong hairline border, Pine wash hover, no shadow.",
+      "html": "<button class=\"ds-btn-outline\">Not taken</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--radius-control, 0.5rem); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; line-height: 1.5; font-weight: 600; border: none; cursor: pointer; transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; background: var(--color-surface, #fcfcfa); color: var(--color-ink, #111d19); border: 1px solid var(--color-line-strong, #a9b5ae); } .ds-btn-outline:hover { border-color: var(--color-brand, #173a2f); background: var(--color-brand-soft, #dfe7e2); } .ds-btn-outline:focus-visible { outline: 2px solid var(--color-brand, #173a2f); outline-offset: 3px; } .ds-btn-outline:active { scale: 0.98; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive or break-fast actions.",
+      "html": "<button class=\"ds-btn-danger\">Break the fast now</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--radius-control, 0.5rem); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; line-height: 1.5; font-weight: 600; border: none; cursor: pointer; transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; background: var(--color-red-strong, #a3262a); color: var(--color-paper, #ffffff); box-shadow: var(--shadow-lift, 0 0.25rem 0.75rem -0.25rem #0f1d1833); } .ds-btn-danger:hover { background: var(--color-red-ink, #8b292b); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-brand, #173a2f); outline-offset: 3px; } .ds-btn-danger:active { scale: 0.98; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Paper field with a strong hairline border and the global Pine focus ring.",
+      "html": "<label class=\"ds-field\"><span>Email</span><input class=\"ds-input\" type=\"email\" placeholder=\"pharmacist@example.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 4px; font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; font-weight: 600; color: var(--color-ink, #111d19); } .ds-input { min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--color-line-strong, #a9b5ae); border-radius: var(--radius-control, 0.5rem); background: var(--color-paper, #ffffff); color: var(--color-ink, #111d19); font: inherit; font-size: 1.125rem; font-weight: 400; } .ds-input:focus-visible { outline: 2px solid var(--color-brand, #173a2f); outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "status-tag",
+      "description": "Pill tags in each state ink on its own surface.",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag ds-tag-fake\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/></svg>Demo data</span><span class=\"ds-tag ds-tag-keep\">Keep</span><span class=\"ds-tag ds-tag-move\">Move</span><span class=\"ds-tag ds-tag-adjust\">Adjust</span><span class=\"ds-tag ds-tag-red\">Red flags</span></div>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 6px; } .ds-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9999px; font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 0.875rem; line-height: 1.5; font-weight: 600; } .ds-tag-fake { background: var(--color-fake-surface, #f6ecd9); color: var(--color-fake-ink, #6a481b); } .ds-tag-keep { background: var(--color-keep-surface, #dff0e5); color: var(--color-keep-ink, #245447); } .ds-tag-move { background: var(--color-move-surface, #e4eef9); color: var(--color-move-ink, #28486b); } .ds-tag-adjust { background: var(--color-adjust-surface, #f7ecd6); color: var(--color-adjust-ink, #704112); } .ds-tag-red { background: var(--color-red-surface, #fce8e5); color: var(--color-red-ink, #8b292b); }"
+    },
+    {
+      "name": "Patient Tab Bar",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Four tabs on the board face. The active tab takes a raised fill, a lamp icon and the 3 px tab lamp.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" href=\"#\"><span class=\"ds-tab-lamp\"></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/></svg><span>Home</span></a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/></svg><span>Plan</span></a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/><path d=\"M13 6h8\"/><path d=\"M13 12h8\"/><path d=\"M13 18h8\"/></svg><span>Daily</span></a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 10v2l1 1\"/><path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/><path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/></svg><span>Band</span></a></nav>",
+      "css": ".ds-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px 20px 8px; background: var(--color-board, #0f1d18); } .ds-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; border-radius: var(--radius-control, 0.5rem); color: var(--color-board-muted, #a3b7ad); text-decoration: none; font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 0.875rem; line-height: 1.5; font-weight: 600; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-tab:hover { background: var(--color-board-raised, #1a2c25); } .ds-tab:focus-visible { outline: 2px solid var(--color-lamp, #ffb43c); outline-offset: 3px; } .ds-tab-active { background: var(--color-board-raised, #1a2c25); color: var(--color-board-ink, #f1f5f2); } .ds-tab-active svg { color: var(--color-lamp, #ffb43c); } .ds-tab-lamp { position: absolute; inset-block-start: 0; inset-inline: 22%; block-size: 3px; border-end-start-radius: 9999px; border-end-end-radius: 9999px; background: var(--color-lamp, #ffb43c); }"
+    },
+    {
+      "name": "Next-dose Board",
+      "kind": "custom",
+      "refersTo": "next-dose-board",
+      "description": "The signature Home board: date strip, the lit dose with its time in lamp amber, the countdown, later rows, and the inverse button.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-board-date\"><time>Tuesday 9 February</time><span>2 Ramadan 1448 AH</span></div><div class=\"ds-board-body\"><div class=\"ds-board-head\"><h2>Next dose</h2><span>Iftar</span></div><div class=\"ds-board-lit\"><div><b>Metformin 500 mg</b><span>1 tablet</span></div><span class=\"ds-board-time\" dir=\"ltr\">17:42</span></div><p class=\"ds-board-countdown\">2h 14m</p></div><ol class=\"ds-board-later\"><li><div><b>Night</b><span>Levetiracetam</span></div><span class=\"ds-board-row-time\" dir=\"ltr\">21:30</span></li></ol><div class=\"ds-board-foot\"><button class=\"ds-board-btn\">View your plan</button></div></section>",
+      "css": ".ds-board { overflow: hidden; border-radius: var(--radius-panel, 0.75rem); background: var(--color-board, #0f1d18); color: var(--color-board-ink, #f1f5f2); box-shadow: var(--shadow-panel, 0 0.75rem 1.75rem -0.75rem #0f1d1873); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; } .ds-board-date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 20px; border-bottom: 1px solid var(--color-board-line, #2f443b); font-size: 0.875rem; color: var(--color-board-muted, #a3b7ad); } .ds-board-date time { font-weight: 600; color: var(--color-board-ink, #f1f5f2); } .ds-board-body { display: grid; gap: 16px; padding: 20px; } .ds-board-head { display: flex; justify-content: space-between; align-items: center; } .ds-board-head h2 { margin: 0; font-family: var(--font-board, Changa), sans-serif; font-size: 1.375rem; line-height: 1.35; font-weight: 600; } .ds-board-head span { font-size: 1.125rem; font-weight: 600; color: var(--color-board-muted, #a3b7ad); } .ds-board-lit { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-radius: var(--radius-control, 0.5rem); background: var(--color-board-raised, #1a2c25); } .ds-board-lit b, .ds-board-later b { display: block; font-size: 1.125rem; } .ds-board-lit span:not(.ds-board-time), .ds-board-later div span { display: block; font-size: 1rem; color: var(--color-board-muted, #a3b7ad); } .ds-board-time { font-family: var(--font-board, Changa), var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: clamp(2rem, 8.5vw, 3.25rem); line-height: 1; color: var(--color-lamp, #ffb43c); } .ds-board-countdown { margin: 0; font-family: var(--font-board, Changa), var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: clamp(1.875rem, 8.5vw, 2.75rem); line-height: 1.1; } .ds-board-later { list-style: none; margin: 0; padding: 0 20px; border-top: 1px solid var(--color-board-line, #2f443b); } .ds-board-later li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; } .ds-board-later li + li { border-top: 1px solid var(--color-board-line, #2f443b); } .ds-board-row-time { font-family: var(--font-board, Changa), var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: 1.625rem; line-height: 1.1; font-weight: 400; } .ds-board-foot { padding: 8px 20px 20px; } .ds-board-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--radius-control, 0.5rem); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-size: 1rem; line-height: 1.5; font-weight: 600; border: none; cursor: pointer; transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; width: 100%; font-size: 1.125rem; background: var(--color-board-ink, #f1f5f2); color: var(--color-board, #0f1d18); } .ds-board-btn:hover { background: var(--color-paper, #ffffff); } .ds-board-btn:focus-visible { outline: 2px solid var(--color-lamp, #ffb43c); outline-offset: 3px; } .ds-board-btn:active { scale: 0.98; }"
+    },
+    {
+      "name": "Plan Rows",
+      "kind": "custom",
+      "refersTo": "plan-row",
+      "description": "A bordered plaster list with a slot heading, a past row, the one lit row, and a later row. Times share the inline-end column.",
+      "html": "<div class=\"ds-plan\"><h3 class=\"ds-slot\">Iftar</h3><ul><li class=\"ds-row ds-row-past\"><span class=\"ds-box\"></span><div><b>Vitamin D</b><span>1 tablet</span></div><span class=\"ds-row-time\" dir=\"ltr\">17:30</span></li><li class=\"ds-row ds-row-lit\"><span class=\"ds-box\"></span><div><b>Metformin 500 mg</b><span>1 tablet</span></div><span class=\"ds-row-time\" dir=\"ltr\">17:42</span></li><li class=\"ds-row\"><span class=\"ds-box\"></span><div><b>Levetiracetam</b><span>2 tablets</span></div><span class=\"ds-row-time\" dir=\"ltr\">21:30</span></li></ul></div>",
+      "css": ".ds-plan { overflow: hidden; border: 1px solid var(--color-line, #d5d8d1); border-radius: var(--radius-panel, 0.75rem); background: var(--color-surface, #fcfcfa); color: var(--color-ink, #111d19); font-family: var(--font-reflow, 'Noto Sans Arabic'), sans-serif; } .ds-slot { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--color-line, #d5d8d1); background: var(--color-canvas, #f3f3ef); font-family: var(--font-board, Changa), sans-serif; font-size: 1.125rem; font-weight: 600; } .ds-plan ul { list-style: none; margin: 0; padding: 0; } .ds-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; } .ds-row + .ds-row { border-top: 1px solid var(--color-line, #d5d8d1); } .ds-row div { flex: 1; min-width: 0; } .ds-row b { display: block; font-size: 1.125rem; font-weight: 600; } .ds-row div span { display: block; font-size: 1rem; color: var(--color-muted-ink, #4a5953); } .ds-box { width: 48px; height: 48px; flex-shrink: 0; border: 1px solid var(--color-line, #d5d8d1); border-radius: var(--radius-control, 0.5rem); background: var(--color-canvas, #f3f3ef); } .ds-row-time { font-family: var(--font-board, Changa), var(--font-reflow, 'Noto Sans Arabic'), sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; font-size: 1.625rem; line-height: 1.1; color: var(--color-ink, #111d19); } .ds-row-past, .ds-row-past .ds-row-time { color: var(--color-muted-ink, #4a5953); } .ds-row-lit { background: var(--color-board, #0f1d18); color: var(--color-board-ink, #f1f5f2); } .ds-row-lit div span { color: var(--color-board-muted, #a3b7ad); } .ds-row-lit .ds-row-time { color: var(--color-lamp, #ffb43c); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The prayer-time board",
+    "overview": "The fasting day reads like the timetable board on a masjid wall. Each row holds one time. The next row is lit and counts down. When a dose moves from next to taken, its row changes color in place and the rows around it keep their positions.\n\nThe system has two grounds. A plaster-white canvas holds panels, forms and lists. A near-black green board face holds the header, the patient tab bar, the console rail, the next-dose board on Home, and the one lit row in a list. Clock times sit in one column at the inline end of every row, set in Changa lining figures. Amber lamp color appears only on the board face.\n\nPatient screens are a single column at most 608 px wide, with 18 px body text and 48 px tap targets. The pharmacist console uses the same tokens in a workspace up to 1280 px wide beside a board-colored rail, and shows one case at a time with the decision at its foot. Every plan names who decided it. The patient plan names the approving pharmacist once, under its heading. This world replaced the earlier look of rounded green health cards with a hero number.",
+    "keyCharacteristics": [
+      "Two grounds: plaster canvas (`canvas`, `surface`) and the dark board (`board`, `board-raised`).",
+      "One amber lamp, on the board only, for the current item.",
+      "A shared time column at the inline end of each row, in Changa lining figures, always laid out left to right.",
+      "Hairline rules between rows. Panels at 12 px corners, controls at 8 px.",
+      "Arabic and English are both first layouts. Every placement uses logical properties."
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Rule",
+        "body": "Lamp amber appears only on a board-colored surface, and it marks the one current item in view: the next dose time, the active tab, the current step. It never appears on the plaster ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Ink Rule",
+        "body": "A state color is used as its ink and surface pair, never one half alone. Demo data always carries the fake-data tag, and simulated readings always carry the simulated tag.",
+        "section": "colors"
+      },
+      {
+        "name": "The 4.5:1 Rule",
+        "body": "`tests/design-rules.test.mjs` reads the hex values from `app/globals.css` and fails when any listed pair falls below 4.5:1. The pairs are `ink`, `muted-ink` on `canvas`, `surface`, `paper`; `ink`, `muted-ink`, `brand` on `brand-soft`; `brand` on `canvas`; `paper` on `brand`, `board`, `red-strong`; `board-ink`, `board-muted`, `lamp` on `board` and `board-raised`; `board` on `board-ink`; and every state ink on its own surface. A new text-on-surface pairing gets a line in that test before it ships.",
+        "section": "colors"
+      },
+      {
+        "name": "The Board Figures Rule",
+        "body": "Every clock time uses `.board-figures`, sits in a `dir=\"ltr\"` span, and takes the inline end of its row.",
+        "section": "typography"
+      },
+      {
+        "name": "The Arabic Countdown Rule",
+        "body": "English renders the countdown as NumberFlow unit figures. NumberFlow parses ASCII digits only, so Arabic renders the full reviewed sentence and fades it in on change. That sentence is longer than the English figures, so `[lang=\"ar\"] p.text-countdown` in `app/globals.css` sets it at `clamp(1.75rem, 8vw, 2.5rem)` with `white-space: nowrap`. It stays on one line.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Edge Rule",
+        "body": "A surface declares its edge once, with a hairline border or a shadow, never both. Plaster panels and lists use `border-line`. The board uses `shadow-panel`. Outline buttons use `border-line-strong` and no shadow. Filled buttons use `shadow-lift` and no border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every clock time in `.board-figures` inside a `dir=\"ltr\"` span at the inline end of its row.",
+      "Do light at most one row per list, the next dose, with the board face, `board-ink` text and the time in lamp amber.",
+      "Do add `on-board` to any element that paints the board face, so its focus rings turn lamp amber.",
+      "Do give each surface one edge: a hairline border on plaster, a shadow on the board.",
+      "Do use each state's ink and surface together for text and icon, and keep the fake-data and simulated tags visible on demo and simulated data.",
+      "Do use logical utilities (`ms-`, `pe-`, `start-`, `end-`, `text-start`) and flip directional icons with `.directional-icon`.",
+      "Do add a contrast pair to `tests/design-rules.test.mjs` for every new text-on-surface pairing.",
+      "Do keep patient body text at 18 px or larger and patient controls at 48 px or taller.",
+      "Do verify at 412 x 915 px in English and Arabic, and the console at 1440 x 900 px."
+    ],
+    "donts": [
+      "Don't use lamp amber on the plaster ground or as a general accent.",
+      "Don't write arbitrary values (`text-[13px]`, `bg-[#1a2b3c]`, `w-(--size)`) or physical direction classes (`ml-`, `pr-`, `left-`, `text-right`). The design-rules test fails on them, including behind variants.",
+      "Don't remove the `unicode-range` from the Changa declaration. Its Kufi Arabic-Indic digits are hard to tell apart.",
+      "Don't let the Arabic countdown wrap. Keep its size rule in `app/globals.css`.",
+      "Don't put a border and a shadow on the same surface.",
+      "Don't move rows when a dose changes state. Restyle the row in place.",
+      "Don't set captions or labels in uppercase.",
+      "Don't animate skeletons or hold content behind an entrance animation."
+    ]
+  }
+}
