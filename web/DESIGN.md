@@ -1,6 +1,6 @@
 # Reflow design system
 
-Patients read the day in order from suhoor to iftar to night. The home screen puts the next dose above that sequence and keeps the plan one tap away. The pharmacist console uses the same light palette with a wider workspace and a side navigation.
+Patients read the day in order from suhoor to iftar to night. The home screen puts the next dose above that sequence and keeps the plan one tap away. Every dose and alert list reads like a timetable, so a patient who learns one screen can read the others. The pharmacist console uses the same light palette with a wider workspace and a side navigation.
 
 ## Color
 
@@ -17,7 +17,7 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 | `brand` | `#28614e` | Primary action and focus indicator |
 | `brand-deep` | `#183d33` | Next-dose panel, brand mark, and active navigation text |
 | `brand-soft` | `#dfeee2` | Selected and pressed surfaces |
-| `brand-on-dark` | `#c5ded0` | Secondary text on the next-dose panel |
+| `brand-on-dark` | `#c5ded0` | Secondary text on the next-dose panel and the lit row |
 
 | State | Ink | Surface |
 |---|---|---|
@@ -31,6 +31,16 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 | Red | `red-ink` `#8b292b` | `red-surface` `#fce8e5` |
 | Fake data | `fake-ink` `#6a481b` | `fake-surface` `#f6ecd9` |
 | Simulated | `simulated-ink` `#315669` | `simulated-surface` `#e3eff4` |
+
+## Timetable rows
+
+Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacist monitoring board use one row layout.
+
+- Each row puts the medicine or alert at the inline start and its clock time at the inline end. Use `DoseClock` in `components/patient-plan/day-view.tsx` for dose times so every screen sets them at the same size and weight.
+- The next dose is the only lit row in a list. It is `brand-deep` with `paper` text, `brand-on-dark` secondary text, and the time in `amber-surface`. On Home the lit row sits inside the next-dose panel on `brand`.
+- Past rows use `muted-ink`. Later rows use `ink`.
+- Alert rows show the clock time above its date at the inline end.
+- Arabic shows every number and clock time in Arabic-Indic digits. `renderTemplate` formats both.
 
 ## Type and spacing
 
