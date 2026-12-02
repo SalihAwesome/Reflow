@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { parseUtcTime } from '../../lib/contracts';
 import type { PatientLine, PatientPlan } from '../../lib/patient-plan/model';
 import { Message } from '../../lib/messages';
-import { buildPatientDay, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
+import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
+import { cn } from '../../lib/utils';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { StaggeredItem } from '../ui/motion';
 import { usePlanClock } from './runtime';
@@ -55,22 +56,40 @@ function LineTiming({ line, lang }: { line: ScheduledLine; lang: ShellLanguage }
   return <Message id={'plan.slot.' + line.slot} lang={lang} params={{}} />;
 }
 
-function MedicineRow({ line, lang, time, index }: { line: PatientLine; lang: ShellLanguage; time?: number; index: number }) {
+// The clock column every dose list ends with: one size and alignment on every screen.
+export function DoseClock({ time, lang, className }: { time: number; lang: ShellLanguage; className?: string }) {
+  return <span className={cn('shrink-0 whitespace-nowrap text-section font-bold tabular-nums', className)}>
+    <Message id="patient-plan.time" lang={lang} params={{ time: parseUtcTime(new Date(time).toISOString()) }} />
+  </span>;
+}
+
+export type RowState = 'next' | 'past' | 'later';
+
+export const doseState = (time: number | undefined, at: Date | null, next: number | undefined): RowState | undefined =>
+  time === undefined || !at ? undefined : time === next ? 'next' : time < at.getTime() ? 'past' : 'later';
+
+export const clockTone = (state?: RowState) =>
+  state === 'next' ? 'text-amber-surface' : state === 'past' ? 'text-muted-ink' : 'text-ink';
+
+function MedicineRow({ line, lang, time, index, state }: {
+  line: PatientLine; lang: ShellLanguage; time?: number; index: number; state?: RowState;
+}) {
+  const lit = state === 'next';
   return (
-    <StaggeredItem index={index} className="flex items-center gap-3 p-3">
+    <StaggeredItem index={index} className={cn('flex items-center gap-3 p-3',
+      lit && 'bg-brand-deep text-paper', state === 'past' && 'text-muted-ink')}>
       <BoxPicture key={line.medicineId + line.photo} line={line} />
       <div className="min-w-0 flex-1">
         <p className="wrap-anywhere text-body font-semibold"><bdi>{line.name}</bdi></p>
-        <div className="flex flex-wrap items-baseline gap-x-2 text-body text-muted-ink">
+        <div className={cn('flex flex-wrap items-baseline gap-x-2 text-body', lit ? 'text-brand-on-dark' : 'text-muted-ink')}>
           {line.kind === 'scheduled'
             ? <DoseQuantity line={line} lang={lang} />
             : <Message id={line.kind === 'waiting-for-prescriber'
               ? 'plan.line.waiting-for-doctor' : 'plan.line.pharmacist-decides'} lang={lang} params={{}} />}
           {time === undefined && line.kind === 'scheduled' && line.timing && <LineTiming line={line} lang={lang} />}
-          {time !== undefined && <Message id="patient-plan.time" lang={lang}
-            params={{ time: parseUtcTime(new Date(time).toISOString()) }} />}
         </div>
       </div>
+      {time !== undefined && <DoseClock time={time} lang={lang} className={clockTone(state)} />}
     </StaggeredItem>
   );
 }
@@ -87,6 +106,8 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
   const { time, clockUnavailable } = usePlanClock();
   const at = time && patientScheduleTime(city, plan, time, fake);
   const day = at && buildPatientDay(city, [plan], at);
+  const next = at && nextPatientDose(day, at);
+  const rowState = (time?: number) => doseState(time, at, next?.time);
   const isNormal = plan.scheduleKind === 'normal';
   const unscheduled = plan.lines.filter(({ kind }) => kind !== 'scheduled');
   const scheduled = plan.lines.filter((line) => line.kind === 'scheduled');
@@ -116,7 +137,8 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
               <Icon size={22} aria-hidden="true" /><Message id={'plan.slot.' + id} lang={lang} params={{}} />
             </h3>
             {doses.length ? <ul className="divide-y divide-line">
-              {doses.map(({ line, time }, index) => <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} />)}
+              {doses.map(({ line, time }, index) =>
+                <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} state={rowState(time)} />)}
             </ul> : <p className="p-3 text-body text-muted-ink">
               <Message id="patient-plan.empty-slot" lang={lang} params={{}} />
             </p>}
@@ -129,7 +151,7 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
           </h3>
           <ul className="divide-y divide-line">
             {dosesFor(null).map(({ line, time }, index) =>
-              <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} />)}
+              <MedicineRow key={line.id} line={line} lang={lang} time={time} index={index} state={rowState(time)} />)}
           </ul>
         </section>}
       </div>}

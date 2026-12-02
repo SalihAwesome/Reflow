@@ -8,12 +8,13 @@ import { useMemo, type ReactNode } from 'react';
 import { parseUtcTime } from '../../lib/contracts';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
-import { buildPatientDay, nextPatientDose, patientScheduleTime } from '../../lib/patient-plan/schedule';
+import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledDose } from '../../lib/patient-plan/schedule';
+import { shellCopy } from '../../lib/shell/copy';
 import { cn } from '../../lib/utils';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { buttonVariants } from '../ui/button';
 import { easeOut, StaggeredItem, useReducedMotion } from '../ui/motion';
-import { DoseQuantity, patientSlots } from './day-view';
+import { DoseClock, DoseQuantity, patientSlots } from './day-view';
 import { usePlanClock } from './runtime';
 import { PlanSkeleton } from './skeleton';
 
@@ -46,6 +47,23 @@ function RemainingTime({ minutes, lang }: { minutes: number; lang: ShellLanguage
   );
 }
 
+function SlotName({ slot, lang, className }: { slot: ScheduledDose['line']['slot']; lang: ShellLanguage; className?: string }) {
+  const entry = patientSlots.find(({ id }) => id === slot);
+  const Icon = entry?.Icon ?? Clock;
+  return <span className={cn('flex items-center gap-2', className)}>
+    <Icon size={22} aria-hidden="true" className="shrink-0" />
+    <Message id={entry ? 'plan.slot.' + entry.id : 'patient-plan.fixed'} lang={lang} params={{}} />
+  </span>;
+}
+
+function laterRows(day: NonNullable<ReturnType<typeof buildPatientDay>>, after: number) {
+  const rows = new Map<number, ScheduledDose[]>();
+  for (const dose of day.today) {
+    if (dose.time > after) rows.set(dose.time, [...(rows.get(dose.time) ?? []), dose]);
+  }
+  return [...rows].map(([time, doses]) => ({ time, doses }));
+}
+
 export function PatientCountdown({ active, city, lang, fake, children }: {
   active: PatientPlan; city: string; lang: ShellLanguage; fake: boolean; children?: ReactNode;
 }) {
@@ -54,8 +72,7 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
   const day = useMemo(() => at && buildPatientDay(city, [active], at), [active, at, city]);
   const next = at && nextPatientDose(day, at);
   const isNormal = active.scheduleKind === 'normal';
-  const Icon = patientSlots.find(({ id }) => id === next?.slot)?.Icon ?? Clock;
-  const slotTemplate = next?.slot ? 'plan.slot.' + next.slot : null;
+  const later = day && next && !isNormal ? laterRows(day, next.time) : [];
   const status = clockUnavailable ? 'patient-plan.clock-error' : !day ? 'patient-plan.no-timetable' : 'countdown.none-today';
 
   return (
@@ -65,18 +82,19 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
         <h2 id="next-dose" className="text-section font-semibold">
           <Message id="patient-plan.next" lang={lang} params={{}} />
         </h2>
-        {slotTemplate && <span className="flex items-center gap-2 text-body font-semibold text-brand-on-dark">
-          <Icon size={23} aria-hidden="true" /><Message id={slotTemplate} lang={lang} params={{}} />
-        </span>}
+        {next?.slot && <SlotName slot={next.slot} lang={lang} className="text-body font-semibold text-brand-on-dark" />}
       </div>
       {next ? <>
+        <div className="flex items-center justify-between gap-4 rounded-control bg-brand px-4 py-3">
+          <ul className="min-w-0 flex-1 space-y-1 text-body">
+            {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index} className="min-w-0">
+              <bdi className="block wrap-anywhere font-semibold text-paper">{line.name}</bdi>
+              <span className="block text-ui text-brand-on-dark"><DoseQuantity line={line} lang={lang} /></span>
+            </StaggeredItem>)}
+          </ul>
+          <DoseClock time={next.time} lang={lang} className="text-title text-amber-surface" />
+        </div>
         <RemainingTime minutes={next.minutes} lang={lang} />
-        <ul className="space-y-1 text-body text-brand-on-dark">
-          {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index} className="flex flex-wrap items-baseline gap-x-2">
-            <bdi className="min-w-0 wrap-anywhere font-semibold text-paper">{line.name}</bdi>
-            <DoseQuantity line={line} lang={lang} />
-          </StaggeredItem>)}
-        </ul>
         <p className="text-body text-brand-on-dark">
           {isNormal ? <Message id="ramadan.normal-next" lang={lang}
             params={{ time: parseUtcTime(new Date(next.time).toISOString()) }} />
@@ -85,6 +103,20 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
       </> : !at && !clockUnavailable ? <PlanSkeleton lang={lang} countdown /> : <p className="text-body text-brand-on-dark">
         <Message id={status} lang={lang} params={{}} />
       </p>}
+      {later.length > 0 && <section aria-labelledby="later-today" className="border-t border-brand pt-3">
+        <h3 id="later-today" className="text-ui font-semibold text-brand-on-dark">{shellCopy[lang].laterToday}</h3>
+        <ol className="divide-y divide-brand">
+          {later.map((row) => <li key={row.time} className="flex items-center justify-between gap-4 py-3">
+            <div className="min-w-0">
+              <SlotName slot={row.doses[0].line.slot} lang={lang} className="text-body font-semibold" />
+              <p className="wrap-anywhere text-body text-brand-on-dark">
+                {row.doses.map(({ line }, index) => <span key={line.id}>{index > 0 && ' · '}<bdi>{line.name}</bdi></span>)}
+              </p>
+            </div>
+            <DoseClock time={row.time} lang={lang} className="text-paper" />
+          </li>)}
+        </ol>
+      </section>}
       <Link href={screenHref('plan', lang)}
         className={buttonVariants({ variant: 'inverse', className: 'w-full justify-between text-body' })}>
         <Message id="patient-plan.view" lang={lang} params={{}} />
@@ -92,24 +124,6 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
       </Link>
     </section>
     {children}
-    {day && !isNormal && <section aria-labelledby="daily-schedule">
-      <h2 id="daily-schedule" className="text-section font-bold">
-        <Message id="patient-plan.schedule" lang={lang} params={{}} />
-      </h2>
-      <ol className="mt-3 grid grid-cols-3 rounded-panel border border-line bg-surface">
-        {patientSlots.map(({ id, Icon }) => {
-          const upcoming = next?.slot === id && day.today.some(({ time }) => time === next.time);
-          return <li key={id}
-            className={cn('shell-divider flex min-w-0 flex-col items-center gap-1 px-1 py-3 text-body font-semibold',
-              upcoming ? 'text-brand-deep' : 'text-muted-ink')}>
-            <span className={cn('grid size-9 place-items-center rounded-pill', upcoming && 'bg-brand-soft')}>
-              <Icon size={22} aria-hidden="true" />
-            </span>
-            <Message id={'plan.slot.' + id} lang={lang} params={{}} />
-          </li>;
-        })}
-      </ol>
-    </section>}
     </>
   );
 }

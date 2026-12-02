@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { Bell, LockKeyhole, Users } from 'lucide-react';
-import { CreateInvitation, ReceiveInvitation, RemoveCaregiver } from '../../../components/caregiver/actions';
+import { CreateInvitation, ReceiveInvitation, RemoveCaregiver, SharedDoses } from '../../../components/caregiver/actions';
 import { DemoSignIn } from '../../../components/demo-clock/sign-in';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
-import { ApprovedPreview, Pharmacist } from '../../../components/patient-plan/day-view';
+import { Pharmacist } from '../../../components/patient-plan/day-view';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
 import { StatusTag } from '../../../components/shell/status-tag';
@@ -100,7 +100,7 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </p>
           {patient.active && patient.active.lines.length ? <>
             <Pharmacist plan={patient.active} lang={lang} />
-            <ApprovedPreview plan={patient.active} lang={lang} />
+            <SharedDoses plan={patient.active} city={patient.city} fake={patient.fake} lang={lang} />
           </> : <p className={panel + ' text-body text-muted-ink'}>
             <Message id={patient.active ? 'caregiver.emptyPlan' : 'caregiver.noPlan'} lang={lang} params={{}} />
           </p>}
