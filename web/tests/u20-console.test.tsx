@@ -162,6 +162,26 @@ test('what the pharmacist typed stays when another pharmacist saves the same dos
   expect(dose()).toHaveProperty('value', '3');
 });
 
+test('a field the pharmacist did not change follows what another pharmacist saved', async () => {
+  const page = async (saved: ReviewedLine, revision: string) => {
+    loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, revision, medicines: [{ ...medicine, lines: [saved] }] } });
+    return ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) });
+  };
+  editReview.mockResolvedValue({ kind: 'changed' });
+  const { rerender } = render(await page(line, 'r1'));
+  const dose = () => screen.getByRole('spinbutton', { name: 'How many doses at this time' });
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  fireEvent.change(dose(), { target: { value: '3' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await screen.findByRole('alert');
+  rerender(await page({ ...line, slot: 'night', dose_quantity: 1 }, 'r2'));
+  expect(screen.getByRole('radio', { name: 'Night' })).toHaveProperty('checked', true);
+  expect(dose()).toHaveProperty('value', '3');
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  expect(dose()).toHaveProperty('value', '1');
+});
+
 test('a warning for a later dose shows before any dose can be approved', async () => {
   await open({ medicines: [{ ...medicine, lines: [line, { ...line, id: caseId, slot: 'suhoor',
     warning_template_ids: ['console.rule.sulfonylurea.suhoor-dose'] }] }] });

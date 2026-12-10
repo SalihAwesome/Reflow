@@ -152,6 +152,45 @@ test('a replaced plan sends no reminder while the new one loads', async () => {
   expect(dueDoses).not.toHaveBeenCalled();
 });
 
+test.each([
+  { name: 'a plan that stays active keeps a reminder that was on its way', next: patientId, dueFirst: true, shown: 1 },
+  { name: 'a plan that stays active keeps a dose that falls due during the refresh', next: patientId, dueFirst: false, shown: 1 },
+  { name: 'a replaced plan loses a reminder that was on its way', next: 'd0000000-0000-4000-8000-000000000006', dueFirst: true, shown: 0 },
+])('after a plan event, $name', async ({ next, dueFirst, shown }) => {
+  const events = stubEvents();
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  const posted: string[] = [];
+  const worker = { postMessage: ({ kind }: { kind: string }, [port]: MessagePort[]) => {
+    posted.push(kind);
+    port.postMessage(true);
+  } };
+  let slow = false;
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => {
+    if (slow) await new Promise((resolve) => setTimeout(resolve, 200));
+    return { active: worker };
+  } } });
+  const plan = (id: string) => ({ patientId, city: 'Doha', fake: false, active: { id, version: 1, pharmacist: 'Demo', lines: [] } }) as unknown as NotificationPlan;
+  fetchMock.mockImplementation(async (url) => Response.json(url === '/api/monitor'
+    ? { viewer: { id: patientId, role: 'patient', alerts: [] }, publicKey: null } : { plan: plan(next), publicKey: null }));
+  let due = Infinity;
+  dueDoses.mockReset().mockImplementation(async ({ id }, _city, before, now) => id === patientId && before < due && due <= now
+    ? [{ tag: 'dose', lineIds: [], dueAt: new Date(due), medicines: [], doses: [] }] : []);
+  render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan(patientId)} /></PatientNotificationRuntime>);
+  await advance(1_000);
+  expect(dueDoses).toHaveBeenCalled();
+  slow = true;
+  const checks = dueDoses.mock.calls.length;
+  while (dueDoses.mock.calls.length === checks) {
+    if (dueFirst) due = dueDoses.mock.calls.at(-1)![3] + 100;
+    await advance(10);
+  }
+  if (!dueFirst) due = dueDoses.mock.calls.at(-1)![3] + 50;
+  events.dispatchEvent(new MessageEvent('message', { data: 'plan' }));
+  await advance(1_500);
+  expect(posted.filter((kind) => kind === 'show-dose')).toHaveLength(shown);
+});
+
 test('a page rendered for another account does not take over this device’s notifications', async () => {
   stubEvents();
   const signedIn = 'd0000000-0000-4000-8000-000000000005';

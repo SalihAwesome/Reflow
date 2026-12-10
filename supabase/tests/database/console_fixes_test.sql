@@ -177,7 +177,7 @@ insert into reflow_private.patient_scan_intakes (patient_id, selections, verifie
   '[{"id":"43500000-0000-4000-8000-000000000001","answer":"yes","productId":"metformin"},
     {"id":"43500000-0000-4000-8000-000000000002","answer":"no","productId":"metformin"}]', true);
 set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
-select is(public.patient_scan_intake() #>> '{selections,0,medicine,strength}', '500 mg', 'the patient reads their own scan');
+select is(public.patient_scan_intake() #> '{selections,0,medicine}', 'null'::jsonb, 'a strength the pharmacist typed stays out of the scan');
 select is((public.patient_scan_intake() #> '{selections,1}') - '{id,strengthEntered}'::text[],
   '{"productId":null,"medicine":null,"confirmation":null}', 'a correction stays out of the scan before approval');
 set local role authenticated;
@@ -212,8 +212,9 @@ select is((select count(*) from public.plan_versions) + (select count(*) from pu
 reset role;
 delete from public.risk_assessments where id = '43700000-0000-4000-8000-000000000004';
 set local role authenticated;
-select is(array[(select count(*) from public.plan_versions), (select count(*) from public.medicines)], array[1, 2]::bigint[],
-  'the patient can read both once the hold ends');
+select is(array[(select count(*) from public.plan_versions), (select count(*) from public.medicines),
+  (select count(*) from public.medicine_confirmations where confirmed_by is not null)], array[1, 2, 0]::bigint[],
+  'the patient can read both once the hold ends, but not the notes of the pharmacist');
 reset role;
 rollback to savepoint unreviewed;
 select is(public.start_red_flag_draft('43700000-0000-4000-8000-000000000004', '43100000-0000-4000-8000-000000000001',

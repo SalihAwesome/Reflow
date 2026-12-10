@@ -132,14 +132,15 @@ export function Note({ lang, target, line }: { lang: ShellLanguage; target: Appr
 
 const choice = 'flex min-h-tap cursor-pointer items-center gap-2 rounded-control border border-line bg-paper px-3 py-2 text-ui has-checked:border-brand has-checked:bg-brand-soft has-checked:font-semibold';
 
-// Mount this with a key made from the saved dose, so it starts from what is saved now.
+// After another pharmacist saves this dose, the fields changed here stay and the others follow the saved dose.
 export function DoseForm({ lang, line, medicine, target, additional = false }: {
   lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ApprovalInput; additional?: boolean;
 }) {
   const copy = reviewCopy[lang];
   const saved = additional ? undefined : line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? undefined;
-  const [slot, setSlot] = useState(() => line.timings.length === 1 ? line.timings[0].value
-    : line.timings.find(({ value }) => value === saved)?.value);
+  const [picked, setPicked] = useState<typeof saved>();
+  const slot = line.timings.length === 1 ? line.timings[0].value
+    : line.timings.find(({ value }) => value === (picked ?? saved))?.value;
   const chosen = line.timings.find(({ value }) => value === slot);
   return (
     <ReviewAction lang={lang} action={copy.save} submit={async (form) => !slot ? { kind: 'blocked' } : editReview({
@@ -155,7 +156,7 @@ export function DoseForm({ lang, line, medicine, target, additional = false }: {
         <legend className="mb-1 text-ui font-medium">{copy.timing}</legend>
         <div className="flex flex-wrap gap-2">
           {line.timings.map(({ value }) => <label key={value} className={choice}>
-            <input type="radio" name="slot" value={value} required checked={slot === value} onChange={() => setSlot(value)} className="accent-brand" />
+            <input type="radio" name="slot" value={value} required checked={slot === value} onChange={() => setPicked(value)} className="accent-brand" />
             {value === 'fixed-clock' ? copy.fixed : copy.slots[value]}
           </label>)}
         </div>
@@ -163,11 +164,11 @@ export function DoseForm({ lang, line, medicine, target, additional = false }: {
       </fieldset>
       <div className="grid gap-3 sm:grid-cols-2">
         {slot === 'fixed-clock' && <label className={label}>{copy.time}
-          <input name="clock" type="time" className={control} required defaultValue={!additional && line.timing?.kind === 'fixed-clock'
+          <input name="clock" type="time" className={control} required onChange={() => setPicked(slot)} defaultValue={!additional && line.timing?.kind === 'fixed-clock'
             && typeof line.timing.localTime === 'string' ? line.timing.localTime : undefined} />
         </label>}
         {chosen?.beforeMeal && <label className={label}>{copy.beforeMeal}
-          <input name="beforeMeal" type="number" min="1" step="1" inputMode="numeric" className={control} required
+          <input name="beforeMeal" type="number" min="1" step="1" inputMode="numeric" className={control} required onChange={() => setPicked(slot)}
             defaultValue={line.timing?.kind === 'before-meal' && typeof line.timing.minutes === 'number' ? line.timing.minutes : undefined} />
         </label>}
         {!line.singleDose && <label className={label}>{copy.dose}

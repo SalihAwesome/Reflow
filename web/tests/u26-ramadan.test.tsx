@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { PharmacyFigures } from '../components/ramadan/reports';
 import { NormalScheduleForm } from '../components/ramadan/switch-back';
+import { drugCatalog } from '../lib/contracts/drugs';
 import { approveNormalSchedule } from '../lib/ramadan/actions';
 import { loadRamadanReports } from '../lib/ramadan/server';
 
@@ -30,6 +31,8 @@ test('normal times accept no half dose of a medicine that must not be split', as
   if (reports.kind !== 'ready') throw new Error('Missing reports');
   const [{ medicines }] = reports.patients;
   expect(medicines.map(({ wholeDoses }) => wholeDoses)).toEqual([true, false]);
+  // approve_normal_schedule names the same medicines.
+  expect(drugCatalog.drugs.filter(({ noSplit }) => noSplit).map(({ id }) => id)).toEqual(['gliclazide-mr']);
   render(<NormalScheduleForm lang="en" versionId={id} medicines={[medicines[0]]} />);
   expect(screen.getByRole('spinbutton').getAttribute('step')).toBe('1');
 

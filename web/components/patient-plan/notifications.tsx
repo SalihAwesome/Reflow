@@ -39,6 +39,7 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
     let active: { plan: NotificationPlan } | null = null;
     let checking = false;
     let previous: number | undefined;
+    let checkedPlan: string | undefined;
     let lock: WakeLockSentinel | undefined;
     let locking = false;
     let generation = 0;
@@ -84,7 +85,7 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
           previous = undefined;
           void keepScreenOn();
         }
-        if (active?.plan.active?.id !== state?.plan.active?.id) previous = undefined;
+        if (checkedPlan !== state?.plan.active?.id) previous = undefined;
         if (state && !unsubscribe) unsubscribe = subscribePatientPlanUpdates(planChanged);
         if (!state && unsubscribe) { unsubscribe(); unsubscribe = undefined; }
         const registration = await navigator.serviceWorker.getRegistration();
@@ -127,13 +128,18 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
       const plan = active.plan.active;
       const prior = previous;
       previous = current;
+      checkedPlan = plan.id;
       if (prior === undefined || prior >= current) return;
       checking = true;
       try {
         const reminders = await localDoseNotification(plan, snapshot.city, prior, current);
         for (const reminder of reminders) {
-          if (cancellation.signal.aborted || active?.plan.active?.id !== plan.id) break;
           const { active: worker } = await workerRegistration();
+          if (cancellation.signal.aborted || active?.plan.active?.id !== plan.id) {
+            // Check this time again if the same plan comes back.
+            if (previous === current) previous = prior;
+            break;
+          }
           if (worker) {
             const result = await showTimedDose(worker, notificationPayload(reminder, lang, snapshot.patientId));
             if (result.shown) {
@@ -153,10 +159,8 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
     function planChanged(event: PlanEvent) {
       ++generation;
       // A saved dose or a reconnect keeps the plan, so a dose due now still gets its reminder. A replaced plan must not send one.
-      if (event === 'changed') {
-        previous = undefined;
-        active = null;
-      }
+      // The refresh resumes from the last check if the plan is still the active one, such as after an approval.
+      if (event === 'changed') active = null;
       // PlanUpdates refreshes the page on this event. Read directly if that refresh stalls.
       if (event === 'joined' && pagePlan.current) {
         catchUp ??= window.setTimeout(() => {

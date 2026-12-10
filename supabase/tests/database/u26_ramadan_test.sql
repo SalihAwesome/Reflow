@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id) values
   ('26100000-0000-4000-8000-000000000002'),
@@ -89,6 +89,17 @@ select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-800
 reset role;
 update public.plan_lines set signed_by = '26100000-0000-4000-8000-000000000002', signed_by_name = 'Demo Pharmacist', signed_at = now()
 where id = '26000000-0000-4000-8000-000000000004';
+savepoint whole_doses;
+update public.medicines set product_id = 'gliclazide-mr' where id = '26000000-0000-4000-8000-000000000003';
+update public.medicine_confirmations set product_id = 'gliclazide-mr' where medicine_id = '26000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":0.5,"prescriber":null}]')$$,
+  '22023', null, 'half a dose of a medicine that must not be split stops the switch-back');
+select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  'a whole dose of the same medicine is accepted');
+rollback to savepoint whole_doses;
 set local role authenticated;
 select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
   '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,

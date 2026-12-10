@@ -456,6 +456,11 @@ begin
           select count(*)::int from jsonb_to_recordset(doses) as dose("medicineId" uuid)
           where dose."medicineId" = medicine.id
         )
+        -- The medicines with noSplit in shared/drugs.json.
+        or (medicine.product_id in ('gliclazide-mr') and exists (
+          select from jsonb_to_recordset(doses) as dose("medicineId" uuid, quantity numeric)
+          where dose."medicineId" = medicine.id and dose.quantity <> trunc(dose.quantity)
+        ))
         or ((line.requires_prescriber or line.labels @> array['prescriber'::public.label_id]
             or (rule.logic -> 'labels') ? 'prescriber') and exists (
           select from jsonb_to_recordset(doses) as dose("medicineId" uuid, prescriber text)
@@ -724,7 +729,9 @@ as $$
       ) as latest on true
       cross join lateral (
         select exists (select from public.medicine_confirmations as record
-          where record.medicine_id = medicine.id and record.confirmed_by is not null) as corrected
+          where record.medicine_id = medicine.id and record.confirmed_by is not null)
+          or exists (select from public.plan_lines as line join public.plan_edits as edit on edit.plan_line_id = line.id
+            where line.medicine_id = medicine.id and edit.new_value ? 'medicine_fields') as corrected
       ) as review
     ),
     'submitted', exists (select from public.risk_assessments where id = intake.id and patient_id = auth.uid())
@@ -758,6 +765,6 @@ alter policy medicines_select on public.medicines using (
     or exists (select from public.plan_lines as line where line.medicine_id = medicines.id))
 );
 alter policy medicine_confirmations_select on public.medicine_confirmations using (
-  reflow_private.can_read_patient(patient_id) and (not reflow_private.in_patient_circle(patient_id) or confirmed_by is null
-    or exists (select from public.medicines as medicine where medicine.id = medicine_confirmations.medicine_id))
+  -- A pharmacist's confirmation can carry a note for staff.
+  reflow_private.can_read_patient(patient_id) and (confirmed_by is null or not reflow_private.in_patient_circle(patient_id))
 );
