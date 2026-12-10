@@ -70,7 +70,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <LogLinks lang={lang} />
       </>}
       {progress && <PlanTracker lang={lang} progress={progress} />}
-      {!signedIn && <PatientPlanNotice lang={lang} localScreen="home" state="unavailable" />}
+      {!signedIn && <PatientPlanNotice lang={lang} localScreen="home"
+        state={onboarding?.kind === 'forbidden' ? 'sign-in' : 'unavailable'} />}
       {plan && <RamadanHome lang={lang} period={plan.ramadan ?? null} active={plan.active}
         approved={plan.approved} waiting={waiting?.kind === 'ready' || !!plan.reviewHold} />}
       <FastingHelpRow lang={lang} />

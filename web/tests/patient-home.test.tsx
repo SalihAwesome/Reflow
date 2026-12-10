@@ -5,6 +5,7 @@ import DailyPage from '../app/[lang]/daily/page';
 import Home from '../app/[lang]/page';
 import PlanPage from '../app/[lang]/plan/page';
 import { acceptPatientPlan } from '../lib/patient-plan/actions';
+import { loadOnboarding } from '../lib/onboarding/server';
 import { loadPatientPlan } from '../lib/patient-plan/server';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
@@ -18,6 +19,7 @@ vi.mock('../lib/supabase/session', () => ({
   readSupabaseAccessToken: async () => 'test-session', requestSupabase: request, requestSupabaseAsService: vi.fn(),
 }));
 vi.mock('../lib/patient-plan/server', () => ({ loadPatientPlan: vi.fn() }));
+vi.mock('../lib/onboarding/server', () => ({ loadOnboarding: vi.fn() }));
 vi.mock('../lib/daily-use/server', () => ({
   readDailyDetails: async () => ({ openAlert: null, doses: [] }), needsGlucoseChecks: () => false,
 }));
@@ -41,6 +43,16 @@ test('a patient keeps the current plan and learns that the new one is held', asy
   }
   render(await PlanPage(lang));
   expect(screen.getByRole('heading', { name: 'Active plan' })).toBeTruthy();
+});
+
+test.each([
+  ['forbidden', 'empty', 'Open profile', '/profile'], ['unavailable', 'unavailable', 'Try again', '/'],
+] as const)('Home with a %s account offers a working next step', async (account, plan, action, href) => {
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: plan });
+  vi.mocked(loadOnboarding).mockResolvedValue({ kind: account });
+  request.mockResolvedValue(Response.json(null));
+  render(await Home(lang));
+  expect(screen.getByRole('link', { name: action }).getAttribute('href')).toBe(href);
 });
 
 test('the daily log puts today’s doses before the check-in', async () => {
