@@ -1,5 +1,6 @@
 -- Shows the patient every medicine they sent. 'medicines' has one entry per sent medicine, in order:
--- its catalog id, or null while nobody has identified it. The deployed app still reads medicineProductIds.
+-- the catalog id they confirmed, or null if they could not identify it. A pharmacist's later correction stays
+-- out of this list until the plan is approved. The deployed app still reads medicineProductIds.
 create or replace function public.patient_waiting_case() returns jsonb
 language sql stable security definer set search_path = ''
 as $$
@@ -13,11 +14,10 @@ as $$
     'fastAnyway', assessment.case_intake -> 'fastAnyway',
     'medicineProductIds', assessment.case_intake -> 'medicineProductIds',
     'medicines', coalesce((
-      select jsonb_agg(medicine.product_id order by sent.position)
+      select jsonb_agg(case when coalesce(sent.value ->> 'result', 'confirmed') = 'confirmed'
+        then sent.value ->> 'productId' end order by sent.position)
       from reflow_private.patient_case_medicine_details as details
       cross join jsonb_array_elements(details.selections) with ordinality as sent(value, position)
-      left join public.medicines as medicine on medicine.patient_id = assessment.patient_id
-        and medicine.id = (sent.value ->> 'id')::uuid
       where details.assessment_id = assessment.id
     ), assessment.case_intake -> 'medicineProductIds')
   ) end

@@ -255,7 +255,7 @@
     "reviewReason": "Template review is pending."
   },
   "intake.unidentified": {
-    "text": "Medicine awaiting identification",
+    "text": "Medicine sent for identification",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

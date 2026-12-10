@@ -88,12 +88,16 @@ select is(public.patient_waiting_case(), jsonb_build_object(
   'medicines', '["metformin-500"]'::jsonb
 ), 'the patient projection excludes times, doses and patient-entered medicine details');
 reset role;
-update public.medicines set product_id = null, missing_reasons = missing_reasons || '{"product_id":"Not identified"}'
-where id = '19000000-0000-4000-8000-000000000021';
+savepoint unidentified;
+update reflow_private.patient_case_medicine_details
+set selections = selections || '[{"id":"19000000-0000-4000-8000-000000000029","productId":"metformin-500","result":"Photo unreadable"}]'
+where assessment_id = current_setting('reflow.test_intake')::uuid;
+update public.medicines set product_id = 'corrected' where id = '19000000-0000-4000-8000-000000000021';
 set local role authenticated;
-select is(public.patient_waiting_case() -> 'medicines', '[null]'::jsonb, 'an unidentified medicine stays in the list the patient sees');
+select is(public.patient_waiting_case() -> 'medicines', '["metformin-500", null]'::jsonb,
+  'the list shows what the patient sent, including an unidentified medicine, and no unapproved correction');
 reset role;
-update public.medicines set product_id = 'metformin-500' where id = '19000000-0000-4000-8000-000000000021';
+rollback to savepoint unidentified;
 set local role authenticated;
 select is((select count(*) from public.plan_lines), 0::bigint, 'RLS hides draft lines from the patient');
 select is(public.patient_scan_intake()->'submitted', 'true'::jsonb, 'the browser can recognize a submitted intake');

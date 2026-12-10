@@ -131,7 +131,7 @@ test('the waiting screen lists every medicine sent, including one nobody has ide
   request.mockResolvedValueOnce(Response.json({ ...draft, medicines: ['metformin', null] }));
   render(await DraftPage(en));
   expect(within(screen.getByRole('main')).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
-    expect.stringContaining('Metformin'), 'Medicine awaiting identification',
+    expect.stringContaining('Metformin'), 'Medicine sent for identification',
   ]);
 });
 

@@ -255,7 +255,7 @@
     "reviewReason": "Template review is pending."
   },
   "intake.unidentified": {
-    "text": "دواء بانتظار التعرّف عليه",
+    "text": "دواء أُرسل للتعرّف عليه",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

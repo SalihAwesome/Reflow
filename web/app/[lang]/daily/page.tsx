@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ListChecks, RefreshCw, UserRound } from 'lucide-react';
 import { DailyCheckIn } from '../../../components/daily-use/check-in';
 import { DailyDoses } from '../../../components/daily-use/doses';
-import { ReligiousGuidance } from '../../../components/daily-use/guide';
+import { FastingHelpRow, ReligiousGuidance } from '../../../components/daily-use/guide';
 import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
 import { Notice } from '../../../components/shell/notice';
@@ -53,7 +53,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
           </ul>
         </section>}
       </>}
-      {openAlert && doses}
+      {openAlert ? doses : <FastingHelpRow lang={lang} />}
       <ReligiousGuidance lang={lang} />
     </div>
   </ShellFrame>;
