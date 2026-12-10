@@ -38,7 +38,7 @@ test('follows the tour order, skipping a missing target, and supports Back, Next
   expect(screen.getByRole('status').textContent).toMatch(/pharmacist-reviewed/);
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   expect(await screen.findByText('Step 2 of 2')).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Start at Profile' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Get started here' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   expect(await screen.findByText('Step 1 of 2')).toBeTruthy();
   fireEvent.click(screen.getByRole('dialog'));

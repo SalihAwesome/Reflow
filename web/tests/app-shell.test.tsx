@@ -40,12 +40,12 @@ vi.mock('../lib/onboarding/server', () => ({
 const pages = import.meta.glob<Route>('../app/**/page.tsx', { eager: true });
 const layouts = import.meta.glob<Layout>('../app/**/layout.tsx', { eager: true });
 const routes = [
-  ['', 'Reflow', 'ريفلو'],
-  ['profile', 'Language and profile', 'اللغة والملف الشخصي'],
+  ['', 'Your medicines in Ramadan, planned with your pharmacist', 'أدويتك في رمضان، بخطة يراجعها صيدليك'],
+  ['profile', 'Your profile', 'ملفك الشخصي'],
   ['scan', 'Scan medicines', 'مسح الأدوية'],
   ['health', 'Health questions', 'أسئلة صحية'],
-  ['draft', 'Draft plan', 'مسودة الخطة'],
-  ['plan', 'Approved plan', 'الخطة المعتمدة'],
+  ['draft', 'Pharmacist review', 'مراجعة الصيدلي'],
+  ['plan', 'My plan', 'خطتي'],
   ['daily', 'Daily log', 'السجل اليومي'],
   ['devices', 'Band', 'السوار'],
   ['console', 'Pharmacist console', 'لوحة الصيدلي'],

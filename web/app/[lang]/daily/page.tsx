@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ListChecks, RefreshCw, UserRound } from 'lucide-react';
 import { DailyCheckIn } from '../../../components/daily-use/check-in';
 import { DailyDoses } from '../../../components/daily-use/doses';
-import { ReligiousGuidance, SafetyLink } from '../../../components/daily-use/guide';
+import { ReligiousGuidance } from '../../../components/daily-use/guide';
 import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
-import { StatusTag } from '../../../components/shell/status-tag';
+import { Notice } from '../../../components/shell/notice';
+import { PageHeader } from '../../../components/shell/page-header';
 import { buttonVariants } from '../../../components/ui/button';
 import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
@@ -24,14 +26,23 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   const openAlert = details?.openAlert ?? null;
   const unavailable = state.kind === 'unavailable' || (active && !details);
 
+  const noPlan = state.kind === 'sign-in'
+    ? { Icon: UserRound, message: 'daily-use.signin', screen: 'profile', action: 'patient-plan.profile' } as const
+    : unavailable ? { Icon: RefreshCw, message: 'daily-use.error', screen: 'daily', action: 'patient-plan.retry' } as const
+      : plan?.approved ? { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'plan', action: 'patient-plan.review-new' } as const
+        : { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'home', action: 'patient-plan.home' } as const;
+  const doses = details ? <DailyDoses lang={lang} doses={details.doses} />
+    : <Notice Icon={noPlan.Icon} alert={!!unavailable} action={
+      <Link href={screenHref(noPlan.screen, lang)} className={buttonVariants({ className: 'text-body' })} prefetch={false}>
+        <Message id={noPlan.action} lang={lang} params={{}} />
+      </Link>
+    }><Message id={noPlan.message} lang={lang} params={{}} /></Notice>;
+
   return <ShellFrame lang={lang} screen="daily">
     {plan && <PlanUpdates plan={notificationPlan(plan)} />}
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-title font-bold"><Message id="daily-use.title" lang={lang} params={{}} /></h1>
-        {plan?.fake && <StatusTag lang={lang} kind="fake" />}
-      </header>
-      {!openAlert && <SafetyLink lang={lang} />}
+      <PageHeader lang={lang} title={<Message id="daily-use.title" lang={lang} params={{}} />} fake={plan?.fake} />
+      {!openAlert && doses}
       {active && <>
         <DailyCheckIn key={openAlert ?? 'check-in'} lang={lang} openAlert={openAlert} />
         {needsGlucoseChecks(active.lines.map(({ productId }) => productId)) && <section className="space-y-2" aria-labelledby="glucose-checks-heading">
@@ -42,15 +53,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
           </ul>
         </section>}
       </>}
-      {details ? <DailyDoses lang={lang} doses={details.doses} /> : <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
-        <p role={unavailable ? 'alert' : undefined} className="text-body text-muted-ink">
-          <Message id={unavailable ? 'daily-use.error' : state.kind === 'sign-in' ? 'daily-use.signin' : 'daily-use.no-active-plan'} lang={lang} params={{}} />
-        </p>
-        <Link href={screenHref(unavailable ? 'daily' : state.kind === 'sign-in' ? 'profile' : 'plan', lang)}
-          className={buttonVariants()} prefetch={false}>
-          <Message id={unavailable ? 'patient-plan.retry' : state.kind === 'sign-in' ? 'patient-plan.profile' : 'patient-plan.review-new'} lang={lang} params={{}} />
-        </Link>
-      </section>}
+      {openAlert && doses}
       <ReligiousGuidance lang={lang} />
     </div>
   </ShellFrame>;

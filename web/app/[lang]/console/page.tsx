@@ -24,7 +24,7 @@ export default async function ConsolePage({ params, searchParams }: {
   return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage} consoleTour={state.kind === 'ready'}>
     {state.kind === 'ready' && <SessionStarted key={state.staff.id} />}
     <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.console[0]}</h1>
+      <h1 className="text-title font-bold">{shellCopy[lang].screens.console}</h1>
       {state.kind === 'ready' && <Link href={reportsHref(lang)}
         className="inline-flex min-h-tap items-center text-ui font-semibold text-brand underline underline-offset-4">
         <Message id="ramadan.reports" lang={lang} params={{}} />

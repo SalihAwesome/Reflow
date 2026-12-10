@@ -52,5 +52,7 @@ export const waitingCase = risk.extend({
   status: z.enum(['draft', 'review']),
   // A catalog id resolves to a display name. The reader never receives plan lines.
   medicineProductIds: z.array(productId),
+  // Every medicine sent, with null for one nobody has identified yet. Older databases omit it.
+  medicines: z.array(productId.nullable().catch(null)).optional(),
 });
 export type WaitingCase = z.infer<typeof waitingCase>;

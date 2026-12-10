@@ -6,10 +6,10 @@ import { breakFastHref, isShellLanguage } from '../../../../lib/shell/routes';
 export default async function BreakFastPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
-  return <ShellFrame lang={lang} screen="daily" alternateHref={breakFastHref(lang === 'en' ? 'ar' : 'en')}>
+  return <ShellFrame lang={lang} screen="daily" helpPage alternateHref={breakFastHref(lang === 'en' ? 'ar' : 'en')}>
     <div className="space-y-6">
       <BreakFastGuide lang={lang} />
-      <ReligiousGuidance lang={lang} />
+      <ReligiousGuidance lang={lang} open />
     </div>
   </ShellFrame>;
 }

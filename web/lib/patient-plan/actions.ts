@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
 
-export type Acceptance = 'idle' | 'accepted' | 'stale' | 'unavailable';
+export type Acceptance = 'idle' | 'accepted' | 'stale' | 'held' | 'unavailable';
+
+const databaseError = z.object({ hint: z.string().nullish() });
 
 export async function acceptPatientPlan(_: Acceptance, form: FormData): Promise<Acceptance> {
   const version = z.uuid().safeParse(form.get('version'));
@@ -22,6 +24,7 @@ export async function acceptPatientPlan(_: Acceptance, form: FormData): Promise<
     return 'accepted';
   }
   if (response.status >= 500) return 'unavailable';
+  const error = databaseError.safeParse(await response.json().catch(() => null));
   revalidatePath('/[lang]', 'layout');
-  return 'stale';
+  return error.data?.hint === 'review-required' ? 'held' : 'stale';
 }

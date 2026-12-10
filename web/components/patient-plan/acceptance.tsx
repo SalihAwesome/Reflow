@@ -9,6 +9,10 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 import { ApprovedPreview, Pharmacist } from './day-view';
 
+const acceptErrors = {
+  stale: 'patient-plan.stale', held: 'patient-plan.held', unavailable: 'patient-plan.acceptError',
+};
+
 export function PlanAcceptance({ plan, active, lang }: { plan: PatientPlan; active: boolean; lang: ShellLanguage }) {
   const [state, action, pending] = useActionState<Acceptance, FormData>(async (previous, data) => {
     const result = await acceptPatientPlan(previous, data);
@@ -35,8 +39,8 @@ export function PlanAcceptance({ plan, active, lang }: { plan: PatientPlan; acti
         {state === 'accepted' && <p role="status" className="text-body">
           <Message id="patient-plan.accepted" lang={lang} params={{}} />
         </p>}
-        {(state === 'unavailable' || state === 'stale') && <p role="alert" className="text-body text-red-ink">
-          <Message id={state === 'stale' ? 'patient-plan.stale' : 'patient-plan.acceptError'} lang={lang} params={{}} />
+        {(state === 'unavailable' || state === 'stale' || state === 'held') && <p role="alert" className="text-body text-red-ink">
+          <Message id={acceptErrors[state]} lang={lang} params={{}} />
         </p>}
       </form>
     </section>

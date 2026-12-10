@@ -1,23 +1,41 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { NotificationOptIn } from '../../components/patient-plan/notifications';
-import { SafetyLink } from '../../components/daily-use/guide';
+import { Droplet, ListChecks } from 'lucide-react';
+import { FastingHelpRow } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
+import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
-import { PatientPlanNotice } from '../../components/patient-plan/state';
+import { NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
+import { ScheduleDate } from '../../components/patient-plan/today';
 import { PlanTracker } from '../../components/patient-plan/tracker';
 import { RamadanHome } from '../../components/ramadan/home';
 import { ShellFrame } from '../../components/shell/frame';
-import { StatusTag } from '../../components/shell/status-tag';
+import { PageHeader } from '../../components/shell/page-header';
+import { StartPage } from '../../components/shell/start';
 import { TourLaunch } from '../../components/tour/launch';
+import { demoSignInEnabled } from '../../lib/clock/demo-account';
 import { loadScanIntake, loadWaitingCase } from '../../lib/intake/server';
+import { notificationPlan } from '../../lib/notifications/model';
+import { vapidPublicKey } from '../../lib/notifications/server';
 import { canScan } from '../../lib/onboarding/model';
 import { loadOnboarding } from '../../lib/onboarding/server';
-import { vapidPublicKey } from '../../lib/notifications/server';
 import { planProgress } from '../../lib/patient-plan/progress';
-import { notificationPlan } from '../../lib/notifications/model';
 import { loadPatientPlan } from '../../lib/patient-plan/server';
 import { shellCopy } from '../../lib/shell/copy';
-import { isShellLanguage } from '../../lib/shell/routes';
+import { isShellLanguage, screenHref, type ShellLanguage } from '../../lib/shell/routes';
+
+function LogLinks({ lang }: { lang: ShellLanguage }) {
+  const copy = shellCopy[lang];
+  return <ul className="grid grid-cols-2 gap-3">
+    {([['#daily-doses-heading', ListChecks, copy.logDoses], ['#check-in-heading', Droplet, copy.logFeeling]] as const)
+      .map(([anchor, Icon, label]) => <li key={anchor}>
+        <Link href={screenHref('daily', lang) + anchor} prefetch={false}
+          className="press-feedback flex h-full min-h-tap flex-col items-start gap-2 rounded-panel border border-line bg-surface p-4 text-body font-semibold hover:bg-brand-soft active:bg-brand-soft">
+          <Icon size={24} aria-hidden="true" className="text-brand" />{label}
+        </Link>
+      </li>)}
+  </ul>;
+}
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -28,34 +46,34 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
     !plan?.active && !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
   ]);
+  if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home">
+    <TourLaunch key="welcome" id="welcome" lang={lang} />
+    <StartPage lang={lang} demoEnabled={demoSignInEnabled()} />
+  </ShellFrame>;
+
   const signedIn = state.kind === 'ready' || onboarding?.kind === 'ready';
   const scan = waiting?.kind !== 'ready' && onboarding && canScan(onboarding) ? await loadScanIntake() : null;
   const progress = signedIn ? planProgress({ onboarding, scan, waiting, plan: state }) : null;
-  const signedOut = state.kind === 'sign-in' || onboarding?.kind === 'sign-in';
-  const notice = state.kind !== 'ready' ? state.kind
-    : plan?.approved ? 'approved' : waiting?.kind === 'ready' ? 'waiting'
-      : waiting?.kind === 'unavailable' ? 'unavailable' : 'empty';
+  const copy = shellCopy[lang];
 
   return <ShellFrame lang={lang} screen="home">
     {plan && <PlanUpdates plan={notificationPlan(plan)} />}
-    {signedIn ? <TourLaunch key="patient" id="patient" lang={lang} />
-      : signedOut && <TourLaunch key="welcome" id="welcome" lang={lang} />}
+    {signedIn && <TourLaunch key="patient" id="patient" lang={lang} />}
     <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 data-tour="home-title" className="text-title font-bold">{shellCopy[lang].brand}</h1>
-        {(plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)) && <StatusTag lang={lang} kind="fake" />}
-      </header>
-      {plan?.active ? <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake}>
-        <SafetyLink lang={lang} />
-      </PatientCountdown> : <>
-        {progress && <PlanTracker lang={lang} progress={progress} />}
-        <SafetyLink lang={lang} />
+      <PageHeader lang={lang} tour="home-title" title={plan?.active ? copy.today : copy.gettingReady}
+        intro={plan?.active && <ScheduleDate plan={plan.active} city={plan.city} fake={plan.fake} lang={lang} />}
+        fake={plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)} />
+      {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
+      {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
+      {plan?.active && <>
+        <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake} />
+        <LogLinks lang={lang} />
       </>}
-      <RamadanHome lang={lang} period={plan?.ramadan ?? null} active={plan?.active ?? null}
-        approved={plan?.approved ?? null} waiting={notice === 'waiting'}>
-        {(!signedIn || (plan?.active && plan.approved)) &&
-          <PatientPlanNotice lang={lang} localScreen="home" state={signedOut ? 'sign-in' : notice} />}
-      </RamadanHome>
+      {progress && <PlanTracker lang={lang} progress={progress} />}
+      {!signedIn && <PatientPlanNotice lang={lang} localScreen="home" state="unavailable" />}
+      {plan && <RamadanHome lang={lang} period={plan.ramadan ?? null} active={plan.active}
+        approved={plan.approved} waiting={waiting?.kind === 'ready' || !!plan.reviewHold} />}
+      <FastingHelpRow lang={lang} />
       {plan && <NotificationOptIn lang={lang} publicKey={vapidPublicKey()} />}
     </div>
   </ShellFrame>;

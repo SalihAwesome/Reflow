@@ -30,7 +30,7 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
   const copy = onboardingCopy[lang];
   return (
     <ShellFrame lang={lang} screen="scan">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.scan[0]}</h1>
+      <h1 className="text-title font-bold">{shellCopy[lang].screens.scan}</h1>
       <div className="mt-4 space-y-4 rounded-panel border border-line bg-surface p-4">
         <p role={unavailable ? 'alert' : undefined} className="text-body text-muted-ink">
           <Message id={unavailable ? 'onboarding.scanError' : 'onboarding.scanBlocked'} lang={lang} params={{}} />

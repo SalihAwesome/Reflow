@@ -36,13 +36,13 @@
     "reviewReason": "Awaiting human template review."
   },
   "patient-plan.empty": {
-    "text": "لا توجد لديك خطة معتمدة بعد.",
+    "text": "ليست لديك خطة بعد. اتبع الخطوات في الصفحة الرئيسية لإعدادها.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
   "patient-plan.draft": {
-    "text": "عرض مسودة الخطة",
+    "text": "اطّلع على ما أرسلته",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
@@ -186,6 +186,18 @@
   },
   "patient-plan.no-timetable": {
     "text": "لا يوجد جدول أوقات لهذا اليوم. اسأل صيدليك عن أوقات جرعاتك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.held": {
+    "text": "يحتاج صيدليك إلى مراجعة خطتك الجديدة مرة أخرى. يمكنك قبولها بعد ذلك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.home": {
+    "text": "الانتقال إلى الرئيسية",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."

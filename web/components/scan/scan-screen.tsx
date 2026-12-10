@@ -171,7 +171,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
 
   return (
     <div className="space-y-5">
-      {state.kind !== 'confirm' && <h1 className="text-title font-bold">{shellCopy[lang].screens.scan[0]}</h1>}
+      {state.kind !== 'confirm' && <h1 className="text-title font-bold">{shellCopy[lang].screens.scan}</h1>}
       <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={copy.takePhoto}
         hidden onChange={capturePhoto} />
 

@@ -54,7 +54,7 @@ test('an unavailable upload leads to manual search and a patient confirmation', 
   expect(readCode).toHaveBeenCalledWith(photo);
   expect(shrinkPhoto).toHaveBeenCalledWith(photo);
   expect(read).toHaveBeenCalledWith(resized, null, false);
-  expect(screen.queryByRole('button', { name: 'Use the demo cache' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Use demo medicines' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();
 
   const search = screen.getByRole('searchbox', { name: 'Medicine name' });
@@ -104,12 +104,12 @@ test('a camera match shows the catalog photo, falls back to the capture, and all
   expect(screen.getByText('Unconfirmed medicine')).toBeTruthy();
 });
 
-test('the Arabic demo cache reaches the same confirmation step and leaves unknown details empty', async () => {
+test('the Arabic demo medicines reach the same confirmation step and leave unknown details empty', async () => {
   await openScan(true, 'ar');
-  fireEvent.click(screen.getByRole('button', { name: 'استخدم نتائج العرض المحفوظة' }));
+  fireEvent.click(screen.getByRole('button', { name: 'استخدم أدوية تجريبية' }));
   fireEvent.click(screen.getByRole('button', { name: 'Gliclazide ممتد المفعول' }));
   expect(screen.getByRole('heading', { name: 'هل هذا دواؤك؟' })).toBeTruthy();
-  expect(screen.getByText('نتيجة محفوظة للعرض التجريبي')).toBeTruthy();
+  expect(screen.getByText('دواء تجريبي')).toBeTruthy();
   expect(screen.getByLabelText('التركيز المكتوب على العلبة')).toHaveProperty('value', '');
   expect(screen.getByLabelText('كم مرة تستخدم هذا الدواء في اليوم؟')).toHaveProperty('value', '');
   fireEvent.click(screen.getByRole('button', { name: 'نعم، هذا دوائي' }));

@@ -24,8 +24,8 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
       },
       {
         target: 'patient-access', object: 'party-popper', reaction: 'bounce',
-        en: ['Start at Profile', 'Open Profile to sign in or create an account. If demo access is available, you can try it there too.'],
-        ar: ['ابدأ من الملف الشخصي', 'افتح ملفك الشخصي لتسجيل الدخول أو إنشاء حساب. إذا كان العرض التجريبي متاحًا، يمكنك تجربته من هناك أيضًا.'],
+        en: ['Get started here', 'Create an account to send your medicines to your pharmacy. If you have an account, sign in below.'],
+        ar: ['ابدأ من هنا', 'أنشئ حسابًا لإرسال أدويتك إلى صيدليتك. إذا كان لديك حساب، فسجّل الدخول من الرابط أدناه.'],
       },
     ],
   },

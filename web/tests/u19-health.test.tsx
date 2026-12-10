@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import HealthPage from '../app/[lang]/health/page';
 import DraftPage from '../app/[lang]/draft/page';
@@ -71,7 +71,7 @@ test('answers the health questions and sends a case to the chosen pharmacy', asy
     expected_patient: patientId, expected_pharmacy: pharmacyId, expected_intake: intakeId,
     assessment: expect.objectContaining({ category: 'high', score: 7, fastAnyway: true }),
   })));
-  expect(await screen.findByRole('link', { name: 'See my case' })).toHaveProperty('pathname', '/draft');
+  expect(await screen.findByRole('link', { name: 'See what you sent' })).toHaveProperty('pathname', '/draft');
 });
 
 test('a male patient completes the questionnaire without a pregnancy question', async () => {
@@ -125,6 +125,14 @@ test('the waiting screen and plan API expose medicine names without draft times 
   const response = await GET();
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual(draft);
+});
+
+test('the waiting screen lists every medicine sent, including one nobody has identified', async () => {
+  request.mockResolvedValueOnce(Response.json({ ...draft, medicines: ['metformin', null] }));
+  render(await DraftPage(en));
+  expect(within(screen.getByRole('main')).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    expect.stringContaining('Metformin'), 'Medicine awaiting identification',
+  ]);
 });
 
 test('a low diabetes score does not reassure a patient who has a red flag', async () => {

@@ -69,7 +69,7 @@
     "reviewReason": "Template review is pending."
   },
   "intake.seeCase": {
-    "text": "عرض حالتي",
+    "text": "اطّلع على ما أرسلته",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
@@ -250,6 +250,12 @@
   },
   "intake.religious.high": {
     "text": "تنصح الإرشادات الشرعية في IDF-DAR بعدم الصيام.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.unidentified": {
+    "text": "دواء بانتظار التعرّف عليه",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

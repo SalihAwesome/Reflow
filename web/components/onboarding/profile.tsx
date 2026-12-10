@@ -70,10 +70,10 @@ function MealTimes({ window, demo, lang }: { window: WindowPreview; demo: boolea
   );
 }
 
-function PatientAccess({ lang, wrongAccount, demoEnabled }: {
-  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean;
+function PatientAccess({ lang, wrongAccount, demoEnabled, signUp }: {
+  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean; signUp: boolean;
 }) {
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
+  const [mode, setMode] = useState<'sign-in' | 'sign-up'>(signUp && !wrongAccount ? 'sign-up' : 'sign-in');
   const [email, setEmail] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const switched = useRef(false);
@@ -265,7 +265,7 @@ function Wizard({ lang, account, startAtConsent }: {
     });
   }
 
-  const heading = step === 'profile' ? shellCopy[lang].screens.profile[0]
+  const heading = step === 'profile' ? shellCopy[lang].screens.profile
     : step === 'consent' ? copy.consentTitle : copy.saved;
   const consentHelp = !consent && keepPhotos === null ? copy.consentHelp
     : !consent ? copy.agreeHelp : keepPhotos === null ? copy.photoHelp : null;
@@ -393,16 +393,16 @@ function Wizard({ lang, account, startAtConsent }: {
   );
 }
 
-export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false }: {
-  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean;
+export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false, signUp = false }: {
+  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean; signUp?: boolean;
 }) {
   if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} startAtConsent={startAtConsent} />;
   const copy = onboardingCopy[lang];
   const wantsSignIn = state.kind === 'sign-in' || state.kind === 'forbidden';
   return (
     <>
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.profile[0]}</h1>
-      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} /> : (
+      <h1 className="text-title font-bold">{shellCopy[lang].screens.profile}</h1>
+      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} signUp={signUp} /> : (
         <div className={panelClass + ' mt-4 space-y-4'}>
           <ShieldCheck size={24} className="text-brand" aria-hidden="true" />
           <Status lang={lang} id={state.kind === 'unavailable' ? 'onboarding.loadError' : 'onboarding.noPharmacies'}

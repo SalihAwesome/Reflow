@@ -1,6 +1,6 @@
 'use client';
 
-import { Bluetooth, Watch } from 'lucide-react';
+import { Bluetooth, FileUp, Watch } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BandRequestError, bandPost, loadBandState, startBandClock } from '../../lib/band/client';
@@ -17,7 +17,7 @@ import { renderTemplate } from '../../lib/messages';
 import { now } from '../../lib/clock';
 import { shellCopy } from '../../lib/shell/copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
-import { Button } from '../ui/button';
+import { Button, buttonVariants } from '../ui/button';
 import { BandAlerts } from './alerts';
 import { BandTrends } from './trends';
 import { WearingOffCurve } from './wearing-off';
@@ -242,7 +242,7 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
 
   return (
     <div className="grid gap-5">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.devices[0]}</h1>
+      <h1 className="text-title font-bold">{shellCopy[lang].screens.devices}</h1>
       <section className="rounded-panel border border-line bg-surface p-5">
         <div className="flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-deep"><Watch size={26} aria-hidden="true" /></span>
@@ -286,10 +286,12 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
               start(simulatedSource(scene, clock ? clock.correctedUtcMs + clock.demoOffsetMs : now().getTime()));
             }}>{copy('play-scene')}</Button>
           </div>
-          <label className="grid gap-1 text-body font-semibold">
-            {copy('replay')}
-            <input type="file" accept=".json,application/json" className="block min-h-tap w-full rounded-control border border-line px-2 py-2 text-ui"
-              onChange={(event) => { void replay(event); }} />
+          <label className={buttonVariants({
+            variant: 'inverse',
+            className: 'relative w-full cursor-pointer gap-2 border border-line text-body has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
+          })}>
+            <FileUp size={20} aria-hidden="true" />{copy('replay')}
+            <input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { void replay(event); }} />
           </label>
         </section>
       }

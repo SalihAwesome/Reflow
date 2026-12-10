@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import Home from '../app/[lang]/page';
 import DailyPage from '../app/[lang]/daily/page';
@@ -103,5 +103,7 @@ test('keeps clinical thresholds out of the safety and check-in components', () =
 
 test('opens the safety screen in one tap from home without signing in', async () => {
   render(await Home({ params: Promise.resolve({ lang: 'en' }) }));
-  await waitFor(() => expect(screen.getByRole('link', { name: 'Break your fast' }).getAttribute('href')).toBe('/daily/break-fast'));
+  for (const name of ['Fasting help', /^Feeling unwell while fasting/]) {
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe('/daily/break-fast');
+  }
 });
