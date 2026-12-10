@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(11);
 
 insert into auth.users (id) values
   ('26100000-0000-4000-8000-000000000002'),
@@ -79,11 +79,20 @@ select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-800
   '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
   '55000', 'Review the patient''s red flags first', 'a red flag nobody reviewed stops the switch-back');
 reset role;
-delete from public.risk_assessments where id = '26000000-0000-4000-8000-000000000009';
+insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags) values
+  ('26000000-0000-4000-8000-000000000009', '26100000-0000-4000-8000-000000000002', 'Demo Pharmacist', 'demo-licence', '["hypoglycemia"]');
+update public.medicines set frequency_source = 'patient-entered' where id = '26000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  '22023', null, 'a frequency that only the patient entered stops the switch-back');
+reset role;
+update public.plan_lines set signed_by = '26100000-0000-4000-8000-000000000002', signed_by_name = 'Demo Pharmacist', signed_at = now()
+where id = '26000000-0000-4000-8000-000000000004';
 set local role authenticated;
 select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
   '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
-  'the pharmacist can approve the entered normal time after Ramadan');
+  'after the review, the pharmacist can approve normal times for a dose they signed');
 set local request.jwt.claim.sub = '26100000-0000-4000-8000-000000000004';
 select is(public.patient_plan() #>> '{active,scheduleKind}', 'ramadan',
   'approval keeps the Ramadan version active');

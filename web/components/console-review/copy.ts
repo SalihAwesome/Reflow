@@ -90,7 +90,7 @@ export const reviewCopy = {
 
 const findingLabels: Record<BlockerCode, readonly [string, string]> = {
   'newer-red-flags': ['The patient sent another request with red flags. Review that one first.', 'أرسل المريض طلبًا آخر فيه علامات خطر. راجعه أولًا.'],
-  superseded: ['A newer plan replaced this one. You have nothing to do here.', 'حلّت خطة أحدث محل هذه الخطة. لا يلزمك أي إجراء هنا.'],
+  superseded: ['A newer request or plan replaced this one. You have nothing to do here.', 'حلّ طلب أحدث أو خطة أحدث محل هذه الخطة. لا يلزمك أي إجراء هنا.'],
   'red-flags-unreviewed': ['The patient reported red flags. Review them first.', 'ذكر المريض علامات خطر. راجعها أولًا.'],
   'no-lines': ['This plan has no medicines, so there is nothing to approve.', 'لا توجد أدوية في هذه الخطة، فلا يوجد ما يُعتمد.'],
   'no-timetable': ['Reflow has no prayer times for this request, so it cannot check dose times. The Reflow team must add them.', 'لا تتوفر أوقات الصلاة لهذا الطلب، فلا يمكن فحص أوقات الجرعات. يجب أن يضيفها فريق ريفلو.'],

@@ -112,8 +112,7 @@ export async function startRedFlagDraft(input: unknown): Promise<ReviewResult> {
     const checked = { case_id: parsed.data.caseId, console_actor: context.staff.id, checked_case: context.raw };
     const version = context.data.version;
     const review = version ? null : reviewedRedFlagDraft(context.data);
-    // With a later request the database records the review and starts no plan.
-    if (!version && !review && !context.data.laterCase) return { kind: 'blocked' };
+    // Without a draft the database only records the review.
     const response = version
       ? await requestSupabaseAsService(rpc + 'review_draft_red_flags', { ...checked, version_id: version.id })
       : await requestSupabaseAsService(rpc + 'start_red_flag_draft', { ...checked, draft: review?.draft ?? null, draft_rules: review?.rules ?? null });

@@ -109,7 +109,7 @@ test('a reviewed red flag stays named for the next pharmacist', async () => {
 test('an older request with red flags asks for a review and then leads to the newer request', async () => {
   const laterCase = '71000000-0000-4000-8000-000000000008';
   const older = { redFlags: ['severe-kidney-disease'], version: null, medicines: [], laterCase };
-  const { unmount } = await open({ ...older, canStartRedFlagDraft: true,
+  const { unmount } = await open({ ...older,
     blockers: [{ code: 'red-flags-unreviewed', medicineIds: [], remedy: 'red-flags' }] });
   expect(screen.getByRole('button', { name: 'I reviewed these red flags' })).toBeTruthy();
   unmount();

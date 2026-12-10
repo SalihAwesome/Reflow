@@ -39,7 +39,6 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
     let active: { plan: NotificationPlan } | null = null;
     let checking = false;
     let previous: number | undefined;
-    let checkedVersion: string | undefined;
     let lock: WakeLockSentinel | undefined;
     let locking = false;
     let generation = 0;
@@ -85,7 +84,7 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
           previous = undefined;
           void keepScreenOn();
         }
-        if (checkedVersion !== state?.plan.active?.id) previous = undefined;
+        if (active?.plan.active?.id !== state?.plan.active?.id) previous = undefined;
         if (state && !unsubscribe) unsubscribe = subscribePatientPlanUpdates(planChanged);
         if (!state && unsubscribe) { unsubscribe(); unsubscribe = undefined; }
         const registration = await navigator.serviceWorker.getRegistration();
@@ -128,7 +127,6 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
       const plan = active.plan.active;
       const prior = previous;
       previous = current;
-      checkedVersion = plan.id;
       if (prior === undefined || prior >= current) return;
       checking = true;
       try {
@@ -154,8 +152,7 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
 
     function planChanged(event: PlanEvent) {
       ++generation;
-      // The last check stays until the new plan is read. A dose that falls due meanwhile still gets its reminder.
-      if (event === 'changed') active = null;
+      // Reminders go on with the current plan until the new one is read, because most events are only a saved dose.
       // PlanUpdates refreshes the page on this event. Read directly if that refresh stalls.
       if (event === 'joined' && pagePlan.current) {
         catchUp ??= window.setTimeout(() => {

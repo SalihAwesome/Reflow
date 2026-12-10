@@ -1,5 +1,5 @@
 begin;
-select plan(44);
+select plan(49);
 
 insert into auth.users (id) values ('43100000-0000-4000-8000-000000000001'), ('43100000-0000-4000-8000-000000000003');
 insert into public.pharmacies (id, name, fake) values ('43200000-0000-4000-8000-000000000001', 'Test pharmacy', true);
@@ -133,18 +133,28 @@ select is((select array[plan_line_id::text, previous_value ->> 'id', previous_va
   where new_value ? 'medicine_fields' and new_value #>> '{medicine_fields,strength}' = '850 mg'),
   array['43600000-0000-4000-8000-000000000002', '43600000-0000-4000-8000-000000000002', 'suhoor'],
   'the history shows what the reused dose was before');
+select is((select jsonb_array_length(previous_value -> 'replaced_lines') from public.plan_edits
+  where new_value #>> '{medicine_fields,strength}' = '850 mg'), 2, 'the history keeps every dose that the correction replaced');
 rollback to savepoint corrected;
 
 update public.medicines set photo_path = 'box/one.jpg', keep_photo = true, strength = '850MG' where id = '43500000-0000-4000-8000-000000000001';
 select pg_temp.correct(1, '[{"kind":"unscheduled","reason":"no-rule","slot":null,"timing":null,"dose_quantity":null,
   "dose_unit":null,"labels":null,"rule_id":null,"rule_version":null,"frequency_source":null}]');
-select ok((select keep_photo from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
+select ok((select not photo_mismatch from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
   'the patient keeps the photo when the medicine stays the same');
 update public.medicines set strength = '500 mg' where id = '43500000-0000-4000-8000-000000000001';
 select pg_temp.correct(1, '[{"kind":"unscheduled","reason":"no-rule","slot":null,"timing":null,"dose_quantity":null,
   "dose_unit":null,"labels":null,"rule_id":null,"rule_version":null,"frequency_source":null}]');
-select ok((select not keep_photo from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
-  'the patient does not get a photo of another strength back');
+select ok((select photo_mismatch from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
+  'the photo of another strength is marked');
+update public.plan_versions set status = 'approved', approved_by = '43100000-0000-4000-8000-000000000001',
+  approving_pharmacy_id = '43200000-0000-4000-8000-000000000001', pharmacist_name = 'Test pharmacist', licence_number = 'test-licence',
+  approved_at = clock_timestamp() where id = '43400000-0000-4000-8000-000000000001';
+update public.medicines set photo_path = 'box/one.jpg', keep_photo = true where id = '43500000-0000-4000-8000-000000000001';
+set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
+select is((select jsonb_agg(distinct line -> 'photo') from jsonb_array_elements(public.patient_plan() #> '{approved,lines}') as entry(line)
+  where line ->> 'medicineId' = '43500000-0000-4000-8000-000000000001'), '[false]'::jsonb, 'the patient does not see that photo, even with consent');
+select is(public.patient_plan_photo('43500000-0000-4000-8000-000000000001'), null, 'the patient cannot open that photo');
 rollback to savepoint corrected;
 
 -- An older request with red flags that nobody reviewed holds this later request too.
@@ -160,6 +170,19 @@ select is(pg_temp.live() ->> 'newerRedFlagCase', '43700000-0000-4000-8000-000000
 select throws_ok('select pg_temp.approve()', '55000', 'Review the patient''s red flags before approving this plan',
   'an older unreviewed red flag stops approval');
 savepoint unreviewed;
+insert into public.plan_versions (id, plan_id, version, fasting) values ('43400000-0000-4000-8000-000000000009',
+  '43300000-0000-4000-8000-000000000001', 9, '{"kind":"assessed","risk":"low","score":0}');
+select throws_ok($$select public.approve_plan_version('43400000-0000-4000-8000-000000000009', 'Test pharmacist', 'test-licence')$$,
+  '55000', 'Review the patient''s red flags before approving this plan', 'a plan without a submitted case waits for the same review');
+update public.risk_assessments set plan_version_id = '43400000-0000-4000-8000-000000000009' where id = '43700000-0000-4000-8000-000000000004';
+select is(public.console_review_case('43700000-0000-4000-8000-000000000004') -> 'superseded', 'true'::jsonb,
+  'a draft from older answers cannot replace the plan of a later request');
+rollback to savepoint unreviewed;
+update public.risk_assessments set assessed_at = clock_timestamp() where id = '43700000-0000-4000-8000-000000000004';
+select is(public.start_red_flag_draft('43700000-0000-4000-8000-000000000004', '43100000-0000-4000-8000-000000000001',
+  public.console_review_case('43700000-0000-4000-8000-000000000004'), null, null), '43700000-0000-4000-8000-000000000004',
+  'the latest red flag can be reviewed without prayer times for a plan');
+rollback to savepoint unreviewed;
 update public.plan_versions set status = 'approved', approved_by = '43100000-0000-4000-8000-000000000001',
   approving_pharmacy_id = '43200000-0000-4000-8000-000000000001', pharmacist_name = 'Test pharmacist', licence_number = 'test-licence',
   approved_at = clock_timestamp() where id = '43400000-0000-4000-8000-000000000001';
@@ -176,9 +199,6 @@ select is((select count(*) from public.plan_versions where plan_id = '43300000-0
 select is((select count(*) from jsonb_array_elements(public.console_review_queue() -> 'queue')), 1::bigint,
   'the reviewed older request leaves the queue');
 select lives_ok('select pg_temp.approve()', 'the later request can then be approved');
-select is((select array_agg(distinct medicine.frequency_source::text || ' ' || line.frequency_source) from public.medicines as medicine
-  join public.plan_lines as line on line.medicine_id = medicine.id where medicine.id = '43500000-0000-4000-8000-000000000001'),
-  array['pharmacist-confirmed patient-entered'], 'approval confirms the frequency and the dose keeps its source');
 set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
 select is((select line ->> 'name' from jsonb_array_elements(public.patient_plan() #> '{approved,lines}') as entry(line)
   where line ->> 'medicineId' = '43500000-0000-4000-8000-000000000001' limit 1), 'metformin 500 mg', 'the patient sees the approved strength');

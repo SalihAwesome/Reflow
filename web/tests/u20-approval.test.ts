@@ -166,11 +166,11 @@ test('starting a red-flag draft sends the engine draft for the pharmacist record
   }));
 });
 
-test('an older request with red flags can be reviewed when Reflow cannot draft a plan for it', async () => {
-  Object.assign(current, { version: null, fake: false, laterCase: versionId });
+test('red flags can be reviewed when Reflow has no prayer times for a plan', async () => {
+  Object.assign(current, { version: null, fake: false });
   current.intake = { redFlags: ['hypoglycemia'], fastAnyway: false };
   const before = await detail();
-  expect(before).toMatchObject({ canStartRedFlagDraft: true, laterCase: versionId });
+  expect(before).toMatchObject({ canStartRedFlagDraft: false, laterCase: null });
   service.mockResolvedValueOnce(Response.json(caseId));
   expect((await startRedFlagDraft({ caseId, actor: staff.id, revision: before.revision })).kind).toBe('saved');
   expect(service).toHaveBeenCalledWith('/rest/v1/rpc/start_red_flag_draft', expect.objectContaining({ case_id: caseId, draft: null, draft_rules: null }));

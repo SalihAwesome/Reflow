@@ -114,18 +114,25 @@ test.each([
   dueDoses.mockReset().mockResolvedValue([]);
   const active = { id: patientId, version: 1, pharmacist: 'Demo', lines: [] };
   const plan = { patientId, city: 'Doha', fake: false, active } as unknown as NotificationPlan;
-  fetchMock.mockImplementation(async () => Response.json({ plan, publicKey: null }));
+  fetchMock.mockImplementation(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    return Response.json({ plan, publicKey: null });
+  });
   render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
   await advance(1_000);
   for (const event of send) {
     events.dispatchEvent(event);
     await advance(400);
   }
-  await advance(2_000);
+  await advance(4_000);
   const checks = dueDoses.mock.calls.map(([, , before, now]) => [before, now]);
   expect(checks.length).toBeGreaterThan(5);
-  for (const [index, [before]] of checks.entries()) if (index) expect(before).toBe(checks[index - 1][1]);
-  expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(2_000);
+  for (const [index, [before, now]] of checks.entries()) {
+    if (index) expect(before).toBe(checks[index - 1][1]);
+    // A longer gap counts as a resumed tab, which drops the reminder.
+    expect(now - before).toBeLessThan(2_000);
+  }
+  expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(4_000);
 });
 
 test('a page rendered for another account does not take over this device’s notifications', async () => {

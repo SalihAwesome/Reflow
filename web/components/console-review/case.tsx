@@ -30,8 +30,7 @@ function CaseFindings({ lang, detail, target, caseTarget }: {
     {asks('red-flags') && <div className="grid gap-3 rounded-control bg-red-surface p-4 text-red-ink">
       <p className="flex items-center gap-2 text-ui font-semibold"><ShieldAlert size={20} aria-hidden="true" />{copy.flags}</p>
       <ul className="ms-5 list-disc text-ui">{detail.redFlags.map((flag) => <li key={flag}>{redFlagName(flag, lang)}</li>)}</ul>
-      {(detail.canStartRedFlagDraft || target) && <ReviewRedFlags lang={lang} target={target ?? caseTarget}
-        startsPlan={!target && !detail.laterCase} />}
+      {(target || !detail.version) && <ReviewRedFlags lang={lang} target={target ?? caseTarget} startsPlan={detail.canStartRedFlagDraft} />}
     </div>}
     {asks('fasting') && target && <div className="grid gap-3 rounded-control bg-canvas p-4">
       <p className="text-body font-semibold"><Message id="plan.fasting-not-advised" lang={lang} params={{}} /></p>

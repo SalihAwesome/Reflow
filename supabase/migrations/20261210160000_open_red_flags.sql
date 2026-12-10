@@ -27,6 +27,24 @@ $$;
 revoke execute on function reflow_private.unreviewed_red_flags(uuid), reflow_private.later_case(uuid)
   from public, anon, authenticated, service_role;
 
+-- The pharmacist corrected the medicine without reading this photo, so it can show another box.
+alter table public.medicines add column photo_mismatch boolean not null default false;
+
+create or replace function reflow_private.version_superseded(target_version uuid) returns boolean
+language sql stable set search_path = ''
+as $$
+  select exists (
+    select from public.plan_versions as version join public.plan_versions as newer
+      on newer.plan_id = version.plan_id and newer.version > version.version
+    where version.id = target_version and newer.status in ('approved', 'active')
+  ) or exists (
+    -- The patient sent newer answers, and they have a plan of their own.
+    select from public.risk_assessments as assessment join public.risk_assessments as later
+      on later.patient_id = assessment.patient_id and later.assessed_at > assessment.assessed_at
+    where assessment.plan_version_id = target_version and later.case_intake is not null and later.plan_version_id is not null
+  );
+$$;
+
 create or replace function reflow_private.red_flag_since(target_patient uuid, since timestamptz) returns boolean
 language sql stable set search_path = ''
 as $$
@@ -165,7 +183,7 @@ declare
   patient_plan uuid;
   next_version integer;
   draft_id uuid;
-  replaced boolean;
+  review_only boolean;
 begin
   perform set_config('request.jwt.claim.sub', console_actor::text, true);
   select * into actor from public.app_users where id = console_actor and role = 'pharmacist';
@@ -188,8 +206,8 @@ begin
     or assessment.case_intake -> 'redFlags' = '[]'::jsonb then
     raise exception 'This case has no red flags to review' using errcode = '55000';
   end if;
-  replaced := reflow_private.later_case(case_id) is not null;
-  if not replaced and (draft ->> 'status' is distinct from 'draft' or draft -> 'fake' is distinct from current_case -> 'fake'
+  review_only := coalesce(jsonb_typeof(draft), 'null') = 'null' or reflow_private.later_case(case_id) is not null;
+  if not review_only and (draft ->> 'status' is distinct from 'draft' or draft -> 'fake' is distinct from current_case -> 'fake'
     or draft #>> '{fasting,kind}' is distinct from 'not-advised'
     or draft #>> '{fasting,risk}' is distinct from assessment.category::text
     or draft #> '{fasting,fastAnyway}' is distinct from 'null'::jsonb
@@ -199,8 +217,9 @@ begin
 
   insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags)
   values (case_id, actor.id, actor.display_name, actor.licence_number, assessment.case_intake -> 'redFlags');
-  -- The patient sent a later request, so a plan from these older answers could only replace a newer one.
-  if replaced then return case_id; end if;
+  -- Without prayer times there is no plan to draft. With a later request, a plan from these older answers
+  -- could only replace a newer one.
+  if review_only then return case_id; end if;
 
   select id into patient_plan from public.plans where patient_id = assessment.patient_id
   order by created_at desc, id desc limit 1 for no key update;
@@ -239,6 +258,7 @@ declare
   before_fields jsonb;
   after_fields jsonb;
   replaced_line jsonb;
+  replaced_lines jsonb;
   edited_lines uuid[];
   target_line uuid;
   drafted jsonb;
@@ -267,12 +287,11 @@ begin
   ) then raise exception 'Explain why this differs from the patient''s answer' using errcode = '22023'; end if;
 
   new_product := before_fields ->> 'product' is distinct from product ->> 'id';
-  -- A photo that the pharmacist did not read can show another medicine, so the patient must not get it back.
   update public.medicines as medicine
-  set keep_photo = medicine.keep_photo and (confirmation_evidence = 'box-photo' or (
-      coalesce(medicine.product_id = product ->> 'id', true)
-      and coalesce(lower(regexp_replace(medicine.strength, '\s', '', 'g'))
-        = lower(regexp_replace(product ->> 'strength', '\s', '', 'g')), true))),
+  set photo_mismatch = confirmation_evidence <> 'box-photo' and (medicine.photo_mismatch
+      or medicine.product_id is distinct from product ->> 'id'
+      or lower(regexp_replace(medicine.strength, '\s', '', 'g'))
+        is distinct from lower(regexp_replace(product ->> 'strength', '\s', '', 'g'))),
     product_id = product ->> 'id', active_ingredient = product ->> 'ingredient', strength = btrim(product ->> 'strength'),
     form = case when medicine.product_id = product ->> 'id' then coalesce(medicine.form, product ->> 'form') else product ->> 'form' end,
     times_per_day = (product ->> 'frequency')::integer, frequency_source = 'pharmacist-confirmed',
@@ -292,6 +311,8 @@ begin
   -- With fewer doses than before, the first line takes over the history of the lines that go.
   select to_jsonb(line) into replaced_line from public.plan_lines as line
   where line.plan_version_id = version_id and line.medicine_id = target_medicine order by line.id limit 1;
+  select jsonb_agg(to_jsonb(line) order by line.id) into replaced_lines from public.plan_lines as line
+  where line.plan_version_id = version_id and line.medicine_id = target_medicine;
   select coalesce(array_agg(line.id order by line.id), '{}') into edited_lines from public.plan_lines as line
   where line.plan_version_id = version_id and line.medicine_id = target_medicine
     and exists (select from public.plan_edits as edit where edit.plan_line_id = line.id);
@@ -321,7 +342,7 @@ begin
     if position = 1 then
       update public.plan_edits as edit
       set previous_value = case when cardinality(edited_lines) > 0 and not new_product then edit.previous_value
-          else coalesce(replaced_line, edit.previous_value) end || jsonb_build_object('medicine_fields', before_fields),
+          else coalesce(replaced_line, edit.previous_value) end || jsonb_build_object('replaced_lines', replaced_lines) || jsonb_build_object('medicine_fields', before_fields),
         new_value = edit.new_value || jsonb_build_object('medicine_fields', after_fields)
       where edit.id = (select latest.id from public.plan_edits as latest where latest.plan_line_id = target_line
         order by latest.edited_at desc, latest.id desc limit 1);
@@ -332,38 +353,147 @@ begin
 end;
 $$;
 
-create or replace function public.approve_plan_version(version_id uuid, pharmacist_name text, licence_number text,
-  console_actor uuid, case_id uuid, checked_case jsonb) returns uuid
+-- The console approves submitted cases. This one approves a plan without a submitted case.
+create or replace function public.approve_plan_version(version_id uuid, pharmacist_name text, licence_number text) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if exists (select from public.risk_assessments where plan_version_id = version_id and case_intake is not null) then
+    raise exception 'Approve the submitted case through the pharmacist console' using errcode = '42501';
+  end if;
+  -- Intake holds the patient row until it has recorded the assessment.
+  perform 1 from public.patients as patient join public.plans as plan on plan.patient_id = patient.id
+  join public.plan_versions as version on version.plan_id = plan.id
+  where version.id = version_id and reflow_private.at_pharmacy(patient.pharmacy_id) for update of patient;
+  if not found then raise exception 'Plan version is not available' using errcode = '42501'; end if;
+  if exists (select from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
+      cross join lateral reflow_private.unreviewed_red_flags(plan.patient_id) where version.id = version_id) then
+    raise exception 'Review the patient''s red flags before approving this plan' using errcode = '55000';
+  end if;
+  return reflow_private.approve_plan_version(version_id, pharmacist_name, licence_number);
+end;
+$$;
+
+create or replace function public.approve_normal_schedule(source_version uuid, doses jsonb) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  current_case jsonb;
+  staff public.app_users;
+  patient public.patients;
+  source public.plan_versions;
+  period reflow_private.ramadan_periods;
+  offset_ms bigint;
+  approved_id uuid;
+  approved_time timestamptz;
 begin
-  current_case := reflow_private.lock_console_case(version_id, case_id, console_actor, checked_case);
-  if reflow_private.version_superseded(version_id) then
-    raise exception 'A newer plan replaced this draft' using errcode = '55000';
+  select * into staff from public.app_users where id = auth.uid() and role = 'pharmacist' for share;
+  if not found then
+    raise exception 'Only the assigned pharmacist can approve the schedule' using errcode = '42501';
   end if;
-  if current_case ->> 'newerRedFlagCase' is not null or (
-      current_case #> '{intake,redFlags}' <> '[]'::jsonb and (
-        current_case ->> 'redFlagReview' is null
-        or current_case #>> '{version,fasting,kind}' is distinct from 'not-advised'
-        or current_case #> '{version,fasting,fastAnyway}' is distinct from 'null'::jsonb
+
+  -- Use the same plan lock as plan approval and acceptance.
+  perform 1 from public.plans as plan
+  join public.plan_versions as version on version.plan_id = plan.id
+  join public.patients as p on p.id = plan.patient_id
+  where version.id = source_version and p.pharmacy_id = staff.pharmacy_id
+  for no key update of plan for share of p;
+  if not found then
+    raise exception 'Plan version is not available' using errcode = '42501';
+  end if;
+
+  select * into strict source from public.plan_versions where id = source_version;
+  select p.* into strict patient
+  from public.plans as plan join public.patients as p on p.id = plan.patient_id where plan.id = source.plan_id;
+  period := reflow_private.ramadan_period(patient.id);
+  select clock_offset_ms into offset_ms from public.demo_state
+  where period.fake and fake and pharmacy_id = patient.pharmacy_id;
+  if period.last_day is null
+    or ((clock_timestamp() + coalesce(offset_ms, 0) * interval '1 millisecond') at time zone 'Asia/Qatar')::date <= period.last_day
+    or source.status <> 'active' or source.schedule_kind <> 'ramadan'
+    or source.approving_pharmacy_id is distinct from staff.pharmacy_id
+    or exists (select from public.plan_versions where plan_id = source.plan_id and version > source.version) then
+    raise exception 'The Ramadan plan is not ready to switch back' using errcode = '55000';
+  end if;
+  -- A reviewed red flag can have no draft, because Reflow has no prayer times after Ramadan. Intake takes the patient lock.
+  if exists (select from reflow_private.unreviewed_red_flags(patient.id)) then
+    raise exception 'Review the patient''s red flags first' using errcode = '55000', hint = 'review-required';
+  end if;
+
+  if jsonb_typeof(doses) is distinct from 'array' then
+    raise exception 'Enter the normal doses' using errcode = '22023';
+  end if;
+  if jsonb_array_length(doses) = 0
+    or exists (
+      select from jsonb_to_recordset(doses) as dose("medicineId" uuid, "localTime" text, quantity numeric, prescriber text)
+      where dose."localTime" is null or dose."localTime" !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+        or dose.quantity is null or dose.quantity <= 0
+        or dose.quantity::text in ('NaN', 'Infinity', '-Infinity')
+        or not exists (
+          select from public.plan_lines as line
+          where line.plan_version_id = source.id and line.medicine_id = dose."medicineId"
+        )
+    )
+    or exists (
+      select from jsonb_to_recordset(doses) as dose("medicineId" uuid, "localTime" text)
+      group by dose."medicineId", dose."localTime" having count(*) > 1
+    )
+    or exists (
+      select from public.plan_lines as line
+      join public.medicines as medicine on medicine.id = line.medicine_id
+      left join public.rules as rule on (rule.id, rule.version) = (line.rule_id, line.rule_version)
+      where line.plan_version_id = source.id and (
+        line.kind <> 'scheduled' or medicine.product_id is null or medicine.strength is null
+        -- A signature on the dose confirms a frequency that the patient entered.
+        or (medicine.frequency_source is distinct from 'pharmacist-confirmed'
+          and (medicine.frequency_source is null or line.signed_by is null))
+        or medicine.product_id is distinct from (
+          select confirmation.product_id from public.medicine_confirmations as confirmation
+          where confirmation.medicine_id = medicine.id
+          order by confirmation.recorded_at desc, confirmation.id desc limit 1
+        )
+        or (rule.reviewer is null and not patient.fake)
+        or medicine.times_per_day is distinct from (
+          select count(*)::int from jsonb_to_recordset(doses) as dose("medicineId" uuid)
+          where dose."medicineId" = medicine.id
+        )
+        or ((line.requires_prescriber or line.labels @> array['prescriber'::public.label_id]
+            or (rule.logic -> 'labels') ? 'prescriber') and exists (
+          select from jsonb_to_recordset(doses) as dose("medicineId" uuid, prescriber text)
+          where dose."medicineId" = medicine.id and nullif(btrim(dose.prescriber), '') is null
+        ))
       )
     ) then
-    raise exception 'Review the patient''s red flags before approving this plan' using errcode = '55000';
+    raise exception 'The new version needs a complete, confirmed schedule' using errcode = '22023';
   end if;
-  if exists (select from public.plan_lines as line where line.plan_version_id = version_id and line.kind = 'scheduled'
-      and line.dose_unit is distinct from 'prescribed-dose') then
-    raise exception 'Each scheduled dose needs a supported unit' using errcode = '55000';
-  end if;
-  perform reflow_private.approve_plan_version(version_id, pharmacist_name, licence_number);
-  -- Approval needs a signature on each dose whose frequency the patient entered, so the pharmacist has now confirmed
-  -- it. The plan line keeps the original source. The switch back to normal times needs a confirmed frequency.
-  update public.medicines as medicine set frequency_source = 'pharmacist-confirmed'
-  where medicine.frequency_source = 'patient-entered' and exists (
-    select from public.plan_lines as line where line.plan_version_id = version_id and line.medicine_id = medicine.id
-  );
-  return version_id;
+
+  approved_time := clock_timestamp();
+  insert into public.plan_versions (
+    plan_id, version, status, fasting, schedule_kind, created_at,
+    approved_by, approving_pharmacy_id, pharmacist_name, licence_number, approved_at
+  ) values (
+    source.plan_id, source.version + 1, 'approved', source.fasting, 'normal', approved_time,
+    staff.id, staff.pharmacy_id, staff.display_name, staff.licence_number, approved_time
+  ) returning id into approved_id;
+
+  insert into public.plan_lines (
+    patient_id, plan_version_id, medicine_id, kind, dose_quantity, dose_unit, labels, rule_id, rule_version,
+    frequency_source, signed_by, signed_by_name, signed_at, timing,
+    requires_prescriber, prescriber_name, prescriber_recorded_by, prescriber_recorded_by_name, prescriber_recorded_at
+  )
+  select patient.id, approved_id, dose."medicineId", 'scheduled', dose.quantity, line.dose_unit,
+    line.labels, line.rule_id, line.rule_version, 'pharmacist-confirmed', staff.id, staff.display_name, approved_time,
+    jsonb_build_object('kind', 'fixed-clock', 'localTime', dose."localTime", 'timeZone', 'Asia/Qatar'),
+    line.requires_prescriber, nullif(btrim(dose.prescriber), ''),
+    case when nullif(btrim(dose.prescriber), '') is not null then staff.id end,
+    case when nullif(btrim(dose.prescriber), '') is not null then staff.display_name end,
+    case when nullif(btrim(dose.prescriber), '') is not null then approved_time end
+  from jsonb_to_recordset(doses) as dose("medicineId" uuid, "localTime" text, quantity numeric, prescriber text)
+  join lateral (
+    select line.* from public.plan_lines as line
+    where line.plan_version_id = source.id and line.medicine_id = dose."medicineId"
+    order by line.id limit 1
+  ) as line on true;
+  return approved_id;
 end;
 $$;
 
@@ -394,7 +524,7 @@ as $$
       'lines', coalesce((
         select jsonb_agg(jsonb_build_object(
           'id', l.id, 'medicineId', m.id, 'name', concat_ws(' ', coalesce(m.active_ingredient, m.product_id), m.strength),
-          'productId', m.product_id, 'photo', m.keep_photo and m.photo_path is not null,
+          'productId', m.product_id, 'photo', m.keep_photo and not m.photo_mismatch and m.photo_path is not null,
           'kind', l.kind, 'slot', l.slot, 'timing', l.timing,
           'quantity', l.dose_quantity, 'unit', l.dose_unit
         ) order by l.id)
@@ -416,4 +546,18 @@ as $$
     'approved', (select body from compiled where status = 'approved' and not held),
     'reviewHold', exists (select from compiled where held)
   ) from patient as p
+$$;
+
+create or replace function public.patient_plan_photo(medicine_id uuid) returns text
+language sql stable security invoker set search_path = ''
+as $$
+  select m.photo_path from public.medicines as m
+  join public.patients as p on p.id = m.patient_id
+  where m.id = patient_plan_photo.medicine_id and m.patient_id = (select auth.uid())
+    and m.keep_photo and not m.photo_mismatch and exists (
+      select from public.plan_lines as l
+      join public.plan_versions as v on v.id = l.plan_version_id
+      where l.patient_id = p.id and l.medicine_id = m.id
+        and (v.status = 'active' or (v.status = 'approved' and v.approving_pharmacy_id = p.pharmacy_id))
+    )
 $$;
