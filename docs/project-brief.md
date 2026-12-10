@@ -47,7 +47,7 @@ The patient app is a web app (PWA). It installs to the Android home screen and o
 
 | Screen | What the patient does | What the system does |
 |---|---|---|
-| 1. Language and profile | Picks Arabic or English; enters age, weight, city | Sets language and loads the city's daily iftar and suhoor times |
+| 1. Language and profile | Picks Arabic or English; enters age, weight, sex, and city | Sets language and loads the city's daily iftar and suhoor times |
 | 2. Scan medicines | Photographs the front of each medicine box | AI reads the box; a barcode or QR code, if visible, is used directly and cross-checked; the patient confirms each one |
 | 3. Health questions | Answers 8–12 short questions (conditions, past hypos, kidney problems, pregnancy, work hours) | Runs the IDF-DAR 2026 risk score for diabetes and flags other high-risk conditions |
 | 4. Draft plan | Sees the draft plan, marked "waiting for pharmacist" | Sends the plan to the patient's chosen pharmacy |

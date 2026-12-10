@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import HealthPage from '../app/[lang]/health/page';
 import DraftPage from '../app/[lang]/draft/page';
 import { healthQuestions } from '../lib/engine/red-flags';
+import { assessHealth } from '../lib/intake/server';
 import { renderTemplate } from '../lib/messages';
 import seed from '../../supabase/seed/fake-risk-answers.json';
 import medicines from '../../supabase/seed/fake-abu-khalid-medicines.json';
@@ -29,10 +30,12 @@ const draft = {
   medicineProductIds: selections.map(({ productId }) => productId),
 };
 
+let sex: 'male' | 'female' | null;
 beforeEach(() => {
+  sex = null;
   request.mockReset().mockImplementation(async (path: string) => {
     if (path.endsWith('/patient_onboarding')) return Response.json({
-      accountId: patientId, patient: { id: patientId, city: 'Doha', language: 'en', ageYears: 62, weightKg: 71, pharmacyId },
+      accountId: patientId, patient: { id: patientId, sex, city: 'Doha', language: 'en', ageYears: 62, weightKg: 71, pharmacyId },
       pharmacies: [{ id: pharmacyId, name: 'Reflow Demo Pharmacy' }],
       consent: true, keepPhotos: false, photoConsentId: null, fake: true,
     });
@@ -46,14 +49,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function answerQuestions(pregnancy: 'yes' | 'no' = 'no') {
-  for (const [index, question] of healthQuestions.questions.entries()) {
+function answerQuestions(pregnancy: 'yes' | 'no' | 'skipped' = 'no') {
+  const questions = healthQuestions.questions.filter(({ id }) => pregnancy !== 'skipped' || id !== 'pregnancy');
+  for (const [index, question] of questions.entries()) {
     const expected = question.id === 'pregnancy' ? pregnancy
       : question.id === 'red-flags' ? 'none' : Reflect.get(seed.answers, question.id);
     const answer = question.answers.find(({ id }) => id === expected);
     if (!answer) throw new Error('Missing test answer for ' + question.id);
     fireEvent.click(screen.getByLabelText(renderTemplate(answer.templateId, {}, 'en')));
-    fireEvent.click(screen.getByRole('button', { name: index === healthQuestions.questions.length - 1 ? 'Review answers' : 'Next question' }));
+    fireEvent.click(screen.getByRole('button', { name: index === questions.length - 1 ? 'Review answers' : 'Next question' }));
   }
 }
 
@@ -70,7 +74,35 @@ test('answers the health questions and sends a case to the chosen pharmacy', asy
   expect(await screen.findByRole('link', { name: 'See my case' })).toHaveProperty('pathname', '/draft');
 });
 
-test('a red flag requires pharmacist or doctor review and offers no fast-anyway choice', async () => {
+test('a male patient completes the questionnaire without a pregnancy question', async () => {
+  sex = 'male';
+  render(await HealthPage(en));
+  answerQuestions('skipped');
+  expect(await screen.findByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Send to my pharmacy' }));
+  await waitFor(() => expect(service).toHaveBeenCalledWith('/rest/v1/rpc/submit_patient_case', expect.objectContaining({
+    assessment: expect.objectContaining({
+      sex: 'male', derivedAnswers: ['pregnancy'], answers: expect.objectContaining({ pregnancy: 'no' }),
+      conditions: expect.arrayContaining([healthQuestions.answeredMarker.prefix + 'pregnancy']),
+    }),
+  })));
+});
+
+test('preview and submit ignore a forged pregnancy answer for a male patient', async () => {
+  sex = 'male';
+  const answers = Object.fromEntries(healthQuestions.questions.map(({ id }) => [
+    id, id === 'pregnancy' ? 'yes' : id === 'red-flags' ? 'none' : Reflect.get(seed.answers, id),
+  ]));
+  const input = { intakeId, answers, fastAnyway: false };
+  expect(await assessHealth({ ...input, answers: { ...answers, pregnancy: null } }, false))
+    .toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
+  expect(await assessHealth(input, false)).toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
+  expect(await assessHealth(input, true)).toMatchObject({ kind: 'submitted' });
+  expect(service.mock.calls[0][1].assessment).toMatchObject({ redFlags: [], answers: { pregnancy: 'no' } });
+});
+
+test.each([null, 'female'] as const)('a red flag requires pharmacist or doctor review and offers no fast-anyway choice for sex %s', async (savedSex) => {
+  sex = savedSex;
   render(await HealthPage(en));
   answerQuestions('yes');
   expect(await screen.findByText('A pharmacist or doctor will review your case first.')).toBeTruthy();

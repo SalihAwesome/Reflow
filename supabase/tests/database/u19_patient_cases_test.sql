@@ -1,5 +1,5 @@
 begin;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id) values
   ('19000000-0000-4000-8000-000000000001'),
@@ -36,6 +36,7 @@ set local request.jwt.claim.sub = '19000000-0000-4000-8000-000000000002';
 select is(public.patient_scan_intake(), null::jsonb, 'another patient cannot read the staged scan');
 
 reset role;
+update public.patients set sex = 'female' where id = '19000000-0000-4000-8000-000000000001';
 set local role service_role;
 select set_config('reflow.test_assessment', '{
   "category":"incomplete","score":null,"reason":"Missing treatment","redFlags":[],"fastAnyway":true,
@@ -57,6 +58,14 @@ select throws_ok($$select public.submit_patient_case(
   '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
   current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb || '{"fastAnyway":null}',
   current_setting('reflow.test_draft')::jsonb)$$, '22023', null, 'a draft requires a Boolean fast-anyway choice');
+select throws_ok($$select public.submit_patient_case(
+  '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
+  current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb || '{"sex":"male"}',
+  current_setting('reflow.test_draft')::jsonb)$$, '23505', 'The patient profile changed', 'rejects a case assessed with sex male');
+select throws_ok($$select public.submit_patient_case(
+  '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
+  current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb || '{"sex":null}',
+  current_setting('reflow.test_draft')::jsonb)$$, '23505', 'The patient profile changed', 'rejects a case assessed with sex null');
 select is(public.submit_patient_case(
   '19000000-0000-4000-8000-000000000001', '19000000-0000-4000-8000-000000000011',
   current_setting('reflow.test_intake')::uuid, current_setting('reflow.test_assessment')::jsonb,

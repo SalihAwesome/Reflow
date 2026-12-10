@@ -200,10 +200,11 @@ function Wizard({ lang, account, startAtConsent }: {
   });
   const [age, setAge] = useState(() => account.patient?.ageYears == null ? '' : numbers.format(account.patient.ageYears));
   const [weight, setWeight] = useState(() => account.patient?.weightKg == null ? '' : numbers.format(account.patient.weightKg));
+  const [sex, setSex] = useState<string>(account.patient?.sex ?? '');
   const [pharmacy, setPharmacy] = useState(account.patient?.pharmacyId ?? '');
   const [consent, setConsent] = useState(account.consent);
   const [keepPhotos, setKeepPhotos] = useState(account.keepPhotos);
-  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>(startAtConsent ? 'consent' : 'profile');
+  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>(startAtConsent && sex ? 'consent' : 'profile');
   // Null until the first step change, so the wizard does not slide in on top of the page transition.
   const [moved, setMoved] = useState<'forward' | 'back' | null>(null);
   function go(next: 'profile' | 'consent' | 'saved') {
@@ -227,7 +228,7 @@ function Wizard({ lang, account, startAtConsent }: {
 
   function continueToConsent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const profile = parseProfileFields(age, weight, pharmacy);
+    const profile = parseProfileFields(age, weight, pharmacy, sex);
     if (!profile.success) {
       setInvalidFields(profile.error.issues.map((issue) => issue.path[0]));
       return;
@@ -240,7 +241,7 @@ function Wizard({ lang, account, startAtConsent }: {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!consent || keepPhotos === null || pending) return;
-    const profile = parseProfileFields(age, weight, pharmacy);
+    const profile = parseProfileFields(age, weight, pharmacy, sex);
     if (!profile.success) {
       go('profile');
       setInvalidFields(profile.error.issues.map((issue) => issue.path[0]));
@@ -301,6 +302,18 @@ function Wizard({ lang, account, startAtConsent }: {
                   </label>
                   {weightInvalid && <FieldIssue field="weightKg" lang={lang} />}
                 </div>
+              </div>
+              <div>
+                <label className={labelClass}>{copy.sex}
+                  <select id="sex" value={sex} onChange={(event) => setSex(event.target.value)} required className={inputClass}
+                    aria-invalid={invalidFields.includes('sex') || undefined} aria-describedby="sex-hint">
+                    <option value="" disabled>{copy.chooseSex}</option>
+                    <option value="female">{copy.female}</option>
+                    <option value="male">{copy.male}</option>
+                  </select>
+                </label>
+                <p id="sex-hint" className="text-body text-muted-ink">{copy.sexHint}</p>
+                {invalidFields.includes('sex') && <p role="alert" className="text-body text-red-ink">{copy.chooseSex}</p>}
               </div>
               <label className="flex items-center justify-between gap-2 border-y border-line py-2 text-body">
                 {copy.city}

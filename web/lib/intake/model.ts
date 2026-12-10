@@ -34,9 +34,10 @@ export const scanIntake = z.object({
 });
 export type ScanIntake = z.infer<typeof scanIntake>;
 
+export const pickedAnswers = z.record(z.string(), z.union([z.string(), z.array(z.string())]));
 export const answerInput = z.strictObject({
   intakeId: z.uuid(),
-  answers: z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+  answers: z.record(z.string(), z.unknown()),
   fastAnyway: z.boolean(),
 });
 
