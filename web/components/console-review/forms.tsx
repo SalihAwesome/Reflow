@@ -52,7 +52,11 @@ function ReviewAction({ lang, children, action: text, primary = true, submit }: 
     const result = await submit(data);
     if (result.kind === 'saved') toast.success(copy.saved, belowHeader);
     else if (result.kind === 'approved' || result.kind === 'cleanup-pending') toast.success(copy.approvedToast, belowHeader);
-    else return result;
+    else {
+      // The refresh can replace this form together with its error.
+      if (result.kind === 'changed') toast.error(<Message id={errors.changed} lang={lang} params={{}} />, belowHeader);
+      return result;
+    }
     form.current?.reset();
     return null;
   }, null);
@@ -86,8 +90,8 @@ export function SignFasting({ lang, target }: { lang: ShellLanguage; target: App
     submit={() => editReview({ ...target, kind: 'sign-fasting' } satisfies EditInput)} />;
 }
 
-export function ReviewRedFlags({ lang, target }: { lang: ShellLanguage; target: StartDraftInput }) {
-  return <ReviewAction lang={lang} action={reviewCopy[lang][target.versionId ? 'reviewRedFlags' : 'startRedFlags']}
+export function ReviewRedFlags({ lang, target, startsPlan }: { lang: ShellLanguage; target: StartDraftInput; startsPlan: boolean }) {
+  return <ReviewAction lang={lang} action={reviewCopy[lang][startsPlan ? 'startRedFlags' : 'reviewRedFlags']}
     submit={() => reviewRedFlags(target)} />;
 }
 
@@ -169,7 +173,8 @@ export function DoseForm({ lang, line, medicine, target, additional = false }: {
         {!line.singleDose && <label className={label}>{copy.dose}
           <input name="dose" type="number" min="0" step="any" inputMode="decimal" className={control} required
             max={additional ? line.remainingDoses : undefined}
-            defaultValue={additional ? line.remainingDoses : line.dose_quantity ?? undefined} />
+            defaultValue={additional ? line.remainingDoses
+              : line.dose_unit === 'prescribed-dose' ? line.dose_quantity ?? undefined : undefined} />
         </label>}
         {!medicine.strength && <StrengthField lang={lang} medicine={medicine} />}
         {line.requires_prescriber && <label className={label}>{copy.prescriber}

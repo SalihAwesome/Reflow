@@ -299,8 +299,9 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
   return {
     id: data.id, patientName: data.patientName, fake: data.fake, category: data.category, score: data.score, profile: data.profile,
     redFlags: data.intake.redFlags, factors: data.factors, riskReason: data.riskReason, revision,
-    redFlagReview: data.redFlagReview, newerRedFlagCase: data.newerRedFlagCase,
-    canStartRedFlagDraft: !version && !data.redFlagReview && data.intake.redFlags.length > 0 && engineContext(data) !== null,
+    redFlagReview: data.redFlagReview, newerRedFlagCase: data.newerRedFlagCase, laterCase: data.laterCase,
+    canStartRedFlagDraft: !version && !data.redFlagReview && data.intake.redFlags.length > 0
+      && (data.laterCase !== null || engineContext(data) !== null),
     version: version && { id: version.id, status: version.status, pharmacist_name: version.pharmacist_name, licence_number: version.licence_number },
     medicines: data.medicines.map((row) => {
       const drug = row.product_id && findDrug(row.product_id);

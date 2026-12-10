@@ -74,7 +74,7 @@ export async function assessHealth(input: unknown, save: boolean): Promise<Asses
   const sex = state.patient.sex ?? null;
   const { pregnancy } = parsed.data.answers;
   // The profile changed after these answers, so the patient must see the questions and the result again.
-  if (sex === 'male' ? pregnancy && pregnancy !== 'no' : !pregnancy) return { kind: 'stale' };
+  if (sex === 'male' ? pregnancy : !pregnancy) return { kind: 'stale' };
   const picked = pickedAnswers.safeParse(sex === 'male' ? { ...parsed.data.answers, pregnancy: 'no' } : parsed.data.answers);
   if (!picked.success) return { kind: 'invalid' };
   const answers = picked.data;

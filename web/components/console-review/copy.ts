@@ -16,7 +16,7 @@ export const reviewCopy = {
     first: 'Before the medicines', also: 'Good to know', medicines: 'Medicines', noMedicines: 'The patient sent no medicines.',
     todo: 'To do', done: 'Done', waiting: 'Waiting for the doctor', unnamed: 'Unknown medicine',
     reviewRedFlags: 'I reviewed these red flags', startRedFlags: 'I reviewed these, start the plan', flagsReviewed: 'Red flags reviewed by',
-    openNewerCase: 'Open the newer request', signFasting: 'Approve this fasting advice',
+    openRedFlagCase: 'Open that request', openNewerCase: 'Open the newer request', signFasting: 'Approve this fasting advice',
     score: 'IDF-DAR score', riskFactors: 'How the risk was scored', noFactors: 'No scored factors.',
     evidence: 'What the patient sent', photo: 'Box photo', removed: 'Photo deleted after approval',
     missingPhoto: 'No box photo', strength: 'Strength', form: 'Form', frequency: 'Times a day', ingredient: 'Ingredient',
@@ -58,7 +58,7 @@ export const reviewCopy = {
     first: 'قبل الأدوية', also: 'للعلم', medicines: 'الأدوية', noMedicines: 'لم يرسل المريض أي دواء.',
     todo: 'مطلوب', done: 'تم', waiting: 'بانتظار الطبيب', unnamed: 'دواء غير معروف',
     reviewRedFlags: 'راجعت علامات الخطر هذه', startRedFlags: 'راجعتها، ابدأ الخطة', flagsReviewed: 'راجع علامات الخطر',
-    openNewerCase: 'افتح الطلب الأحدث', signFasting: 'اعتماد توصية الصيام هذه',
+    openRedFlagCase: 'افتح ذلك الطلب', openNewerCase: 'افتح الطلب الأحدث', signFasting: 'اعتماد توصية الصيام هذه',
     score: 'درجة الاتحاد الدولي للسكري ودار', riskFactors: 'كيف حُسبت المخاطر', noFactors: 'لا توجد عوامل مُحتسبة.',
     evidence: 'ما أرسله المريض', photo: 'صورة العلبة', removed: 'حُذفت الصورة بعد الاعتماد',
     missingPhoto: 'لا توجد صورة للعلبة', strength: 'التركيز', form: 'الشكل', frequency: 'عدد المرات في اليوم', ingredient: 'المادة الفعّالة',
@@ -89,7 +89,7 @@ export const reviewCopy = {
 } as const;
 
 const findingLabels: Record<BlockerCode, readonly [string, string]> = {
-  'newer-red-flags': ['The patient sent a newer request with red flags. Review that one first.', 'أرسل المريض طلبًا أحدث فيه علامات خطر. راجعه أولًا.'],
+  'newer-red-flags': ['The patient sent another request with red flags. Review that one first.', 'أرسل المريض طلبًا آخر فيه علامات خطر. راجعه أولًا.'],
   superseded: ['A newer plan replaced this one. You have nothing to do here.', 'حلّت خطة أحدث محل هذه الخطة. لا يلزمك أي إجراء هنا.'],
   'red-flags-unreviewed': ['The patient reported red flags. Review them first.', 'ذكر المريض علامات خطر. راجعها أولًا.'],
   'no-lines': ['This plan has no medicines, so there is nothing to approve.', 'لا توجد أدوية في هذه الخطة، فلا يوجد ما يُعتمد.'],

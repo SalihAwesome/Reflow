@@ -1,5 +1,5 @@
 begin;
-select plan(29);
+select plan(44);
 
 insert into auth.users (id) values ('43100000-0000-4000-8000-000000000001'), ('43100000-0000-4000-8000-000000000003');
 insert into public.pharmacies (id, name, fake) values ('43200000-0000-4000-8000-000000000001', 'Test pharmacy', true);
@@ -107,6 +107,81 @@ select is((select array[count(*), count(signed_by)] from public.plan_lines where
   array[1, 0]::bigint[], 'a correction to fewer doses replaces doses that were already signed');
 select is((select count(*) from public.plan_edits where previous_value ->> 'medicine_id' = '43500000-0000-4000-8000-000000000001'), 3::bigint,
   'the history of a removed dose stays');
+rollback to savepoint corrected;
+
+-- The doctor was contacted about the old product, whose line always needs a prescriber.
+update public.plan_lines set kind = 'waiting-for-prescriber', slot = null, dose_quantity = null, dose_unit = null, labels = '{prescriber}',
+  reason = 'rule-escalates-to-prescriber', frequency_source = null, signed_by = null, signed_by_name = null, signed_at = null
+where id = '43600000-0000-4000-8000-000000000001';
+select lives_ok($$select public.resolve_console_medicine('43400000-0000-4000-8000-000000000001', '43500000-0000-4000-8000-000000000001',
+  '43100000-0000-4000-8000-000000000001', '43700000-0000-4000-8000-000000000001', pg_temp.live(),
+  '{"id":"gliclazide-mr","ingredient":"gliclazide","strength":"30 mg","form":null,"frequency":1}', 'box-seen', null,
+  '[{"kind":"scheduled","slot":"iftar","timing":null,"dose_quantity":1,"dose_unit":"prescribed-dose","labels":["adjust"],
+    "rule_id":"u43-sulfonylurea","rule_version":"1","frequency_source":"pharmacist-confirmed"}]', '[]', null)$$,
+  'another product does not keep the prescriber requirement');
+select is((select array[count(*), count(*) filter (where line.requires_prescriber), (select count(*) from public.plan_edits
+    where plan_version_id = '43400000-0000-4000-8000-000000000001' and previous_value ->> 'medicine_id' = '43500000-0000-4000-8000-000000000001')]
+  from public.plan_lines as line where line.medicine_id = '43500000-0000-4000-8000-000000000001'), array[1, 0, 3]::bigint[],
+  'the new line takes over the history of the old product');
+rollback to savepoint corrected;
+
+update public.plan_edits set plan_line_id = '43600000-0000-4000-8000-000000000002'
+where plan_line_id = '43600000-0000-4000-8000-000000000001';
+select pg_temp.correct(1, '[{"kind":"scheduled","slot":"iftar","timing":null,"dose_quantity":1,"dose_unit":"prescribed-dose",
+  "labels":["move"],"rule_id":"u43-metformin","rule_version":"1","frequency_source":"pharmacist-confirmed"}]');
+select is((select array[plan_line_id::text, previous_value ->> 'id', previous_value ->> 'slot'] from public.plan_edits
+  where new_value ? 'medicine_fields' and new_value #>> '{medicine_fields,strength}' = '850 mg'),
+  array['43600000-0000-4000-8000-000000000002', '43600000-0000-4000-8000-000000000002', 'suhoor'],
+  'the history shows what the reused dose was before');
+rollback to savepoint corrected;
+
+update public.medicines set photo_path = 'box/one.jpg', keep_photo = true, strength = '850MG' where id = '43500000-0000-4000-8000-000000000001';
+select pg_temp.correct(1, '[{"kind":"unscheduled","reason":"no-rule","slot":null,"timing":null,"dose_quantity":null,
+  "dose_unit":null,"labels":null,"rule_id":null,"rule_version":null,"frequency_source":null}]');
+select ok((select keep_photo from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
+  'the patient keeps the photo when the medicine stays the same');
+update public.medicines set strength = '500 mg' where id = '43500000-0000-4000-8000-000000000001';
+select pg_temp.correct(1, '[{"kind":"unscheduled","reason":"no-rule","slot":null,"timing":null,"dose_quantity":null,
+  "dose_unit":null,"labels":null,"rule_id":null,"rule_version":null,"frequency_source":null}]');
+select ok((select not keep_photo from public.medicines where id = '43500000-0000-4000-8000-000000000001'),
+  'the patient does not get a photo of another strength back');
+rollback to savepoint corrected;
+
+-- An older request with red flags that nobody reviewed holds this later request too.
+insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake) values
+  ('43700000-0000-4000-8000-000000000004', '43100000-0000-4000-8000-000000000003', now() - interval '2 hours', 'high', 7,
+    '{"redFlags":["hypoglycemia"],"fastAnyway":false}');
+create function pg_temp.approve() returns uuid language sql as $$
+  select public.approve_plan_version('43400000-0000-4000-8000-000000000001', 'Test pharmacist', 'test-licence',
+    '43100000-0000-4000-8000-000000000001', '43700000-0000-4000-8000-000000000001', pg_temp.live()) $$;
+select pg_temp.sign(array(select id from public.plan_lines where medicine_id = '43500000-0000-4000-8000-000000000002'), null, pg_temp.live());
+select public.sign_fasting_advice('43400000-0000-4000-8000-000000000001');
+select is(pg_temp.live() ->> 'newerRedFlagCase', '43700000-0000-4000-8000-000000000004', 'the console names the request to review first');
+select throws_ok('select pg_temp.approve()', '55000', 'Review the patient''s red flags before approving this plan',
+  'an older unreviewed red flag stops approval');
+savepoint unreviewed;
+update public.plan_versions set status = 'approved', approved_by = '43100000-0000-4000-8000-000000000001',
+  approving_pharmacy_id = '43200000-0000-4000-8000-000000000001', pharmacist_name = 'Test pharmacist', licence_number = 'test-licence',
+  approved_at = clock_timestamp() where id = '43400000-0000-4000-8000-000000000001';
+set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
+select is(public.patient_plan() -> 'reviewHold', 'true'::jsonb, 'a plan approved over an unreviewed red flag is on hold');
+select throws_ok($$select public.accept_plan_version('43400000-0000-4000-8000-000000000001')$$, '55000', null,
+  'the patient cannot accept that plan');
+rollback to savepoint unreviewed;
+select is(public.start_red_flag_draft('43700000-0000-4000-8000-000000000004', '43100000-0000-4000-8000-000000000001',
+  public.console_review_case('43700000-0000-4000-8000-000000000004'), null, null), '43700000-0000-4000-8000-000000000004',
+  'the pharmacist records the review of the older request');
+select is((select count(*) from public.plan_versions where plan_id = '43300000-0000-4000-8000-000000000001'), 1::bigint,
+  'the older request starts no plan');
+select is((select count(*) from jsonb_array_elements(public.console_review_queue() -> 'queue')), 1::bigint,
+  'the reviewed older request leaves the queue');
+select lives_ok('select pg_temp.approve()', 'the later request can then be approved');
+select is((select array_agg(distinct medicine.frequency_source::text || ' ' || line.frequency_source) from public.medicines as medicine
+  join public.plan_lines as line on line.medicine_id = medicine.id where medicine.id = '43500000-0000-4000-8000-000000000001'),
+  array['pharmacist-confirmed patient-entered'], 'approval confirms the frequency and the dose keeps its source');
+set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
+select is((select line ->> 'name' from jsonb_array_elements(public.patient_plan() #> '{approved,lines}') as entry(line)
+  where line ->> 'medicineId' = '43500000-0000-4000-8000-000000000001' limit 1), 'metformin 500 mg', 'the patient sees the approved strength');
 rollback to savepoint corrected;
 select is(public.console_review_queue() #>> '{queue,0,medicineCount}', '2', 'the queue shows how many medicines the patient sent');
 

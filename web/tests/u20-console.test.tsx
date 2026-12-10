@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ConsolePage from '../app/[lang]/console/page';
 import { parseUtcTime } from '../lib/contracts';
@@ -43,7 +44,7 @@ const levodopa: MedicineReview = { ...medicine, id: '71000000-0000-4000-8000-000
 const detail: ReviewDetail = {
   id: caseId, patientName: 'Abu Khalid', fake: true, category: 'high', score: 7, revision: 'r1',
   profile: { age: 58, weightKg: 82, sex: 'male', submittedAt: '2026-12-10T09:00:00Z' },
-  redFlags: [], redFlagReview: null, newerRedFlagCase: null, factors: [], riskReason: null, canStartRedFlagDraft: false,
+  redFlags: [], redFlagReview: null, newerRedFlagCase: null, laterCase: null, factors: [], riskReason: null, canStartRedFlagDraft: false,
   version: { id: caseId, status: 'draft', pharmacist_name: null, licence_number: null },
   medicines: [medicine, levodopa], edits: [], blockers: [], warnings: [], approvable: false, photoCleanup: false,
   products: [{ id: 'metformin', name: 'Metformin' }],
@@ -103,6 +104,33 @@ test('a reviewed red flag stays named for the next pharmacist', async () => {
   await open({ redFlags: ['severe-kidney-disease'],
     redFlagReview: { pharmacistName: 'Demo Pharmacist', licence: 'demo-licence', reviewedAt: parseUtcTime('2026-12-10T10:00:00Z') } });
   expect(screen.getByText('Severe kidney disease')).toBeTruthy();
+});
+
+test('an older request with red flags asks for a review and then leads to the newer request', async () => {
+  const laterCase = '71000000-0000-4000-8000-000000000008';
+  const older = { redFlags: ['severe-kidney-disease'], version: null, medicines: [], laterCase };
+  const { unmount } = await open({ ...older, canStartRedFlagDraft: true,
+    blockers: [{ code: 'red-flags-unreviewed', medicineIds: [], remedy: 'red-flags' }] });
+  expect(screen.getByRole('button', { name: 'I reviewed these red flags' })).toBeTruthy();
+  unmount();
+  await open({ ...older, redFlagReview: { pharmacistName: 'Demo Pharmacist', licence: 'demo-licence', reviewedAt: parseUtcTime('2026-12-10T10:00:00Z') } });
+  expect(screen.getByRole('link', { name: 'Open the newer request' }).getAttribute('href')).toBe('/console?case=' + laterCase);
+});
+
+test('a dose saved in another unit shows that unit and needs the amount again', async () => {
+  await open({ medicines: [{ ...medicine, lines: [{ ...line, dose_unit: 'tablet' }],
+    blockers: [{ code: 'unsupported-unit', medicineIds: [], remedy: 'timing' }] }] });
+  expect(screen.getByText('2 tablet')).toBeTruthy();
+  expect(screen.getByRole('spinbutton', { name: 'How many doses at this time' })).toHaveProperty('value', '');
+});
+
+test('a save that another pharmacist overtook says so outside the form that the refresh replaces', async () => {
+  const notice = vi.spyOn(toast, 'error');
+  editReview.mockResolvedValue({ kind: 'changed' });
+  await open();
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await waitFor(() => expect(notice).toHaveBeenCalledOnce());
 });
 
 test('a warning for a later dose shows before any dose can be approved', async () => {

@@ -26,11 +26,12 @@ function CaseFindings({ lang, detail, target, caseTarget }: {
     <h2 id="review-first-heading" className="text-section font-semibold">{copy.first}</h2>
     <Findings items={detail.blockers} lang={lang} />
     {detail.newerRedFlagCase && <Link href={reviewHref(lang, detail.newerRedFlagCase)} prefetch={false}
-      className={cn(buttonVariants(), 'justify-self-start')}>{copy.openNewerCase}</Link>}
+      className={cn(buttonVariants(), 'justify-self-start')}>{copy.openRedFlagCase}</Link>}
     {asks('red-flags') && <div className="grid gap-3 rounded-control bg-red-surface p-4 text-red-ink">
       <p className="flex items-center gap-2 text-ui font-semibold"><ShieldAlert size={20} aria-hidden="true" />{copy.flags}</p>
       <ul className="ms-5 list-disc text-ui">{detail.redFlags.map((flag) => <li key={flag}>{redFlagName(flag, lang)}</li>)}</ul>
-      {(detail.canStartRedFlagDraft || target) && <ReviewRedFlags lang={lang} target={target ?? caseTarget} />}
+      {(detail.canStartRedFlagDraft || target) && <ReviewRedFlags lang={lang} target={target ?? caseTarget}
+        startsPlan={!target && !detail.laterCase} />}
     </div>}
     {asks('fasting') && target && <div className="grid gap-3 rounded-control bg-canvas p-4">
       <p className="text-body font-semibold"><Message id="plan.fasting-not-advised" lang={lang} params={{}} /></p>
@@ -103,7 +104,9 @@ export function CaseReview({ lang, detail, staff, risk, history }: {
         </>}
       </div> : detail.version ? <p className="flex items-center gap-2 text-ui font-semibold text-green-ink">
         <CircleCheck size={21} aria-hidden="true" />{copy.approved}
-      </p> : <p className="text-ui text-muted-ink">{copy.noDraft}</p>}
+      </p> : detail.laterCase && !caseFirst
+        ? <Link href={reviewHref(lang, detail.laterCase)} prefetch={false} className={buttonVariants()}>{copy.openNewerCase}</Link>
+        : <p className="text-ui text-muted-ink">{copy.noDraft}</p>}
       {detail.approvable && <p className="w-full text-ui text-muted-ink">
         {copy.approveAs} <bdi>{staff.name}</bdi> · {copy.licence} <bdi>{staff.licence}</bdi>
       </p>}

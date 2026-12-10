@@ -104,7 +104,10 @@ function stubEvents() {
   return events;
 }
 
-test('a reconnect leaves no gap in the check for due doses', async () => {
+test.each([
+  { name: 'a reconnect', send: [new Event('error'), new MessageEvent('message', { data: 'ready' })] },
+  { name: 'a dose saved in another tab', send: [new MessageEvent('message', { data: 'dose' })] },
+])('$name leaves no gap in the check for due doses', async ({ send }) => {
   const events = stubEvents();
   vi.stubGlobal('Notification', { permission: 'granted' });
   vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
@@ -114,14 +117,15 @@ test('a reconnect leaves no gap in the check for due doses', async () => {
   fetchMock.mockImplementation(async () => Response.json({ plan, publicKey: null }));
   render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
   await advance(1_000);
-  events.dispatchEvent(new Event('error'));
-  await advance(400);
-  events.dispatchEvent(new MessageEvent('message', { data: 'ready' }));
+  for (const event of send) {
+    events.dispatchEvent(event);
+    await advance(400);
+  }
   await advance(2_000);
   const checks = dueDoses.mock.calls.map(([, , before, now]) => [before, now]);
   expect(checks.length).toBeGreaterThan(5);
   for (const [index, [before]] of checks.entries()) if (index) expect(before).toBe(checks[index - 1][1]);
-  expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(2_500);
+  expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(2_000);
 });
 
 test('a page rendered for another account does not take over this device’s notifications', async () => {

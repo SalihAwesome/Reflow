@@ -24,7 +24,7 @@ export const formatMoment = (value: string, lang: ShellLanguage) => new Intl.Dat
   timeZone: 'Asia/Qatar', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
 }).format(new Date(value));
 
-type SavedLine = Pick<DbLine, 'kind' | 'slot' | 'timing' | 'dose_quantity'>;
+type SavedLine = Pick<DbLine, 'kind' | 'slot' | 'timing' | 'dose_quantity' | 'dose_unit'>;
 
 export function timingText(line: SavedLine, lang: ShellLanguage) {
   const copy = reviewCopy[lang];
@@ -42,5 +42,7 @@ export function timingText(line: SavedLine, lang: ShellLanguage) {
 export function doseText(line: SavedLine, lang: ShellLanguage) {
   const copy = reviewCopy[lang];
   if (line.dose_quantity === null) return copy.missing;
-  return formatNumber(line.dose_quantity, lang) + ' ' + (line.dose_quantity === 1 ? copy.oneUnit : copy.unit);
+  const quantity = formatNumber(line.dose_quantity, lang) + ' ';
+  if (line.dose_unit !== 'prescribed-dose') return quantity + (line.dose_unit ?? copy.missing);
+  return quantity + (line.dose_quantity === 1 ? copy.oneUnit : copy.unit);
 }

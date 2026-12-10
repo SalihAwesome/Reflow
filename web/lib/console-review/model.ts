@@ -64,7 +64,8 @@ export const caseResponse = z.object({
   photoCleanup: z.boolean(),
   intake: z.object({ redFlags: z.array(z.string()), windowDate: z.iso.date().nullish(), fastAnyway: z.boolean().optional() }),
   redFlagReview: z.object({ pharmacistName: z.string(), licence: z.string(), reviewedAt: utc }).nullable().default(null),
-  newerRedFlagCase: z.uuid().nullable().default(null), superseded: z.boolean().default(false), version: version.nullable(),
+  // The other request with red flags to review first. Despite the name it can be older than this one.
+  newerRedFlagCase: z.uuid().nullable().default(null), laterCase: z.uuid().nullable().default(null), superseded: z.boolean().default(false), version: version.nullable(),
   profile: z.object({
     age: z.number().nullable(), weightKg: z.number().nullable(), sex: z.enum(['female', 'male']).nullish(), submittedAt: z.string(),
   }).nullable().default(null),
@@ -138,7 +139,7 @@ export type MedicineReview = {
 export type ReviewDetail = {
   id: string; patientName: string; fake: boolean; category: z.infer<typeof riskCategory>; score: number | null;
   profile: DbCase['profile']; redFlags: string[]; factors: DbCase['factors']; riskReason: string | null; revision: string;
-  redFlagReview: DbCase['redFlagReview']; newerRedFlagCase: string | null;
+  redFlagReview: DbCase['redFlagReview']; newerRedFlagCase: string | null; laterCase: string | null;
   version: Pick<NonNullable<DbCase['version']>, 'id' | 'status' | 'pharmacist_name' | 'licence_number'> | null;
   medicines: MedicineReview[]; edits: NonNullable<DbCase['version']>['edits'];
   // Findings that belong to the case and to no single medicine.

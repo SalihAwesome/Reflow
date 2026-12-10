@@ -99,6 +99,7 @@ test('answers given before the profile sex changed must be reviewed again', asyn
   expect(await assessHealth(skipped, true)).toEqual({ kind: 'stale' });
   sex = 'male';
   expect(await assessHealth(input, true)).toEqual({ kind: 'stale' });
+  expect(await assessHealth({ ...input, answers: { ...answers, pregnancy: 'no' } }, true)).toEqual({ kind: 'stale' });
   expect(service).not.toHaveBeenCalled();
   expect(await assessHealth(skipped, false)).toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
 });
