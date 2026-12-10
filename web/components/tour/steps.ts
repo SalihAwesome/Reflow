@@ -79,8 +79,8 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
       },
       {
         target: 'case-review', object: 'party-popper', reaction: 'bounce',
-        en: ['Review a case', 'Open a case and work through risk, checks, medicines, and plan lines before making a decision.'],
-        ar: ['مراجعة حالة', 'افتح الحالة وراجع المخاطر والفحوصات والأدوية وبنود الخطة قبل اتخاذ القرار.'],
+        en: ['Review a case', 'Open a patient. The top of the page says what is left to do, and each medicine shows what it needs before you approve the plan.'],
+        ar: ['مراجعة حالة', 'افتح ملف المريض. يعرض أعلى الصفحة ما بقي، ويوضح كل دواء ما يحتاج إليه قبل اعتماد الخطة.'],
       },
     ],
   },

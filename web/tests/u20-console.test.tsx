@@ -1,78 +1,133 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ConsolePage from '../app/[lang]/console/page';
+import type { MedicineReview, ReviewDetail, ReviewedLine } from '../lib/console-review/model';
 
-const { loadConsole } = vi.hoisted(() => ({ loadConsole: vi.fn() }));
+const { loadConsole, editReview } = vi.hoisted(() => ({ loadConsole: vi.fn(), editReview: vi.fn() }));
 vi.mock('../lib/clock/demo-account', () => ({ demoSignInEnabled: () => false }));
 vi.mock('../lib/console-review/server', () => ({ loadConsole }));
 vi.mock('../lib/console-review/actions', () => ({
-  editReview: vi.fn(), approveReview: vi.fn(), signInPharmacist: vi.fn(),
+  editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(), signInPharmacist: vi.fn(), signInDemoPharmacist: vi.fn(),
 }));
 
+beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  editReview.mockReset();
+});
 afterEach(cleanup);
 
 const caseId = '71000000-0000-4000-8000-000000000009';
 const staff = { id: '71000000-0000-4000-8000-000000000001', name: 'Demo Pharmacist', licence: 'demo-licence' };
-const queue = [{ id: caseId, name: 'Abu Khalid', fake: true, category: 'high', score: 7,
-  redFlags: [], unconfirmed: false, status: 'draft' }];
+const queue = [{ id: caseId, name: 'Abu Khalid', fake: true, category: 'high', score: 7, redFlags: [], unconfirmed: false, status: 'draft',
+  submittedAt: '2026-12-10T09:00:00Z', medicineCount: 2 }];
 const params = Promise.resolve({ lang: 'en' });
+
+const line = {
+  id: '71000000-0000-4000-8000-000000000021', kind: 'scheduled', slot: 'iftar', timing: null, dose_quantity: 2, dose_unit: 'prescribed-dose',
+  labels: ['move'], rule_id: 'metformin', rule_version: '1', reason: null, warning_template_ids: [], frequency_source: 'patient-entered',
+  signed_by: null, signed_by_name: null, signed_at: null, prescriber_name: null, prescriber_recorded_by: null, prescriber_recorded_by_name: null,
+  prescriber_recorded_at: null, requires_prescriber: false, draftRule: true, sent: false, singleDose: false, remainingDoses: 0,
+  timings: [{ value: 'suhoor', beforeMeal: false, usual: true }, { value: 'iftar', beforeMeal: false, usual: true },
+    { value: 'night', beforeMeal: false, usual: false }],
+} as unknown as ReviewedLine;
+const medicine: MedicineReview = {
+  id: '71000000-0000-4000-8000-000000000003', name: 'Metformin', productId: 'metformin', strength: '500 mg', form: null, frequency: 3,
+  activeIngredient: 'metformin', strengthEntered: '500', frequencyEntered: '3', confirmed: true, photo: 'removed', source: 'camera',
+  rejected: false, suggestedProduct: 'metformin', checkedBy: null, canIdentify: false, signTogether: [], lines: [line],
+  blockers: [{ code: 'patient-entered', medicineIds: [], remedy: 'sign' }], warnings: [],
+};
+const levodopa: MedicineReview = { ...medicine, id: '71000000-0000-4000-8000-000000000004', name: 'Levodopa', productId: 'levodopa', lines: [],
+  blockers: [{ code: 'waiting-for-prescriber', medicineIds: [], remedy: 'prescriber' }] };
+const detail: ReviewDetail = {
+  id: caseId, patientName: 'Abu Khalid', fake: true, category: 'high', score: 7, revision: 'r1',
+  profile: { age: 58, weightKg: 82, sex: 'male', submittedAt: '2026-12-10T09:00:00Z' },
+  redFlags: [], redFlagReview: null, newerRedFlagCase: null, factors: [], riskReason: null, canStartRedFlagDraft: false,
+  version: { id: caseId, status: 'draft', pharmacist_name: null, licence_number: null },
+  medicines: [medicine, levodopa], edits: [], blockers: [], warnings: [], approvable: false, photoCleanup: false,
+  products: [{ id: 'metformin', name: 'Metformin' }],
+};
+
+async function open(changes: Partial<ReviewDetail> = {}, lang = 'en') {
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, ...changes } });
+  return render(await ConsolePage({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({ case: caseId }) }));
+}
 
 test('shows the submitted patient case in the pharmacist review queue', async () => {
   loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: null });
   render(await ConsolePage({ params, searchParams: Promise.resolve({}) }));
-  expect(screen.getByRole('link', { name: /Abu Khalid/ }).getAttribute('href')).toBe('/console?case=' + caseId);
+  const link = screen.getByRole('link', { name: /Abu Khalid/ });
+  expect(link.getAttribute('href')).toBe('/console?case=' + caseId);
+  expect(link.textContent).toContain('Medicines: 2');
   expect(screen.getByText('High risk')).toBeTruthy();
 });
 
-const medicine = { id: '71000000-0000-4000-8000-000000000003', name: 'Levodopa', productId: 'levodopa',
-  strength: null, form: null, frequency: null, confirmed: true, photo: 'removed', source: null };
-const detail = {
-  id: caseId, patientName: 'Abu Khalid', fake: true, category: 'high', score: 7,
-  redFlags: [], factors: [], riskReason: null, version: { id: caseId, status: 'draft' },
-  medicines: [medicine], lines: [], edits: [], issues: [], approvable: false, needsFastingSignOff: false,
-  missingContext: false, photoCleanup: false,
-};
-
-test.each(['waiting-for-prescriber', 'unsigned-rule'] as const)('holds approval for %s', async (code) => {
-  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: {
-    ...detail, fake: code !== 'unsigned-rule', issues: [{ code, severity: 'block' }],
-  } });
-  render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
-  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
+test('holds approval, says how much is left and opens the first medicine that needs work', async () => {
+  await open();
+  const approve = screen.getByRole('button', { name: 'Approve plan' });
+  expect(approve).toHaveProperty('disabled', true);
+  expect(document.getElementById(approve.getAttribute('aria-describedby')!)!.textContent).toBe('Left to do: 2');
+  expect(screen.getByText('58 years · Male · 82 kg', { exact: false })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Metformin/ }).getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText('The patient entered how often they take it. Check it, then approve.')).toBeTruthy();
   expect(screen.getByText('Photo deleted after approval')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Show next' }));
+  expect(screen.getByRole('button', { name: /Metformin/ }).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByRole('button', { name: /Levodopa/ }).getAttribute('aria-expanded')).toBe('true');
 });
 
-test('a low-score red-flag draft displays the fasting advice beside its score', async () => {
-  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: {
-    ...detail, category: 'low', score: 0, redFlags: ['hypoglycemia'],
-    needsFastingSignOff: true,
-  } });
-  render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
-  expect(screen.getByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
-  expect(screen.getByText('Low risk')).toBeTruthy();
+test('opens approval when nothing is left', async () => {
+  await open({ approvable: true, medicines: [{ ...medicine, blockers: [] }] });
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', false);
+  expect(screen.getByText('Everything is checked')).toBeTruthy();
+  expect(screen.getByText(/Approving as/).textContent).toContain('Demo Pharmacist');
 });
 
-test('orders the five review sections and keeps the decision blocked', async () => {
-  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: {
-    ...detail, issues: [{ code: 'unsigned-rule', severity: 'block', medicineIds: [medicine.id] }],
-    lines: [{
-      id: medicine.id, medicine_id: medicine.id, kind: 'scheduled', slot: 'iftar', editable: false,
-      dose_quantity: 1, dose_unit: 'prescribed-dose', labels: ['move'], warning_template_ids: [],
-      rule_id: 'review-test-rule', rule_version: 1,
-    }],
-  } });
-  render(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
+test('a case finding comes before the medicines and shows the advice to approve', async () => {
+  await open({ blockers: [{ code: 'fasting-not-advised', medicineIds: [], remedy: 'fasting' }] });
+  const first = screen.getByRole('region', { name: 'Before the medicines' });
+  expect(within(first).getByText('Fasting not advised. Pharmacist decides.')).toBeTruthy();
+  expect(within(first).getByRole('button', { name: 'Approve this fasting advice' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Metformin/ }).getAttribute('aria-expanded')).toBe('false');
+});
 
-  const ids = ['review-summary', 'review-checks', 'review-medicines', 'review-plan', 'review-decision'];
-  expect([...document.querySelectorAll('main section[id]')].map(({ id }) => id)).toEqual(ids);
-  const steps = within(screen.getByRole('navigation', { name: 'Case review' })).getAllByRole('link');
-  expect(steps.map((link) => link.getAttribute('href'))).toEqual(ids.map((id) => '#' + id));
-  expect(steps[1].textContent).toContain('Blocks approval');
-  expect(steps[3].textContent).toContain('Blocks approval');
-  expect(steps[4].textContent).toContain('Blocks approval');
-  expect(screen.getByText('review-test-rule · 1').closest('details')?.open).toBe(false);
-  expect(screen.getByText(/Edit history/).closest('details')?.open).toBe(false);
-  const decision = document.getElementById('review-decision')!;
-  expect(within(decision).getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
+test('an unreviewed red flag is named in the reader’s language', async () => {
+  await open({ redFlags: ['severe-kidney-disease'], version: null, canStartRedFlagDraft: true, medicines: [],
+    blockers: [{ code: 'red-flags-unreviewed', medicineIds: [], remedy: 'red-flags' }] }, 'ar');
+  expect(screen.getByText('مرض كلى شديد')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'راجعتها، ابدأ الخطة' })).toBeTruthy();
+});
+
+test('a save keeps the page, and a refusal shows its reason beside the form', async () => {
+  editReview.mockResolvedValueOnce({ kind: 'blocked', reasons: ['fixed-clock-outside-window'] }).mockResolvedValueOnce({ kind: 'saved' });
+  await open();
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
+  expect(screen.getByText(/Not the usual time for this medicine/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('This clock time falls inside fasting hours');
+  expect(editReview).toHaveBeenCalledWith(expect.objectContaining({ kind: 'schedule',
+    schedule: expect.objectContaining({ slot: 'night', beforeMealMinutes: null, dose: 2 }) }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(screen.getByRole('button', { name: /Metformin/ }).getAttribute('aria-expanded')).toBe('true');
+});
+
+test('a dose that still needs its minutes shows the form, not an approval that cannot finish it', async () => {
+  const unset = { ...line, slot: 'suhoor', timing: { kind: 'before-meal', minutes: { value: null, reason: 'not set' } },
+    timings: [{ value: 'suhoor', beforeMeal: true, usual: true }] } as unknown as ReviewedLine;
+  await open({ medicines: [{ ...medicine, lines: [unset],
+    blockers: [{ code: 'before-meal-timing-unset', medicineIds: [], remedy: 'timing' }] }] });
+  expect(screen.getByRole('spinbutton', { name: 'Minutes before suhoor' })).toHaveProperty('required', true);
+  expect(screen.queryByRole('button', { name: 'Approve dose' })).toBeNull();
+});
+
+test('a medicine the patient rejected asks for the product, the evidence and an explanation', async () => {
+  await open({ medicines: [{ ...medicine, name: '', productId: null, rejected: true, canIdentify: true, frequency: null,
+    blockers: [{ code: 'confirm-medicine', medicineIds: [], remedy: 'identify' }] }] });
+  expect(screen.getByText('The patient said this is not their medicine')).toBeTruthy();
+  expect(screen.getByRole('combobox', { name: 'Medicine' })).toHaveProperty('value', '');
+  expect(screen.getByRole('textbox', { name: 'Why is this different from the patient’s answer?' })).toHaveProperty('required', true);
+  expect(screen.queryByRole('radio', { name: 'I read the box photo' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Approve dose' })).toBeNull();
 });

@@ -24,31 +24,37 @@
     "reviewReason": "Template review is pending."
   },
   "review.blocked": {
-    "text": "The plan still needs review. Resolve the items listed below, then try again.",
+    "text": "This could not be saved. Check the details you entered and try again.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
   "review.changed": {
-    "text": "The case changed while this page was open. Refresh the page and review the latest version.",
+    "text": "Someone changed this case while you had it open. The page now shows the latest version. Check it and try again.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
   "review.actionError": {
-    "text": "The update could not be completed. Refresh the case and try again.",
+    "text": "The change was not saved. Check your connection and try again.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
   "review.cleanupPending": {
-    "text": "The plan is approved. Retry photo cleanup to finish removing unkept photos.",
+    "text": "The plan is approved. Some box photos are still waiting to be removed.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
   "review.empty": {
     "text": "No cases are waiting for review. New submissions appear here.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "review.signedOut": {
+    "text": "Your session ended. Sign in again, then repeat the last change.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

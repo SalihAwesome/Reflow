@@ -24,31 +24,37 @@
     "reviewReason": "Native Arabic review is pending."
   },
   "review.blocked": {
-    "text": "لا تزال الخطة بحاجة إلى المراجعة. عالج البنود الموضحة أدناه ثم حاول مرة أخرى.",
+    "text": "تعذّر الحفظ. راجع البيانات التي أدخلتها وحاول مرة أخرى.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
   "review.changed": {
-    "text": "تغيّرت الحالة أثناء فتح الصفحة. أعد تحميلها وراجع أحدث نسخة.",
+    "text": "تغيّرت هذه الحالة أثناء فتحها. تعرض الصفحة الآن أحدث نسخة. راجعها وحاول مرة أخرى.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
   "review.actionError": {
-    "text": "تعذر إكمال التحديث. أعد تحميل الحالة وحاول مرة أخرى.",
+    "text": "لم يُحفظ التغيير. تحقّق من الاتصال وحاول مرة أخرى.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
   "review.cleanupPending": {
-    "text": "اعتُمدت الخطة. أعد محاولة حذف الصور لإزالة الصور التي لم يختر المريض الاحتفاظ بها.",
+    "text": "اعتُمدت الخطة. لا تزال بعض صور العلب بانتظار الحذف.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
   "review.empty": {
     "text": "لا توجد حالات تنتظر المراجعة. ستظهر الطلبات الجديدة هنا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Native Arabic review is pending."
+  },
+  "review.signedOut": {
+    "text": "انتهت جلستك. سجّل الدخول مرة أخرى ثم أعد التغيير الأخير.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
