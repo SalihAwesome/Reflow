@@ -6,6 +6,7 @@ import { PatientPlanNotice } from '../../../components/patient-plan/state';
 import { ShellFrame } from '../../../components/shell/frame';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { loadWaitingCase } from '../../../lib/intake/server';
+import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage } from '../../../lib/shell/routes';
@@ -20,7 +21,7 @@ export default async function PlanPage({ params }: { params: Promise<{ lang: str
     : waiting?.kind === 'ready' ? 'waiting' : waiting?.kind === 'unavailable' ? 'unavailable' : 'empty';
 
   return <ShellFrame lang={lang} screen="plan">
-    {state.kind === 'ready' && <PlanUpdates />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} />}
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-title font-bold">{shellCopy[lang].screens.plan[0]}</h1>

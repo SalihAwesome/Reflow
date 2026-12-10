@@ -12,7 +12,9 @@ import { TourLaunch } from '../../components/tour/launch';
 import { loadScanIntake, loadWaitingCase } from '../../lib/intake/server';
 import { canScan } from '../../lib/onboarding/model';
 import { loadOnboarding } from '../../lib/onboarding/server';
+import { vapidPublicKey } from '../../lib/notifications/server';
 import { planProgress } from '../../lib/patient-plan/progress';
+import { notificationPlan } from '../../lib/notifications/model';
 import { loadPatientPlan } from '../../lib/patient-plan/server';
 import { shellCopy } from '../../lib/shell/copy';
 import { isShellLanguage } from '../../lib/shell/routes';
@@ -22,12 +24,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isShellLanguage(lang)) notFound();
   const state = await loadPatientPlan();
   const plan = state.kind === 'ready' ? state.plan : null;
-  const onboarding = !plan?.active && state.kind !== 'sign-in' ? await loadOnboarding() : null;
-  const signedIn = state.kind === 'ready' || onboarding?.kind === 'ready';
-  const [waiting, scan] = await Promise.all([
-    signedIn && !plan?.active && !plan?.approved ? loadWaitingCase() : null,
-    !plan?.active && onboarding && canScan(onboarding) ? loadScanIntake() : null,
+  const [onboarding, waiting] = await Promise.all([
+    !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
+    !plan?.active && !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
   ]);
+  const signedIn = state.kind === 'ready' || onboarding?.kind === 'ready';
+  const scan = waiting?.kind !== 'ready' && onboarding && canScan(onboarding) ? await loadScanIntake() : null;
   const progress = signedIn ? planProgress({ onboarding, scan, waiting, plan: state }) : null;
   const signedOut = state.kind === 'sign-in' || onboarding?.kind === 'sign-in';
   const notice = state.kind !== 'ready' ? state.kind
@@ -35,7 +37,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       : waiting?.kind === 'unavailable' ? 'unavailable' : 'empty';
 
   return <ShellFrame lang={lang} screen="home">
-    {state.kind === 'ready' && <PlanUpdates />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} />}
     {signedIn ? <TourLaunch key="patient" id="patient" lang={lang} />
       : signedOut && <TourLaunch key="welcome" id="welcome" lang={lang} />}
     <div className="space-y-5">
@@ -54,7 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         {(!signedIn || (plan?.active && plan.approved)) &&
           <PatientPlanNotice lang={lang} localScreen="home" state={signedOut ? 'sign-in' : notice} />}
       </RamadanHome>
-      {plan && <NotificationOptIn lang={lang} />}
+      {plan && <NotificationOptIn lang={lang} publicKey={vapidPublicKey()} />}
     </div>
   </ShellFrame>;
 }

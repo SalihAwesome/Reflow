@@ -10,6 +10,7 @@ import { buttonVariants } from '../../../components/ui/button';
 import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
 import { Message } from '../../../lib/messages';
+import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
 
@@ -24,7 +25,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   const unavailable = state.kind === 'unavailable' || (active && !details);
 
   return <ShellFrame lang={lang} screen="daily">
-    {plan && <PlanUpdates />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} />}
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-title font-bold"><Message id="daily-use.title" lang={lang} params={{}} /></h1>

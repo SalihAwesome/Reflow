@@ -1,6 +1,6 @@
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { readSupabaseAccessToken, requestSupabase } from '../../../lib/supabase/session';
-import { chromePushEndpoint, notificationRequestSchema } from '../../../lib/notifications/model';
+import { chromePushEndpoint, notificationPlan, notificationRequestSchema } from '../../../lib/notifications/model';
 import { vapidPublicKey } from '../../../lib/notifications/server';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -10,8 +10,7 @@ export async function GET() {
   if (state.kind !== 'ready') {
     return new Response(null, { status: state.kind === 'unavailable' ? 503 : 401, headers });
   }
-  const { active, city, fake, patientId } = state.plan;
-  return Response.json({ plan: { active, city, fake, patientId }, publicKey: vapidPublicKey() }, { headers });
+  return Response.json({ plan: notificationPlan(state.plan), publicKey: vapidPublicKey() }, { headers });
 }
 
 export async function POST(request: Request) {

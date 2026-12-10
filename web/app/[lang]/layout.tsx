@@ -46,9 +46,10 @@ export default async function RootLayout({
     <html lang={lang} dir={direction(lang)} className={reflowFont.variable}>
       <body>
         <ShellRuntime lang={lang}>
-          <PatientNotificationRuntime lang={lang} />
-          <PendingAlerts lang={lang} />
-          {children}
+          <PatientNotificationRuntime lang={lang}>
+            <PendingAlerts lang={lang} />
+            {children}
+          </PatientNotificationRuntime>
         </ShellRuntime>
       </body>
     </html>

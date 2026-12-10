@@ -20,7 +20,7 @@ export function watchDemoClock(
 
 export function watchPatientPlan(
   config: Pick<RealtimeClock, 'url' | 'accessToken'>,
-  refresh: () => void,
+  refresh: (catchUp: boolean) => void,
   disconnected: () => void,
 ) {
   return watchChanges(config, 'realtime:reflow-patient-plan', [
@@ -32,11 +32,16 @@ function watchChanges(
   config: Pick<RealtimeClock, 'url' | 'accessToken'>,
   topic: string,
   sources: readonly { table: string; filter?: string }[],
-  refresh: () => void,
+  refresh: (catchUp: boolean) => void,
   disconnected: () => void,
 ) {
   const socket = new WebSocket(config.url);
   const joinRef = '1';
+  let catchUp: ReturnType<typeof setTimeout>;
+  function joined() {
+    clearTimeout(catchUp);
+    catchUp = setTimeout(() => refresh(true), 500);
+  }
   let nextRef = 2;
   let pendingHeartbeat: string | undefined;
   const joinTimeout = setTimeout(() => socket.close(), 10_000);
@@ -75,12 +80,17 @@ function watchChanges(
     if (event === 'phx_reply' && ref === joinRef) {
       if (payload.status !== 'ok') return socket.close();
       clearTimeout(joinTimeout);
-      refresh();
+      joined();
     }
-    if (event === 'postgres_changes' || (event === 'system' && payload.status === 'ok')) refresh();
+    if (event === 'system' && payload.status === 'ok') joined();
+    if (event === 'postgres_changes') {
+      clearTimeout(catchUp);
+      refresh(false);
+    }
   });
 
   function stopTimers() {
+    clearTimeout(catchUp);
     clearTimeout(joinTimeout);
     clearInterval(heartbeat);
   }

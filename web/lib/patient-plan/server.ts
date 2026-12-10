@@ -1,10 +1,11 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { z } from 'zod';
 import { readSupabaseAccessToken, requestSupabase, supabaseConfiguration } from '../supabase/session';
 import { patientPlanStateSchema } from './model';
 
-export async function loadPatientPlan() {
+export const loadPatientPlan = cache(async () => {
   const token = await readSupabaseAccessToken();
   if (!token) return { kind: 'sign-in' } as const;
   try {
@@ -13,15 +14,26 @@ export async function loadPatientPlan() {
     if (!response.ok) return { kind: 'unavailable' } as const;
     const plan = patientPlanStateSchema.nullable().parse(await response.json());
     if (!plan) return { kind: 'empty' } as const;
-    const { endpoint, publicKey } = supabaseConfiguration();
-    const url = new URL('/realtime/v1/websocket', endpoint);
-    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    url.searchParams.set('apikey', publicKey);
-    url.searchParams.set('vsn', '1.0.0');
-    return { kind: 'ready', plan, realtime: { url: url.href, accessToken: token } } as const;
+    return { kind: 'ready', plan } as const;
   } catch {
     return { kind: 'unavailable' } as const;
   }
+});
+
+export async function patientPlanRealtime() {
+  const token = await readSupabaseAccessToken();
+  if (!token) return null;
+  const response = await requestSupabase('/rest/v1/rpc/patient_plan_updates_allowed', {}, token);
+  if (response.status === 404 && (await response.json()).code === 'PGRST202') {
+    // Older databases authorize the subscription through the full plan projection.
+    if ((await loadPatientPlan()).kind !== 'ready') return null;
+  } else if (!response.ok || await response.json() !== true) return null;
+  const { endpoint, publicKey } = supabaseConfiguration();
+  const url = new URL('/realtime/v1/websocket', endpoint);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('apikey', publicKey);
+  url.searchParams.set('vsn', '1.0.0');
+  return { url: url.href, accessToken: token };
 }
 
 export async function loadPatientPlanPhoto(medicineId: string) {

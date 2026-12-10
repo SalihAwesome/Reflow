@@ -3,10 +3,11 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PendingAlerts } from '../components/monitoring/actions';
 import { PatientNotificationRuntime } from '../components/patient-plan/notifications';
+import { PlanUpdates } from '../components/patient-plan/runtime';
 import { SessionStarted } from '../components/shell/session-started';
 
-const route = vi.hoisted(() => ({ pathname: '/profile' }));
-vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
+const route = vi.hoisted(() => ({ pathname: '/profile', refresh: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => route.pathname, useRouter: () => route }));
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
 beforeEach(() => {
@@ -61,4 +62,30 @@ test('keeps the monitoring fallback for a signed-in caregiver without a patient 
   render(<PatientNotificationRuntime lang="en" />);
   await advance(20_000);
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/notifications', '/api/monitor', '/api/monitor']);
+});
+
+test('uses the page plan on mount and reads again on wake-up or a stalled realtime refresh', async () => {
+  const events = new EventTarget();
+  vi.stubGlobal('EventSource', class {
+    addEventListener = events.addEventListener.bind(events);
+    close() {}
+  });
+  const plan = { patientId: 'd0000000-0000-4000-8000-000000000004', active: null, city: 'Doha', fake: true };
+  fetchMock.mockImplementation(async () => Response.json({ plan, publicKey: null }));
+  const page = () => <PatientNotificationRuntime lang="en"><PlanUpdates plan={{ ...plan }} /></PatientNotificationRuntime>;
+  const { rerender } = render(page());
+  await advance();
+  expect(fetchMock).not.toHaveBeenCalled();
+  events.dispatchEvent(new MessageEvent('message', { data: 'ready' }));
+  expect(route.refresh).toHaveBeenCalled();
+  rerender(page());
+  await advance(1_000);
+  expect(fetchMock).not.toHaveBeenCalled();
+  events.dispatchEvent(new MessageEvent('message', { data: 'ready' }));
+  await advance(1_000);
+  events.dispatchEvent(new MessageEvent('message', { data: 'plan' }));
+  await advance();
+  window.dispatchEvent(new Event('online'));
+  await advance();
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(Array(3).fill('/api/notifications'));
 });

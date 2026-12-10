@@ -6,6 +6,7 @@ import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
 import { findDrug } from '../../../lib/engine/plan';
 import { loadWaitingCase } from '../../../lib/intake/server';
+import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { Message } from '../../../lib/messages';
 import { productName } from '../../../lib/reading/scan-copy';
@@ -22,7 +23,7 @@ export default async function DraftPage({ params }: { params: Promise<{ lang: st
 
   return (
     <ShellFrame lang={lang} screen="draft">
-      {plan.kind === 'ready' && <PlanUpdates />}
+      {plan.kind === 'ready' && <PlanUpdates plan={notificationPlan(plan.plan)} />}
       <div className="space-y-5">
         <header className="space-y-3">
           <div className="grid size-12 place-items-center rounded-control bg-brand-soft text-brand-deep">

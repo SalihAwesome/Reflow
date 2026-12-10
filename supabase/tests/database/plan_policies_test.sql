@@ -50,6 +50,7 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select is((select count(*) from public.plans), 1::bigint, 'patient sees only their own plan');
 select is((select count(*) from public.plan_lines), 0::bigint, 'patient cannot see draft doses');
+select is(public.patient_plan_updates_allowed(), true, 'a patient with a profile can subscribe to plan updates');
 select is((public.patient_plan() ->> 'active'), null, 'patient plan has no active schedule before approval');
 select is((public.patient_plan() ->> 'approved'), null, 'patient plan does not expose the draft');
 select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000001', 'Test pharmacist A', 'test-A')$$,
@@ -58,6 +59,7 @@ select throws_ok($$insert into public.plan_lines default values$$, '42501', 'per
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 select is((select count(*) from public.plans), 1::bigint, 'caregiver sees only the linked plan');
+select is(public.patient_plan_updates_allowed(), false, 'a linked caregiver cannot subscribe as a patient');
 select is(public.patient_plan(), null::jsonb, 'the patient plan endpoint does not expose the linked plan to the caregiver');
 select throws_ok($$select public.approve_plan_version('30000000-0000-0000-0000-000000000001', 'Test pharmacist A', 'test-A')$$,
   '42501', 'Plan version is not available', 'caregiver cannot approve');

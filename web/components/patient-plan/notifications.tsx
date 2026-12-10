@@ -1,7 +1,7 @@
 'use client';
 
 import { Bell } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
 import { Message } from '../../lib/messages';
@@ -10,21 +10,33 @@ import {
   notificationClient, publicKeyBytes, saveNotificationState, sendToNotificationWorker, showTimedDose,
   subscriptionMatchesKey, workerRegistration,
 } from '../../lib/notifications/browser';
-import type { NotificationFiring } from '../../lib/notifications/model';
+import type { NotificationFiring, NotificationPlan } from '../../lib/notifications/model';
 import { notificationPayload } from '../../lib/notifications/payload';
 import { localDoseNotification } from '../../lib/notifications/schedule';
 import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 
-export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
+export const PageNotificationPlan = createContext<(plan: NotificationPlan | null) => void>(() => {});
+
+export function PatientNotificationRuntime({ lang, children }: { lang: ShellLanguage; children?: ReactNode }) {
+  const pagePlan = useRef<NotificationPlan | null>(null);
+  const receive = useRef<((plan: NotificationPlan | null) => void) | null>(null);
+  const publish = useCallback((plan: NotificationPlan | null) => {
+    pagePlan.current = plan;
+    const apply = receive.current;
+    if (plan) apply?.(plan);
+    else queueMicrotask(() => {
+      if (!pagePlan.current && receive.current === apply) apply?.(null);
+    });
+  }, []);
   const pathname = usePathname();
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
     const cancellation = new AbortController();
     const canCheckPlan = !pathname?.split('/').includes('console');
     const receipts = new Map<string, { tag: string; version: string; timing?: NotificationFiring }>();
-    let active: Awaited<ReturnType<typeof notificationClient>> = null;
+    let active: { plan: NotificationPlan } | null = null;
     let checking = false;
     let previous: number | undefined;
     let lock: WakeLockSentinel | undefined;
@@ -34,6 +46,7 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
     let ticker: number | undefined;
     let refresher: number | undefined;
     let checkPlan = canCheckPlan;
+    let catchUp: number | undefined;
 
     async function keepScreenOn() {
       const shouldLock = active?.plan.fake && active.plan.active && document.visibilityState === 'visible';
@@ -54,11 +67,11 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
       }
     }
 
-    async function refresh() {
+    async function refresh(seed?: NotificationPlan) {
       if (refresher === undefined) return;
       const request = ++generation;
       try {
-        const state = checkPlan ? await notificationClient(cancellation.signal) : null;
+        const state = seed ? { plan: seed } : checkPlan ? await notificationClient(cancellation.signal) : null;
         if (cancellation.signal.aborted || request !== generation) return;
         if (!state) checkPlan = false;
         // Non-patients can still receive alerts through the monitor endpoint.
@@ -133,21 +146,34 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
       }
     }
 
-    function planChanged() {
+    function planChanged(joined: boolean) {
+      ++generation;
       previous = undefined;
       active = null;
-      void refresh();
+      // PlanUpdates refreshes the page on this event. Read directly if that refresh stalls.
+      if (joined && pagePlan.current) {
+        catchUp ??= window.setTimeout(() => {
+          catchUp = undefined;
+          void refresh();
+        }, 1_000);
+      } else {
+        window.clearTimeout(catchUp);
+        catchUp = undefined;
+        void refresh();
+      }
     }
     function visible() {
       previous = undefined;
       void keepScreenOn();
       if (document.visibilityState === 'visible') void refresh();
     }
-    function start() {
+    function start(seed?: NotificationPlan) {
+      window.clearTimeout(catchUp);
+      catchUp = undefined;
       checkPlan = canCheckPlan;
       ticker ??= window.setInterval(tick, 350);
       refresher ??= window.setInterval(() => { void refresh(); void flushReceipts(); }, 20_000);
-      void refresh();
+      void refresh(seed);
     }
     function stop() {
       window.clearInterval(ticker);
@@ -155,31 +181,43 @@ export function PatientNotificationRuntime({ lang }: { lang: ShellLanguage }) {
       ticker = undefined;
       refresher = undefined;
     }
-    start();
+    const sessionStarted = () => start();
+    receive.current = (plan) => {
+      if (!plan) {
+        active = null;
+        previous = undefined;
+        void keepScreenOn();
+      }
+      start(plan ?? undefined);
+    };
+    start(pagePlan.current ?? undefined);
     window.addEventListener('online', visible);
     document.addEventListener('visibilitychange', visible);
-    window.addEventListener(sessionStartedEvent, start);
+    window.addEventListener(sessionStartedEvent, sessionStarted);
     return () => {
+      receive.current = null;
+      window.clearTimeout(catchUp);
       cancellation.abort();
       stop();
       void lock?.release().catch(() => undefined);
       window.removeEventListener('online', visible);
       unsubscribe?.();
       document.removeEventListener('visibilitychange', visible);
-      window.removeEventListener(sessionStartedEvent, start);
+      window.removeEventListener(sessionStartedEvent, sessionStarted);
     };
   }, [lang, pathname]);
-  return null;
+  return <PageNotificationPlan.Provider value={publish}>{children}</PageNotificationPlan.Provider>;
 }
 
-export function NotificationOptIn({ lang }: { lang: ShellLanguage }) {
+export function NotificationOptIn({ lang, publicKey }: { lang: ShellLanguage; publicKey: string | null }) {
   const [state, setState] = useState<'ready' | 'saving' | 'enabled' | 'blocked' | 'error' | 'unavailable'>('ready');
   useEffect(() => {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
     let current = true;
-    void Promise.all([workerRegistration(), notificationClient()]).then(async ([registration, client]) => {
+    if (!publicKey) return;
+    void workerRegistration().then(async (registration) => {
       const subscription = await registration.pushManager.getSubscription();
-      if (!client?.publicKey || !subscription || !subscriptionMatchesKey(subscription, client.publicKey)) return;
+      if (!subscription || !subscriptionMatchesKey(subscription, publicKey)) return;
       if (current && subscription && Notification.permission === 'granted') {
         // Sync the stored locale and ownership after a profile or language change.
         return saveNotificationState({ kind: 'subscribe', language: lang, subscription: subscription.toJSON() })
@@ -187,7 +225,7 @@ export function NotificationOptIn({ lang }: { lang: ShellLanguage }) {
       }
     }).catch(() => undefined);
     return () => { current = false; };
-  }, [lang]);
+  }, [lang, publicKey]);
 
   async function enable() {
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {

@@ -74,7 +74,6 @@ test('an active patient can submit a check-in when the dose details fail', async
       patientId: '22000000-0000-4000-8000-000000000001', city: 'Doha', fake: true, approved: null,
       active: { id: '22000000-0000-4000-8000-000000000005', version: 1, pharmacist: 'Demo Pharmacist', lines: [] },
     },
-    realtime: { url: 'ws://localhost', accessToken: 'fake-session' },
   });
   vi.mocked(readDailyDetails).mockRejectedValueOnce(new Error('Dose details unavailable'));
   render(await DailyPage({ params: Promise.resolve({ lang: 'en' }) }));
