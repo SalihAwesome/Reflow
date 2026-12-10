@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ConsolePage from '../app/[lang]/console/page';
+import { parseUtcTime } from '../lib/contracts';
 import type { MedicineReview, ReviewDetail, ReviewedLine } from '../lib/console-review/model';
 
 const { loadConsole, editReview } = vi.hoisted(() => ({ loadConsole: vi.fn(), editReview: vi.fn() }));
@@ -96,6 +97,32 @@ test('an unreviewed red flag is named in the reader’s language', async () => {
     blockers: [{ code: 'red-flags-unreviewed', medicineIds: [], remedy: 'red-flags' }] }, 'ar');
   expect(screen.getByText('مرض كلى شديد')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'راجعتها، ابدأ الخطة' })).toBeTruthy();
+});
+
+test('a reviewed red flag stays named for the next pharmacist', async () => {
+  await open({ redFlags: ['severe-kidney-disease'],
+    redFlagReview: { pharmacistName: 'Demo Pharmacist', licence: 'demo-licence', reviewedAt: parseUtcTime('2026-12-10T10:00:00Z') } });
+  expect(screen.getByText('Severe kidney disease')).toBeTruthy();
+});
+
+test('a warning for a later dose shows before any dose can be approved', async () => {
+  await open({ medicines: [{ ...medicine, lines: [line, { ...line, id: caseId, slot: 'suhoor',
+    warning_template_ids: ['console.rule.sulfonylurea.suhoor-dose'] }] }] });
+  const warning = screen.getByText(/a suhoor dose may need reducing/);
+  const [approve] = screen.getAllByRole('button', { name: 'Approve dose' });
+  expect(warning.compareDocumentPosition(approve) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('a refused correction keeps what the pharmacist typed', async () => {
+  editReview.mockResolvedValue({ kind: 'blocked' });
+  await open({ medicines: [{ ...medicine, canIdentify: true }] });
+  fireEvent.click(screen.getByText('Correct the medicine details'));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Strength' }), { target: { value: '850 mg' } });
+  fireEvent.click(screen.getByRole('radio', { name: 'I saw the box' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save medicine' }));
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  expect(editReview).toHaveBeenCalledWith(expect.objectContaining({ kind: 'identify', strength: '850 mg' }));
+  expect(screen.getByRole('textbox', { name: 'Strength' })).toHaveProperty('value', '850 mg');
 });
 
 test('a save keeps the page, and a refusal shows its reason beside the form', async () => {

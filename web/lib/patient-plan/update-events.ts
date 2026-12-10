@@ -1,16 +1,15 @@
-const listeners = new Set<(catchUp: boolean) => void>();
+// 'joined' and 'lost' report the connection. Only 'changed' says that the plan is different.
+export type PlanEvent = 'changed' | 'joined' | 'lost';
+const listeners = new Set<(event: PlanEvent) => void>();
 let source: EventSource | undefined;
 
-export function subscribePatientPlanUpdates(listener: (catchUp: boolean) => void) {
+export function subscribePatientPlanUpdates(listener: (event: PlanEvent) => void) {
   listeners.add(listener);
   if (!source) {
     source = new EventSource('/api/patient-plan/updates');
-    const refresh = (event: Event) => {
-      const catchUp = event instanceof MessageEvent && event.data === 'ready';
-      for (const callback of listeners) callback(catchUp);
-    };
-    source.addEventListener('message', refresh);
-    source.addEventListener('error', refresh);
+    const report = (event: PlanEvent) => { for (const callback of listeners) callback(event); };
+    source.addEventListener('message', ({ data }) => report(data === 'ready' ? 'joined' : 'changed'));
+    source.addEventListener('error', () => report('lost'));
   }
   return () => {
     listeners.delete(listener);

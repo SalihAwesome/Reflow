@@ -20,6 +20,8 @@ async function reviewQueue(token: string) {
 
 async function reviewCase(token: string, caseId: string) {
   const response = await requestSupabase(rpc + 'console_review_case', { case_id: caseId }, token);
+  // The queue read of the same request reports the expired session.
+  if (response.status === 401) return null;
   if (!response.ok) throw new Error('Could not read the review case');
   const raw: unknown = await response.json();
   const data = caseResponse.nullable().parse(raw);

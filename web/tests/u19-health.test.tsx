@@ -88,17 +88,19 @@ test('a male patient completes the questionnaire without a pregnancy question', 
   })));
 });
 
-test('preview and submit ignore a forged pregnancy answer for a male patient', async () => {
-  sex = 'male';
+test('answers given before the profile sex changed must be reviewed again', async () => {
   const answers = Object.fromEntries(healthQuestions.questions.map(({ id }) => [
     id, id === 'pregnancy' ? 'yes' : id === 'red-flags' ? 'none' : Reflect.get(seed.answers, id),
   ]));
   const input = { intakeId, answers, fastAnyway: false };
-  expect(await assessHealth({ ...input, answers: { ...answers, pregnancy: null } }, false))
-    .toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
-  expect(await assessHealth(input, false)).toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
-  expect(await assessHealth(input, true)).toMatchObject({ kind: 'submitted' });
-  expect(service.mock.calls[0][1].assessment).toMatchObject({ redFlags: [], answers: { pregnancy: 'no' } });
+  const skipped = { ...input, answers: { ...answers, pregnancy: null } };
+  sex = 'female';
+  expect(await assessHealth(input, false)).toMatchObject({ kind: 'assessed', summary: { redFlags: ['pregnancy'] } });
+  expect(await assessHealth(skipped, true)).toEqual({ kind: 'stale' });
+  sex = 'male';
+  expect(await assessHealth(input, true)).toEqual({ kind: 'stale' });
+  expect(service).not.toHaveBeenCalled();
+  expect(await assessHealth(skipped, false)).toMatchObject({ kind: 'assessed', summary: { redFlags: [] } });
 });
 
 test.each([null, 'female'] as const)('a red flag requires pharmacist or doctor review and offers no fast-anyway choice for sex %s', async (savedSex) => {

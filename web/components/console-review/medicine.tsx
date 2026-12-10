@@ -132,6 +132,7 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
   const Icon = state ? progressIcons[state] : Pill;
   const id = medicineCardId(medicine.id);
   const [first] = medicine.lines;
+  const ruleWarnings = [...new Set(medicine.lines.flatMap((line) => line.warning_template_ids))];
   const mustIdentify = medicine.canIdentify && medicine.blockers.some(({ remedy }) => remedy === 'identify');
   const identify = target && medicine.canIdentify && <IdentifyMedicine key={[medicine.productId, medicine.strength, medicine.frequency].join()}
     lang={lang} medicine={medicine} products={detail.products} target={target} />;
@@ -169,6 +170,9 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
             <h4 className="text-ui font-semibold text-muted-ink">{copy.doses}</h4>
             {first.labels?.map((label) => <span key={label} className={cn(tag, labelTones[label])}>{copy.labels[label]}</span>)}
           </div>
+          {ruleWarnings.length > 0 && <ul className="ms-5 list-disc text-ui text-muted-ink">
+            {ruleWarnings.map((template) => <li key={template}><Message id={template} lang={lang} params={{}} /></li>)}
+          </ul>}
           <ul className="divide-y divide-line">
             {medicine.lines.map((line) => <Dose key={savedDose(line)} lang={lang} line={line} medicine={medicine} target={target} />)}
           </ul>
@@ -181,11 +185,10 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
           <h4 className="text-ui font-semibold text-muted-ink">{copy.also}</h4>
           <Findings items={medicine.warnings} lang={lang} warning />
         </section>}
-        {first && first.warning_template_ids.length > 0 && <ul className="ms-5 list-disc text-ui text-muted-ink">
-          {first.warning_template_ids.map((template) => <li key={template}><Message id={template} lang={lang} params={{}} /></li>)}
-        </ul>}
         {first && <div className="border-t border-line pt-2">
-          {identify && !mustIdentify && <Disclosure title={copy.correct}>{identify}</Disclosure>}
+          {identify && !mustIdentify && <Disclosure title={copy.correct}>
+            <p className="mb-3 text-ui text-muted-ink">{copy.correctHint}</p>{identify}
+          </Disclosure>}
           {target && <Disclosure title={copy.addNote}><Note lang={lang} target={target} line={first} /></Disclosure>}
           {first.rule_id && <p className="text-caption text-muted-ink">{copy.rule} <bdi>{first.rule_id} · {first.rule_version}</bdi>
             {first.draftRule && <> · {copy.unsigned}</>}</p>}

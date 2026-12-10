@@ -272,9 +272,13 @@ function reviewLine(data: DbCase, line: DbLine): ReviewedLine {
   const rule = lineRule(line) ?? (row && matchingRule(row));
   const drug = row?.product_id && findDrug(row.product_id);
   const frequency = row?.times_per_day ?? null;
+  // A prescriber contacted about the old details has not seen the corrected ones.
+  const identifiedAt = Math.max(0, ...(version?.edits ?? []).filter(({ new_value }) => new_value.medicine_id === line.medicine_id
+    && new_value.medicine_fields?.evidence).map(({ edited_at }) => Date.parse(edited_at)));
   return {
     ...line, warning_template_ids: rule && drug ? warningsFor(rule, drug, line.slot) : [], draftRule: rule?.reviewer === null,
-    sent: !line.prescriber_name && (version?.edits.some((edit) => edit.plan_line_id === line.id && edit.note === sentToPrescriber) ?? false),
+    sent: !line.prescriber_name && (version?.edits.some((edit) => edit.plan_line_id === line.id && edit.note === sentToPrescriber
+      && Date.parse(edit.edited_at) > identifiedAt) ?? false),
     timings: row && hasProductConfirmation(row) && frequency ? timingChoices(rule, frequency) : [],
     singleDose: takesSingleDoses(rule, frequency),
     remainingDoses: version ? remainingDoses(version, line.medicine_id, frequency) : 0,
@@ -312,9 +316,7 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
         confirmed: confirmed(row), photo: row.photo_path ? 'available' : row.missing_reasons.photo === photoDeleted ? 'removed' : 'missing',
         source: selection?.source ?? null, rejected: selection?.answer === 'no', suggestedProduct: row.product_id ?? suggested,
         checkedBy: confirmation?.evidence ? { evidence: confirmation.evidence, note: confirmation.evidence_note ?? null } : null,
-        canIdentify: !!draft && !row.inUse && lines.length > 0 && engineContext(data) !== null
-          && (!hasProductConfirmation(row) || !version.edits.some((edit) => lines.some(({ id }) => id === edit.plan_line_id))
-            || !row.times_per_day),
+        canIdentify: !!draft && !row.inUse && lines.length > 0 && engineContext(data) !== null,
         signTogether: signTogether(data, row.id, check),
         lines: lines.map((line) => reviewLine(data, line)),
         blockers: blockers.filter(onMedicine(row.id)), warnings: warnings.filter(onMedicine(row.id)),

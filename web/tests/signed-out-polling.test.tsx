@@ -5,9 +5,13 @@ import { PendingAlerts } from '../components/monitoring/actions';
 import { PatientNotificationRuntime } from '../components/patient-plan/notifications';
 import { PlanUpdates } from '../components/patient-plan/runtime';
 import { SessionStarted } from '../components/shell/session-started';
+import { appClock } from '../lib/clock';
+import type { NotificationPlan } from '../lib/notifications/model';
 
 const route = vi.hoisted(() => ({ pathname: '/profile', refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname, useRouter: () => route }));
+const { dueDoses } = vi.hoisted(() => ({ dueDoses: vi.fn() }));
+vi.mock('../lib/notifications/schedule', () => ({ localDoseNotification: dueDoses }));
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
 beforeEach(() => {
@@ -88,4 +92,53 @@ test('uses the page plan on mount and reads again on wake-up or a stalled realti
   window.dispatchEvent(new Event('online'));
   await advance();
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(Array(3).fill('/api/notifications'));
+});
+
+const patientId = 'd0000000-0000-4000-8000-000000000004';
+function stubEvents() {
+  const events = new EventTarget();
+  vi.stubGlobal('EventSource', class {
+    addEventListener = events.addEventListener.bind(events);
+    close() {}
+  });
+  return events;
+}
+
+test('a reconnect leaves no gap in the check for due doses', async () => {
+  const events = stubEvents();
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  dueDoses.mockReset().mockResolvedValue([]);
+  const active = { id: patientId, version: 1, pharmacist: 'Demo', lines: [] };
+  const plan = { patientId, city: 'Doha', fake: false, active } as unknown as NotificationPlan;
+  fetchMock.mockImplementation(async () => Response.json({ plan, publicKey: null }));
+  render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
+  await advance(1_000);
+  events.dispatchEvent(new Event('error'));
+  await advance(400);
+  events.dispatchEvent(new MessageEvent('message', { data: 'ready' }));
+  await advance(2_000);
+  const checks = dueDoses.mock.calls.map(([, , before, now]) => [before, now]);
+  expect(checks.length).toBeGreaterThan(5);
+  for (const [index, [before]] of checks.entries()) if (index) expect(before).toBe(checks[index - 1][1]);
+  expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(2_500);
+});
+
+test('a page rendered for another account does not take over this device’s notifications', async () => {
+  stubEvents();
+  const signedIn = 'd0000000-0000-4000-8000-000000000005';
+  const bound: unknown[] = [];
+  const active = { postMessage: (message: { patientId: string }, [port]: MessagePort[]) => {
+    bound.push(message.patientId);
+    port.postMessage(true);
+  } };
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => ({ active }) } });
+  fetchMock.mockImplementation(async (url) => Response.json(url === '/api/monitor'
+    ? { viewer: { id: signedIn, role: 'patient', alerts: [] }, publicKey: null }
+    : { plan: { patientId: signedIn, city: 'Doha', fake: false, active: null }, publicKey: null }));
+  render(<PatientNotificationRuntime lang="en">
+    <PlanUpdates plan={{ patientId, city: 'Doha', fake: false, active: null }} />
+  </PatientNotificationRuntime>);
+  await advance(100);
+  expect(bound).toEqual([signedIn]);
 });

@@ -88,6 +88,9 @@ export function CaseReview({ lang, detail, staff, risk, history }: {
           {detail.fake && <span className={cn(tag, 'bg-fake-surface text-fake-ink')}>{copy.demo}</span>}
         </div>
         {facts && <p className="mt-1 text-ui text-muted-ink">{facts}</p>}
+        {detail.redFlagReview && detail.redFlags.length > 0 && <p className="mt-1 text-ui font-medium text-red-ink">
+          {detail.redFlags.map((flag) => redFlagName(flag, lang)).join(' · ')}
+        </p>}
       </div>
       {target ? <div className="flex flex-wrap items-center gap-3">
         <p id="review-progress" role="status" className="text-ui font-medium">

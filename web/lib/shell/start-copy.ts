@@ -1,7 +1,7 @@
 export const startCopy = {
   en: {
     title: 'Plan your Ramadan medicines with your pharmacist',
-    intro: 'Send your medicine list to your pharmacy. After a pharmacist approves your plan, see each dose from suhoor to iftar.',
+    intro: 'Send your medicine list to your pharmacy. After a pharmacist approves your plan, you see your dose times.',
     start: 'Get started', signIn: 'I already have an account',
     how: 'How it works',
     steps: [
@@ -15,7 +15,7 @@ export const startCopy = {
   },
   ar: {
     title: 'خطّط لأدويتك في رمضان مع صيدليك',
-    intro: 'أرسل قائمة أدويتك إلى صيدليتك. وبعد أن يعتمد الصيدلي خطتك، تظهر لك كل جرعة من السحور إلى الإفطار.',
+    intro: 'أرسل قائمة أدويتك إلى صيدليتك. وبعد أن يعتمد الصيدلي خطتك، تظهر لك مواعيد جرعاتك.',
     start: 'ابدأ الآن', signIn: 'لديّ حساب بالفعل',
     how: 'كيف يعمل التطبيق',
     steps: [

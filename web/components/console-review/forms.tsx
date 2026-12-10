@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState, type ReactNode } from 'react';
+import { startTransition, useActionState, useRef, useState, type ReactNode } from 'react';
 import { CircleAlert, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
@@ -47,15 +47,22 @@ function ReviewAction({ lang, children, action: text, primary = true, submit }: 
   lang: ShellLanguage; children?: ReactNode; action: string; primary?: boolean; submit: (data: FormData) => Promise<ReviewResult>;
 }) {
   const copy = reviewCopy[lang];
-  const [failure, action, pending] = useActionState(async (_previous: ReviewResult | null, form: FormData) => {
-    const result = await submit(form);
+  const form = useRef<HTMLFormElement>(null);
+  const [failure, action, pending] = useActionState(async (_previous: ReviewResult | null, data: FormData) => {
+    const result = await submit(data);
     if (result.kind === 'saved') toast.success(copy.saved, belowHeader);
     else if (result.kind === 'approved' || result.kind === 'cleanup-pending') toast.success(copy.approvedToast, belowHeader);
     else return result;
+    form.current?.reset();
     return null;
   }, null);
   return (
-    <form action={action} className="grid min-w-0 gap-3" aria-busy={pending}>
+    <form ref={form} action={action} className="grid min-w-0 gap-3" aria-busy={pending} onSubmit={(event) => {
+      // React clears the fields after every form action, so a refused save would lose what was typed.
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      startTransition(() => action(data));
+    }}>
       {children}
       <Button type="submit" disabled={pending} className={cn('justify-self-start', !primary && secondary)}>
         {pending ? copy.pending : text}

@@ -27,7 +27,8 @@ export const reviewCopy = {
     evidenceKinds: {
       'box-photo': 'I read the box photo', 'box-seen': 'I saw the box', patient: 'I asked the patient', prescriber: 'I asked the doctor',
     },
-    identify: 'Confirm this medicine', correct: 'Correct the medicine details', howChecked: 'How did you check?',
+    identify: 'Confirm this medicine', correct: 'Correct the medicine details',
+    correctHint: 'Saving this sets new dose times for this medicine. Check and approve them again.', howChecked: 'How did you check?',
     chooseProduct: 'Choose the medicine', strengthHint: 'For example 500 mg', note: 'Note', noteRequired: 'Why is this different from the patient’s answer?',
     saveMedicine: 'Save medicine',
     doses: 'Doses', sign: 'Approve dose', signAll: 'Approve all doses', signed: 'Approved by',
@@ -68,7 +69,8 @@ export const reviewCopy = {
     evidenceKinds: {
       'box-photo': 'قرأت صورة العلبة', 'box-seen': 'رأيت العلبة', patient: 'سألت المريض', prescriber: 'سألت الطبيب',
     },
-    identify: 'تأكيد هذا الدواء', correct: 'تصحيح بيانات الدواء', howChecked: 'كيف تحقّقت؟',
+    identify: 'تأكيد هذا الدواء', correct: 'تصحيح بيانات الدواء',
+    correctHint: 'عند الحفظ تُحدَّد أوقات جديدة لجرعات هذا الدواء. راجعها واعتمدها من جديد.', howChecked: 'كيف تحقّقت؟',
     chooseProduct: 'اختر الدواء', strengthHint: 'مثال: 500 ملغ', note: 'ملاحظة', noteRequired: 'لماذا يختلف هذا عن إجابة المريض؟',
     saveMedicine: 'حفظ الدواء',
     doses: 'الجرعات', sign: 'اعتماد الجرعة', signAll: 'اعتماد كل الجرعات', signed: 'اعتمدها',

@@ -13,7 +13,7 @@ import {
 import type { NotificationFiring, NotificationPlan } from '../../lib/notifications/model';
 import { notificationPayload } from '../../lib/notifications/payload';
 import { localDoseNotification } from '../../lib/notifications/schedule';
-import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
+import { subscribePatientPlanUpdates, type PlanEvent } from '../../lib/patient-plan/update-events';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 
@@ -90,6 +90,10 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
         const registration = await navigator.serviceWorker.getRegistration();
         if (cancellation.signal.aborted || request !== generation) return;
         if (registration?.active) {
+          // Another tab can sign in to another account after this page was rendered.
+          const account = seed ? (await alertClient(cancellation.signal))?.viewer.id ?? null : recipient;
+          if (cancellation.signal.aborted || request !== generation) return;
+          if (account !== recipient) return await refresh();
           await sendToNotificationWorker(registration.active, { kind: 'bind-notifications', patientId: recipient });
         }
         if (cancellation.signal.aborted || request !== generation) return;
@@ -146,12 +150,15 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
       }
     }
 
-    function planChanged(joined: boolean) {
+    function planChanged(event: PlanEvent) {
       ++generation;
-      previous = undefined;
-      active = null;
+      // A reconnect keeps the current plan and the last check, so a dose due now still gets its reminder.
+      if (event === 'changed') {
+        previous = undefined;
+        active = null;
+      }
       // PlanUpdates refreshes the page on this event. Read directly if that refresh stalls.
-      if (joined && pagePlan.current) {
+      if (event === 'joined' && pagePlan.current) {
         catchUp ??= window.setTimeout(() => {
           catchUp = undefined;
           void refresh();

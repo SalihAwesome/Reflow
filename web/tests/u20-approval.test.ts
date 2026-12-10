@@ -356,8 +356,23 @@ test('a clock time inside fasting hours is refused with its reason', async () =>
   expect((await attempt('21:00')).kind).toBe('saved');
 });
 
+test('a confirmed medicine can be corrected after its doses were edited', async () => {
+  const line = lineFor('levodopa');
+  expect((await medicineOf('levodopa')).canIdentify).toBe(true);
+  const edit = { id: caseId, plan_line_id: line.id, edited_at: parseUtcTime('2026-02-01T10:00:00Z'), note: 'Sent to prescriber',
+    previous_value: line, new_value: line };
+  current.version!.edits = [edit];
+  expect(await medicineOf('levodopa')).toMatchObject({ canIdentify: true, lines: [{ sent: true }] });
+  current.version!.edits.push({ ...edit, id: versionId, edited_at: parseUtcTime('2026-02-01T11:00:00Z'), note: null, new_value: { ...line,
+    medicine_fields: { product: 'levodopa', strength: '100 mg', frequency: 1, evidence: 'box-seen' } } });
+  expect(await medicineOf('levodopa')).toMatchObject({ canIdentify: true, lines: [{ sent: false }] });
+});
+
 test('an expired session is not reported as a changed case', async () => {
   const attempt = { ...await target(), kind: 'sign-fasting' };
+  request.mockImplementation(async () => new Response(null, { status: 401 }));
+  expect(await loadConsole(caseId)).toEqual({ kind: 'sign-in' });
+  expect((await saveReview(attempt)).kind).toBe('signed-out');
   request.mockImplementation(async (path: string) => path.endsWith('console_review_case')
     ? Response.json(current) : new Response(null, { status: 401 }));
   expect((await saveReview(attempt)).kind).toBe('signed-out');
