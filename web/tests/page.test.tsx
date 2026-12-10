@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 test('the start page explains the app and leads to sign-up and sign-in', async () => {
   render(await Home({ params: Promise.resolve({ lang: 'en' }) }));
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Your medicines in Ramadan, planned with your pharmacist');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Plan your Ramadan medicines with your pharmacist');
   expect(screen.getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/profile?step=sign-up');
   expect(screen.getByRole('link', { name: 'I already have an account' }).getAttribute('href')).toBe('/profile');
   expect(screen.getByText('Example')).toBeTruthy();

@@ -290,9 +290,9 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
                   ? <Check size={22} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
                   : <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0 text-amber-ink" />}
                 <div className="min-w-0 flex-1 space-y-1">
-                  <bdi className="block wrap-anywhere text-body font-semibold">
-                    {product && answer === 'yes' ? productName(product) : <Message id="scan.unconfirmed" lang={lang} params={{}} />}
-                  </bdi>
+                  <p className="wrap-anywhere text-body font-semibold">
+                    {product && answer === 'yes' ? <bdi>{productName(product)}</bdi> : <Message id="scan.unconfirmed" lang={lang} params={{}} />}
+                  </p>
                   {product && answer === 'yes' && !matched && <p className="text-body text-amber-ink">
                     <Message id="scan.unconfirmed" lang={lang} params={{}} />
                   </p>}

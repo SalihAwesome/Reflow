@@ -50,7 +50,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
           </Link>
           <div className="flex items-center gap-1">
             {!isConsole && !helpPage && (
-              <Link href={breakFastHref(lang)} prefetch={false} aria-label={copy.fastingHelp}
+              <Link href={breakFastHref(lang)} aria-label={copy.fastingHelp}
                 className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
                 <LifeBuoy size={21} aria-hidden="true" className="shrink-0" />
                 <span className={cn('hidden', screen === 'daily' ? 'sm:inline' : 'compact:inline')}>{copy.fastingHelp}</span>

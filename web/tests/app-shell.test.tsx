@@ -40,7 +40,7 @@ vi.mock('../lib/onboarding/server', () => ({
 const pages = import.meta.glob<Route>('../app/**/page.tsx', { eager: true });
 const layouts = import.meta.glob<Layout>('../app/**/layout.tsx', { eager: true });
 const routes = [
-  ['', 'Your medicines in Ramadan, planned with your pharmacist', 'أدويتك في رمضان، بخطة يراجعها صيدليك'],
+  ['', 'Plan your Ramadan medicines with your pharmacist', 'خطّط لأدويتك في رمضان مع صيدليك'],
   ['profile', 'Your profile', 'ملفك الشخصي'],
   ['scan', 'Scan medicines', 'مسح الأدوية'],
   ['health', 'Health questions', 'أسئلة صحية'],

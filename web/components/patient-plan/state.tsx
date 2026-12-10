@@ -24,12 +24,13 @@ export function PatientPlanNotice({ lang, state, localScreen }: {
 }
 
 export function NewPlanNotice({ lang }: { lang: ShellLanguage }) {
-  return <section className="flex flex-wrap items-center gap-3 rounded-panel border border-brand bg-brand-soft p-4">
-    <ClipboardCheck size={24} aria-hidden="true" className="shrink-0 text-brand-deep" />
-    <p className="min-w-0 flex-1 text-body font-semibold text-brand-deep">
+  return <section className="space-y-3 rounded-panel border border-brand bg-brand-soft p-4">
+    <p className="flex items-center gap-3 text-body font-semibold text-brand-deep">
+      <ClipboardCheck size={24} aria-hidden="true" className="shrink-0" />
       <Message id="patient-plan.approved" lang={lang} params={{}} />
     </p>
-    <Link href={screenHref('plan', lang) + '#new-plan-heading'} prefetch={false} className={buttonVariants({ className: 'text-body' })}>
+    <Link href={screenHref('plan', lang) + '#new-plan-heading'} prefetch={false}
+      className={buttonVariants({ className: 'w-full text-body' })}>
       <Message id="patient-plan.review-new" lang={lang} params={{}} />
     </Link>
   </section>;

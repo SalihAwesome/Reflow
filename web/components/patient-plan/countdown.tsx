@@ -87,7 +87,7 @@ export function PatientCountdown({ active, city, lang, fake }: {
         <div className="flex items-center justify-between gap-4 rounded-control bg-brand px-4 py-3">
           <ul className="min-w-0 flex-1 space-y-1 text-body">
             {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index} className="min-w-0">
-              <bdi className="block wrap-anywhere font-semibold text-paper">{line.name}</bdi>
+              <span className="block wrap-anywhere font-semibold text-paper"><bdi>{line.name}</bdi></span>
               <span className="block text-ui text-brand-on-dark"><DoseQuantity line={line} lang={lang} /></span>
             </StaggeredItem>)}
           </ul>

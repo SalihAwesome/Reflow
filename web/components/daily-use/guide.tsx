@@ -8,7 +8,7 @@ import { buttonVariants } from '../ui/button';
 
 export function FastingHelpRow({ lang }: { lang: ShellLanguage }) {
   const copy = shellCopy[lang];
-  return <Link href={breakFastHref(lang)} prefetch={false}
+  return <Link href={breakFastHref(lang)}
     className="press-feedback flex min-h-tap items-center gap-3 rounded-panel border border-line bg-surface px-4 py-3 hover:bg-brand-soft active:bg-brand-soft">
     <LifeBuoy size={24} aria-hidden="true" className="shrink-0 text-brand" />
     <span className="min-w-0 flex-1 text-body">
