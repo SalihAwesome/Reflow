@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(29);
 
 insert into auth.users (id) values ('43100000-0000-4000-8000-000000000001'), ('43100000-0000-4000-8000-000000000003');
 insert into public.pharmacies (id, name, fake) values ('43200000-0000-4000-8000-000000000001', 'Test pharmacy', true);
@@ -95,6 +95,19 @@ select is((select previous_value ->> 'reason' from public.plan_edits as edit joi
   where line.medicine_id = '43500000-0000-4000-8000-000000000002'), 'no-product', 'the history keeps the replaced line');
 select is((select fasting -> 'signOff' from public.plan_versions where id = '43400000-0000-4000-8000-000000000001'), 'null'::jsonb,
   'new monitoring settings need a new fasting signature');
+create function pg_temp.correct(frequency integer, drafted jsonb) returns uuid language sql as $$
+  select public.resolve_console_medicine('43400000-0000-4000-8000-000000000001', '43500000-0000-4000-8000-000000000001',
+    '43100000-0000-4000-8000-000000000001', '43700000-0000-4000-8000-000000000001', pg_temp.live(),
+    jsonb_build_object('id', 'metformin', 'ingredient', 'metformin', 'strength', '850 mg', 'form', null, 'frequency', frequency),
+    'box-seen', null, drafted, '[]', '{"bandModes":["dehydrationWarning","lowSugarWarning"]}') $$;
+savepoint corrected;
+select pg_temp.correct(1, '[{"kind":"scheduled","slot":"iftar","timing":null,"dose_quantity":1,"dose_unit":"prescribed-dose",
+  "labels":["move"],"rule_id":"u43-metformin","rule_version":"1","frequency_source":"pharmacist-confirmed"}]');
+select is((select array[count(*), count(signed_by)] from public.plan_lines where medicine_id = '43500000-0000-4000-8000-000000000001'),
+  array[1, 0]::bigint[], 'a correction to fewer doses replaces doses that were already signed');
+select is((select count(*) from public.plan_edits where previous_value ->> 'medicine_id' = '43500000-0000-4000-8000-000000000001'), 3::bigint,
+  'the history of a removed dose stays');
+rollback to savepoint corrected;
 select is(public.console_review_queue() #>> '{queue,0,medicineCount}', '2', 'the queue shows how many medicines the patient sent');
 
 -- The patient holds version 1, which a later red-flag submission puts on hold.

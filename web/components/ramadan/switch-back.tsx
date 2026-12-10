@@ -13,6 +13,7 @@ const feedback = {
   approved: 'ramadan.success',
   invalid: 'ramadan.invalid',
   changed: 'ramadan.changed',
+  held: 'ramadan.held',
   error: 'ramadan.save-error',
 };
 

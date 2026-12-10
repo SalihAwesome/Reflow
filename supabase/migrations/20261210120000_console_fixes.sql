@@ -361,14 +361,15 @@ begin
   on conflict (id, version) do nothing;
 
   -- A line with history stays, because plan_edits points to it. Other lines are drafted again.
+  -- With fewer doses than before, the first line takes over the history of the lines that go.
   select to_jsonb(line) into replaced_line from public.plan_lines as line
   where line.plan_version_id = version_id and line.medicine_id = target_medicine order by line.id limit 1;
   select coalesce(array_agg(line.id order by line.id), '{}') into edited_lines from public.plan_lines as line
   where line.plan_version_id = version_id and line.medicine_id = target_medicine
     and exists (select from public.plan_edits as edit where edit.plan_line_id = line.id);
-  if cardinality(edited_lines) > jsonb_array_length(drafted_lines) then
-    raise exception 'The pharmacist already edited these doses' using errcode = '55000';
-  end if;
+  update public.plan_edits as edit set plan_line_id = edited_lines[1]
+  where edit.plan_line_id = any(edited_lines[jsonb_array_length(drafted_lines) + 1:]);
+  edited_lines := edited_lines[:jsonb_array_length(drafted_lines)];
   delete from public.plan_lines as line where line.plan_version_id = version_id
     and line.medicine_id = target_medicine and line.id <> all(edited_lines);
 

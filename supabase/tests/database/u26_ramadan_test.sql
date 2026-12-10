@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id) values
   ('26100000-0000-4000-8000-000000000002'),
@@ -70,6 +70,17 @@ where pharmacy_id = '26100000-0000-4000-8000-000000000001';
 set local role authenticated;
 select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002', '[]')$$,
   '22023', null, 'an empty switch-back cannot replace the active schedule');
+reset role;
+insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake) values
+  ('26000000-0000-4000-8000-000000000009', '26100000-0000-4000-8000-000000000004', clock_timestamp(), 'low', 0,
+    '{"redFlags":["hypoglycemia"],"fastAnyway":false}');
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  '55000', 'Review the patient''s red flags first', 'a red flag nobody reviewed stops the switch-back');
+reset role;
+delete from public.risk_assessments where id = '26000000-0000-4000-8000-000000000009';
+set local role authenticated;
 select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
   '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
   'the pharmacist can approve the entered normal time after Ramadan');
