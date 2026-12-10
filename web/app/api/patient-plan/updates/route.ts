@@ -9,8 +9,9 @@ export async function GET(request: Request) {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const timer = setTimeout(stop, 25_000);
-      const close = watchPatientPlan(realtime, (catchUp) => {
-        if (cleanUp) controller.enqueue(encoder.encode(catchUp ? 'data: ready\n\n' : 'data: plan\n\n'));
+      const close = watchPatientPlan(realtime, (catchUp, table) => {
+        const event = catchUp ? 'ready' : table === 'dose_logs' ? 'dose' : 'plan';
+        if (cleanUp) controller.enqueue(encoder.encode('data: ' + event + '\n\n'));
       }, stop);
       function stop() {
         if (!cleanUp) return;

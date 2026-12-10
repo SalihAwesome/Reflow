@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(13);
 
 insert into auth.users (id) values
   ('26100000-0000-4000-8000-000000000002'),
@@ -96,6 +96,17 @@ select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000
 set local request.jwt.claim.sub = '26100000-0000-4000-8000-000000000004';
 select is(public.patient_plan() #>> '{active,scheduleKind}', 'ramadan',
   'approval keeps the Ramadan version active');
+reset role;
+insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake) values
+  ('26000000-0000-4000-8000-000000000010', '26100000-0000-4000-8000-000000000004', clock_timestamp(), 'low', 0,
+    '{"redFlags":["pregnancy"],"fastAnyway":false}');
+set local role authenticated;
+select is(public.patient_plan() -> 'reviewHold', 'true'::jsonb, 'a new red flag holds the normal times');
+reset role;
+insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags) values
+  ('26000000-0000-4000-8000-000000000010', '26100000-0000-4000-8000-000000000002', 'Demo Pharmacist', 'demo-licence', '["pregnancy"]');
+set local role authenticated;
+select is(public.patient_plan() -> 'reviewHold', 'false'::jsonb, 'the review releases the normal times');
 select (public.accept_plan_version((public.patient_plan() #>> '{approved,id}')::uuid)).id;
 select is(public.patient_plan() #>> '{active,lines,0,timing,localTime}', '12:15',
   'acceptance activates the entered normal time');

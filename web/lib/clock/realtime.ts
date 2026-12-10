@@ -5,7 +5,7 @@ const frameSchema = z.object({
   topic: z.string(),
   event: z.string(),
   ref: z.string().nullish(),
-  payload: z.object({ status: z.string().optional() }),
+  payload: z.object({ status: z.string().optional(), data: z.object({ table: z.string() }).optional().catch(undefined) }),
 });
 
 export function watchDemoClock(
@@ -20,7 +20,7 @@ export function watchDemoClock(
 
 export function watchPatientPlan(
   config: Pick<RealtimeClock, 'url' | 'accessToken'>,
-  refresh: (catchUp: boolean) => void,
+  refresh: (catchUp: boolean, table?: string) => void,
   disconnected: () => void,
 ) {
   return watchChanges(config, 'realtime:reflow-patient-plan', [
@@ -32,7 +32,7 @@ function watchChanges(
   config: Pick<RealtimeClock, 'url' | 'accessToken'>,
   topic: string,
   sources: readonly { table: string; filter?: string }[],
-  refresh: (catchUp: boolean) => void,
+  refresh: (catchUp: boolean, table?: string) => void,
   disconnected: () => void,
 ) {
   const socket = new WebSocket(config.url);
@@ -85,7 +85,7 @@ function watchChanges(
     if (event === 'system' && payload.status === 'ok') joined();
     if (event === 'postgres_changes') {
       clearTimeout(catchUp);
-      refresh(false);
+      refresh(false, payload.data?.table);
     }
   });
 

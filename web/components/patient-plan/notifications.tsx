@@ -152,7 +152,11 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
 
     function planChanged(event: PlanEvent) {
       ++generation;
-      // Reminders go on with the current plan until the new one is read, because most events are only a saved dose.
+      // A saved dose or a reconnect keeps the plan, so a dose due now still gets its reminder. A replaced plan must not send one.
+      if (event === 'changed') {
+        previous = undefined;
+        active = null;
+      }
       // PlanUpdates refreshes the page on this event. Read directly if that refresh stalls.
       if (event === 'joined' && pagePlan.current) {
         catchUp ??= window.setTimeout(() => {

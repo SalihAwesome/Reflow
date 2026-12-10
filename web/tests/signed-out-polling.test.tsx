@@ -135,6 +135,23 @@ test.each([
   expect(checks.at(-1)![1] - checks[0][0]).toBeGreaterThan(4_000);
 });
 
+test('a replaced plan sends no reminder while the new one loads', async () => {
+  const events = stubEvents();
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  dueDoses.mockReset().mockResolvedValue([]);
+  const active = { id: patientId, version: 1, pharmacist: 'Demo', lines: [] };
+  const plan = { patientId, city: 'Doha', fake: false, active } as unknown as NotificationPlan;
+  fetchMock.mockImplementation(() => new Promise(() => {}));
+  render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
+  await advance(1_000);
+  expect(dueDoses).toHaveBeenCalled();
+  dueDoses.mockClear();
+  events.dispatchEvent(new MessageEvent('message', { data: 'plan' }));
+  await advance(2_000);
+  expect(dueDoses).not.toHaveBeenCalled();
+});
+
 test('a page rendered for another account does not take over this device’s notifications', async () => {
   stubEvents();
   const signedIn = 'd0000000-0000-4000-8000-000000000005';

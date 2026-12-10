@@ -497,6 +497,54 @@ begin
 end;
 $$;
 
+create or replace function public.accept_plan_version(version_id uuid) returns public.plan_versions
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  target_plan uuid;
+  patient_pharmacy uuid;
+  accepted public.plan_versions;
+  activated_at timestamptz;
+begin
+  -- Serialize approvals and acceptances of sibling versions on the plan row.
+  select plan.id, patient.pharmacy_id into target_plan, patient_pharmacy
+  from public.plan_versions as version
+  join public.plans as plan on plan.id = version.plan_id
+  join public.patients as patient on patient.id = plan.patient_id
+  join public.app_users as actor on actor.id = patient.id and actor.role = 'patient'
+  where version.id = version_id and patient.id = auth.uid() and patient.pharmacy_id is not null
+  for no key update of plan for share of patient, actor;
+
+  if not found then
+    raise exception 'Plan version is not available' using errcode = '42501';
+  end if;
+  select * into strict accepted from public.plan_versions where id = version_id and plan_id = target_plan for update;
+  if accepted.status = 'active' and accepted.approving_pharmacy_id = patient_pharmacy then
+    return accepted;
+  end if;
+  if accepted.status <> 'approved' or accepted.approving_pharmacy_id is distinct from patient_pharmacy
+    or exists (select from public.plan_versions as newer
+      where newer.plan_id = target_plan and newer.version > accepted.version
+        and newer.status in ('approved', 'active')) then
+    raise exception 'Plan version is not available for acceptance' using errcode = '55000';
+  end if;
+
+  -- Intake takes the patient lock, so a red flag is either visible here or waits for this acceptance.
+  -- Usual dose times wait only for the review, because there may be no prayer times for a new plan after Ramadan.
+  if reflow_private.red_flag_since(auth.uid(),
+      case accepted.schedule_kind when 'normal' then 'infinity' else accepted.approved_at end) then
+    raise exception 'The pharmacy must review a newer red flag first' using errcode = '55000', hint = 'review-required';
+  end if;
+
+  activated_at := clock_timestamp();
+  update public.plan_versions set status = 'ended', ended_at = activated_at
+  where plan_id = target_plan and status = 'active';
+  update public.plan_versions set status = 'active', accepted_at = activated_at
+  where id = accepted.id returning * into accepted;
+  return accepted;
+end;
+$$;
+
 create or replace function public.patient_plan() returns jsonb
 language sql stable security definer set search_path = ''
 as $$
@@ -518,7 +566,8 @@ as $$
     ) order by approved_at desc, version desc, id limit 1)
   ), compiled as (
     select v.status,
-      v.status = 'approved' and reflow_private.red_flag_since((select id from patient), v.approved_at) as held,
+      v.status = 'approved' and reflow_private.red_flag_since((select id from patient),
+        case v.schedule_kind when 'normal' then 'infinity' else v.approved_at end) as held,
       jsonb_build_object(
       'id', v.id, 'version', v.version, 'pharmacist', v.pharmacist_name, 'scheduleKind', v.schedule_kind,
       'lines', coalesce((
