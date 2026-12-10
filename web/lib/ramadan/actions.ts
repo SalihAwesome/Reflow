@@ -9,7 +9,7 @@ export type SwitchBackStatus = 'idle' | 'approved' | 'invalid' | 'changed' | 'he
 
 export async function approveNormalSchedule(
   version: string,
-  medicines: readonly { id: string; frequency: number }[],
+  medicines: readonly { id: string; frequency: number; wholeDoses: boolean }[],
   _: SwitchBackStatus,
   form: FormData,
 ): Promise<SwitchBackStatus> {
@@ -24,6 +24,8 @@ export async function approveNormalSchedule(
     })),
   ));
   if (!doses.success) return 'invalid';
+  const whole = new Set(medicines.filter(({ wholeDoses }) => wholeDoses).map(({ id }) => id));
+  if (doses.data.some(({ medicineId, quantity }) => whole.has(medicineId) && !Number.isInteger(quantity))) return 'invalid';
   try {
     const token = await readSupabaseAccessToken();
     if (!token) return 'error';

@@ -37,7 +37,6 @@ function Disclosure({ title, children }: { title: string; children: ReactNode })
   </details>;
 }
 
-// A dose keeps its form only until it is saved, because this text is its React key.
 const savedDose = (line: ReviewedLine) =>
   [line.id, line.kind, line.slot, JSON.stringify(line.timing), line.dose_quantity, line.prescriber_name, line.signed_at].join();
 
@@ -54,9 +53,13 @@ function Dose({ lang, line, medicine, target }: {
 }) {
   const copy = reviewCopy[lang];
   const [editing, setEditing] = useState(false);
+  // The form starts again from each saved dose. Once the pharmacist types in it, it stays until their own save.
+  const [typedOn, setTypedOn] = useState<string | null>(null);
+  const close = () => { setEditing(false); setTypedOn(null); };
   const scheduled = line.kind === 'scheduled';
   const editable = !!target && line.timings.length > 0;
   const required = !hasAllowedTime(line);
+  const open = editing || typedOn !== null;
   const canSign = !!target && !line.signed_by && medicine.signTogether.length === 0
     && !medicine.blockers.some(({ code }) => code === 'confirm-medicine' || code === 'missing-frequency');
   return <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
@@ -72,14 +75,15 @@ function Dose({ lang, line, medicine, target }: {
           <Phone size={16} className="shrink-0" aria-hidden="true" />{copy.sent}
         </p>}
       </div>
-      {editable && !required && <Button className={cn('shrink-0', secondary)} aria-expanded={editing} onClick={() => setEditing(!editing)}>
-        {editing ? copy.cancel : copy.change}
+      {editable && !required && <Button className={cn('shrink-0', secondary)} aria-expanded={open} onClick={open ? close : () => setEditing(true)}>
+        {open ? copy.cancel : copy.change}
       </Button>}
     </div>
     {target && line.kind === 'waiting-for-prescriber' && !line.sent && <ContactedPrescriber lang={lang} target={target} line={line} />}
-    {editable && (required || editing) ? <div className="rounded-control bg-canvas p-4">
+    {editable && (required || open) ? <div className="rounded-control bg-canvas p-4"
+      onChange={() => setTypedOn(typedOn ?? savedDose(line))} onReset={close}>
       {required && <p className="mb-3 text-ui font-semibold">{line.requires_prescriber ? copy.recordDecision : copy.setDose}</p>}
-      <DoseForm lang={lang} line={line} medicine={medicine} target={target} />
+      <DoseForm key={typedOn ?? savedDose(line)} lang={lang} line={line} medicine={medicine} target={target} />
     </div> : canSign && <SignDoses lang={lang} target={target} medicine={medicine} lineIds={[line.id]} />}
   </li>;
 }
@@ -174,7 +178,7 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
             {ruleWarnings.map((template) => <li key={template}><Message id={template} lang={lang} params={{}} /></li>)}
           </ul>}
           <ul className="divide-y divide-line">
-            {medicine.lines.map((line) => <Dose key={savedDose(line)} lang={lang} line={line} medicine={medicine} target={target} />)}
+            {medicine.lines.map((line) => <Dose key={line.id} lang={lang} line={line} medicine={medicine} target={target} />)}
           </ul>
           {target && medicine.signTogether.length > 0
             && <SignDoses lang={lang} target={target} medicine={medicine} lineIds={medicine.signTogether} />}

@@ -133,6 +133,35 @@ test('a save that another pharmacist overtook says so outside the form that the 
   await waitFor(() => expect(notice).toHaveBeenCalledOnce());
 });
 
+test('what the pharmacist typed stays when another pharmacist saves the same dose first', async () => {
+  const page = async (saved: ReviewedLine, revision: string) => {
+    loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, revision, medicines: [{ ...medicine, lines: [saved] }] } });
+    return ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) });
+  };
+  editReview.mockResolvedValueOnce({ kind: 'changed' }).mockResolvedValueOnce({ kind: 'saved' });
+  const { rerender } = render(await page(line, 'r1'));
+  const dose = () => screen.getByRole('spinbutton', { name: 'How many doses at this time' });
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
+  fireEvent.change(dose(), { target: { value: '3' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await screen.findByRole('alert');
+  const theirs = { ...line, dose_quantity: 1, signed_at: parseUtcTime('2026-12-10T10:00:00Z') };
+  rerender(await page(theirs, 'r2'));
+  expect(screen.getByText('1 prescribed dose')).toBeTruthy();
+  expect(dose()).toHaveProperty('value', '3');
+  expect(screen.getByRole('radio', { name: 'Night' })).toHaveProperty('checked', true);
+  expect(screen.getByRole('alert')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await waitFor(() => expect(screen.queryByRole('spinbutton')).toBeNull());
+  expect(editReview).toHaveBeenLastCalledWith(expect.objectContaining({ revision: 'r2',
+    schedule: expect.objectContaining({ slot: 'night', dose: 3 }) }));
+  rerender(await page({ ...theirs, slot: 'night', dose_quantity: 3 }, 'r3'));
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  expect(dose()).toHaveProperty('value', '3');
+});
+
 test('a warning for a later dose shows before any dose can be approved', async () => {
   await open({ medicines: [{ ...medicine, lines: [line, { ...line, id: caseId, slot: 'suhoor',
     warning_template_ids: ['console.rule.sulfonylurea.suhoor-dose'] }] }] });

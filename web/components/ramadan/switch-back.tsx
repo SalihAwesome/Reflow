@@ -23,7 +23,7 @@ export function NormalScheduleForm({ lang, versionId, medicines }: {
   medicines: ReportPatient['medicines'];
 }) {
   const [status, action, pending] = useActionState<SwitchBackStatus, FormData>(
-    approveNormalSchedule.bind(null, versionId, medicines.map(({ id, frequency }) => ({ id, frequency }))),
+    approveNormalSchedule.bind(null, versionId, medicines.map(({ id, frequency, wholeDoses }) => ({ id, frequency, wholeDoses }))),
     'idle',
   );
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -66,7 +66,7 @@ export function NormalScheduleForm({ lang, versionId, medicines }: {
                 ? renderTemplate('ramadan.tablets', {}, lang)
                 : renderTemplate('ramadan.prescribed-dose', {}, lang)}
             </span>
-            <input type="number" dir="ltr" step="any" inputMode="decimal" required
+            <input type="number" dir="ltr" step={medicine.wholeDoses ? 1 : 'any'} inputMode="decimal" required
               className={field} {...input(medicine.id + '-quantity-' + index)} />
           </label>
         </div>

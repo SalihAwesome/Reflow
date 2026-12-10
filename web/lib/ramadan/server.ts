@@ -1,7 +1,8 @@
 import 'server-only';
 
+import { findDrug } from '../engine/plan';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
-import { reportsSchema } from './model';
+import { reportsSchema, type ReportPatient } from './model';
 
 export async function loadRamadanReports() {
   try {
@@ -10,7 +11,14 @@ export async function loadRamadanReports() {
     const response = await requestSupabase('/rest/v1/rpc/ramadan_reports', {}, token);
     if (!response.ok) return { kind: 'error' } as const;
     const reports = reportsSchema.nullable().parse(await response.json());
-    return reports ? { kind: 'ready', ...reports } as const : { kind: 'sign-in' } as const;
+    if (!reports) return { kind: 'sign-in' } as const;
+    const patients: ReportPatient[] = reports.patients.map((patient) => ({
+      ...patient,
+      medicines: patient.medicines.map((medicine) => ({
+        ...medicine, wholeDoses: !!medicine.productId && findDrug(medicine.productId)?.noSplit === true,
+      })),
+    }));
+    return { kind: 'ready', metrics: reports.metrics, patients } as const;
   } catch {
     return { kind: 'error' } as const;
   }

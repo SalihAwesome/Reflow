@@ -610,3 +610,154 @@ as $$
         and (v.status = 'active' or (v.status = 'approved' and v.approving_pharmacy_id = p.pharmacy_id))
     )
 $$;
+
+-- The console knows from the product which medicines must not be split.
+create or replace function public.ramadan_reports() returns jsonb
+language sql stable security definer set search_path = ''
+as $$
+  with staff as (
+    select id, pharmacy_id from public.app_users where id = (select auth.uid()) and role = 'pharmacist'
+  ), versions as (
+    select version.*
+    from staff
+    join public.plan_versions as version on version.approving_pharmacy_id = staff.pharmacy_id
+    where version.approved_at is not null
+  ), patients as (
+    select patient.*, account.display_name
+    from staff
+    join public.patients as patient on patient.pharmacy_id = staff.pharmacy_id
+    join public.app_users as account on account.id = patient.id
+  ), closed as (
+    select count(*) as total
+    from staff
+    join public.app_users as closer on closer.pharmacy_id = staff.pharmacy_id
+    join public.alerts as alert on alert.closed_by = closer.id
+    join patients as patient on patient.id = alert.patient_id
+    where alert.status = 'closed'
+  )
+  select jsonb_build_object(
+    'metrics', (
+      select jsonb_build_object(
+        'approvedPlans', count(*),
+        'averageReviewMinutes', round(avg(extract(epoch from (approved_at - created_at)) / 60)
+          filter (where schedule_kind = 'ramadan'), 1),
+        'handledAlerts', (select total from closed)
+      ) from versions
+    ),
+    'patients', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', patient.id, 'name', patient.display_name, 'fake', period.fake,
+        'firstDay', period.first_day, 'lastDay', period.last_day,
+        'summary', reflow_private.ramadan_summary(patient.id, period.first_day, period.last_day),
+        'versionId', active.id,
+        'medicines', case when active.id is not null then coalesce((
+          select jsonb_agg(jsonb_build_object(
+            'id', medicine.id, 'productId', medicine.product_id, 'name', coalesce(medicine.active_ingredient, medicine.product_id),
+            'frequency', medicine.times_per_day, 'unit', source.dose_unit,
+            'draftRule', bool_rule.draft_rule,
+            'requiresPrescriber', source.requires_prescriber or bool_rule.requires_prescriber or source.labels @> array['prescriber'::public.label_id]
+          ) order by medicine.active_ingredient, medicine.id)
+          from public.medicines as medicine
+          join lateral (
+            select line.dose_unit, line.requires_prescriber, line.rule_id, line.rule_version, line.labels
+            from public.plan_lines as line
+            where line.plan_version_id = active.id and line.medicine_id = medicine.id
+            order by line.id limit 1
+          ) as source on true
+          cross join lateral (
+            select coalesce((rule.logic -> 'labels') ? 'prescriber', false) as requires_prescriber,
+              rule.reviewer is null as draft_rule
+            from public.rules as rule where (rule.id, rule.version) = (source.rule_id, source.rule_version)
+          ) as bool_rule
+          where medicine.patient_id = patient.id
+        ), '[]'::jsonb) else '[]'::jsonb end
+      ) order by patient.display_name, patient.id)
+      from patients as patient
+      cross join lateral reflow_private.ramadan_period(patient.id) as period
+      left join public.demo_state as demo on period.fake and demo.pharmacy_id = patient.pharmacy_id
+      left join lateral (
+        select version.id
+        from public.plans as plan
+        join public.plan_versions as version on version.plan_id = plan.id
+        where plan.patient_id = patient.id and version.status = 'active'
+          and version.schedule_kind = 'ramadan' and version.approving_pharmacy_id = patient.pharmacy_id
+          and not exists (
+            select from public.plan_versions as newer where newer.plan_id = plan.id and newer.version > version.version
+          )
+        order by version.accepted_at desc, version.id limit 1
+      ) as active on true
+      where ((statement_timestamp() + coalesce(demo.clock_offset_ms, 0) * interval '1 millisecond')
+        at time zone 'Asia/Qatar')::date > period.last_day
+    ), '[]'::jsonb)
+  ) from staff
+$$;
+
+-- A correction belongs to the draft until the plan is approved.
+create or replace function public.patient_scan_intake() returns jsonb
+language sql stable security definer set search_path = ''
+as $$
+  select jsonb_build_object(
+    'id', intake.id,
+    'selections', (
+      select jsonb_agg(jsonb_build_object(
+        'id', entry.value -> 'id',
+        -- D23 uses the fictional patient's picked medicines. The separate
+        -- confirmation below still comes only from the durable confirmation row.
+        'productId', case
+          when not intake.verified or (profile.fake and entry.value ->> 'answer' = 'yes')
+            then entry.value -> 'productId'
+          when not corrected then to_jsonb(medicine.product_id)
+        end,
+        'strengthEntered', intake.verified and coalesce(jsonb_typeof(entry.value -> 'strength') = 'string', false),
+        'medicine', case when medicine.id is not null and not corrected then to_jsonb(medicine) end,
+        'confirmation', case when latest.product_id is not null then jsonb_build_object(
+          'productId', latest.product_id, 'confirmedAt', latest.confirmed_at
+        ) end
+      ) order by position)
+      from jsonb_array_elements(intake.selections) with ordinality as entry(value, position)
+      left join public.medicines as medicine on intake.verified and medicine.patient_id = intake.patient_id
+        and medicine.id = (entry.value ->> 'id')::uuid
+      left join lateral (
+        select record.product_id, record.confirmed_at from public.medicine_confirmations as record
+        where record.patient_id = medicine.patient_id and record.medicine_id = medicine.id and record.confirmed_by is null
+        order by record.recorded_at desc, record.id desc limit 1
+      ) as latest on true
+      cross join lateral (
+        select exists (select from public.medicine_confirmations as record
+          where record.medicine_id = medicine.id and record.confirmed_by is not null) as corrected
+      ) as review
+    ),
+    'submitted', exists (select from public.risk_assessments where id = intake.id and patient_id = auth.uid())
+  )
+  from reflow_private.patient_scan_intakes as intake
+  join public.patients as profile on profile.id = intake.patient_id
+  where intake.patient_id = auth.uid() and reflow_private.patient_can_submit_case(auth.uid());
+$$;
+
+-- The tables follow the same limits as the screens: no plan on hold, and no correction before approval.
+create function reflow_private.approval_on_hold(target_version uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
+    where version.id = target_version and version.status = 'approved' and reflow_private.red_flag_since(plan.patient_id,
+      case version.schedule_kind when 'normal' then 'infinity' else version.approved_at end)
+  );
+$$;
+revoke execute on function reflow_private.approval_on_hold(uuid) from public, anon, authenticated, service_role;
+grant execute on function reflow_private.approval_on_hold(uuid) to authenticated;
+
+alter policy plan_versions_select on public.plan_versions using (
+  status <> 'draft' and exists (
+    select from public.plans as plan where plan.id = plan_versions.plan_id
+      and (plan.patient_id = (select auth.uid()) or plan_versions.status in ('active','ended'))
+  ) and not reflow_private.approval_on_hold(id)
+);
+alter policy medicines_select on public.medicines using (
+  reflow_private.can_read_patient(patient_id) and (not reflow_private.in_patient_circle(patient_id)
+    or exists (select from public.plan_lines as line where line.medicine_id = medicines.id))
+);
+alter policy medicine_confirmations_select on public.medicine_confirmations using (
+  reflow_private.can_read_patient(patient_id) and (not reflow_private.in_patient_circle(patient_id) or confirmed_by is null
+    or exists (select from public.medicines as medicine where medicine.id = medicine_confirmations.medicine_id))
+);

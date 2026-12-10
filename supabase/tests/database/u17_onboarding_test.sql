@@ -69,8 +69,10 @@ select is((select keep_photo from public.medicines where id = '73000000-0000-400
 set local role authenticated;
 select public.save_patient_onboarding('en','Doha',62,71.5,'72000000-0000-4000-8000-000000000001',
   true,true,(public.patient_onboarding()->>'photoConsentId')::uuid,auth.uid());
+reset role;
 select is((select keep_photo from public.medicines where id = '73000000-0000-4000-8000-000000000001'), true,
   'a keep choice applies to a photo whose path did not change');
+set local role authenticated;
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000002';
 select is(public.patient_onboarding()->'pharmacies', '[]'::jsonb, 'the fake pharmacy is hidden from other patients');
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000003';

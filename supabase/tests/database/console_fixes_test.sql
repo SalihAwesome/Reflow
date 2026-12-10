@@ -1,5 +1,5 @@
 begin;
-select plan(49);
+select plan(55);
 
 insert into auth.users (id) values ('43100000-0000-4000-8000-000000000001'), ('43100000-0000-4000-8000-000000000003');
 insert into public.pharmacies (id, name, fake) values ('43200000-0000-4000-8000-000000000001', 'Test pharmacy', true);
@@ -34,6 +34,8 @@ insert into public.plan_lines (id, patient_id, plan_version_id, medicine_id, kin
 insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake, plan_version_id) values
   ('43700000-0000-4000-8000-000000000001', '43100000-0000-4000-8000-000000000003', now() - interval '1 hour', 'high', 7,
     '{"redFlags":[],"fastAnyway":true}', '43400000-0000-4000-8000-000000000001');
+insert into public.patient_consents (patient_id, kind, granted) values
+  ('43100000-0000-4000-8000-000000000003', 'onboarding-data', true), ('43100000-0000-4000-8000-000000000003', 'box-photo-retention', true);
 insert into reflow_private.patient_case_medicine_details (assessment_id, selections) values ('43700000-0000-4000-8000-000000000001',
   '[{"id":"43500000-0000-4000-8000-000000000001","answer":"yes"},{"id":"43500000-0000-4000-8000-000000000002","answer":"no"}]');
 
@@ -170,6 +172,20 @@ select is(pg_temp.live() ->> 'newerRedFlagCase', '43700000-0000-4000-8000-000000
 select throws_ok('select pg_temp.approve()', '55000', 'Review the patient''s red flags before approving this plan',
   'an older unreviewed red flag stops approval');
 savepoint unreviewed;
+update public.patients set age_years = 60, weight_kg = 70 where id = '43100000-0000-4000-8000-000000000003';
+insert into reflow_private.patient_scan_intakes (patient_id, selections, verified) values ('43100000-0000-4000-8000-000000000003',
+  '[{"id":"43500000-0000-4000-8000-000000000001","answer":"yes","productId":"metformin"},
+    {"id":"43500000-0000-4000-8000-000000000002","answer":"no","productId":"metformin"}]', true);
+set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
+select is(public.patient_scan_intake() #>> '{selections,0,medicine,strength}', '500 mg', 'the patient reads their own scan');
+select is((public.patient_scan_intake() #> '{selections,1}') - '{id,strengthEntered}'::text[],
+  '{"productId":null,"medicine":null,"confirmation":null}', 'a correction stays out of the scan before approval');
+set local role authenticated;
+select is((select count(*) from public.medicines), 0::bigint, 'the patient cannot read a corrected medicine before approval');
+select is((select count(*) from public.medicine_confirmations where confirmed_by is not null), 0::bigint,
+  'the patient cannot read the confirmation by the pharmacist before approval');
+reset role;
+rollback to savepoint unreviewed;
 insert into public.plan_versions (id, plan_id, version, fasting) values ('43400000-0000-4000-8000-000000000009',
   '43300000-0000-4000-8000-000000000001', 9, '{"kind":"assessed","risk":"low","score":0}');
 select throws_ok($$select public.approve_plan_version('43400000-0000-4000-8000-000000000009', 'Test pharmacist', 'test-licence')$$,
@@ -190,6 +206,15 @@ set local request.jwt.claim.sub = '43100000-0000-4000-8000-000000000003';
 select is(public.patient_plan() -> 'reviewHold', 'true'::jsonb, 'a plan approved over an unreviewed red flag is on hold');
 select throws_ok($$select public.accept_plan_version('43400000-0000-4000-8000-000000000001')$$, '55000', null,
   'the patient cannot accept that plan');
+set local role authenticated;
+select is((select count(*) from public.plan_versions) + (select count(*) from public.plan_lines) + (select count(*) from public.medicines), 0::bigint,
+  'the patient cannot read the plan on hold or its medicines from the tables');
+reset role;
+delete from public.risk_assessments where id = '43700000-0000-4000-8000-000000000004';
+set local role authenticated;
+select is(array[(select count(*) from public.plan_versions), (select count(*) from public.medicines)], array[1, 2]::bigint[],
+  'the patient can read both once the hold ends');
+reset role;
 rollback to savepoint unreviewed;
 select is(public.start_red_flag_draft('43700000-0000-4000-8000-000000000004', '43100000-0000-4000-8000-000000000001',
   public.console_review_case('43700000-0000-4000-8000-000000000004'), null, null), '43700000-0000-4000-8000-000000000004',
