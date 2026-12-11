@@ -28,7 +28,7 @@ export async function saveDose(input: unknown) {
   const patient = await activePatient();
   if (!patient) return false;
   const at = await dailyNow(patient.token);
-  return writeDailyDose(patient.plan.patientId, patient.plan.city, patient.active, update.data, at);
+  return writeDailyDose(patient.plan, patient.active, update.data, at);
 }
 
 export async function acknowledgeCheckIn(input: unknown) {

@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 
 const envFile = new URL('../web/.env.local', import.meta.url);
-const seedFile = new URL('../supabase/seed/demo-accounts.json', import.meta.url);
-const demoPharmacy = 'd0000000-0000-4000-8000-000000000001';
+const accountsFile = new URL('../supabase/seed/demo-accounts.json', import.meta.url);
+const demoFile = new URL('../supabase/seed/demo.json', import.meta.url);
+const pharmacy = { id: 'd0000000-0000-4000-8000-000000000001', name: 'Reflow Demo Pharmacy', fake: true };
 const authUsers = '/auth/v1/admin/users';
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -19,13 +20,16 @@ async function localEnv() {
   }
 }
 
-export async function syncDemoAccounts({ dryRun = false, env = process.env, log = console.log } = {}) {
+// Creates the shared sign-ins, then replaces everything they own with the saved demo.
+/** @param {{ dryRun?: boolean, env?: NodeJS.ProcessEnv, log?: (line: string) => void, demo?: object }} [options] */
+export async function loadDemo({ dryRun = false, env = process.env, log = console.log, demo } = {}) {
   const config = { ...await localEnv(), ...env };
   for (const variable of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'REFLOW_DEMO_PASSWORD']) {
     if (!config[variable]) throw new Error(`Missing ${variable}`);
   }
   const { SUPABASE_URL: endpoint, SUPABASE_SERVICE_ROLE_KEY: key, REFLOW_DEMO_PASSWORD: password } = config;
-  const accounts = JSON.parse(await readFile(seedFile, 'utf8'));
+  const accounts = JSON.parse(await readFile(accountsFile, 'utf8'));
+  demo ??= JSON.parse(await readFile(demoFile, 'utf8'));
   const ids = new Set();
   const emails = new Set();
   for (const { id, email, role, display_name, pharmacy_id, licence_number } of accounts) {
@@ -38,15 +42,14 @@ export async function syncDemoAccounts({ dryRun = false, env = process.env, log 
     emails.add(email.toLowerCase());
   }
 
-  async function request(path, label, { method = 'GET', body, prefer, allowMissing = false } = {}) {
+  async function request(path, label, { method = 'GET', body, allowMissing = false } = {}) {
     let response;
     try {
       const headers = new Headers({ apikey: key });
       if (!key.startsWith('sb_secret_')) headers.set('Authorization', `Bearer ${key}`);
       if (body) headers.set('Content-Type', 'application/json');
-      if (prefer) headers.set('Prefer', prefer);
       response = await fetch(new URL(path, endpoint), {
-        method, headers, body: body && JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(8_000),
+        method, headers, body: body && JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(15_000),
       });
     } catch {
       throw new Error(`${label} failed to reach Supabase`);
@@ -56,7 +59,7 @@ export async function syncDemoAccounts({ dryRun = false, env = process.env, log 
     if (method === 'GET' || path === authUsers) return response.json();
   }
 
-  for (const { id, email, role, display_name, pharmacy_id = null, licence_number = null } of accounts) {
+  for (const { id, email } of accounts) {
     const changes = [];
     const userPath = `${authUsers}/${id}`;
     const user = await request(userPath, `Read Auth user for ${email}`, { allowMissing: true });
@@ -88,37 +91,26 @@ export async function syncDemoAccounts({ dryRun = false, env = process.env, log 
       }
     }
 
-    const row = { id, role, display_name, pharmacy_id, licence_number, fake: true };
-    const [current] = await request(`/rest/v1/app_users?id=eq.${id}&select=${Object.keys(row).join(',')}`, `Read app user for ${email}`);
-    if (!current || Object.entries(row).some(([field, value]) => current[field] !== value)) {
-      changes.push('upsert app user');
-      if (!dryRun) await request('/rest/v1/app_users?on_conflict=id', `Upsert app user for ${email}`, {
-        method: 'POST', body: row, prefer: 'resolution=merge-duplicates,return=minimal',
-      });
-    }
-
-    if (role === 'patient') {
-      const [patient] = await request(`/rest/v1/patients?id=eq.${id}&select=id`, `Read patient for ${email}`);
-      if (!patient) {
-        changes.push('insert patient profile');
-        if (!dryRun) await request('/rest/v1/patients?on_conflict=id', `Insert patient profile for ${email}`, {
-          method: 'POST', body: { id, pharmacy_id: demoPharmacy, language: 'ar', city: 'Doha', fake: true },
-          prefer: 'resolution=ignore-duplicates,return=minimal',
-        });
-      }
-    }
     log(`${dryRun ? '[dry run] ' : ''}${email}: ${changes.join(', ') || 'up to date'}`);
   }
+
+  const rows = Object.values(demo.tables).reduce((sum, entries) => sum + entries.length, 0);
+  if (!dryRun) {
+    await request('/rest/v1/rpc/load_demo', 'Load the demo', {
+      method: 'POST', body: { pharmacy, accounts: accounts, demo },
+    });
+  }
+  log(`${dryRun ? '[dry run] ' : ''}Demo: replace the data of these accounts with ${rows} rows`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length > 1 || (args.length === 1 && args[0] !== '--dry-run')) {
-    console.error('Usage: node tools/demo-accounts.mjs [--dry-run]');
+    console.error('Usage: node tools/load-demo.mjs [--dry-run]');
     process.exitCode = 1;
   } else {
     try {
-      await syncDemoAccounts({ dryRun: args.includes('--dry-run') });
+      await loadDemo({ dryRun: args.includes('--dry-run') });
     } catch (error) {
       console.error(error instanceof SyntaxError ? 'Invalid demo account data or response' : error.message);
       process.exitCode = 1;

@@ -281,6 +281,12 @@ test('one save repairs a metformin dose that was stored with minutes before suho
   expect((await medicineOf('metformin')).blockers).toEqual([]);
 });
 
+test('a dose moved to an unusual time gives its medicine one notice', async () => {
+  linesFor('metformin').find(({ slot }) => slot === 'iftar')!.slot = 'night';
+  const { id, warnings } = await medicineOf('metformin');
+  expect(warnings.filter(({ code }) => code === 'slot-not-in-rule')).toEqual([{ code: 'slot-not-in-rule', medicineIds: [id], remedy: 'sign' }]);
+});
+
 test('every blocked approval names its reasons', async () => {
   const changes: (() => void)[] = [
     () => {},

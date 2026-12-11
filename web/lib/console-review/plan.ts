@@ -291,8 +291,9 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
   const draft = version?.status === 'draft';
   const check = draft ? checkedPlan(data) : null;
   const blockers = draft || !version ? approvalBlockers(data, check) : [];
-  const warnings = (check?.issues ?? []).filter(({ severity }) => severity === 'warn')
-    .map((issue) => finding(issue.code, ...issue.medicineIds));
+  // The engine reports each slot. The pharmacist reads one line per medicine.
+  const warnings = [...new Map((check?.issues ?? []).filter(({ severity }) => severity === 'warn')
+    .map((issue) => [issue.code + issue.medicineIds.join(), finding(issue.code, ...issue.medicineIds)])).values()];
   const listed = new Set<string>(data.medicines.map(({ id }) => id));
   const onMedicine = (id: string) => ({ medicineIds }: Finding) => medicineIds.includes(id);
   const onCase = ({ medicineIds }: Finding) => !medicineIds.some((id) => listed.has(id));
