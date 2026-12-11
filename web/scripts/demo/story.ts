@@ -151,7 +151,7 @@ test('builds the demo', async () => {
   expect(await rpc('accept_caregiver_invite', { invitation })).toBe(true);
 
   await sendCase('review@reflow.test', { sex: 'female', ageYears: 54, weightKg: 70 }, [
-    { productId: 'metformin', strength: '500 mg', frequency: '2' },
+    { productId: 'metformin', strength: '500 mg', frequency: '3' },
     { productId: 'gliclazide-mr', strength: '30 mg', frequency: '1' },
     { productId: 'atorvastatin', strength: '20 mg', frequency: '1' },
   ], {

@@ -152,7 +152,7 @@ begin
 end;
 $$;
 
--- tools/demo-accounts.mjs creates the Auth users and then calls this with the two seed files.
+-- tools/load-demo.mjs creates the Auth users and then calls this with the two seed files.
 create function public.load_demo(pharmacy jsonb, accounts jsonb, demo jsonb) returns void
 language plpgsql security definer set search_path = ''
 as $$

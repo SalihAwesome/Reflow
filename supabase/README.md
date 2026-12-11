@@ -1,20 +1,38 @@
-# Demo seed and box photo storage
+# Demo data and box photo storage
 
-Start local Supabase and apply the migrations. Set `REFLOW_DEMO_PASSWORD` in your shell, then load the seed once with the Postgres client. From the repo root in PowerShell, run:
+The demo is fictional. Visitors share its accounts and change its data, so the database restores it every night at 03:00 in Doha.
 
-```powershell
-Get-Content -Raw supabase/seed/demo.sql | docker exec -i -e REFLOW_DEMO_PASSWORD supabase_db_Reflow psql -U postgres -d postgres
-```
+| Account | What a visitor sees |
+|---|---|
+| `patient@reflow.test`, Abu Khalid | An active plan with five medicines and one missed dose |
+| `caregiver@reflow.test` | Abu Khalid's doses and alert |
+| `pharmacist@reflow.test` | Umm Yousef's case waiting for review, and the monitoring board |
+| `review@reflow.test`, Umm Yousef | The case that waits for the pharmacist. No button signs in to it. |
 
-The demo pharmacist, caregiver, and Abu Khalid sign in as `pharmacist@reflow.test`, `caregiver@reflow.test`, and `patient@reflow.test` with the password you set. The seed marks the Auth identities and application records fake. Use a local demo stack with synthetic data.
+[`seed/demo-accounts.json`](seed/demo-accounts.json) lists the accounts. [`seed/demo.json`](seed/demo.json) holds every row they own.
 
-Authenticated admins can call `reset_demo()`. It restores the seeded demo profiles, caregiver link, and clock state. It clears fake patient data and unused fake tags within that pharmacy. The Auth accounts and audit history persist across resets.
+## Load the demo
 
-## Hosted demo accounts
+1. Apply the migrations.
+2. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `REFLOW_DEMO_PASSWORD` in your shell. The script reads `web/.env.local` for any that you leave out, so check which database that file names.
+3. Run `node tools/load-demo.mjs --dry-run` from the repo root, then run it again without `--dry-run`.
 
-Add an entry to [`seed/demo-accounts.json`](seed/demo-accounts.json) with a UUID, email, role, and display name. For a pharmacist, include the pharmacy ID and licence number. The demo pharmacy must already exist for the seeded pharmacist and patient records.
+The script creates or updates the sign-ins. It then deletes everything that the demo accounts own and writes the saved rows. It does not change the data of people who signed up at the demo pharmacy, but the shared caregiver account stops following them. Run it again to change the password. Set the same password in the web server environment, or "Try the demo" does not appear.
 
-From the repo root, run `node tools/demo-accounts.mjs --dry-run` to preview changes, then run `node tools/demo-accounts.mjs` to apply them. The script reads `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `REFLOW_DEMO_PASSWORD` from the shell, with `web/.env.local` as a fallback. Set the same demo password in the web server environment to enable one-tap sign-in for the three shared accounts. Rerun the script to rotate the password or apply seed changes. It records a keyed password revision in Auth app metadata so repeated runs skip password writes.
+## Reset the demo
+
+The `reflow-demo-reset` cron job runs `reflow_private.restore_demo()` every night. An admin can run the same reset at any time with "Reset demo" on `/console/demo`. Account IDs, open sessions, and the audit log stay. Saved times move by whole days, so the case and the alert always look recent.
+
+A new table that holds patient rows and blocks their deletion must be in `reflow_private.demo_rows()`. `demo_reset_test.sql` fails until you add it.
+
+## Change the demo
+
+`web/scripts/demo/story.ts` walks the two patients through the app's own server code, so the saved plans always pass the app's checks. Use a local Supabase.
+
+1. Edit the story.
+2. Set the local `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `REFLOW_DEMO_PASSWORD`.
+3. Run `npm run demo:build` in `web/`. It replaces `seed/demo.json`.
+4. Load the demo again.
 
 ## Box photos
 
