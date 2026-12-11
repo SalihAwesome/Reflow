@@ -29,20 +29,10 @@ insert into public.caregiver_links (patient_id, caregiver_id, fake) values
   ('41000000-0000-4000-8000-000000000004', '41000000-0000-4000-8000-000000000005', true);
 insert into public.demo_state (pharmacy_id, fake) values ('45000000-0000-4000-8000-000000000001', true);
 delete from reflow_private.demo_seed;
-insert into reflow_private.demo_seed (pharmacy_id, snapshot, status, fake)
-select pharmacy.id, jsonb_build_object(
-  'pharmacy', to_jsonb(pharmacy),
-  'users', (select jsonb_agg(to_jsonb(account)) from public.app_users as account
-    where account.id in (patient.id, link.caregiver_id, '41000000-0000-4000-8000-000000000002')),
-  'patient', to_jsonb(patient),
-  'caregiverLink', to_jsonb(link),
-  'state', to_jsonb(state)
-), 'default', true
-from public.pharmacies as pharmacy
-join public.patients as patient on patient.pharmacy_id = pharmacy.id
-join public.caregiver_links as link on link.patient_id = patient.id
-join public.demo_state as state on state.pharmacy_id = pharmacy.id
-where pharmacy.id = '45000000-0000-4000-8000-000000000001';
+select public.load_demo(to_jsonb(pharmacy), (select jsonb_agg(to_jsonb(account)) from public.app_users as account where fake
+    and id::text like '41000000-%'),
+  reflow_private.save_demo(array(select id from public.app_users where fake and id::text like '41000000-%')))
+from public.pharmacies as pharmacy where pharmacy.id = '45000000-0000-4000-8000-000000000001';
 insert into public.medicines (id, patient_id, photo_path, keep_photo, missing_reasons)
 select id, '41000000-0000-4000-8000-000000000003', path, keep,
   '{"product_id":"test","active_ingredient":"test","strength":"test","form":"test","frequency":"test","match_confidence":"test"}'
