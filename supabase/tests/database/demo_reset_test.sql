@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(25);
 
 -- A table that blocks a delete must be in demo_rows(), or the nightly reset fails.
 select is_empty($$
@@ -142,6 +142,23 @@ select is((select occurred_at from public.alerts where patient_id = '47000000-00
   (select occurred_at + interval '10 days' from first_alert), 'saved times move by whole days');
 update reflow_private.demo_seed set snapshot = jsonb_set(snapshot, '{savedAt}', to_jsonb((snapshot ->> 'savedAt')::timestamptz + interval '10 days'));
 select reflow_private.restore_demo();
+
+-- The reset stops before it can touch another patient's rows.
+savepoint linked;
+update public.risk_assessments set plan_version_id = (select version.id from public.plan_versions as version
+    join public.plans as plan on plan.id = version.plan_id where plan.patient_id = '47000000-0000-4000-8000-000000000003' limit 1)
+  where patient_id = '47000000-0000-4000-8000-000000000004';
+select throws_ok($$select reflow_private.restore_demo()$$, '55000', 'Another patient has records that point at demo rows', 'an assessment of another patient stops the reset');
+rollback to linked;
+update public.daily_check_ins set alert_id = (select id from public.alerts where patient_id = '47000000-0000-4000-8000-000000000003' limit 1)
+  where patient_id = '47000000-0000-4000-8000-000000000004';
+select throws_ok($$select reflow_private.restore_demo()$$, '55000', 'Another patient has records that point at demo rows', 'a check-in of another patient stops the reset');
+rollback to linked;
+update reflow_private.demo_seed set snapshot = jsonb_set(snapshot, '{tables,public.patient_consents}', (snapshot #> '{tables,public.patient_consents}')
+  || jsonb_build_array((snapshot #> '{tables,public.patient_consents,0}')
+    || jsonb_build_object('id', gen_random_uuid(), 'patient_id', '47000000-0000-4000-8000-000000000004')));
+select throws_ok($$select reflow_private.restore_demo()$$, '55000', 'The demo holds rows of another account', 'a saved copy cannot add rows to another account');
+rollback to linked;
 
 delete from reflow_private.demo_seed;
 select lives_ok($$do 'begin execute (select command from cron.job where jobname = ''reflow-demo-reset''); end'$$, 'a database without the demo skips the nightly reset');

@@ -101,10 +101,24 @@ begin
   -- but the shared caregiver account stops following them.
   account_ids := array(select (account ->> 'id')::uuid from jsonb_array_elements(seed.snapshot -> 'accounts') as account);
   patient_ids := array(select id from public.app_users where id = any(account_ids) and role = 'patient');
-  -- A visitor's save that already started can finish, because its foreign keys pass this lock. A later save waits, then finds no plan.
+  -- A visitor's save that already started finishes first, because its foreign keys pass the weaker lock.
+  -- The full lock then stops new saves and uploads. Taking it first would deadlock with a check-in.
   perform from public.patients where id = any(patient_ids) order by id for no key update;
   perform from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
   where plan.patient_id = any(patient_ids) order by version.id for update of version;
+  perform from public.patients where id = any(patient_ids) order by id for update;
+  -- Deleting a plan or an alert also changes the rows that point at it. Those must all belong to the demo.
+  if exists (
+    select from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
+    where plan.patient_id = any(patient_ids) and (
+      exists (select from public.risk_assessments as linked where linked.plan_version_id = version.id and linked.patient_id <> all(patient_ids))
+      or exists (select from public.daily_check_ins as linked where linked.plan_version_id = version.id and linked.patient_id <> all(patient_ids)))
+  ) or exists (
+    select from public.daily_check_ins as linked join public.alerts as alert on alert.id = linked.alert_id
+    where alert.patient_id = any(patient_ids) and linked.patient_id <> all(patient_ids)
+  ) then
+    raise exception 'Another patient has records that point at demo rows' using errcode = '55000';
+  end if;
   -- Keep the paths of visitors' box photos. The next scan on the account deletes the files.
   select jsonb_agg(jsonb_build_object('patient', photo.patient_id, 'path', photo.path)) into photos
   from (
@@ -142,6 +156,10 @@ begin
       and saved -> 0 ? attribute.attname::text;
     execute format('insert into %s (%s) select %s from jsonb_populate_recordset(null::%s, $1) as entry',
       entry.target, columns, shifted, entry.target) using saved, shift;
+    execute format('select count(*) from %s where %s', entry.target, entry.owned) into restored using patient_ids, account_ids;
+    if restored <> jsonb_array_length(saved) then
+      raise exception 'The demo holds rows of another account' using errcode = '55000', detail = entry.target::text;
+    end if;
   end loop;
 
   insert into reflow_private.scan_photo_uploads (patient_id, path, expires_at)
