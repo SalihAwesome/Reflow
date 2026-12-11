@@ -107,6 +107,7 @@ begin
   perform from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
   where plan.patient_id = any(patient_ids) order by version.id for update of version;
   perform from public.patients where id = any(patient_ids) order by id for update;
+  perform from public.alerts where patient_id = any(patient_ids) order by id for update;
   -- Deleting a plan or an alert also changes the rows that point at it. Those must all belong to the demo.
   if exists (
     select from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
