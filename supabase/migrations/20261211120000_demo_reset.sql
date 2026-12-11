@@ -47,8 +47,9 @@ begin
       into saved using patient_ids, account_ids;
     if saved is not null then tables := tables || jsonb_build_object(entry.target::text, saved); end if;
   end loop;
-  -- The copy is dated at the next nightly reset, so no saved time is ever in the future.
-  return jsonb_build_object('fake', true, 'savedAt', date_trunc('day', now(), 'UTC') + interval '1 day', 'tables', tables, 'rules', (
+  -- The copy is dated at the first nightly reset after its last alert, so no restored time is in the future.
+  return jsonb_build_object('fake', true, 'savedAt', date_trunc('day',
+    greatest(now(), (select max(occurred_at) from public.alerts where patient_id = any(patient_ids))), 'UTC') + interval '1 day', 'tables', tables, 'rules', (
     select coalesce(jsonb_agg(to_jsonb(rule) order by rule.id, rule.version), '[]') from public.rules as rule
     where exists (select from public.plan_lines as line
       where line.patient_id = any(patient_ids) and line.rule_id = rule.id and line.rule_version = rule.version)
@@ -162,6 +163,9 @@ begin
   insert into reflow_private.demo_seed (pharmacy_id, snapshot, status, fake)
   values ((pharmacy ->> 'id')::uuid, demo || jsonb_build_object('pharmacy', pharmacy, 'accounts', accounts), 'default', true)
   on conflict (singleton) do update set pharmacy_id = excluded.pharmacy_id, snapshot = excluded.snapshot;
+  -- Fictional dates for the demo clock. Live Ramadan dates stay unset.
+  insert into reflow_private.ramadan_periods (fake, first_day, last_day)
+  values (true, '2027-02-08', '2027-03-08') on conflict (fake) do nothing;
   perform reflow_private.restore_demo();
 end;
 $$;
