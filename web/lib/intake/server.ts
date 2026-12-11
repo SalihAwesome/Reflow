@@ -7,7 +7,7 @@ import { canScan } from '../onboarding/model';
 import { loadOnboarding } from '../onboarding/server';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
 import { assessmentFor, caseDraft } from './assessment';
-import { answerInput, scanInput, scanIntake, waitingCase, type RiskSummary, type WaitingCase } from './model';
+import { answerInput, pickedAnswers, scanInput, scanIntake, waitingCase, type RiskSummary, type WaitingCase } from './model';
 
 export async function stageScan(input: unknown) {
   const parsed = scanInput.safeParse(input);
@@ -27,7 +27,7 @@ export async function stageScan(input: unknown) {
 }
 
 export async function loadHealth() {
-  const profile = await loadOnboarding();
+  const [profile, scan] = await Promise.all([loadOnboarding(), loadScanIntake()]);
   if (profile.kind === 'unavailable') return { kind: 'unavailable' } as const;
   if (profile.kind !== 'ready' || !canScan(profile) || !profile.patient?.pharmacyId) {
     return { kind: 'profile' } as const;
@@ -35,7 +35,6 @@ export async function loadHealth() {
   const { patient, pharmacies, fake } = profile;
   const pharmacy = pharmacies.find(({ id }) => id === patient.pharmacyId);
   if (!pharmacy) return { kind: 'profile' } as const;
-  const scan = await loadScanIntake();
   if (scan.kind !== 'ready') return scan;
   try {
     const window = profile.window.kind === 'ready' ? fastingWindow(patient.city, profile.window.date) : null;
@@ -72,7 +71,13 @@ export async function assessHealth(input: unknown, save: boolean): Promise<Asses
   if (state.kind !== 'ready' || state.intake.id !== parsed.data.intakeId) return { kind: 'stale' };
   if (!save && state.intake.submitted) return { kind: 'stale' };
 
-  const { answers } = parsed.data;
+  const sex = state.patient.sex ?? null;
+  const { pregnancy } = parsed.data.answers;
+  // The profile changed after these answers, so the patient must see the questions and the result again.
+  if (sex === 'male' ? pregnancy : !pregnancy) return { kind: 'stale' };
+  const picked = pickedAnswers.safeParse(sex === 'male' ? { ...parsed.data.answers, pregnancy: 'no' } : parsed.data.answers);
+  if (!picked.success) return { kind: 'invalid' };
+  const answers = picked.data;
   let result: ReturnType<typeof assessmentFor>;
   try {
     result = assessmentFor(answers, state.intake, state.window, state.fake);
@@ -94,7 +99,7 @@ export async function assessHealth(input: unknown, save: boolean): Promise<Asses
       expected_intake: state.intake.id,
       assessment: {
         ...summary, score: risk.score, reason: risk.category === 'incomplete' ? risk.reason : null,
-        answers, factors: risk.factors, conditions,
+        answers, sex, derivedAnswers: sex === 'male' ? ['pregnancy'] : [], factors: risk.factors, conditions,
         windowDate: state.window?.date ?? null,
         holdReason: flags.length > 0 ? 'red-flag' : state.window ? null : 'no-fasting-window',
       },

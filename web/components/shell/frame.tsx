@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Bell, ClipboardList, Globe2, Stethoscope, UserRound, Waves } from 'lucide-react';
+import { Bell, ClipboardList, Globe2, LifeBuoy, Stethoscope, UserRound, Waves } from 'lucide-react';
 import { monitorMarkup } from '../../lib/monitoring/copy';
 import { alertsHref, monitorHref } from '../../lib/monitoring/routes';
 import { shellCopy } from '../../lib/shell/copy';
-import { screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
+import { breakFastHref, screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { TourLaunch } from '../tour/launch';
 import { RouteMotion } from '../ui/motion';
@@ -16,10 +16,11 @@ type FrameProps = {
   consoleSubpage?: { alternateHref: string; monitoring?: boolean; inbox?: boolean };
   consoleTour?: boolean;
   alternateHref?: string;
+  helpPage?: boolean;
   children: ReactNode;
 };
 
-export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternateHref, children }: FrameProps) {
+export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternateHref, helpPage, children }: FrameProps) {
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
@@ -40,17 +41,21 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
           <Link
             href={screenHref('home', lang)}
             aria-label={copy.brand}
-            className={cn(
-              'flex min-h-tap items-center gap-2 rounded-control font-bold',
-              screen === 'home' && 'min-w-tap justify-center',
-            )}
+            className="flex min-h-tap min-w-tap items-center gap-2 rounded-control font-bold"
           >
             <span className="grid size-9 place-items-center rounded-control bg-brand-deep text-paper">
               <Waves size={22} aria-hidden="true" />
             </span>
-            {screen !== 'home' && <span className="text-section">{copy.brand}</span>}
+            <span className={cn('text-section', !isConsole && 'hidden sm:inline')}>{copy.brand}</span>
           </Link>
           <div className="flex items-center gap-1">
+            {!isConsole && !helpPage && (
+              <Link href={breakFastHref(lang)} aria-label={copy.fastingHelp}
+                className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
+                <LifeBuoy size={21} aria-hidden="true" className="shrink-0" />
+                <span className={cn('hidden', screen === 'daily' ? 'sm:inline' : 'compact:inline')}>{copy.fastingHelp}</span>
+              </Link>
+            )}
             <Link
               data-tour="language"
               href={languageHref + (languageHref.includes('?') ? '&' : '?') + 'language=' + otherLanguage}
@@ -72,10 +77,9 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
                 data-tour="profile"
                 href={screenHref('profile', lang)}
                 aria-label={copy.editProfile}
-                className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
+                className="grid size-tap place-items-center rounded-control text-brand-deep hover:bg-brand-soft active:bg-brand-soft"
               >
                 <UserRound size={21} aria-hidden="true" />
-                <span className={cn('hidden', screen !== 'daily' && 'compact:inline')}>{copy.editProfile}</span>
               </Link>
             )}
           </div>

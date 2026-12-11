@@ -9,6 +9,7 @@ export const queueResponse = z.object({
   queue: z.array(z.object({
     id: z.uuid(), name: z.string(), fake: z.boolean(), category: riskCategory, score: z.number().nullable(),
     redFlags: z.array(z.string()), unconfirmed: z.boolean(), status: z.union([versionStatus, z.literal('review')]),
+    submittedAt: z.string().optional(), medicineCount: z.number().optional(), newerCase: z.boolean().optional(),
   })),
 });
 export type QueueResponse = z.infer<typeof queueResponse>;
@@ -45,7 +46,9 @@ const dbLine = z.object({
   signed_by: z.uuid().nullable(), signed_by_name: z.string().nullable(), signed_at: utc.nullable(),
   prescriber_name: z.string().nullable(), prescriber_recorded_by: z.uuid().nullable(),
   prescriber_recorded_by_name: z.string().nullable(), prescriber_recorded_at: utc.nullable(), requires_prescriber: z.boolean(),
-  medicine_fields: z.object({ strength: z.string().nullable(), frequency: z.number().nullable() }).optional(),
+  medicine_fields: z.object({
+    product: z.string().nullish(), strength: z.string().nullable(), frequency: z.number().nullable(), evidence: z.string().nullish(),
+  }).optional(),
 });
 const version = z.object({
   id: z.uuid(), status: versionStatus, fasting: fastingAdvice, lines: z.array(dbLine),
@@ -61,31 +64,49 @@ export const caseResponse = z.object({
   photoCleanup: z.boolean(),
   intake: z.object({ redFlags: z.array(z.string()), windowDate: z.iso.date().nullish(), fastAnyway: z.boolean().optional() }),
   redFlagReview: z.object({ pharmacistName: z.string(), licence: z.string(), reviewedAt: utc }).nullable().default(null),
-  newerRedFlagCase: z.uuid().nullable().default(null), version: version.nullable(),
+  // The other request with red flags to review first. Despite the name it can be older than this one.
+  newerRedFlagCase: z.uuid().nullable().default(null), laterCase: z.uuid().nullable().default(null), superseded: z.boolean().default(false), version: version.nullable(),
+  profile: z.object({
+    age: z.number().nullable(), weightKg: z.number().nullable(), sex: z.enum(['female', 'male']).nullish(), submittedAt: z.string(),
+  }).nullable().default(null),
   factors: z.array(z.object({ id: z.string(), points: z.number() })),
-  selections: z.array(z.object({ id: z.uuid(), source: z.string(), strength: z.unknown(), frequency: z.unknown() })),
+  selections: z.array(z.object({
+    id: z.uuid(), source: z.string(), strength: z.unknown(), frequency: z.unknown(),
+    answer: z.string().nullish(), productId: z.unknown(),
+  })),
   medicines: z.array(z.object({
     id: medicineIdSchema, product_id: z.string().nullable(), active_ingredient: z.string().nullable(),
     strength: z.string().nullable(), form: z.string().nullable(), times_per_day: z.int().positive().nullable(),
     frequency_source: frequencySource.nullable(), photo_path: z.string().nullable(), match_confidence: z.number().nullable(),
     missing_reasons: z.record(z.string(), z.string()),
-    confirmation: z.object({ product_id: z.string().nullable(), confirmed_at: utc.nullable(), reason: z.string().nullable() }).nullable(),
+    confirmation: z.object({
+      product_id: z.string().nullable(), confirmed_at: utc.nullable(), reason: z.string().nullable(),
+      confirmed_by: z.uuid().nullish(), evidence: z.string().nullish(), evidence_note: z.string().nullish(),
+    }).nullable(),
+    inUse: z.boolean().default(false),
   })),
 });
 export type DbCase = z.infer<typeof caseResponse>;
 export type DbLine = z.infer<typeof dbLine>;
 
+export const evidenceKinds = ['box-photo', 'box-seen', 'patient', 'prescriber'] as const;
+const strength = z.string().trim().min(1).max(120);
+const frequency = z.int().positive().max(24);
 const schedule = z.object({
   slot: z.union([slotIdSchema, z.literal('fixed-clock')]), clock: hhmm.nullable(), beforeMealMinutes: z.int().positive().nullable(),
   dose: z.number().positive(), unit: z.literal('prescribed-dose'), prescriber: z.string().trim().min(1).max(120).nullable(),
-  strength: z.string().trim().min(1).max(120).nullish(), frequency: z.int().positive().max(2_147_483_647).nullish(),
+  strength: strength.nullish(), frequency: frequency.nullish(),
   additional: z.boolean().optional(),
 });
-const caseTarget = { caseId: z.uuid(), actor: z.uuid(), revision: z.string() };
+const caseTarget = { caseId: z.uuid(), actor: z.uuid(), revision: z.string(), versionId: z.uuid().optional() };
 const common = { ...caseTarget, versionId: z.uuid() };
 const onLine = { ...common, lineId: z.uuid() };
 export const editInput = z.discriminatedUnion('kind', [
-  z.object({ ...onLine, kind: z.literal('sign') }),
+  z.object({ ...common, kind: z.literal('sign'), lineIds: z.array(z.uuid()).min(1).max(24), strength: strength.nullish() }),
+  z.object({
+    ...common, kind: z.literal('identify'), medicineId: z.uuid(), productId: z.string().min(1), strength, frequency,
+    evidence: z.enum(evidenceKinds), note: z.string().trim().min(1).max(2000).nullable(),
+  }),
   z.object({ ...onLine, kind: z.literal('send') }),
   z.object({ ...onLine, kind: z.literal('note'), note: z.string().trim().min(1).max(2000) }),
   z.object({ ...onLine, kind: z.literal('schedule'), schedule }),
@@ -97,22 +118,37 @@ export type StartDraftInput = z.infer<typeof startDraftInput>;
 export type EditInput = z.infer<typeof editInput>;
 export type ApprovalInput = z.infer<typeof approvalInput>;
 
+export type BlockerCode = PlanIssue['code'] | 'newer-red-flags' | 'superseded' | 'red-flags-unreviewed' | 'no-lines'
+  | 'no-timetable' | 'plan-unreadable' | 'confirm-medicine' | 'missing-strength' | 'missing-frequency' | 'no-rule' | 'unsupported-unit';
+// What clears a blocker. 'system' means nobody can clear it on this screen.
+export type Remedy = 'sign' | 'identify' | 'timing' | 'prescriber' | 'fasting' | 'red-flags' | 'newer-case' | 'system';
+export type Finding = { code: BlockerCode; medicineIds: readonly string[]; remedy: Remedy };
+export type TimingChoice = { value: 'suhoor' | 'iftar' | 'night' | 'fixed-clock'; beforeMeal: boolean; usual: boolean };
+
+export type ReviewedLine = DbLine & {
+  draftRule: boolean; sent: boolean; timings: TimingChoice[]; singleDose: boolean; remainingDoses: number;
+};
 export type MedicineReview = {
   id: string; name: string; productId: string | null; strength: string | null; form: string | null;
-  frequency: number | null; activeIngredient: string | null; strengthEntered: string | null;
-  frequencyEntered: string | null; confirmed: boolean; photo: 'available' | 'missing' | 'removed'; source: string | null;
-};
-export type ReviewedLine = DbLine & {
-  draftRule: boolean; sent: boolean; editable: boolean; missingStrength?: boolean; missingFrequency?: boolean; canAddDose?: boolean;
+  frequency: number | null; activeIngredient: string | null; strengthEntered: string | null; frequencyEntered: string | null;
+  confirmed: boolean; photo: 'available' | 'missing' | 'removed'; source: string | null;
+  rejected: boolean; suggestedProduct: string | null; checkedBy: { evidence: string; note: string | null } | null;
+  canIdentify: boolean; signTogether: string[];
+  lines: ReviewedLine[]; blockers: Finding[]; warnings: Finding[];
 };
 export type ReviewDetail = {
   id: string; patientName: string; fake: boolean; category: z.infer<typeof riskCategory>; score: number | null;
-  redFlags: string[]; factors: DbCase['factors']; riskReason: string | null; revision: string;
-  redFlagReview: DbCase['redFlagReview']; newerRedFlagCase: string | null; canStartRedFlagDraft: boolean;
+  profile: DbCase['profile']; redFlags: string[]; factors: DbCase['factors']; riskReason: string | null; revision: string;
+  redFlagReview: DbCase['redFlagReview']; newerRedFlagCase: string | null; laterCase: string | null;
   version: Pick<NonNullable<DbCase['version']>, 'id' | 'status' | 'pharmacist_name' | 'licence_number'> | null;
-  medicines: MedicineReview[]; lines: ReviewedLine[]; edits: NonNullable<DbCase['version']>['edits'];
-  issues: PlanIssue[]; approvable: boolean; needsFastingSignOff: boolean; missingContext: boolean; photoCleanup: boolean;
+  medicines: MedicineReview[]; edits: NonNullable<DbCase['version']>['edits'];
+  // Findings that belong to the case and to no single medicine.
+  blockers: Finding[]; warnings: Finding[];
+  approvable: boolean; canStartRedFlagDraft: boolean; photoCleanup: boolean;
+  products: { id: string; name: string }[];
 };
 export type ConsoleState = { kind: 'ready'; detail: ReviewDetail | null } & QueueResponse
   | { kind: 'sign-in' | 'forbidden' | 'unavailable' };
-export type ReviewResult = { kind: 'saved' | 'approved' | 'cleanup-pending' | 'blocked' | 'changed' | 'unavailable' };
+export type ReviewResult =
+  | { kind: 'saved' | 'approved' | 'cleanup-pending' | 'changed' | 'signed-out' | 'unavailable' }
+  | { kind: 'blocked'; reasons?: BlockerCode[] };

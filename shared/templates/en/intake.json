@@ -69,7 +69,7 @@
     "reviewReason": "Template review is pending."
   },
   "intake.seeCase": {
-    "text": "See my case",
+    "text": "See what you sent",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
@@ -250,6 +250,12 @@
   },
   "intake.religious.high": {
     "text": "The IDF-DAR religious guidance advises against fasting.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Template review is pending."
+  },
+  "intake.unidentified": {
+    "text": "Medicine sent for identification",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

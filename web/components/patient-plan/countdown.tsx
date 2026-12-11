@@ -4,7 +4,7 @@ import NumberFlow from '@number-flow/react';
 import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { parseUtcTime } from '../../lib/contracts';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
@@ -64,8 +64,8 @@ function laterRows(day: NonNullable<ReturnType<typeof buildPatientDay>>, after: 
   return [...rows].map(([time, doses]) => ({ time, doses }));
 }
 
-export function PatientCountdown({ active, city, lang, fake, children }: {
-  active: PatientPlan; city: string; lang: ShellLanguage; fake: boolean; children?: ReactNode;
+export function PatientCountdown({ active, city, lang, fake }: {
+  active: PatientPlan; city: string; lang: ShellLanguage; fake: boolean;
 }) {
   const { time, clockUnavailable } = usePlanClock();
   const at = useMemo(() => time && patientScheduleTime(city, active, time, fake), [active, city, time, fake]);
@@ -76,7 +76,6 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
   const status = clockUnavailable ? 'patient-plan.clock-error' : !day ? 'patient-plan.no-timetable' : 'countdown.none-today';
 
   return (
-    <>
     <section data-tour="next-dose" className="space-y-4 rounded-panel bg-brand-deep p-5 text-paper shadow-panel" aria-labelledby="next-dose">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="next-dose" className="text-section font-semibold">
@@ -88,7 +87,7 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
         <div className="flex items-center justify-between gap-4 rounded-control bg-brand px-4 py-3">
           <ul className="min-w-0 flex-1 space-y-1 text-body">
             {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index} className="min-w-0">
-              <bdi className="block wrap-anywhere font-semibold text-paper">{line.name}</bdi>
+              <span className="block wrap-anywhere font-semibold text-paper"><bdi>{line.name}</bdi></span>
               <span className="block text-ui text-brand-on-dark"><DoseQuantity line={line} lang={lang} /></span>
             </StaggeredItem>)}
           </ul>
@@ -123,7 +122,5 @@ export function PatientCountdown({ active, city, lang, fake, children }: {
         <ArrowRight className="directional-icon" size={20} aria-hidden="true" />
       </Link>
     </section>
-    {children}
-    </>
   );
 }

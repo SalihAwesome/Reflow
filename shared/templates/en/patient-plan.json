@@ -36,13 +36,13 @@
     "reviewReason": "Awaiting human template review."
   },
   "patient-plan.empty": {
-    "text": "You do not have an approved plan yet.",
+    "text": "You have no plan yet. Follow the steps on Home to get one.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
   "patient-plan.draft": {
-    "text": "View your draft",
+    "text": "See what you sent",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
@@ -186,6 +186,18 @@
   },
   "patient-plan.no-timetable": {
     "text": "No timetable is available for today. Ask your pharmacist about your dose times.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.held": {
+    "text": "Your pharmacist needs to check your new plan again. You can accept it after that.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.home": {
+    "text": "Go to Home",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."

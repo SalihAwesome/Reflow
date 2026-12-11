@@ -20,7 +20,8 @@ export default async function HealthPage({ params }: { params: Promise<{ lang: s
           <h1 className="text-title font-bold"><Message id="intake.title" lang={lang} params={{}} /></h1>
           <p className="text-body text-muted-ink"><Message id="intake.intro" lang={lang} params={{}} /></p>
         </header>
-        <HealthForm lang={lang} intakeId={state.intake.id} pharmacyName={state.pharmacy.name} />
+        <HealthForm key={state.intake.id + (state.patient.sex ?? '')} lang={lang} intakeId={state.intake.id}
+          sex={state.patient.sex} pharmacyName={state.pharmacy.name} />
       </div>
     </ShellFrame>
   );

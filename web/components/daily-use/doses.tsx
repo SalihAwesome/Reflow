@@ -42,35 +42,35 @@ function DoseRow({ lang, dose, state }: { lang: ShellLanguage; dose: DailyDose; 
     if (saved) router.refresh();
   }
 
-  return <li className={cn('flex items-start gap-3 px-4 py-4', lit && 'bg-brand-deep text-paper')}>
-    <div className="min-w-0 flex-1 space-y-2">
-      <p className="wrap-anywhere text-body font-semibold"><bdi>{dose.name}</bdi></p>
-      {dose.log?.taken_at && <p role="status" className="text-body text-green-ink">
-        <Message id="daily-use.taken-at" lang={lang}
-          params={{ time: parseUtcTime(dose.log.taken_at) }} />
-      </p>}
-      {dose.log?.status === 'not-taken' && <p role="status" className="text-body text-muted-ink">
-        <Message id="daily-use.not-taken" lang={lang} params={{}} />
-      </p>}
-      <div className="flex flex-wrap gap-2">
-        <Button variant={lit ? 'inverse' : 'default'} disabled={pending || dose.log?.status === 'taken'}
-          onClick={() => void mark('taken')} className="grow">
-          <Message id="daily-use.taken" lang={lang} params={{}} />
-        </Button>
-        <Button variant={lit ? 'default' : 'inverse'} disabled={pending || dose.log?.status === 'not-taken'} onClick={() => void mark('not-taken')}
-          className={cn('grow border', lit ? 'border-brand-on-dark' : 'border-line')}>
-          <Message id="daily-use.not-taken" lang={lang} params={{}} />
-        </Button>
-      </div>
-      {pending && <p role="status"><Message id="daily-use.saving" lang={lang} params={{}} /></p>}
-      {failed && <p role="alert"><Message id="daily-use.save-error" lang={lang} params={{}} /></p>}
+  return <li className={cn('space-y-3 p-4', lit && 'bg-brand-deep text-paper')}>
+    <div className="flex items-center justify-between gap-3">
+      <p className="min-w-0 wrap-anywhere text-body font-semibold"><bdi>{dose.name}</bdi></p>
+      <span>
+        <span className="sr-only"><Message id="daily-use.dose-time" lang={lang} params={{ time: parseUtcTime(dose.scheduledAt) }} /></span>
+        <time aria-hidden="true" dateTime={dose.scheduledAt}>
+          <DoseClock time={Date.parse(dose.scheduledAt)} lang={lang} className={clockTone(state)} />
+        </time>
+      </span>
     </div>
-    <span className="pt-1">
-      <span className="sr-only"><Message id="daily-use.dose-time" lang={lang} params={{ time: parseUtcTime(dose.scheduledAt) }} /></span>
-      <time aria-hidden="true" dateTime={dose.scheduledAt}>
-        <DoseClock time={Date.parse(dose.scheduledAt)} lang={lang} className={clockTone(state)} />
-      </time>
-    </span>
+    {dose.log?.taken_at && <p role="status" className="text-body text-green-ink">
+      <Message id="daily-use.taken-at" lang={lang}
+        params={{ time: parseUtcTime(dose.log.taken_at) }} />
+    </p>}
+    {dose.log?.status === 'not-taken' && <p role="status" className="text-body text-muted-ink">
+      <Message id="daily-use.not-taken" lang={lang} params={{}} />
+    </p>}
+    <div className="grid grid-cols-2 gap-2">
+      <Button variant={lit ? 'inverse' : 'default'} disabled={pending || dose.log?.status === 'taken'}
+        onClick={() => void mark('taken')} className="text-body">
+        <Message id="daily-use.taken" lang={lang} params={{}} />
+      </Button>
+      <Button variant={lit ? 'default' : 'inverse'} disabled={pending || dose.log?.status === 'not-taken'} onClick={() => void mark('not-taken')}
+        className={cn('border text-body', lit ? 'border-brand-on-dark' : 'border-line')}>
+        <Message id="daily-use.not-taken" lang={lang} params={{}} />
+      </Button>
+    </div>
+    {pending && <p role="status"><Message id="daily-use.saving" lang={lang} params={{}} /></p>}
+    {failed && <p role="alert"><Message id="daily-use.save-error" lang={lang} params={{}} /></p>}
   </li>;
 }
 

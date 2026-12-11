@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 insert into auth.users (id) values
   ('71000000-0000-4000-8000-000000000001'),
@@ -32,8 +32,12 @@ select throws_ok($$select public.save_patient_onboarding('en','Doha',62,71.5,
 select is((select count(*) from public.patients where id = auth.uid()), 0::bigint, 'invalid submissions write no patient');
 select is(public.save_patient_onboarding('ar','Doha',62,71.5,
   '72000000-0000-4000-8000-000000000001',true,true,null,auth.uid()),
-  '{"id":"71000000-0000-4000-8000-000000000001","language":"ar","city":"Doha","ageYears":62,"weightKg":71.5,"pharmacyId":"72000000-0000-4000-8000-000000000001"}'::jsonb,
+  '{"id":"71000000-0000-4000-8000-000000000001","language":"ar","city":"Doha","sex":null,"ageYears":62,"weightKg":71.5,"pharmacyId":"72000000-0000-4000-8000-000000000001"}'::jsonb,
   'returns the saved patient row');
+select is(public.save_patient_onboarding('ar','Doha',62,71.5,
+  '72000000-0000-4000-8000-000000000001',true,true,null,auth.uid(),'male')->>'sex', 'male', 'returns the selected sex');
+select is(public.save_patient_onboarding('ar','Doha',62,71.5,
+  '72000000-0000-4000-8000-000000000001',true,true,null,auth.uid())->>'sex', 'male', 'an old caller preserves the saved sex');
 select is(public.patient_onboarding()->'keepPhotos', 'true'::jsonb, 'records the keep choice');
 select lives_ok($$select public.save_patient_onboarding('ar','Doha',62,71.5,
   '72000000-0000-4000-8000-000000000001',true,true,null,auth.uid())$$, 'the same save can be retried');
@@ -65,8 +69,10 @@ select is((select keep_photo from public.medicines where id = '73000000-0000-400
 set local role authenticated;
 select public.save_patient_onboarding('en','Doha',62,71.5,'72000000-0000-4000-8000-000000000001',
   true,true,(public.patient_onboarding()->>'photoConsentId')::uuid,auth.uid());
+reset role;
 select is((select keep_photo from public.medicines where id = '73000000-0000-4000-8000-000000000001'), true,
   'a keep choice applies to a photo whose path did not change');
+set local role authenticated;
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000002';
 select is(public.patient_onboarding()->'pharmacies', '[]'::jsonb, 'the fake pharmacy is hidden from other patients');
 set local request.jwt.claim.sub = '71000000-0000-4000-8000-000000000003';

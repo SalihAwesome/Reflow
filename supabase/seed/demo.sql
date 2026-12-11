@@ -41,8 +41,8 @@ insert into public.app_users (id, role, pharmacy_id, display_name, licence_numbe
   ('d0000000-0000-4000-8000-000000000002', 'pharmacist', 'd0000000-0000-4000-8000-000000000001', 'Demo Pharmacist', 'demo-licence', true),
   ('d0000000-0000-4000-8000-000000000003', 'caregiver', null, 'Demo Caregiver', null, true),
   ('d0000000-0000-4000-8000-000000000004', 'patient', null, 'Abu Khalid', null, true);
-insert into public.patients (id, pharmacy_id, language, city, fake) values
-  ('d0000000-0000-4000-8000-000000000004', 'd0000000-0000-4000-8000-000000000001', 'ar', 'Doha', true);
+insert into public.patients (id, pharmacy_id, language, city, sex, fake) values
+  ('d0000000-0000-4000-8000-000000000004', 'd0000000-0000-4000-8000-000000000001', 'ar', 'Doha', 'male', true);
 insert into public.caregiver_links (caregiver_id, patient_id, fake) values
   ('d0000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000004', true);
 insert into public.demo_state (pharmacy_id, clock_offset_ms, fake)

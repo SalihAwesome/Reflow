@@ -1,17 +1,18 @@
 import { watchPatientPlan } from '../../../../lib/clock/realtime';
-import { loadPatientPlan } from '../../../../lib/patient-plan/server';
+import { patientPlanRealtime } from '../../../../lib/patient-plan/server';
 
 export async function GET(request: Request) {
-  const state = await loadPatientPlan();
-  if (state.kind !== 'ready') return new Response(null, { status: 401 });
-  const { realtime } = state;
+  const realtime = await patientPlanRealtime();
+  if (!realtime) return new Response(null, { status: 401 });
   const encoder = new TextEncoder();
   let cleanUp: (() => void) | undefined;
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const timer = setTimeout(stop, 25_000);
-      const close = watchPatientPlan(realtime, () => {
-        if (cleanUp) controller.enqueue(encoder.encode('data: plan\n\n'));
+      const close = watchPatientPlan(realtime, (catchUp, row) => {
+        const event = catchUp ? 'ready' : row?.table === 'dose_logs' ? 'dose'
+          : row?.table === 'plan_versions' && row.record?.status === 'approved' ? 'approved' : 'plan';
+        if (cleanUp) controller.enqueue(encoder.encode('data: ' + event + '\n\n'));
       }, stop);
       function stop() {
         if (!cleanUp) return;

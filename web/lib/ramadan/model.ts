@@ -32,6 +32,8 @@ export const reportsSchema = z.object({
     versionId: z.uuid().nullable(),
     medicines: z.array(z.object({
       id: z.uuid(),
+      // Older databases omit it.
+      productId: z.string().nullish(),
       name: z.string(),
       frequency: z.int().positive(),
       unit: z.string(),
@@ -51,4 +53,6 @@ export const normalDoseSchema = z.object({
 export type RamadanPeriod = z.infer<typeof periodSchema>;
 export type PharmacyMetrics = z.infer<typeof metricsSchema>;
 export type RamadanSummaryData = z.infer<typeof summarySchema>;
-export type ReportPatient = z.infer<typeof reportsSchema>['patients'][number];
+type DbReportPatient = z.infer<typeof reportsSchema>['patients'][number];
+export type NormalMedicine = DbReportPatient['medicines'][number] & { wholeDoses: boolean };
+export type ReportPatient = Omit<DbReportPatient, 'medicines'> & { medicines: NormalMedicine[] };

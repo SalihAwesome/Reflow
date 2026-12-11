@@ -555,7 +555,7 @@ Three people share the units. Each person runs an AI agent of their own. Claude,
 **Skills.** `impeccable`, `frontend-design:frontend-design`, `mobile-native`, `run`, `pstack:tdd`.
 
 **Build.**
-- [ ] Screen 1 in the brief: language, age, weight, and city, with Doha as the only city. Load the fasting window through `fastingWindow`, which is the stub until U07 merges.
+- [ ] Screen 1 in the brief: language, age, weight, sex, and city, with Doha as the only city. Load the fasting window through `fastingWindow`, which is the stub until U07 merges.
 - [ ] Consent screens in Arabic and English that ask only for what the data model needs, and that offer to keep or delete the box photos.
 - [ ] Choose a pharmacy from the seeded list.
 

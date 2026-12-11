@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { createHash, randomUUID } from 'node:crypto';
 import { sendNotification, WebPushError } from 'web-push';
 import { z } from 'zod';
@@ -24,12 +25,12 @@ const jobsSchema = z.array(z.object({
   simulated: z.boolean(), subscription: subscriptionSchema.extend({ language: z.enum(['en', 'ar']) }).nullable(),
 }));
 
-export async function readMonitorViewer(token: string) {
+export const readMonitorViewer = cache(async (token: string) => {
   const response = await requestSupabase('/rest/v1/rpc/monitor_viewer', {}, token);
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error('Monitor session could not load');
   return viewerSchema.nullable().parse(await response.json());
-}
+});
 
 export async function loadMonitorViewer() {
   const token = await readSupabaseAccessToken();

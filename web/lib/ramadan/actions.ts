@@ -5,11 +5,11 @@ import { z } from 'zod';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
 import { normalDoseSchema } from './model';
 
-export type SwitchBackStatus = 'idle' | 'approved' | 'invalid' | 'changed' | 'error';
+export type SwitchBackStatus = 'idle' | 'approved' | 'invalid' | 'changed' | 'held' | 'error';
 
 export async function approveNormalSchedule(
   version: string,
-  medicines: readonly { id: string; frequency: number }[],
+  medicines: readonly { id: string; frequency: number; wholeDoses: boolean }[],
   _: SwitchBackStatus,
   form: FormData,
 ): Promise<SwitchBackStatus> {
@@ -24,6 +24,8 @@ export async function approveNormalSchedule(
     })),
   ));
   if (!doses.success) return 'invalid';
+  const whole = new Set(medicines.filter(({ wholeDoses }) => wholeDoses).map(({ id }) => id));
+  if (doses.data.some(({ medicineId, quantity }) => whole.has(medicineId) && !Number.isInteger(quantity))) return 'invalid';
   try {
     const token = await readSupabaseAccessToken();
     if (!token) return 'error';
@@ -32,9 +34,9 @@ export async function approveNormalSchedule(
       doses: doses.data,
     }, token);
     if (!response.ok) {
-      const dbError = z.object({ code: z.string() }).safeParse(await response.json().catch(() => null));
+      const dbError = z.object({ code: z.string(), hint: z.string().nullish() }).safeParse(await response.json().catch(() => null));
       if (dbError.success && dbError.data.code === '22023') return 'invalid';
-      if (dbError.success && dbError.data.code === '55000') return 'changed';
+      if (dbError.success && dbError.data.code === '55000') return dbError.data.hint === 'review-required' ? 'held' : 'changed';
       return 'error';
     }
     revalidatePath('/[lang]', 'layout');

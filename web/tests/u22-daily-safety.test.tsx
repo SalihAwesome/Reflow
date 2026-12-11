@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import Home from '../app/[lang]/page';
 import DailyPage from '../app/[lang]/daily/page';
@@ -74,7 +74,6 @@ test('an active patient can submit a check-in when the dose details fail', async
       patientId: '22000000-0000-4000-8000-000000000001', city: 'Doha', fake: true, approved: null,
       active: { id: '22000000-0000-4000-8000-000000000005', version: 1, pharmacist: 'Demo Pharmacist', lines: [] },
     },
-    realtime: { url: 'ws://localhost', accessToken: 'fake-session' },
   });
   vi.mocked(readDailyDetails).mockRejectedValueOnce(new Error('Dose details unavailable'));
   render(await DailyPage({ params: Promise.resolve({ lang: 'en' }) }));
@@ -104,5 +103,7 @@ test('keeps clinical thresholds out of the safety and check-in components', () =
 
 test('opens the safety screen in one tap from home without signing in', async () => {
   render(await Home({ params: Promise.resolve({ lang: 'en' }) }));
-  await waitFor(() => expect(screen.getByRole('link', { name: 'Break your fast' }).getAttribute('href')).toBe('/daily/break-fast'));
+  for (const name of ['Fasting help', /^Feeling unwell while fasting/]) {
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe('/daily/break-fast');
+  }
 });

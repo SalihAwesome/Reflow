@@ -34,9 +34,10 @@ export const scanIntake = z.object({
 });
 export type ScanIntake = z.infer<typeof scanIntake>;
 
+export const pickedAnswers = z.record(z.string(), z.union([z.string(), z.array(z.string())]));
 export const answerInput = z.strictObject({
   intakeId: z.uuid(),
-  answers: z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+  answers: z.record(z.string(), z.unknown()),
   fastAnyway: z.boolean(),
 });
 
@@ -51,5 +52,7 @@ export const waitingCase = risk.extend({
   status: z.enum(['draft', 'review']),
   // A catalog id resolves to a display name. The reader never receives plan lines.
   medicineProductIds: z.array(productId),
+  // Every medicine sent, with null for one the patient could not identify. Older databases omit it.
+  medicines: z.array(productId.nullable().catch(null)).optional(),
 });
 export type WaitingCase = z.infer<typeof waitingCase>;

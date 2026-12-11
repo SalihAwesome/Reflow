@@ -12,6 +12,12 @@ export const notificationClientSchema = z.object({
   publicKey: z.string().nullable(),
 });
 
+export type NotificationPlan = z.infer<typeof notificationClientSchema>['plan'];
+
+export function notificationPlan({ patientId, city, fake, active }: NotificationPlan): NotificationPlan {
+  return { patientId, city, fake, active };
+}
+
 export const notificationFiringSchema = z.object({
   id: z.uuid(),
   firedAtMs: z.number().int().min(0).max(2 ** 48 - 1),

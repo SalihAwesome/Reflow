@@ -38,6 +38,8 @@ export const patientPlanStateSchema = z.object({
   patientId: z.uuid(), city: z.string(), fake: z.boolean(),
   ramadan: periodSchema.nullable().optional(),
   active: patientPlanSchema.nullable(), approved: patientPlanSchema.nullable(),
+  // True when an approved version waits for the pharmacy to check a later red flag. Older databases omit it.
+  reviewHold: z.boolean().optional(),
 });
 
 export type PatientPlan = z.infer<typeof patientPlanSchema>;

@@ -1,10 +1,12 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { signInWithDemoAccount } from '../clock/demo-account';
 import { signInToDemo } from '../clock/server';
 import { isShellLanguage } from '../shell/routes';
 import { commitApproval, saveReview, startRedFlagDraft } from './server';
+import type { ReviewResult } from './model';
 import { reviewHref } from './routes';
 
 export async function signInPharmacist(lang: string, _error: string | null, form: FormData) {
@@ -27,14 +29,21 @@ export async function signInDemoPharmacist(lang: string) {
   redirect(reviewHref(lang));
 }
 
+// The router gets the new case data and keeps the page, its open card and its scroll position.
+async function shown(result: Promise<ReviewResult>) {
+  const { kind } = await result;
+  if (kind !== 'blocked' && kind !== 'unavailable') refresh();
+  return result;
+}
+
 export async function editReview(input: unknown) {
-  return saveReview(input);
+  return shown(saveReview(input));
 }
 
 export async function approveReview(input: unknown) {
-  return commitApproval(input);
+  return shown(commitApproval(input));
 }
 
 export async function reviewRedFlags(input: unknown) {
-  return startRedFlagDraft(input);
+  return shown(startRedFlagDraft(input));
 }

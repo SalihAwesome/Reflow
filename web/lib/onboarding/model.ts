@@ -3,15 +3,16 @@ import type { UtcTime } from '../contracts';
 
 const ageYears = z.int().nonnegative().max(2_147_483_647);
 const weightKg = z.number().positive();
+const sex = z.enum(['female', 'male']);
 const pharmacyId = z.uuid();
 const fields = {
   language: z.enum(['en', 'ar']), city: z.literal('Doha'), ageYears, weightKg, pharmacyId,
 };
 
 export const onboardingInput = z.strictObject({
-  ...fields, consent: z.literal(true), keepPhotos: z.boolean(), photoConsentId: z.uuid().nullable(), accountId: z.uuid(),
+  ...fields, sex, consent: z.literal(true), keepPhotos: z.boolean(), photoConsentId: z.uuid().nullable(), accountId: z.uuid(),
 });
-export const savedPatient = z.object({ id: z.uuid(), ...fields });
+export const savedPatient = z.object({ id: z.uuid(), ...fields, sex: sex.nullish() });
 export const onboardingAccount = z.object({
   accountId: z.uuid(),
   patient: savedPatient.extend({
@@ -51,8 +52,8 @@ function decimal(value: string) {
   return /^\d+(?:\.\d+)?$/.test(ascii) ? Number(ascii) : NaN;
 }
 
-export function parseProfileFields(age: string, weight: string, pharmacy: string) {
-  return z.object({ ageYears, weightKg, pharmacyId }).safeParse({
-    ageYears: decimal(age), weightKg: decimal(weight), pharmacyId: pharmacy,
+export function parseProfileFields(age: string, weight: string, pharmacy: string, selectedSex: string) {
+  return z.object({ ageYears, weightKg, sex, pharmacyId }).safeParse({
+    ageYears: decimal(age), weightKg: decimal(weight), pharmacyId: pharmacy, sex: selectedSex,
   });
 }

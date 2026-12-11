@@ -24,8 +24,8 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
       },
       {
         target: 'patient-access', object: 'party-popper', reaction: 'bounce',
-        en: ['Start at Profile', 'Open Profile to sign in or create an account. If demo access is available, you can try it there too.'],
-        ar: ['ابدأ من الملف الشخصي', 'افتح ملفك الشخصي لتسجيل الدخول أو إنشاء حساب. إذا كان العرض التجريبي متاحًا، يمكنك تجربته من هناك أيضًا.'],
+        en: ['Get started here', 'Create an account to send your medicines to your pharmacy. If you have an account, sign in below.'],
+        ar: ['ابدأ من هنا', 'أنشئ حسابًا لإرسال أدويتك إلى صيدليتك. إذا كان لديك حساب، فسجّل الدخول من الرابط أدناه.'],
       },
     ],
   },
@@ -79,8 +79,8 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
       },
       {
         target: 'case-review', object: 'party-popper', reaction: 'bounce',
-        en: ['Review a case', 'Open a case and work through risk, checks, medicines, and plan lines before making a decision.'],
-        ar: ['مراجعة حالة', 'افتح الحالة وراجع المخاطر والفحوصات والأدوية وبنود الخطة قبل اتخاذ القرار.'],
+        en: ['Review a case', 'Open a patient. The top of the page says what is left to do, and each medicine shows what it needs before you approve the plan.'],
+        ar: ['مراجعة حالة', 'افتح ملف المريض. يعرض أعلى الصفحة ما بقي، ويوضح كل دواء ما يحتاج إليه قبل اعتماد الخطة.'],
       },
     ],
   },

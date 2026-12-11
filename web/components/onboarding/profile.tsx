@@ -70,10 +70,10 @@ function MealTimes({ window, demo, lang }: { window: WindowPreview; demo: boolea
   );
 }
 
-function PatientAccess({ lang, wrongAccount, demoEnabled }: {
-  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean;
+function PatientAccess({ lang, wrongAccount, demoEnabled, signUp }: {
+  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean; signUp: boolean;
 }) {
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
+  const [mode, setMode] = useState<'sign-in' | 'sign-up'>(signUp && !wrongAccount ? 'sign-up' : 'sign-in');
   const [email, setEmail] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const switched = useRef(false);
@@ -200,10 +200,11 @@ function Wizard({ lang, account, startAtConsent }: {
   });
   const [age, setAge] = useState(() => account.patient?.ageYears == null ? '' : numbers.format(account.patient.ageYears));
   const [weight, setWeight] = useState(() => account.patient?.weightKg == null ? '' : numbers.format(account.patient.weightKg));
+  const [sex, setSex] = useState<string>(account.patient?.sex ?? '');
   const [pharmacy, setPharmacy] = useState(account.patient?.pharmacyId ?? '');
   const [consent, setConsent] = useState(account.consent);
   const [keepPhotos, setKeepPhotos] = useState(account.keepPhotos);
-  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>(startAtConsent ? 'consent' : 'profile');
+  const [step, setStep] = useState<'profile' | 'consent' | 'saved'>(startAtConsent && sex ? 'consent' : 'profile');
   // Null until the first step change, so the wizard does not slide in on top of the page transition.
   const [moved, setMoved] = useState<'forward' | 'back' | null>(null);
   function go(next: 'profile' | 'consent' | 'saved') {
@@ -227,7 +228,7 @@ function Wizard({ lang, account, startAtConsent }: {
 
   function continueToConsent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const profile = parseProfileFields(age, weight, pharmacy);
+    const profile = parseProfileFields(age, weight, pharmacy, sex);
     if (!profile.success) {
       setInvalidFields(profile.error.issues.map((issue) => issue.path[0]));
       return;
@@ -240,7 +241,7 @@ function Wizard({ lang, account, startAtConsent }: {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!consent || keepPhotos === null || pending) return;
-    const profile = parseProfileFields(age, weight, pharmacy);
+    const profile = parseProfileFields(age, weight, pharmacy, sex);
     if (!profile.success) {
       go('profile');
       setInvalidFields(profile.error.issues.map((issue) => issue.path[0]));
@@ -264,7 +265,7 @@ function Wizard({ lang, account, startAtConsent }: {
     });
   }
 
-  const heading = step === 'profile' ? shellCopy[lang].screens.profile[0]
+  const heading = step === 'profile' ? shellCopy[lang].screens.profile
     : step === 'consent' ? copy.consentTitle : copy.saved;
   const consentHelp = !consent && keepPhotos === null ? copy.consentHelp
     : !consent ? copy.agreeHelp : keepPhotos === null ? copy.photoHelp : null;
@@ -301,6 +302,18 @@ function Wizard({ lang, account, startAtConsent }: {
                   </label>
                   {weightInvalid && <FieldIssue field="weightKg" lang={lang} />}
                 </div>
+              </div>
+              <div>
+                <label className={labelClass}>{copy.sex}
+                  <select id="sex" value={sex} onChange={(event) => setSex(event.target.value)} required className={inputClass}
+                    aria-invalid={invalidFields.includes('sex') || undefined} aria-describedby="sex-hint">
+                    <option value="" disabled>{copy.chooseSex}</option>
+                    <option value="female">{copy.female}</option>
+                    <option value="male">{copy.male}</option>
+                  </select>
+                </label>
+                <p id="sex-hint" className="text-body text-muted-ink">{copy.sexHint}</p>
+                {invalidFields.includes('sex') && <p role="alert" className="text-body text-red-ink">{copy.chooseSex}</p>}
               </div>
               <label className="flex items-center justify-between gap-2 border-y border-line py-2 text-body">
                 {copy.city}
@@ -380,16 +393,16 @@ function Wizard({ lang, account, startAtConsent }: {
   );
 }
 
-export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false }: {
-  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean;
+export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false, signUp = false }: {
+  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean; signUp?: boolean;
 }) {
   if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} startAtConsent={startAtConsent} />;
   const copy = onboardingCopy[lang];
   const wantsSignIn = state.kind === 'sign-in' || state.kind === 'forbidden';
   return (
     <>
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.profile[0]}</h1>
-      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} /> : (
+      <h1 className="text-title font-bold">{shellCopy[lang].screens.profile}</h1>
+      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} signUp={signUp} /> : (
         <div className={panelClass + ' mt-4 space-y-4'}>
           <ShieldCheck size={24} className="text-brand" aria-hidden="true" />
           <Status lang={lang} id={state.kind === 'unavailable' ? 'onboarding.loadError' : 'onboarding.noPharmacies'}

@@ -1,31 +1,44 @@
 import Link from 'next/link';
+import { ClipboardCheck, ClipboardList, Clock, RefreshCw, UserRound } from 'lucide-react';
 import { Message } from '../../lib/messages';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
+import { Notice } from '../shell/notice';
 import { buttonVariants } from '../ui/button';
-import { PlanSkeleton } from './skeleton';
+
+const notices = {
+  'sign-in': { Icon: UserRound, message: 'patient-plan.signin', action: 'patient-plan.profile', screen: 'profile' },
+  empty: { Icon: ClipboardList, message: 'patient-plan.empty', action: 'patient-plan.home', screen: 'home' },
+  unavailable: { Icon: RefreshCw, message: 'patient-plan.error', action: 'patient-plan.retry', screen: null },
+  waiting: { Icon: Clock, message: 'countdown.waiting-for-pharmacist', action: 'patient-plan.draft', screen: 'draft' },
+} as const;
 
 export function PatientPlanNotice({ lang, state, localScreen }: {
-  lang: ShellLanguage;
-  state: 'sign-in' | 'empty' | 'unavailable' | 'loading' | 'waiting' | 'approved';
-  localScreen: 'home' | 'plan';
+  lang: ShellLanguage; state: keyof typeof notices; localScreen: 'home' | 'plan';
 }) {
-  if (state === 'loading') return <PlanSkeleton lang={lang} />;
-  const message = {
-    'sign-in': 'patient-plan.signin', empty: 'patient-plan.empty',
-    unavailable: 'patient-plan.error',
-    waiting: 'countdown.waiting-for-pharmacist', approved: 'patient-plan.approved',
-  }[state];
-  const action = state === 'unavailable' ? ['patient-plan.retry', localScreen] as const
-    : state === 'waiting' ? ['patient-plan.draft', 'draft'] as const
-    : state === 'approved' ? ['patient-plan.review-new', 'plan'] as const
-    : ['patient-plan.profile', 'profile'] as const;
-  return <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
-    <p role={state === 'unavailable' ? 'alert' : undefined}
-      className="text-body text-muted-ink"><Message id={message} lang={lang} params={{}} /></p>
-    <Link href={screenHref(action[1], lang) + (state === 'approved' ? '#new-plan-heading' : '')}
-      className={buttonVariants({ className: 'text-body' })} prefetch={false}
-      data-tour={state === 'sign-in' && localScreen === 'home' ? 'patient-access' : undefined}>
-      <Message id={action[0]} lang={lang} params={{}} />
+  const { Icon, message, action, screen } = notices[state];
+  return <Notice Icon={Icon} alert={state === 'unavailable'} action={
+    <Link href={screenHref(screen ?? localScreen, lang)} className={buttonVariants({ className: 'text-body' })} prefetch={false}>
+      <Message id={action} lang={lang} params={{}} />
+    </Link>
+  }><Message id={message} lang={lang} params={{}} /></Notice>;
+}
+
+export function NewPlanNotice({ lang }: { lang: ShellLanguage }) {
+  return <section className="space-y-3 rounded-panel border border-brand bg-brand-soft p-4">
+    <p className="flex items-center gap-3 text-body font-semibold text-brand-deep">
+      <ClipboardCheck size={24} aria-hidden="true" className="shrink-0" />
+      <Message id="patient-plan.approved" lang={lang} params={{}} />
+    </p>
+    <Link href={screenHref('plan', lang) + '#new-plan-heading'} prefetch={false}
+      className={buttonVariants({ className: 'w-full text-body' })}>
+      <Message id="patient-plan.review-new" lang={lang} params={{}} />
     </Link>
   </section>;
+}
+
+export function ReviewHoldNotice({ lang }: { lang: ShellLanguage }) {
+  return <p role="status" className="flex items-start gap-3 rounded-panel bg-amber-surface p-4 text-body text-amber-ink">
+    <Clock size={22} aria-hidden="true" className="mt-1 shrink-0" />
+    <Message id="patient-plan.held" lang={lang} params={{}} />
+  </p>;
 }

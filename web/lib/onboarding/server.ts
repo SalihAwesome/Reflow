@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { z } from 'zod';
 import slots from '../../generated/shared/slots.json';
 import { demoDay } from '../clock/handlers';
@@ -31,7 +32,7 @@ function windowPreview(fake: boolean): WindowPreview {
   }
 }
 
-export async function loadOnboarding(): Promise<OnboardingState> {
+export const loadOnboarding = cache(async (): Promise<OnboardingState> => {
   const token = await readSupabaseAccessToken();
   if (!token) return { kind: 'sign-in' };
   try {
@@ -44,7 +45,7 @@ export async function loadOnboarding(): Promise<OnboardingState> {
   } catch {
     return { kind: 'unavailable' };
   }
-}
+});
 
 export async function saveOnboarding(input: unknown): Promise<SaveResult> {
   const parsed = onboardingInput.safeParse(input);
@@ -55,7 +56,7 @@ export async function saveOnboarding(input: unknown): Promise<SaveResult> {
   try {
     const response = await requestSupabase('/rest/v1/rpc/save_patient_onboarding', {
       profile_language: profile.language, profile_city: profile.city,
-      profile_age: profile.ageYears, profile_weight: profile.weightKg, selected_pharmacy: profile.pharmacyId,
+      profile_sex: profile.sex, profile_age: profile.ageYears, profile_weight: profile.weightKg, selected_pharmacy: profile.pharmacyId,
       data_consent: profile.consent, keep_box_photos: profile.keepPhotos,
       expected_photo_consent: profile.photoConsentId, expected_patient: profile.accountId,
     }, token);

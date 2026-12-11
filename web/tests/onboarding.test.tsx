@@ -35,21 +35,21 @@ test.each([
   { lang: 'en', age: 'Age (years)', weight: 'Weight (kg)', city: 'City', doha: 'Doha', pharmacy: 'Pharmacy',
     next: 'Continue', consent: 'I agree to the use of my information as described above.',
     photos: 'Delete after pharmacist approval', save: 'Save and continue', scan: 'Scan medicines',
-    ageInput: '62', weightInput: '71.5', keepPhotos: false },
+    sex: 'Sex', ageInput: '62', weightInput: '71.5', keepPhotos: false },
   { lang: 'ar', age: 'العمر (بالسنوات)', weight: 'الوزن (كغ)', city: 'المدينة', doha: 'الدوحة', pharmacy: 'الصيدلية',
     next: 'متابعة', consent: 'أوافق على استخدام معلوماتي كما هو موضح أعلاه.',
     photos: 'الاحتفاظ بالصور', save: 'حفظ ومتابعة', scan: 'مسح الأدوية',
-    ageInput: '٦٢', weightInput: '٧١٫٥', keepPhotos: true },
+    sex: 'الجنس', ageInput: '٦٢', weightInput: '٧١٫٥', keepPhotos: true },
 ])('saves a patient profile and consent in $lang', async (copy) => {
-  const savedRow = { id: patientId, language: copy.lang, city: 'Doha', ageYears: 62, weightKg: 71.5, pharmacyId };
+  const savedRow = { id: patientId, language: copy.lang, sex: 'female', city: 'Doha', ageYears: 62, weightKg: 71.5, pharmacyId };
   let stored: typeof savedRow | undefined;
   request.mockImplementation(async (path: string, input: {
-    profile_language: string; profile_city: string; profile_age: number; profile_weight: number; selected_pharmacy: string;
+    profile_language: string; profile_city: string; profile_age: number; profile_weight: number; profile_sex: string; selected_pharmacy: string;
   }) => {
     if (path === '/rest/v1/rpc/patient_onboarding') return Response.json({ ...account, patient: stored ?? profile });
     if (path !== '/rest/v1/rpc/save_patient_onboarding') throw new Error('Unexpected request ' + path);
     stored = {
-      id: patientId, language: input.profile_language, city: input.profile_city,
+      id: patientId, language: input.profile_language, sex: input.profile_sex, city: input.profile_city,
       ageYears: input.profile_age, weightKg: input.profile_weight, pharmacyId: input.selected_pharmacy,
     };
     return Response.json(stored);
@@ -57,6 +57,7 @@ test.each([
   render(await ProfilePage({ params: Promise.resolve({ lang: copy.lang }) }));
   fireEvent.change(screen.getByLabelText(copy.age), { target: { value: copy.ageInput } });
   fireEvent.change(screen.getByLabelText(copy.weight), { target: { value: copy.weightInput } });
+  fireEvent.change(screen.getByLabelText(copy.sex), { target: { value: 'female' } });
   expect(screen.getByLabelText(copy.city)).toHaveProperty('value', copy.doha);
   fireEvent.change(screen.getByLabelText(copy.pharmacy), { target: { value: pharmacyId } });
   fireEvent.click(screen.getByRole('button', { name: copy.next }));
@@ -68,7 +69,7 @@ test.each([
     copy.lang === 'ar' ? '/ar/scan' : '/scan',
   ));
   expect(request).toHaveBeenLastCalledWith('/rest/v1/rpc/save_patient_onboarding', {
-    profile_language: copy.lang, profile_city: 'Doha', profile_age: 62, profile_weight: 71.5,
+    profile_language: copy.lang, profile_city: 'Doha', profile_age: 62, profile_weight: 71.5, profile_sex: 'female',
     selected_pharmacy: pharmacyId, data_consent: true, keep_box_photos: copy.keepPhotos,
     expected_photo_consent: null, expected_patient: patientId,
   }, 'test-access-token');
@@ -77,6 +78,7 @@ test.each([
   cleanup();
   render(await ProfilePage({ params: Promise.resolve({ lang: copy.lang }) }));
   expect(screen.getByLabelText(copy.age)).toHaveProperty('value', copy.ageInput);
+  expect(screen.getByLabelText(copy.sex)).toHaveProperty('value', 'female');
   expect(screen.getByLabelText(copy.weight)).toHaveProperty('value', copy.weightInput);
 });
 
@@ -86,6 +88,9 @@ test('requires consent and a photo choice before saving or opening the scan step
   fireEvent.change(screen.getByLabelText('Age (years)'), { target: { value: '62' } });
   fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '71.5' } });
   fireEvent.change(screen.getByLabelText('Pharmacy'), { target: { value: pharmacyId } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByLabelText('Sex').getAttribute('aria-invalid')).toBe('true');
+  fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'male' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   const save = screen.getByRole('button', { name: 'Save and continue' });
   fireEvent.click(screen.getByLabelText('I agree to the use of my information as described above.'));

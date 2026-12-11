@@ -12,17 +12,18 @@ import { Button, buttonVariants } from '../ui/button';
 import { CheckPop, SlideIn } from '../ui/motion';
 import { RiskCard } from './risk-card';
 
-const questions = healthQuestions.questions;
 const answerClass = 'flex min-h-tap cursor-pointer items-start gap-3 rounded-control border border-line bg-surface px-3 py-2 text-body has-checked:border-brand has-checked:bg-brand-soft';
 const checkClass = 'mt-1.5 size-5 shrink-0 accent-brand';
 type View = { kind: 'questions'; index: number } | { kind: 'review'; summary: RiskSummary } | { kind: 'submitted' };
 type ErrorMessage = 'reviewError' | 'submitError' | 'stale';
 
-export function HealthForm({ lang, intakeId, pharmacyName }: {
+export function HealthForm({ lang, intakeId, pharmacyName, sex }: {
   lang: ShellLanguage;
   intakeId: string;
   pharmacyName: string;
+  sex?: 'male' | 'female' | null;
 }) {
+  const questions = sex === 'male' ? healthQuestions.questions.filter(({ id }) => id !== 'pregnancy') : healthQuestions.questions;
   const [view, setView] = useState<View>({ kind: 'questions', index: 0 });
   const [backwards, setBackwards] = useState(false);
   const [moved, setMoved] = useState(false);

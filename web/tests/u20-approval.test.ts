@@ -9,13 +9,15 @@ import type { FastAnywaySafety, Medicine } from '../lib/contracts/model';
 import { draftPlan, fastingWindow, riskScore } from '../lib/engine';
 import { caseResponse, type DbCase, type DbLine } from '../lib/console-review/model';
 import { commitApproval, loadConsole, saveReview, startRedFlagDraft } from '../lib/console-review/server';
-import { LineActions } from '../components/console-review/forms';
+import { findingLabel } from '../components/console-review/copy';
+import { DoseForm } from '../components/console-review/forms';
 
 const { request, service, cleanup } = vi.hoisted(() => ({ request: vi.fn(), service: vi.fn(), cleanup: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('../lib/supabase/session', () => ({
   readSupabaseAccessToken: async () => 'fake-session', requestSupabase: request, requestSupabaseAsService: service,
 }));
+vi.mock('../lib/console-review/actions', () => ({}));
 vi.mock('../lib/storage/box-photos', () => ({ deleteUnkeptPhotos: cleanup }));
 
 const staff = { id: 'd0000000-0000-4000-8000-000000000002', name: 'Demo Pharmacist', licence: 'demo-licence' };
@@ -87,7 +89,7 @@ beforeEach(() => {
       });
       version.edits.push({ id: line.id, plan_line_id: line.id, previous_value: prior, new_value: { ...line },
         edited_at: reviewedAt, note: body.changes.note ?? null });
-    } else {
+    } else if (path.endsWith('approve_plan_version')) {
       version.status = 'approved';
       version.pharmacist_name = body.pharmacist_name;
       version.licence_number = body.licence_number;
@@ -97,9 +99,11 @@ beforeEach(() => {
 });
 
 test('an unresolved prescriber line starts with no selected time', async () => {
-  const levodopa = (await detail()).lines.find(({ medicine_id }) => medicine_id === lineFor('levodopa').medicine_id)!;
-  const html = renderToStaticMarkup(createElement(LineActions, { lang: 'en', line: levodopa, target: await target() }));
-  expect(html).toMatch(/<select[^>]+required[^>]*><option value="" disabled="" selected="">Choose a time<\/option>/);
+  const levodopa = lineFor('levodopa');
+  const medicine = (await detail()).medicines.find(({ id }) => id === levodopa.medicine_id)!;
+  const html = renderToStaticMarkup(createElement(DoseForm, { lang: 'en', line: medicine.lines[0], medicine, target: await target() }));
+  expect(html).toContain('value="iftar"');
+  expect(html).not.toContain('checked=""');
   const attempt = { ...await target(), kind: 'schedule', lineId: levodopa.id,
     schedule: { slot: '', clock: null, beforeMealMinutes: null, dose: 1, unit: 'prescribed-dose', prescriber: 'Demo Prescriber' } };
   expect((await saveReview(attempt)).kind).toBe('blocked');
@@ -121,7 +125,7 @@ test('resolving a provisional insulin line updates monitoring before approval', 
   version.fasting = { ...provisional.fasting, signOff,
     fastAnyway: { ...provisional.fasting.fastAnyway, bandModes: [...provisional.fasting.fastAnyway.bandModes] } };
   Object.assign(insulin, { kind: 'unscheduled', labels: null, rule_id: null, rule_version: null, reason: 'not-confirmed' });
-  expect((await detail()).issues).toContainEqual(expect.objectContaining({ code: 'band-modes-mismatch', severity: 'block' }));
+  expect((await detail()).blockers).toContainEqual(expect.objectContaining({ code: 'band-modes-mismatch', remedy: 'fasting' }));
   expect((await commitApproval(await target())).kind).toBe('blocked');
   expect((await saveReview({ ...await target(), kind: 'schedule', lineId: insulin.id, schedule: {
     slot: 'iftar', clock: null, beforeMealMinutes: null, dose: 1 / 2, unit: 'prescribed-dose', prescriber: 'Demo Prescriber',
@@ -162,6 +166,16 @@ test('starting a red-flag draft sends the engine draft for the pharmacist record
   }));
 });
 
+test('red flags can be reviewed when Reflow has no prayer times for a plan', async () => {
+  Object.assign(current, { version: null, fake: false });
+  current.intake = { redFlags: ['hypoglycemia'], fastAnyway: false };
+  const before = await detail();
+  expect(before).toMatchObject({ canStartRedFlagDraft: false, laterCase: null });
+  service.mockResolvedValueOnce(Response.json(caseId));
+  expect((await startRedFlagDraft({ caseId, actor: staff.id, revision: before.revision })).kind).toBe('saved');
+  expect(service).toHaveBeenCalledWith('/rest/v1/rpc/start_red_flag_draft', expect.objectContaining({ case_id: caseId, draft: null, draft_rules: null }));
+});
+
 async function detail() {
   const state = await loadConsole(caseId);
   if (state.kind !== 'ready' || !state.detail) throw new Error('Missing fake case');
@@ -173,6 +187,11 @@ async function target() {
 function lineFor(productId: string) {
   const medicine = current.medicines.find(({ product_id }) => product_id === productId)!;
   return current.version!.lines.find(({ medicine_id }) => medicine_id === medicine.id)!;
+}
+
+function linesFor(productId: string) {
+  const medicine = current.medicines.find(({ product_id }) => product_id === productId)!;
+  return current.version!.lines.filter(({ medicine_id }) => medicine_id === medicine.id);
 }
 
 test('checks the full demo plan, records both prescriber decisions and calls photo cleanup after approval', async () => {
@@ -187,7 +206,7 @@ test('checks the full demo plan, records both prescriber decisions and calls pho
   expect(cleanup).not.toHaveBeenCalled();
   expect((await saveReview({ ...await target(), kind: 'schedule', lineId: levodopa.id, schedule: { ...schedule, dose: 1 } })).kind).toBe('saved');
   const ready = await detail();
-  expect(ready.issues.filter(({ severity }) => severity === 'block')).toEqual([]);
+  expect(allBlockers(ready)).toEqual([]);
   expect(ready.approvable).toBe(true);
   expect((await commitApproval(await target())).kind).toBe('approved');
   const approved = await detail();
@@ -200,7 +219,7 @@ test('checks the full demo plan, records both prescriber decisions and calls pho
 test('a non-fake patient cannot approve an unsigned rule', async () => {
   current.fake = false;
   const caseTarget = await target();
-  expect((await detail()).issues).toContainEqual(expect.objectContaining({ code: 'unsigned-rule', severity: 'block' }));
+  expect(allBlockers(await detail())).toContainEqual(expect.objectContaining({ code: 'unsigned-rule' }));
   expect((await commitApproval(caseTarget)).kind).toBe('blocked');
   expect(service).not.toHaveBeenCalled();
 });
@@ -223,11 +242,148 @@ test('an unconfirmed product stays blocked and a confirmed product can supply mi
   }));
 });
 
-test('an additional dose starts with no selected slot or fixed time', async () => {
-  const selected = (await detail()).lines.find((line) => line.kind === 'scheduled')!;
-  selected.canAddDose = true;
-  const html = renderToStaticMarkup(createElement(LineActions, { lang: 'en', line: selected, target: await target() }));
-  const added = html.slice(html.indexOf('Add another dose'));
-  expect(added).toMatch(/<option value="" disabled="" selected="">Choose a time<\/option>/);
-  expect(added).not.toMatch(/<option value="iftar" selected/);
+const allBlockers = (review: Awaited<ReturnType<typeof detail>>) =>
+  [...review.blockers, ...review.medicines.flatMap(({ blockers }) => blockers)];
+const medicineOf = async (productId: string) => (await detail()).medicines.find((medicine) => medicine.productId === productId)!;
+
+test('an added dose starts with no time and fills only what is left of the prescription', async () => {
+  const [line, ...others] = linesFor('metformin');
+  for (const other of others) current.version!.lines.splice(current.version!.lines.indexOf(other), 1);
+  const rowFor = current.medicines.find(({ id }) => id === line.medicine_id)!;
+  rowFor.times_per_day = 3;
+  line.dose_quantity = 1;
+  const medicine = await medicineOf('metformin');
+  expect(medicine.lines[0].remainingDoses).toBe(2);
+  const html = renderToStaticMarkup(createElement(DoseForm, {
+    lang: 'en', line: medicine.lines[0], medicine, target: await target(), additional: true,
+  }));
+  expect(html).not.toContain('checked=""');
+  expect(html).toContain('max="2"');
+  const add = async (dose: number) => saveReview({ ...await target(), kind: 'schedule', lineId: line.id, schedule: {
+    slot: 'suhoor', clock: null, beforeMealMinutes: null, dose, unit: 'prescribed-dose', prescriber: null, additional: true,
+  } });
+  expect((await add(3)).kind).toBe('blocked');
+  expect((await add(2)).kind).toBe('saved');
+});
+
+// Two hosted drafts hold this exact line. The old form offered minutes before suhoor for every medicine.
+test('one save repairs a metformin dose that was stored with minutes before suhoor', async () => {
+  const stuck = linesFor('metformin').find(({ slot }) => slot === 'suhoor')!;
+  stuck.timing = { kind: 'before-meal', minutes: 6 };
+  const broken = await medicineOf('metformin');
+  expect(broken.blockers).toContainEqual({ code: 'timing-not-in-rule', medicineIds: [broken.id], remedy: 'timing' });
+  expect(broken.lines[0].timings.some(({ beforeMeal }) => beforeMeal)).toBe(false);
+  const schedule = { slot: 'suhoor', clock: null, beforeMealMinutes: 6, dose: 1, unit: 'prescribed-dose', prescriber: null };
+  expect((await saveReview({ ...await target(), kind: 'schedule', lineId: stuck.id, schedule })).kind).toBe('blocked');
+  expect((await saveReview({ ...await target(), kind: 'schedule', lineId: stuck.id,
+    schedule: { ...schedule, beforeMealMinutes: null } })).kind).toBe('saved');
+  expect(stuck.timing).toBeNull();
+  expect((await medicineOf('metformin')).blockers).toEqual([]);
+});
+
+test('every blocked approval names its reasons', async () => {
+  const changes: (() => void)[] = [
+    () => {},
+    () => { current.medicines[0].confirmation = null; },
+    () => { current.medicines[0].strength = null; },
+    () => { current.medicines[0].times_per_day = null; current.medicines[0].frequency_source = null; },
+    () => { current.superseded = true; },
+    () => { current.fake = false; current.intake.windowDate = null; },
+    () => { current.intake.redFlags = ['pregnancy']; },
+    () => { current.version!.lines = []; },
+    () => { current.version!.lines.forEach((line) => { if (line.dose_unit) line.dose_unit = 'tablet'; }); },
+    () => { current.version!.lines[0].rule_version = null; },
+  ];
+  for (const change of changes) {
+    current = demoCase();
+    change();
+    const review = await detail();
+    expect(review.approvable).toBe(false);
+    expect(allBlockers(review).length).toBeGreaterThan(0);
+    for (const { code } of allBlockers(review)) {
+      expect(findingLabel(code, 'en')).toBeTruthy();
+      expect(findingLabel(code, 'ar')).toMatch(/[\u0600-\u06ff]/);
+    }
+  }
+});
+
+test('one signature covers the routine doses of one medicine and records a missing strength', async () => {
+  const doses = linesFor('metformin');
+  expect(doses.length).toBeGreaterThan(1);
+  for (const dose of doses) Object.assign(dose, { signed_by: null, signed_by_name: null, signed_at: null });
+  const row = current.medicines.find(({ id }) => id === doses[0].medicine_id)!;
+  row.strength = null;
+  const lineIds = doses.map(({ id }) => id);
+  expect((await medicineOf('metformin')).signTogether).toEqual(lineIds);
+  expect((await saveReview({ ...await target(), kind: 'sign', lineIds })).kind).toBe('blocked');
+  expect((await saveReview({ ...await target(), kind: 'sign', lineIds, strength: '500 mg' })).kind).toBe('saved');
+  expect(service).toHaveBeenLastCalledWith('/rest/v1/rpc/sign_console_plan_lines',
+    expect.objectContaining({ line_ids: lineIds, entered_strength: '500 mg' }));
+
+  // A signature would turn this finding into a note, so each dose needs its own look.
+  doses[0].slot = 'night';
+  expect((await medicineOf('metformin')).signTogether).toEqual([]);
+  expect((await saveReview({ ...await target(), kind: 'sign', lineIds, strength: '500 mg' })).kind).toBe('blocked');
+});
+
+test('the pharmacist identifies a medicine the patient rejected and the engine drafts its doses', async () => {
+  const line = lineFor('bisoprolol');
+  const row = current.medicines.find(({ id }) => id === line.medicine_id)!;
+  Object.assign(row, { product_id: null, strength: null, times_per_day: null, frequency_source: null,
+    confirmation: { product_id: null, confirmed_at: null, reason: 'rejected' } });
+  Object.assign(line, { kind: 'unscheduled', slot: null, timing: null, dose_quantity: null, dose_unit: null, labels: null,
+    rule_id: null, rule_version: null, reason: 'no-product', frequency_source: null, signed_by: null, signed_by_name: null, signed_at: null });
+  current.selections = [{ id: row.id, source: 'camera', strength: null, frequency: null, answer: 'no', productId: 'bisoprolol' }];
+  const medicine = (await detail()).medicines.find(({ id }) => id === row.id)!;
+  expect(medicine).toMatchObject({ canIdentify: true, rejected: true, blockers: [{ code: 'confirm-medicine', remedy: 'identify' }] });
+  const answer = { ...await target(), kind: 'identify', medicineId: row.id, productId: 'metformin', strength: '500 mg', frequency: 2,
+    evidence: 'box-seen', note: null };
+  expect((await saveReview(answer)).kind).toBe('blocked');
+  expect((await saveReview({ ...answer, note: 'Saw the box' })).kind).toBe('saved');
+  expect(service).toHaveBeenLastCalledWith('/rest/v1/rpc/resolve_console_medicine', expect.objectContaining({
+    target_medicine: row.id, confirmation_evidence: 'box-seen', confirmation_note: 'Saw the box',
+    product: expect.objectContaining({ id: 'metformin', strength: '500 mg', frequency: 2 }),
+    drafted_lines: [
+      expect.objectContaining({ kind: 'scheduled', slot: 'iftar', dose_quantity: 1, rule_id: 'metformin' }),
+      expect.objectContaining({ kind: 'scheduled', slot: 'suhoor', dose_quantity: 1, timing: null }),
+    ],
+  }));
+  row.inUse = true;
+  expect((await detail()).medicines.find(({ id }) => id === row.id)!.canIdentify).toBe(false);
+  expect((await saveReview({ ...answer, ...await target(), note: 'Saw the box' })).kind).toBe('blocked');
+});
+
+test('a clock time inside fasting hours is refused with its reason', async () => {
+  const line = lineFor('bisoprolol');
+  const row = current.medicines.find(({ id }) => id === line.medicine_id)!;
+  Object.assign(row, { product_id: 'warfarin', confirmation: { product_id: 'warfarin', confirmed_at: reviewedAt, reason: null }, times_per_day: 1 });
+  Object.assign(line, { kind: 'unscheduled', slot: null, dose_quantity: null, dose_unit: null, labels: null, rule_id: null,
+    rule_version: null, reason: 'no-rule', frequency_source: null, signed_by: null, signed_by_name: null, signed_at: null });
+  const attempt = async (clock: string) => saveReview({ ...await target(), kind: 'schedule', lineId: line.id, schedule: {
+    slot: 'fixed-clock', clock, beforeMealMinutes: null, dose: 1, unit: 'prescribed-dose', prescriber: null,
+  } });
+  expect(await attempt('12:00')).toEqual({ kind: 'blocked', reasons: ['fixed-clock-outside-window'] });
+  expect((await attempt('21:00')).kind).toBe('saved');
+});
+
+test('a confirmed medicine can be corrected after its doses were edited', async () => {
+  const line = lineFor('levodopa');
+  expect((await medicineOf('levodopa')).canIdentify).toBe(true);
+  const edit = { id: caseId, plan_line_id: line.id, edited_at: parseUtcTime('2026-02-01T10:00:00Z'), note: 'Sent to prescriber',
+    previous_value: line, new_value: line };
+  current.version!.edits = [edit];
+  expect(await medicineOf('levodopa')).toMatchObject({ canIdentify: true, lines: [{ sent: true }] });
+  current.version!.edits.push({ ...edit, id: versionId, edited_at: parseUtcTime('2026-02-01T11:00:00Z'), note: null, new_value: { ...line,
+    medicine_fields: { product: 'levodopa', strength: '100 mg', frequency: 1, evidence: 'box-seen' } } });
+  expect(await medicineOf('levodopa')).toMatchObject({ canIdentify: true, lines: [{ sent: false }] });
+});
+
+test('an expired session is not reported as a changed case', async () => {
+  const attempt = { ...await target(), kind: 'sign-fasting' };
+  request.mockImplementation(async () => new Response(null, { status: 401 }));
+  expect(await loadConsole(caseId)).toEqual({ kind: 'sign-in' });
+  expect((await saveReview(attempt)).kind).toBe('signed-out');
+  request.mockImplementation(async (path: string) => path.endsWith('console_review_case')
+    ? Response.json(current) : new Response(null, { status: 401 }));
+  expect((await saveReview(attempt)).kind).toBe('signed-out');
 });

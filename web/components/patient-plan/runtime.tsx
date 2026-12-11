@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
+import type { NotificationPlan } from '../../lib/notifications/model';
 import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
+import { PageNotificationPlan } from './notifications';
 
 export function usePlanClock() {
   const [time, setTime] = useState<Date | null>(null);
@@ -24,7 +26,12 @@ export function usePlanClock() {
   return { time, clockUnavailable: !time && !waiting };
 }
 
-export function PlanUpdates() {
+export function PlanUpdates({ plan }: { plan: NotificationPlan }) {
+  const publish = useContext(PageNotificationPlan);
+  useLayoutEffect(() => {
+    publish(plan);
+    return () => publish(null);
+  }, [plan, publish]);
   const router = useRouter();
   useEffect(() => {
     const refresh = () => router.refresh();

@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(15);
 
 insert into auth.users (id) values
   ('26100000-0000-4000-8000-000000000002'),
@@ -70,12 +70,54 @@ where pharmacy_id = '26100000-0000-4000-8000-000000000001';
 set local role authenticated;
 select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002', '[]')$$,
   '22023', null, 'an empty switch-back cannot replace the active schedule');
+reset role;
+insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake) values
+  ('26000000-0000-4000-8000-000000000009', '26100000-0000-4000-8000-000000000004', clock_timestamp(), 'low', 0,
+    '{"redFlags":["hypoglycemia"],"fastAnyway":false}');
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  '55000', 'Review the patient''s red flags first', 'a red flag nobody reviewed stops the switch-back');
+reset role;
+insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags) values
+  ('26000000-0000-4000-8000-000000000009', '26100000-0000-4000-8000-000000000002', 'Demo Pharmacist', 'demo-licence', '["hypoglycemia"]');
+update public.medicines set frequency_source = 'patient-entered' where id = '26000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  '22023', null, 'a frequency that only the patient entered stops the switch-back');
+reset role;
+update public.plan_lines set signed_by = '26100000-0000-4000-8000-000000000002', signed_by_name = 'Demo Pharmacist', signed_at = now()
+where id = '26000000-0000-4000-8000-000000000004';
+savepoint whole_doses;
+update public.medicines set product_id = 'gliclazide-mr' where id = '26000000-0000-4000-8000-000000000003';
+update public.medicine_confirmations set product_id = 'gliclazide-mr' where medicine_id = '26000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select throws_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":0.5,"prescriber":null}]')$$,
+  '22023', null, 'half a dose of a medicine that must not be split stops the switch-back');
 select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
   '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
-  'the pharmacist can approve the entered normal time after Ramadan');
+  'a whole dose of the same medicine is accepted');
+rollback to savepoint whole_doses;
+set local role authenticated;
+select lives_ok($$select public.approve_normal_schedule('26000000-0000-4000-8000-000000000002',
+  '[{"medicineId":"26000000-0000-4000-8000-000000000003","localTime":"12:15","quantity":1,"prescriber":null}]')$$,
+  'after the review, the pharmacist can approve normal times for a dose they signed');
 set local request.jwt.claim.sub = '26100000-0000-4000-8000-000000000004';
 select is(public.patient_plan() #>> '{active,scheduleKind}', 'ramadan',
   'approval keeps the Ramadan version active');
+reset role;
+insert into public.risk_assessments (id, patient_id, assessed_at, category, score, case_intake) values
+  ('26000000-0000-4000-8000-000000000010', '26100000-0000-4000-8000-000000000004', clock_timestamp(), 'low', 0,
+    '{"redFlags":["pregnancy"],"fastAnyway":false}');
+set local role authenticated;
+select is(public.patient_plan() -> 'reviewHold', 'true'::jsonb, 'a new red flag holds the normal times');
+reset role;
+insert into reflow_private.red_flag_reviews (assessment_id, pharmacist_id, pharmacist_name, licence_number, red_flags) values
+  ('26000000-0000-4000-8000-000000000010', '26100000-0000-4000-8000-000000000002', 'Demo Pharmacist', 'demo-licence', '["pregnancy"]');
+set local role authenticated;
+select is(public.patient_plan() -> 'reviewHold', 'false'::jsonb, 'the review releases the normal times');
 select (public.accept_plan_version((public.patient_plan() #>> '{approved,id}')::uuid)).id;
 select is(public.patient_plan() #>> '{active,lines,0,timing,localTime}', '12:15',
   'acceptance activates the entered normal time');

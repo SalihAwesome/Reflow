@@ -15,7 +15,7 @@ export function planProgress({ onboarding, scan, waiting, plan }: {
   if (plan.kind === 'ready' && plan.plan.active) return null;
   const profileReady = onboarding?.kind === 'ready' && hasScanProfile(onboarding);
   const consentReady = onboarding?.kind === 'ready' && canScan(onboarding);
-  const waitingForReview = waiting?.kind === 'ready';
+  const waitingForReview = waiting?.kind === 'ready' || (plan.kind === 'ready' && !!plan.plan.reviewHold);
   const scanned = scan?.kind === 'ready' || waitingForReview;
   const submitted = waitingForReview || (scan?.kind === 'ready' && scan.intake.submitted);
   const approved = plan.kind === 'ready' && !!plan.plan.approved;

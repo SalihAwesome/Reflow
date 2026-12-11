@@ -221,6 +221,12 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
+  "ramadan.held": {
+    "text": "This patient reported a red flag after the last approval. Review it in the queue first.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "Awaiting human template review."
+  },
   "ramadan.save-error": {
     "text": "The schedule could not be approved. Try again.",
     "params": {},

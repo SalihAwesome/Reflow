@@ -42,6 +42,15 @@ Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacis
 - Alert rows show the clock time above its date at the inline end.
 - Arabic shows every number and clock time in Arabic-Indic digits. `renderTemplate` formats both.
 
+## Patient screens
+
+- Every patient screen starts with `PageHeader`, which holds the title, one line of context, and the demo tag.
+- When a screen has nothing to list, show `Notice`: an icon, one sentence, and the next action.
+- The patient header always carries the "Fasting help" link, so the break-fast guide is one tap away on every screen. Keep red for real alerts. A calm screen has no red on it.
+- The daily log puts doses first. If a red alert is open, the break-fast guide moves above them.
+- Signed-out visitors get the start page. Its sample day uses "Medicine A" style names and an "Example" tag, so nobody can read it as advice.
+- Write for a patient. Say "what you sent" and "your plan". Keep "draft" and "cache" out of patient text.
+
 ## Type and spacing
 
 Noto Sans Arabic covers Arabic and Latin. `next/font/local` bundles the variable font with the app. The WOFF2 font and its SIL Open Font License are in `app/fonts/`. Use localized digits for durations and tabular digits for countdowns. [Noto Sans Arabic upstream information](https://github.com/google/fonts/blob/main/ofl/notosansarabic/upstream_info.md)
@@ -55,7 +64,7 @@ Noto Sans Arabic covers Arabic and Latin. `next/font/local` bundles the variable
 | `title` | 32 px | 1.3 | Page titles |
 | `countdown` | 34–56 px | 1.25 | Time remaining |
 
-Spacing uses a 4 px grid. Use 4–8 px within a label or icon group, 12–16 px between related controls, 20 px at phone edges, and 24–28 px between sections. Patient content is at most 608 px wide. The console workspace is at most 1280 px wide. The compact breakpoint is 384 px and gives the header space to show the Profile label. Respect browser safe-area insets at the header, content edges, and bottom navigation.
+Spacing uses a 4 px grid. Use 4–8 px within a label or icon group, 12–16 px between related controls, 20 px at phone edges, and 24–28 px between sections. Patient content is at most 608 px wide. The console workspace is at most 1280 px wide. The compact breakpoint is 384 px and gives the header space to show the Fasting help label. Respect browser safe-area insets at the header, content edges, and bottom navigation.
 
 Patient body text is at least **18 px** and patient tap targets are at least **48 × 48 px**. Both are **plan defaults** with no cited source.
 
