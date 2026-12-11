@@ -150,7 +150,8 @@ update public.risk_assessments set plan_version_id = (select version.id from pub
   where patient_id = '47000000-0000-4000-8000-000000000004';
 select throws_ok($$select reflow_private.restore_demo()$$, '55000', 'Another patient has records that point at demo rows', 'an assessment of another patient stops the reset');
 rollback to linked;
-update public.daily_check_ins set alert_id = (select id from public.alerts where patient_id = '47000000-0000-4000-8000-000000000003' limit 1)
+update public.daily_check_ins set alert_id = (select id from public.alerts where patient_id = '47000000-0000-4000-8000-000000000003'
+    and id not in (select alert_id from public.daily_check_ins where alert_id is not null) limit 1)
   where patient_id = '47000000-0000-4000-8000-000000000004';
 select throws_ok($$select reflow_private.restore_demo()$$, '55000', 'Another patient has records that point at demo rows', 'a check-in of another patient stops the reset');
 rollback to linked;
