@@ -7,6 +7,7 @@ import { wallTime } from '../../lib/clock';
 import { signInToDemo } from '../../lib/clock/server';
 import { commitApproval, loadConsole, saveReview } from '../../lib/console-review/server';
 import type { EditInput, MedicineReview } from '../../lib/console-review/model';
+import { topics } from '../../lib/contracts';
 import { assessHealth, loadHealth } from '../../lib/intake/server';
 import { doseOccurrenceId } from '../../lib/daily-use/occurrence';
 import { readDailyDetails } from '../../lib/daily-use/server';
@@ -144,7 +145,7 @@ test('builds the demo', async () => {
   const day = 86_400_000;
   const due = Date.parse(missed.scheduledAt) + (Date.parse(missed.scheduledAt) < wallTime() ? day : 0);
   expect(await rpc('monitor_closed_dose', {
-    plan_version: missed.versionId, dose: await doseOccurrenceId(missed.lineId, due), slot: 'iftar', closed_at: new Date(due + 3_600_000).toISOString(),
+    plan_version: missed.versionId, dose: await doseOccurrenceId(missed.lineId, due), slot: 'iftar', closed_at: new Date(due + topics.slots.ordinaryDueMinutes.value * 60_000).toISOString(),
   }, true)).toBe(true);
 
   await signIn('caregiver@reflow.test');

@@ -15,6 +15,7 @@
     "pretest": "node scripts/compile-reflow-data.mjs",
     "test": "vitest run --exclude \"tests/after-build/**\" && tsc --noEmit",
     "test:bundle": "vitest run tests/after-build",
+    "predemo:build": "node scripts/compile-reflow-data.mjs",
     "demo:build": "node scripts/build-demo.mjs",
     "templates:reviews": "node scripts/list-template-reviews.mjs"
   },

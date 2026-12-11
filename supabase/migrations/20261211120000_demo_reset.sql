@@ -101,7 +101,10 @@ begin
   -- but the shared caregiver account stops following them.
   account_ids := array(select (account ->> 'id')::uuid from jsonb_array_elements(seed.snapshot -> 'accounts') as account);
   patient_ids := array(select id from public.app_users where id = any(account_ids) and role = 'patient');
-  perform from public.patients where id = any(patient_ids) order by id for update;
+  -- A visitor's save that already started can finish, because its foreign keys pass this lock. A later save waits, then finds no plan.
+  perform from public.patients where id = any(patient_ids) order by id for no key update;
+  perform from public.plan_versions as version join public.plans as plan on plan.id = version.plan_id
+  where plan.patient_id = any(patient_ids) order by version.id for update of version;
   -- Keep the paths of visitors' box photos. The next scan on the account deletes the files.
   select jsonb_agg(jsonb_build_object('patient', photo.patient_id, 'path', photo.path)) into photos
   from (
@@ -143,6 +146,7 @@ begin
 
   insert into reflow_private.scan_photo_uploads (patient_id, path, expires_at)
   select (photo ->> 'patient')::uuid, photo ->> 'path', now() from jsonb_array_elements(photos) as photo
+  where exists (select from public.patients where id = (photo ->> 'patient')::uuid)
   on conflict (path) do nothing;
   perform set_config('reflow.restoring_demo', 'off', true);
 end;
