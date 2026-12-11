@@ -53,6 +53,30 @@ test('a demo patient can record a dose outside the Ramadan timetable', async () 
   expect(await markTaken(dose, true)).toBe(false);
 });
 
+test('the demo log changes day at midnight in Doha', async () => {
+  const line = active.lines[0];
+  const withSuhoor: PatientPlan = { ...active, lines: [line, { id: '73000000-0000-4000-8000-000000000004', medicineId: patientId,
+    kind: 'scheduled', slot: 'suhoor', timing: null, name: 'Metformin', quantity: 1, unit: 'tablet', photo: false }] };
+  const dosesAt = async (time: string) => {
+    vi.setSystemTime(time);
+    return (await readDailyDetails(withSuhoor, { city: 'Doha', fake: true })).doses!;
+  };
+  const dohaDay = (time: string) => new Date(Date.parse(time) + 3 * 3_600_000).toISOString().slice(0, 10);
+
+  const before = await dosesAt('2026-12-11T20:59:00Z');
+  expect(before.map(({ scheduledAt }) => dohaDay(scheduledAt))).toEqual(['2026-12-11', '2026-12-11']);
+  const suhoor = before.find(({ lineId }) => lineId !== line.id)!;
+
+  for (const time of ['2026-12-11T21:01:00Z', '2026-12-11T22:00:00Z']) {
+    const after = await dosesAt(time);
+    expect(after.map(({ scheduledAt }) => dohaDay(scheduledAt))).toEqual(['2026-12-12', '2026-12-12']);
+    expect(after.map(({ id }) => id)).not.toContain(suhoor.id);
+  }
+  // A page left open since yesterday cannot record on the new day.
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake: true, active: withSuhoor, approved: null } });
+  expect(await saveDose({ versionId: suhoor.versionId, lineId: suhoor.lineId, scheduledAt: suhoor.scheduledAt, status: 'taken' })).toBe(false);
+});
+
 test('a real patient still has no doses outside the timetable', async () => {
   vi.setSystemTime('2026-12-11T16:00:00Z');
   expect(await today(false)).toBeNull();
