@@ -62,7 +62,7 @@ export async function writeDailyCheckIn(patientId: string, versionId: string, ch
 }
 
 export async function writeDailyDose(
-  { patientId, ...account }: Account & Pick<PatientPlanState, 'patientId'>, active: PatientPlan,
+  account: Account & Pick<PatientPlanState, 'patientId'>, active: PatientPlan,
   update: DoseUpdate, at: Date,
 ) {
   if (active.id !== update.versionId) return false;
@@ -71,7 +71,7 @@ export async function writeDailyDose(
     line.id === update.lineId && time === scheduledAt);
   if (!dose) return false;
   const response = await requestSupabaseAsService('/rest/v1/rpc/record_daily_dose', {
-    owner_id: patientId, version_id: active.id, line_id: dose.line.id,
+    owner_id: account.patientId, version_id: active.id, line_id: dose.line.id,
     occurrence_id: await doseOccurrenceId(dose.line.id, scheduledAt), recorded_at: at.toISOString(), new_status: update.status,
   });
   return response.ok && await response.json() === true;

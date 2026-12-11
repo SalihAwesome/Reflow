@@ -59,8 +59,9 @@ export async function loadDemo({ dryRun = false, env = process.env, log = consol
     if (method === 'GET' || path === authUsers) return response.json();
   }
 
+  const prefix = dryRun ? '[dry run] ' : '';
   for (const { id, email } of accounts) {
-    const changes = [];
+    let change = 'up to date';
     const userPath = `${authUsers}/${id}`;
     const user = await request(userPath, `Read Auth user for ${email}`, { allowMissing: true });
     if (user && (user.id !== id || user.email?.toLowerCase() !== email.toLowerCase())) {
@@ -71,7 +72,7 @@ export async function loadDemo({ dryRun = false, env = process.env, log = consol
     const revision = createHmac('sha256', key).update('reflow-demo-password\0').update(id).update(password).digest('hex');
     const app_metadata = { fake: true, reflow_demo_password_revision: revision };
     if (!user) {
-      changes.push('create Auth user');
+      change = 'create Auth user';
       if (!dryRun) {
         const created = await request(authUsers, `Create Auth user for ${email}`, {
           method: 'POST', body: { id, email, password, email_confirm: true, app_metadata, user_metadata: { fake: true } },
@@ -81,7 +82,7 @@ export async function loadDemo({ dryRun = false, env = process.env, log = consol
     } else {
       const passwordChanged = user.app_metadata?.reflow_demo_password_revision !== revision;
       if (passwordChanged || user.app_metadata?.fake !== true || user.user_metadata?.fake !== true || !user.email_confirmed_at) {
-        changes.push(passwordChanged ? 'set Auth password and metadata' : 'update Auth metadata');
+        change = passwordChanged ? 'set Auth password and metadata' : 'update Auth metadata';
         if (!dryRun) await request(userPath, `Update Auth user for ${email}`, {
           method: 'PUT', body: {
             ...(passwordChanged ? { password } : {}), email_confirm: true,
@@ -91,16 +92,12 @@ export async function loadDemo({ dryRun = false, env = process.env, log = consol
       }
     }
 
-    log(`${dryRun ? '[dry run] ' : ''}${email}: ${changes.join(', ') || 'up to date'}`);
+    log(`${prefix}${email}: ${change}`);
   }
 
   const rows = Object.values(demo.tables).reduce((sum, entries) => sum + entries.length, 0);
-  if (!dryRun) {
-    await request('/rest/v1/rpc/load_demo', 'Load the demo', {
-      method: 'POST', body: { pharmacy, accounts: accounts, demo },
-    });
-  }
-  log(`${dryRun ? '[dry run] ' : ''}Demo: replace the data of these accounts with ${rows} rows`);
+  if (!dryRun) await request('/rest/v1/rpc/load_demo', 'Load the demo', { method: 'POST', body: { pharmacy, accounts, demo } });
+  log(`${prefix}Demo: replace the data of these accounts with ${rows} rows`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
