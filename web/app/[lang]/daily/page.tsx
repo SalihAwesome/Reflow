@@ -22,7 +22,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   const state = await loadPatientPlan();
   const plan = state.kind === 'ready' ? state.plan : null;
   const active = plan?.active;
-  const details = plan && active && await readDailyDetails(active, plan.city).catch(() => null);
+  const details = plan && active && await readDailyDetails(active, plan).catch(() => null);
   const openAlert = details?.openAlert ?? null;
   const unavailable = state.kind === 'unavailable' || (active && !details);
 

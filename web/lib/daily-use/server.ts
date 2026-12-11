@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { wallTime } from '../clock';
 import { clockAccountSchema } from '../clock/types';
 import { drugCatalog } from '../contracts/drugs';
-import { buildPatientDay } from '../patient-plan/schedule';
-import type { PatientPlan } from '../patient-plan/model';
+import { buildPatientDay, patientScheduleTime } from '../patient-plan/schedule';
+import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
 import { checkInAlert, type CheckIn } from './safety';
@@ -17,12 +17,21 @@ export async function dailyNow(token: string) {
   return new Date(wallTime() + (identity?.demo?.offsetMs ?? 0));
 }
 
-export async function readDailyDetails(active: PatientPlan, city: string) {
+type Account = Pick<PatientPlanState, 'city' | 'fake'>;
+
+// Demo doses come from the demo day and move back to today, so each real day has its own records.
+function dosesToday({ city, fake }: Account, active: PatientPlan, at: Date) {
+  const planned = patientScheduleTime(city, active, at, fake);
+  const shift = at.getTime() - planned.getTime();
+  return buildPatientDay(city, [active], planned)?.today.map(({ line, time }) => ({ line, time: time + shift })) ?? null;
+}
+
+export async function readDailyDetails(active: PatientPlan, account: Account) {
   const token = await readSupabaseAccessToken();
   if (!token) throw new Error('Patient session missing');
   const at = await dailyNow(token);
-  const day = buildPatientDay(city, [active], at);
-  const occurrences = day && await Promise.all(day.today.map(async ({ line, time }) => ({
+  const today = dosesToday(account, active, at);
+  const occurrences = today && await Promise.all(today.map(async ({ line, time }) => ({
     id: await doseOccurrenceId(line.id, time),
     lineId: line.id,
     name: line.name,
@@ -53,12 +62,12 @@ export async function writeDailyCheckIn(patientId: string, versionId: string, ch
 }
 
 export async function writeDailyDose(
-  patientId: string, city: string, active: PatientPlan,
+  { patientId, ...account }: Account & Pick<PatientPlanState, 'patientId'>, active: PatientPlan,
   update: DoseUpdate, at: Date,
 ) {
   if (active.id !== update.versionId) return false;
   const scheduledAt = Date.parse(update.scheduledAt);
-  const dose = buildPatientDay(city, [active], at)?.today.find(({ line, time }) =>
+  const dose = dosesToday(account, active, at)?.find(({ line, time }) =>
     line.id === update.lineId && time === scheduledAt);
   if (!dose) return false;
   const response = await requestSupabaseAsService('/rest/v1/rpc/record_daily_dose', {
