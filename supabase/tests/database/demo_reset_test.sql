@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 -- A table that blocks a delete must be in demo_rows(), or the nightly reset fails.
 select is_empty($$
@@ -118,6 +118,21 @@ select is(pg_temp.rows_of('47000000-0000-4000-8000-000000000004'), (select signu
   'a person who signed up at the demo pharmacy keeps their data');
 select is((select count(*) from public.caregiver_links where patient_id = '47000000-0000-4000-8000-000000000004'), 0::bigint,
   'the shared caregiver account no longer follows that person');
+
+-- Another pharmacist of the demo pharmacy, with notifications on.
+insert into auth.users (id, email) values ('47000000-0000-4000-8000-000000000009', 'other-pharmacist@example.invalid');
+insert into public.app_users (id, role, pharmacy_id, display_name, licence_number, fake) values
+  ('47000000-0000-4000-8000-000000000009', 'pharmacist', '47100000-0000-4000-8000-000000000001', 'Other pharmacist', 'TEST-9', true);
+insert into public.push_subscriptions (id, user_id, endpoint, p256dh, auth_secret) values
+  ('47900000-0000-4000-8000-000000000009', '47000000-0000-4000-8000-000000000009', 'https://push.invalid/other', repeat('a', 87), repeat('a', 22));
+select reflow_private.restore_demo();
+select is((select count(*) from reflow_private.monitor_outbox where recipient_id = '47000000-0000-4000-8000-000000000009'), 0::bigint,
+  'the restored alert notifies nobody');
+insert into public.alerts select (jsonb_populate_record(alert, jsonb_build_object('id', gen_random_uuid(), 'occurred_at', alert.occurred_at + interval '1 minute'))).*
+  from public.alerts as alert where patient_id = '47000000-0000-4000-8000-000000000003' and type = 'missedDose' limit 1;
+select is((select count(*) from reflow_private.monitor_outbox where recipient_id = '47000000-0000-4000-8000-000000000009'), 1::bigint,
+  'a new alert after the reset still notifies the pharmacist');
+select reflow_private.restore_demo();
 
 -- Ten days later the copy looks as recent as on the first night.
 create temporary table first_alert as select occurred_at from public.alerts where patient_id = '47000000-0000-4000-8000-000000000003' and type = 'missedDose';

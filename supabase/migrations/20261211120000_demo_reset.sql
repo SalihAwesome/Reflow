@@ -57,6 +57,11 @@ begin
 end;
 $$;
 
+-- The reset puts an old alert back, so it must not notify the pharmacy's staff again.
+drop trigger monitor_enqueue on public.alerts;
+create trigger monitor_enqueue after insert on public.alerts for each row
+  when (current_setting('reflow.restoring_demo', true) is distinct from 'on') execute function reflow_private.monitor_enqueue();
+
 create function reflow_private.restore_demo() returns void
 language plpgsql security definer set search_path = ''
 as $$
@@ -76,6 +81,7 @@ begin
   if not found or not seed.snapshot ? 'tables' then
     raise exception 'The demo is not loaded' using errcode = '55000';
   end if;
+  perform set_config('reflow.restoring_demo', 'on', true);
 
   insert into public.pharmacies select * from jsonb_populate_record(null::public.pharmacies, seed.snapshot -> 'pharmacy')
   on conflict (id) do update set name = excluded.name where pharmacies.fake;
@@ -138,6 +144,7 @@ begin
   insert into reflow_private.scan_photo_uploads (patient_id, path, expires_at)
   select (photo ->> 'patient')::uuid, photo ->> 'path', now() from jsonb_array_elements(photos) as photo
   on conflict (path) do nothing;
+  perform set_config('reflow.restoring_demo', 'off', true);
 end;
 $$;
 
