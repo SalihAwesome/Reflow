@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useRef, useState, type ReactNode } from 'react';
+import { startTransition, useActionState, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { CircleAlert, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
@@ -97,10 +97,17 @@ export function ReviewRedFlags({ lang, target, startsPlan }: { lang: ShellLangua
 
 const optionalText = (value: FormDataEntryValue | null) => typeof value === 'string' && value.trim() ? value.trim() : null;
 
+// React marks a filled-in field as edited, so only a new field shows a newly saved value. A field the pharmacist typed in stays.
+function SavedInput(props: ComponentProps<'input'>) {
+  const [typedOn, setTypedOn] = useState<string>();
+  const key = typedOn ?? String(props.defaultValue);
+  return <input {...props} key={key} onChange={(event) => { setTypedOn(key); props.onChange?.(event); }} />;
+}
+
 function StrengthField({ lang, medicine }: { lang: ShellLanguage; medicine: MedicineReview }) {
   const copy = reviewCopy[lang];
   return <label className={label}>{copy.strength}
-    <input name="strength" className={control} maxLength={120} required placeholder={copy.strengthHint}
+    <SavedInput name="strength" className={control} maxLength={120} required placeholder={copy.strengthHint}
       defaultValue={medicine.strength ?? medicine.strengthEntered ?? undefined} />
   </label>;
 }
@@ -164,22 +171,22 @@ export function DoseForm({ lang, line, medicine, target, additional = false }: {
       </fieldset>
       <div className="grid gap-3 sm:grid-cols-2">
         {slot === 'fixed-clock' && <label className={label}>{copy.time}
-          <input name="clock" type="time" className={control} required onChange={() => setPicked(slot)} defaultValue={!additional && line.timing?.kind === 'fixed-clock'
+          <SavedInput name="clock" type="time" className={control} required onChange={() => setPicked(slot)} defaultValue={!additional && line.timing?.kind === 'fixed-clock'
             && typeof line.timing.localTime === 'string' ? line.timing.localTime : undefined} />
         </label>}
         {chosen?.beforeMeal && <label className={label}>{copy.beforeMeal}
-          <input name="beforeMeal" type="number" min="1" step="1" inputMode="numeric" className={control} required onChange={() => setPicked(slot)}
+          <SavedInput name="beforeMeal" type="number" min="1" step="1" inputMode="numeric" className={control} required onChange={() => setPicked(slot)}
             defaultValue={line.timing?.kind === 'before-meal' && typeof line.timing.minutes === 'number' ? line.timing.minutes : undefined} />
         </label>}
         {!line.singleDose && <label className={label}>{copy.dose}
-          <input name="dose" type="number" min="0" step="any" inputMode="decimal" className={control} required
+          <SavedInput name="dose" type="number" min="0" step="any" inputMode="decimal" className={control} required
             max={additional ? line.remainingDoses : undefined}
             defaultValue={additional ? line.remainingDoses
               : line.dose_unit === 'prescribed-dose' ? line.dose_quantity ?? undefined : undefined} />
         </label>}
         {!medicine.strength && <StrengthField lang={lang} medicine={medicine} />}
         {line.requires_prescriber && <label className={label}>{copy.prescriber}
-          <input name="prescriber" className={control} maxLength={120} required defaultValue={line.prescriber_name ?? undefined} />
+          <SavedInput name="prescriber" className={control} maxLength={120} required defaultValue={line.prescriber_name ?? undefined} />
         </label>}
       </div>
     </ReviewAction>

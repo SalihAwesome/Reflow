@@ -73,7 +73,8 @@ function Dose({ lang, line, medicine, target }: {
       </Button>}
     </div>
     {target && line.kind === 'waiting-for-prescriber' && !line.sent && <ContactedPrescriber lang={lang} target={target} line={line} />}
-    {editable && (required || editing) ? <div className="rounded-control bg-canvas p-4" onReset={() => setEditing(false)}>
+    {editable && (required || editing) ? <div className="rounded-control bg-canvas p-4"
+      onChange={() => setEditing(true)} onReset={() => setEditing(false)}>
       {required && <p className="mb-3 text-ui font-semibold">{line.requires_prescriber ? copy.recordDecision : copy.setDose}</p>}
       <DoseForm lang={lang} line={line} medicine={medicine} target={target} />
     </div> : canSign && <SignDoses lang={lang} target={target} medicine={medicine} lineIds={[line.id]} />}

@@ -107,6 +107,7 @@ function stubEvents() {
 test.each([
   { name: 'a reconnect', send: [new Event('error'), new MessageEvent('message', { data: 'ready' })] },
   { name: 'a dose saved in another tab', send: [new MessageEvent('message', { data: 'dose' })] },
+  { name: 'an approval of another version', send: [new MessageEvent('message', { data: 'approved' })] },
 ])('$name leaves no gap in the check for due doses', async ({ send }) => {
   const events = stubEvents();
   vi.stubGlobal('Notification', { permission: 'granted' });
@@ -153,10 +154,10 @@ test('a replaced plan sends no reminder while the new one loads', async () => {
 });
 
 test.each([
-  { name: 'a plan that stays active keeps a reminder that was on its way', next: patientId, dueFirst: true, shown: 1 },
-  { name: 'a plan that stays active keeps a dose that falls due during the refresh', next: patientId, dueFirst: false, shown: 1 },
-  { name: 'a replaced plan loses a reminder that was on its way', next: 'd0000000-0000-4000-8000-000000000006', dueFirst: true, shown: 0 },
-])('after a plan event, $name', async ({ next, dueFirst, shown }) => {
+  { name: 'an approval keeps a reminder that was on its way', data: 'approved', next: patientId, dueFirst: true, shown: 1 },
+  { name: 'an approval keeps a dose that falls due during the refresh', data: 'approved', next: patientId, dueFirst: false, shown: 1 },
+  { name: 'a replaced plan loses a reminder that was on its way', data: 'plan', next: 'd0000000-0000-4000-8000-000000000006', dueFirst: true, shown: 0 },
+])('$name', async ({ data, next, dueFirst, shown }) => {
   const events = stubEvents();
   vi.stubGlobal('Notification', { permission: 'granted' });
   vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
@@ -186,9 +187,35 @@ test.each([
     await advance(10);
   }
   if (!dueFirst) due = dueDoses.mock.calls.at(-1)![3] + 50;
-  events.dispatchEvent(new MessageEvent('message', { data: 'plan' }));
+  events.dispatchEvent(new MessageEvent('message', { data }));
   await advance(1_500);
   expect(posted.filter((kind) => kind === 'show-dose')).toHaveLength(shown);
+});
+
+test('a plan event between two reminders never sends the first one again', async () => {
+  const events = stubEvents();
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  const posted: string[] = [];
+  const worker = { postMessage: ({ kind, payload }: { kind: string; payload?: { tag: string } }, [port]: MessagePort[]) => {
+    if (kind === 'show-dose' && payload) {
+      posted.push(payload.tag);
+      if (posted.length === 1) events.dispatchEvent(new MessageEvent('message', { data: 'plan' }));
+    }
+    port.postMessage(true);
+  } };
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => ({ active: worker }) } });
+  const plan = { patientId, city: 'Doha', fake: false, active: { id: patientId, version: 1, pharmacist: 'Demo', lines: [] } } as unknown as NotificationPlan;
+  fetchMock.mockImplementation(async (url) => Response.json(url === '/api/monitor'
+    ? { viewer: { id: patientId, role: 'patient', alerts: [] }, publicKey: null } : { plan, publicKey: null }));
+  let due: number | undefined;
+  dueDoses.mockReset().mockImplementation(async (_plan, _city, before, now) => {
+    due ??= now;
+    return before < due! && due! <= now ? ['first', 'second'].map((tag) => ({ tag, lineIds: [], dueAt: new Date(due!), medicines: [], doses: [] })) : [];
+  });
+  render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
+  await advance(3_000);
+  expect(posted.filter((tag) => tag === 'first')).toHaveLength(1);
 });
 
 test('a page rendered for another account does not take over this device’s notifications', async () => {

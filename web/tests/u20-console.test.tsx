@@ -182,6 +182,42 @@ test('a field the pharmacist did not change follows what another pharmacist save
   expect(dose()).toHaveProperty('value', '1');
 });
 
+test('an amount the pharmacist did not change follows what another pharmacist saved', async () => {
+  const page = async (saved: ReviewedLine, revision: string) => {
+    loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, revision, medicines: [{ ...medicine, lines: [saved] }] } });
+    return ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) });
+  };
+  editReview.mockResolvedValue({ kind: 'changed' });
+  const { rerender } = render(await page(line, 'r1'));
+  fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await screen.findByRole('alert');
+  rerender(await page({ ...line, dose_quantity: 1 }, 'r2'));
+  expect(screen.getByRole('spinbutton', { name: 'How many doses at this time' })).toHaveProperty('value', '1');
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await waitFor(() => expect(editReview).toHaveBeenLastCalledWith(expect.objectContaining({ revision: 'r2',
+    schedule: expect.objectContaining({ slot: 'night', dose: 1 }) })));
+});
+
+test('what was typed for a dose without a time stays when another pharmacist sets the time first', async () => {
+  const page = async (saved: ReviewedLine, revision: string) => {
+    loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, revision, medicines: [{ ...medicine, lines: [saved] }] } });
+    return ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) });
+  };
+  editReview.mockResolvedValue({ kind: 'changed' });
+  const { rerender } = render(await page({ ...line, slot: null }, 'r1'));
+  fireEvent.click(screen.getByRole('radio', { name: 'Night' }));
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'How many doses at this time' }), { target: { value: '3' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save and approve' }));
+  await screen.findByRole('alert');
+  rerender(await page(line, 'r2'));
+  expect(screen.getByRole('spinbutton', { name: 'How many doses at this time' })).toHaveProperty('value', '3');
+  expect(screen.getByRole('radio', { name: 'Night' })).toHaveProperty('checked', true);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('spinbutton')).toBeNull();
+});
+
 test('a warning for a later dose shows before any dose can be approved', async () => {
   await open({ medicines: [{ ...medicine, lines: [line, { ...line, id: caseId, slot: 'suhoor',
     warning_template_ids: ['console.rule.sulfonylurea.suhoor-dose'] }] }] });
