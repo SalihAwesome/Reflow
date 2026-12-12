@@ -1,10 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { direction, type ShellLanguage } from '../../lib/shell/routes';
+import { breakFastHref, direction, type ShellLanguage } from '../../lib/shell/routes';
 import { Button } from '../ui/button';
 import { easeOut, useReducedMotion } from '../ui/motion';
 import { placeBubble, spotlightFor, type Spotlight } from './placement';
@@ -21,16 +23,6 @@ function findTarget(step: TourStep) {
   return null;
 }
 
-function guideReaction(reaction: TourStep['reaction'], sign: number, reduced: boolean) {
-  if (reduced) return { opacity: [0.55, 1] };
-  switch (reaction) {
-    case 'slide': return { x: [sign * -16, 0], opacity: [0.55, 1] };
-    case 'wave': return { rotate: [sign * -12, sign * 9, 0], opacity: [0.55, 1] };
-    case 'bounce': return { y: [0, -9, 0], opacity: [0.65, 1] };
-    case 'point': return { x: [0, sign * 7, 0], rotate: [0, sign * 7, 0] };
-  }
-}
-
 type Frame = {
   spot: Spotlight;
   placement: ReturnType<typeof placeBubble>;
@@ -39,7 +31,7 @@ type Frame = {
 };
 
 export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLanguage; onClose: () => void }) {
-  const { steps, character } = tours[id];
+  const { steps } = tours[id];
   const [requested, setRequested] = useState(0);
   const [frame, setFrame] = useState<Frame>();
   const root = useRef<HTMLDivElement>(null);
@@ -47,7 +39,6 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
   const heading = useRef<HTMLHeadingElement>(null);
   const reduced = useReducedMotion();
   const rtl = lang === 'ar';
-  const sign = rtl ? -1 : 1;
   const titleId = useId();
   const step = frame?.step;
 
@@ -68,7 +59,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
       background.forEach((node) => { node.inert = false; });
       const restore = before instanceof HTMLElement && before.isConnected && before !== document.body
         ? before : document.getElementById('content');
-      restore?.focus({ preventScroll: true });
+      restore?.focus({ preventScroll: restore.id === 'content' });
     };
   }, []);
 
@@ -84,6 +75,8 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
     let candidates: { step: TourStep; element: HTMLElement }[] = [];
     let dirty = true;
     let focusTarget = true;
+    let lastHeight = 0;
+    let lastTargetHeight = 0;
     const invalidate = () => { dirty = true; };
     const resize = () => {
       viewport = { width: window.innerWidth, height: window.innerHeight };
@@ -110,25 +103,37 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
         onClose();
         return;
       }
-      if (focusTarget || lastTarget !== current.element) {
+      const width = bubble.current?.offsetWidth || Math.min(392, viewport.width - 24);
+      const height = bubble.current?.offsetHeight || 340;
+      // On shorter viewports, frame the meaningful part of a tall section
+      // instead of covering its contents with the guide.
+      const bounds = current.element.getBoundingClientRect();
+      const beside = Math.max(bounds.left, viewport.width - bounds.right) >= width + 30;
+      const detail = !beside && bounds.height + height + 52 > viewport.height
+        ? current.element.querySelector<HTMLElement>('*[data-tour-detail]') : null;
+      const target = detail ?? current.element;
+      let rect = target.getBoundingClientRect();
+      if (focusTarget || lastTarget !== target || height !== lastHeight || rect.height !== lastTargetHeight) {
+        lastHeight = height;
+        lastTargetHeight = rect.height;
         focusTarget = false;
-        lastTarget = current.element;
-        const rect = current.element.getBoundingClientRect();
+        lastTarget = target;
         const nav = document.querySelector('.patient-nav.sticky');
-        const bottom = nav && !nav.contains(current.element) ? nav.getBoundingClientRect().top : viewport.height;
-        if (rect.top < 4 || rect.bottom > bottom - 4) {
-          current.element.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const bottom = nav && !nav.contains(target) ? nav.getBoundingClientRect().top : viewport.height;
+        const space = Math.max(rect.top, viewport.height - rect.bottom);
+        if (rect.top < 8 || rect.bottom > bottom - 8 || (!beside && space < height + 30)) {
+          const alignEnd = !nav && rect.top > viewport.height - rect.bottom;
+          target.scrollIntoView?.({ block: beside ? 'center' : alignEnd ? 'end' : 'start',
+            inline: 'nearest', behavior: 'instant' });
+          rect = target.getBoundingClientRect();
         }
       }
-      const rect = current.element.getBoundingClientRect();
       if (!rect.width || !rect.height || getComputedStyle(current.element).visibility === 'hidden') {
         invalidate();
       }
       // Read the active rect each frame while open. This also tracks sticky
       // elements and movement due to scroll, font loading, and transforms.
       const spot = spotlightFor(rect, viewport.width, viewport.height);
-      const width = bubble.current?.offsetWidth || Math.min(392, viewport.width - 24);
-      const height = bubble.current?.offsetHeight || 240;
       const placement = placeBubble(spot, viewport, { width, height }, rtl);
       const available = candidates.map(({ step }) => step);
       if (!lastFrame || lastFrame.step !== current.step || available.length !== lastFrame.available.length
@@ -165,6 +170,10 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+      } else if ((event.key === 'Home' || event.key === 'End') && frame) {
+        event.preventDefault();
+        const target = event.key === 'Home' ? frame.available[0] : frame.available.at(-1);
+        if (target) setRequested(steps.indexOf(target));
       } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         if ((event.key === 'ArrowRight') !== rtl) {
@@ -172,7 +181,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
           else if (step) onClose();
         } else if (back) setRequested(steps.indexOf(back));
       } else if (event.key === 'Tab') {
-        const controls = [...(bubble.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+        const controls = [...(bubble.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? [])];
         const first = controls[0];
         const last = controls.at(-1);
         if (!first || !last) {
@@ -180,7 +189,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
           return;
         }
         const active = document.activeElement;
-        if ((event.shiftKey && (active === first || !controls.includes(active as HTMLButtonElement)))
+        if ((event.shiftKey && (active === first || !controls.includes(active as HTMLElement)))
           || (!event.shiftKey && active === last)) {
           event.preventDefault();
           (event.shiftKey ? last : first).focus();
@@ -189,7 +198,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [back, next, onClose, rtl, step, steps]);
+  }, [back, next, onClose, rtl, step, steps, frame]);
 
   const copy = tourCopy[lang];
   const digits = new Intl.NumberFormat(lang, { numberingSystem: rtl ? 'arab' : 'latn' });
@@ -197,43 +206,65 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
     <div ref={root} tabIndex={-1} dir={direction(lang)} className="tour-overlay" role="dialog"
       aria-modal="true" aria-labelledby={step ? titleId : undefined}
       aria-describedby={step ? titleId + '-description' : undefined}
-      onClick={(event) => { if (!(event.target as Element).closest('button')) advance(); }}>
+      onClick={(event) => { if (event.target === event.currentTarget) advance(); }}>
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{step?.[lang].join('. ')}</p>
       {frame && step && <>
         <motion.div aria-hidden="true" data-tour-highlight={step.target} className="tour-spotlight"
           initial={{ ...frame.spot, opacity: 0 }}
           animate={{ ...frame.spot, opacity: 1 }}
-          transition={{ duration: reduced ? 0 : 0.26, ease: easeOut, opacity: { duration: 0.15 } }} />
+          transition={{ duration: reduced ? 0 : 0.26, ease: easeOut, opacity: { duration: 0.15 } }}>
+          {step.target === 'fasting-help' && <Link href={breakFastHref(lang)} tabIndex={-1} onClick={onClose}
+            className="pointer-events-auto absolute inset-0" />}
+        </motion.div>
         <div ref={bubble} className="tour-position" data-side={frame.placement.side}
           style={{ insetInlineStart: frame.placement.inline, insetBlockStart: frame.placement.block }}>
-          <motion.div key={step.target} className="tour-bubble"
-            data-guide-end={frame.placement.side === 'below' && frame.placement.arrow < 88 ? '' : undefined}
-            initial={{ opacity: 0.55, scale: reduced ? 1 : 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={reduced ? { duration: 0.15 } : {
-              opacity: { duration: 0.18 }, scale: { type: 'spring', duration: 0.29, bounce: 0.24 },
-            }}>
+          <motion.div className="tour-bubble" initial={{ opacity: 0.65, scale: reduced ? 1 : 0.97 }}
+            animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0.15 : 0.24, ease: easeOut }}>
             <span className="tour-arrow" aria-hidden="true" style={
               frame.placement.side === 'above' || frame.placement.side === 'below'
                 ? { insetInlineStart: frame.placement.arrow - 7 } : { insetBlockStart: frame.placement.arrow - 7 }
             } />
-            <motion.div className="tour-character" data-motion={reduced ? 'fade' : step.reaction}
-              animate={guideReaction(step.reaction, frame.placement.side === 'inline-end' && step.reaction === 'point' ? -sign : sign, reduced)}
-              transition={{ duration: reduced ? 0.15 : 0.3, ease: easeOut }}>
-              <Image src={'/tour/' + character + '.png'} alt="" width={60} height={60} unoptimized />
-              <Image className="tour-object" src={'/tour/' + step.object + '.png'} alt="" width={28} height={28} unoptimized />
-            </motion.div>
             <div className="tour-bubble-content">
-              <div className="tour-heading">
-                <p className="text-body font-semibold text-brand">{copy.progress(digits.format(index + 1), digits.format(frame.available.length))}</p>
-                <h2 ref={heading} id={titleId} tabIndex={-1} className="text-section font-bold focus:outline-none">{step[lang][0]}</h2>
+              <div className="tour-view relative bg-brand-deep">
+                <Image src="/doha-bay.webp" width={1176} height={392} alt="" unoptimized
+                  className="absolute inset-0 h-full w-full object-cover rtl:-scale-x-100" />
+                <Button variant="inverse" className="relative ms-auto flex rounded-pill px-4 text-ui focus-visible:outline-paper"
+                  onClick={onClose}>{copy.skip}</Button>
               </div>
-              <p id={titleId + '-description'} className="mt-2 text-body text-muted-ink">{step[lang][1]}</p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-1">
-                <Button variant="inverse" className="text-body" onClick={onClose}>{copy.skip}</Button>
-                <div className="ms-auto flex gap-1">
-                  <Button variant="inverse" className="text-body" disabled={!back} onClick={() => move(back)}>{copy.back}</Button>
-                  <Button className="text-body" onClick={advance}>{next ? copy.next : copy.done}</Button>
+              <div className="space-y-3 px-5 pt-4 pb-5">
+                <div className="flex items-center gap-3">
+                  <p className="shrink-0 text-ui font-semibold text-brand">
+                    {copy.progress(digits.format(index + 1), digits.format(frame.available.length))}
+                  </p>
+                  <div className="flex flex-1 gap-1" aria-hidden="true">
+                    {frame.available.map((item, i) => <span key={item.target}
+                      className={'h-1.5 flex-1 rounded-pill ' + (i <= index ? 'bg-brand' : 'bg-brand-soft')} />)}
+                  </div>
+                </div>
+                <motion.div key={step.target} data-motion={reduced ? 'fade' : 'slide'}
+                  initial={{ opacity: 0.6, x: reduced ? 0 : rtl ? -8 : 8 }} animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: reduced ? 0.15 : 0.24, ease: easeOut }}>
+                  <h2 ref={heading} id={titleId} tabIndex={-1}
+                    className="flex items-center gap-2 text-section font-bold text-brand-deep focus:outline-none">
+                    <step.Icon size={24} className="shrink-0 text-brand" aria-hidden="true" />
+                    {step.target === 'fasting-help'
+                      ? <Link href={breakFastHref(lang)} onClick={onClose} className="inline-flex min-h-tap items-center gap-2 underline underline-offset-4">
+                          {step[lang][0]}<ArrowRight size={20} className="directional-icon" aria-hidden="true" />
+                        </Link>
+                      : step[lang][0]}
+                  </h2>
+                  <p id={titleId + '-description'} className="mt-1.5 text-body text-muted-ink">{step[lang][1]}</p>
+                </motion.div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <Button variant="inverse" className="rounded-pill border border-line px-3 text-body focus-visible:outline-brand"
+                    disabled={!back} onClick={() => move(back)}>
+                    <ArrowLeft className="directional-icon" size={19} aria-hidden="true" />{copy.back}
+                  </Button>
+                  <Button className="grow rounded-pill px-3 text-body" onClick={advance}>
+                    {next ? copy.next : copy.done}
+                    {next ? <ArrowRight className="directional-icon" size={19} aria-hidden="true" />
+                      : <Check size={19} aria-hidden="true" />}
+                  </Button>
                 </div>
               </div>
             </div>

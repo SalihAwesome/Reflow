@@ -167,3 +167,9 @@ test.each(surfaces)('starts a $role demo session and continues to $destination',
   ]);
   expect(setCookie).toHaveBeenCalledWith('reflow-access-token', 'session-fixture', expect.objectContaining({ httpOnly: true }));
 });
+
+test.each([['en', 'العربية', '/ar/profile?step=sign-up&language=ar'],
+  ['ar', 'English', '/profile?step=sign-up&language=en']])('the language switch preserves sign-up in %s', async (lang, label, href) => {
+  render(await ProfilePage({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({ step: 'sign-up' }) }));
+  expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
+});

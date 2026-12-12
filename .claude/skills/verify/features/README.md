@@ -8,7 +8,7 @@ This folder is the maintained source for verifying what Reflow's users can do. R
 - `verify.mjs doctor` passes.
 - The demo is in its first state. After another drive, run `verify.mjs sql "select reflow_private.restore_demo()"`.
 - The browser is a new visitor, as `SKILL.md` shows.
-- The tours are done or skipped. A first visit to `/` signed out, `/` signed in, and `/console` each opens a tour that blocks the page.
+- The tours are done or skipped. The public start page offers a tour on demand. First visits to signed-in Home and the console open a tour that blocks the page.
 
 To skip all tours when the tour is not what you are testing, run this after the new visitor step:
 

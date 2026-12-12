@@ -1,8 +1,10 @@
 'use client';
 
 import { useActionState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Message } from '../../lib/messages';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { AccessField } from '../ui/access-field';
 import { Button } from '../ui/button';
 import { demoCopy } from './copy';
 import { DemoAccess } from './demo-access';
@@ -18,23 +20,17 @@ export function DemoSignIn({ lang, signIn, demoAction, admin = false }: {
   const copy = demoCopy[lang];
   const [error, action, pending] = useActionState(signIn, null);
   const textClass = admin ? 'text-ui' : 'text-body';
-  const inputClass = 'min-h-tap rounded-control border border-line px-3 ' + textClass;
   return (
-    <div className="grid max-w-patient gap-3">
+    <div className="grid max-w-patient gap-5">
       <form action={action} aria-busy={pending}
-        className="grid gap-4 rounded-panel border border-line bg-surface p-5 sm:p-6">
+        className="grid min-w-0 gap-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
         {admin && <p className="text-ui text-muted-ink">{copy.signInHelp}</p>}
-        <label className={'grid gap-1 font-semibold ' + textClass}>
-          {copy.email}
-          <input name="email" type="email" dir="ltr" autoComplete="username" className={inputClass} required />
-        </label>
-        <label className={'grid gap-1 font-semibold ' + textClass}>
-          {copy.password}
-          <input name="password" type="password" autoComplete="current-password" className={inputClass} required />
-        </label>
+        <AccessField label={copy.email} compact={admin} name="email" type="email" dir="ltr" autoComplete="username" required />
+        <AccessField label={copy.password} compact={admin} name="password" type="password" autoComplete="current-password" required />
         {error && <p role="alert" className={'text-red-ink ' + textClass}><Message id={error} lang={lang} params={{}} /></p>}
-        <Button type="submit" disabled={pending} className={'justify-self-start ' + textClass}>
+        <Button type="submit" disabled={pending} className={'rounded-pill py-3 ' + textClass}>
           {pending ? copy.signingIn : copy.signIn}
+          <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
         </Button>
       </form>
       {demoAction && <DemoAccess lang={lang} signInAction={demoAction} />}

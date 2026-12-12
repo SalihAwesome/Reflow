@@ -12,7 +12,8 @@ import type { PatientPlan } from '../../lib/patient-plan/model';
 import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
-import { ApprovedPreview, clockTone, DoseClock, DoseQuantity, doseState, patientSlots } from '../patient-plan/day-view';
+import { ApprovedPreview, clockTone, DoseClock, DoseQuantity, doseState } from '../patient-plan/day-view';
+import { patientSlots } from '../patient-plan/slots';
 import { usePlanClock } from '../patient-plan/runtime';
 import { Button } from '../ui/button';
 

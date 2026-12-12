@@ -2,17 +2,24 @@
 
 @theme {
   --font-sans: var(--font-reflow);
+  --font-editorial: Georgia, 'Times New Roman', serif;
   --color-*: initial;
-  --color-canvas: #f1f4ed;
-  --color-surface: #fdfefa;
+  --color-sun: #f8b754;
+  --color-dawn: #fff3d9;
+  --color-sky: #e6f2f7;
+  --color-evening: #eeeaf9;
+  --color-dusk: #554281;
+  --color-welcome: #fcfdfb;
+  --color-canvas: #f5f9f8;
+  --color-surface: #ffffff;
   --color-paper: #ffffff;
-  --color-ink: #182e28;
-  --color-muted-ink: #4b6056;
-  --color-line: #c8d4c9;
-  --color-brand: #28614e;
-  --color-brand-deep: #183d33;
-  --color-brand-soft: #dfeee2;
-  --color-brand-on-dark: #c5ded0;
+  --color-ink: #102f32;
+  --color-muted-ink: #486264;
+  --color-line: #cfdfdc;
+  --color-brand: #006961;
+  --color-brand-deep: #083e40;
+  --color-brand-soft: #dff3ef;
+  --color-brand-on-dark: #d5f4ee;
   --color-keep-ink: #245447;
   --color-keep-surface: #dff0e5;
   --color-move-ink: #28486b;
@@ -34,6 +41,10 @@
   --color-simulated-ink: #315669;
   --color-simulated-surface: #e3eff4;
   --text-*: initial;
+  --text-display: clamp(2.125rem, 4.4vw, 3.5rem);
+  --text-display--line-height: 1.08;
+  --text-wordmark: 1.75rem;
+  --text-wordmark--line-height: 1.25;
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.5;
   --text-ui: 1rem;
@@ -53,8 +64,11 @@
   --radius-panel: 1rem;
   --radius-pill: 999rem;
   --shadow-*: initial;
-  --shadow-panel: 0 0.375rem 1rem #183d3311;
+  --shadow-panel: 0 0.375rem 1rem #083e4011;
+  --container-welcome: 76rem;
   --container-patient: 38rem;
+  --shadow-guide: 0 12px 48px #062e3338;
+  --shadow-step: 0 0 0 3px var(--color-sun), 0 0 0 200vmax #062e33a8;
   --container-console: 80rem;
   --breakpoint-compact: 24rem;
 }
@@ -74,6 +88,15 @@
     line-height: var(--text-body--line-height);
   }
 
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :where(button:enabled, summary) { cursor: pointer; }
+  :where(button, a, summary) { touch-action: manipulation; }
+  :where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+    border-color: var(--color-brand);
+  }
+  :where(input, textarea)::placeholder { color: var(--color-muted-ink); }
+
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
@@ -86,6 +109,24 @@
 }
 
 @layer components {
+  .wordmark:lang(en) { letter-spacing: -0.035em; }
+
+  .welcome-title {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+  }
+
+  .welcome-title:lang(en) {
+    font-family: var(--font-editorial);
+    letter-spacing: -0.035em;
+  }
+
+  .welcome-title:lang(ar) {
+    line-height: 1.45;
+  }
+
+  .welcome-illustration:dir(rtl) { transform: scaleX(-1); }
+
   .shell-header {
     padding-block-start: env(safe-area-inset-top);
   }
@@ -132,7 +173,7 @@
     top: 0;
     left: 0;
     border-radius: var(--radius-panel);
-    box-shadow: 0 0 0 200vmax #10251ddd, inset 0 0 0 2px var(--color-brand-on-dark);
+    box-shadow: var(--shadow-step);
     pointer-events: none;
   }
 
@@ -145,14 +186,27 @@
     position: relative;
     border-radius: var(--radius-panel);
     background: var(--color-surface);
-    box-shadow: 0 4px 8px #10251d33;
+    box-shadow: var(--shadow-guide);
   }
 
   .tour-bubble-content {
     position: relative;
     max-block-size: calc(100dvh - 24px);
     overflow: auto;
-    padding: 16px;
+    border-radius: inherit;
+    background: var(--color-surface);
+    overscroll-behavior: contain;
+  }
+
+  .tour-view {
+    block-size: 7.5rem;
+    padding: calc(var(--spacing) * 3);
+  }
+
+  @media (height < 48rem) {
+    .tour-view {
+      block-size: 4.5rem;
+    }
   }
 
   .tour-arrow {
@@ -165,33 +219,8 @@
 
   [data-side="inline-end"] .tour-arrow { inset-inline-start: -7px; }
   [data-side="inline-start"] .tour-arrow { inset-inline-end: -7px; }
-  [data-side="below"] .tour-arrow { inset-block-start: -7px; }
+  [data-side="below"] .tour-arrow { inset-block-start: -7px; background: var(--color-brand); }
   [data-side="above"] .tour-arrow { inset-block-end: -7px; }
-
-  .tour-character {
-    position: absolute;
-    inset-inline-start: 16px;
-    inset-block-start: -14px;
-    z-index: 1;
-  }
-
-  .tour-heading {
-    padding-inline-start: 68px;
-  }
-
-  .tour-bubble[data-guide-end] .tour-character {
-    inset-inline: auto 16px;
-  }
-
-  .tour-bubble[data-guide-end] .tour-heading {
-    padding-inline: 0 68px;
-  }
-
-  .tour-object {
-    position: absolute;
-    inset-inline-end: -5px;
-    inset-block-end: -2px;
-  }
 
   .plan-tracker-step:not(:last-child)::after {
     content: "";
