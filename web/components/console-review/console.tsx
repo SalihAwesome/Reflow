@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowRight, ChevronDown, CircleAlert, ShieldAlert } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleAlert, Database, History as HistoryIcon, ShieldAlert } from 'lucide-react';
 import type { ConsoleState, QueueResponse, ReviewDetail } from '../../lib/console-review/model';
 import { reviewHref } from '../../lib/console-review/routes';
 import type { ShellLanguage } from '../../lib/shell/routes';
@@ -15,33 +15,36 @@ import { arabicFactorName, reviewCopy } from './copy';
 import { doseText, formatMoment, formatNumber, RiskBadge, tag, timingText } from './display';
 import { ReviewMessage, ReviewSignIn } from './forms';
 
-const panel = 'rounded-panel border border-line bg-surface p-4 sm:p-5';
-
 function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['queue'] }) {
   const copy = reviewCopy[lang];
   return (
-    <section aria-labelledby="review-queue-heading" className={panel}>
-      <h2 id="review-queue-heading" className="text-section font-semibold">{copy.queue}{' '}
-        <span className="tabular-nums text-muted-ink">({formatNumber(queue.length, lang)})</span>
-      </h2>
-      <p data-tour={queue.length === 0 ? 'case-review' : undefined} className="mt-1 text-ui text-muted-ink">
-        {queue.length === 0 ? <Message id="review.empty" lang={lang} params={{}} /> : copy.queueHint}
-      </p>
-      {queue.length > 0 && <ul className="mt-4 divide-y divide-line border-t border-line">
+    <section aria-labelledby="review-queue-heading" className="rounded-panel border border-line bg-surface">
+      <header className="p-4 sm:p-6">
+        <h2 id="review-queue-heading" className="flex items-center justify-between gap-3 text-section font-bold">
+          {copy.queue}
+          <span className="rounded-pill bg-brand-soft px-3 py-1 text-body tabular-nums text-brand-deep">
+            {formatNumber(queue.length, lang)}
+          </span>
+        </h2>
+        <p data-tour={queue.length === 0 ? 'case-review' : undefined} className="mt-1 text-ui text-muted-ink">
+          {queue.length === 0 ? <Message id="review.empty" lang={lang} params={{}} /> : copy.queueHint}
+        </p>
+      </header>
+      {queue.length > 0 && <ul className="divide-y divide-line border-t border-line px-2 py-1 sm:px-3">
         {queue.map((item, index) => {
           const facts = [
             item.submittedAt && copy.sentAt + ' ' + formatMoment(item.submittedAt, lang),
             item.medicineCount && copy.medicines + ': ' + formatNumber(item.medicineCount, lang),
           ].filter(Boolean).join(' · ');
-          return <StaggeredItem key={item.id} index={index}>
+          return <StaggeredItem key={item.id} index={index} className="py-1">
             <Link href={reviewHref(lang, item.id)} data-tour={index === 0 ? 'case-review' : undefined} prefetch={false}
-              className="flex min-h-tap items-center gap-3 rounded-control px-2 py-4 hover:bg-brand-soft active:bg-brand-soft">
-              <span className="grid min-w-0 flex-1 gap-2 lg:grid-cols-12 lg:items-center lg:gap-4">
-                <span className="min-w-0 lg:col-span-6">
-                  <span className="block break-words text-body font-semibold"><bdi>{item.name}</bdi></span>
-                  {facts && <span className="block text-ui text-muted-ink">{facts}</span>}
+              className="flex min-h-tap items-center gap-3 rounded-control px-2 py-3 hover:bg-brand-soft focus-visible:bg-brand-soft active:bg-brand-soft sm:px-3">
+              <span className="grid min-w-0 flex-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-4">
+                <span className="min-w-0 lg:col-span-5">
+                  <span className="block wrap-anywhere text-body font-bold"><bdi>{item.name}</bdi></span>
+                  {facts && <span className="mt-1 block text-ui tabular-nums text-muted-ink">{facts}</span>}
                 </span>
-                <span className="flex flex-wrap gap-2 lg:col-span-6">
+                <span className="flex flex-wrap gap-2 lg:col-span-7">
                   <RiskBadge lang={lang} category={item.category} />
                   {item.redFlags.length > 0 && <span className={cn(tag, 'bg-red-surface text-red-ink')}>
                     <ShieldAlert size={15} aria-hidden="true" />{copy.flags}</span>}
@@ -49,11 +52,13 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
                     <CircleAlert size={15} aria-hidden="true" />{copy.unconfirmed}</span>}
                   {item.status !== 'review' && item.status !== 'draft' && <span className={cn(tag, 'bg-amber-surface text-amber-ink')}>
                     <CircleAlert size={15} aria-hidden="true" />{copy.photoPending}</span>}
-                  {item.newerCase && <span className={cn(tag, 'bg-unscheduled-surface text-unscheduled-ink')}>{copy.olderCase}</span>}
-                  {item.fake && <span className={cn(tag, 'bg-fake-surface text-fake-ink')}>{copy.demo}</span>}
+                  {item.newerCase && <span className={cn(tag, 'bg-unscheduled-surface text-unscheduled-ink')}>
+                    <HistoryIcon size={15} aria-hidden="true" />{copy.olderCase}</span>}
+                  {item.fake && <span className={cn(tag, 'bg-fake-surface text-fake-ink')}>
+                    <Database size={15} aria-hidden="true" />{copy.demo}</span>}
                 </span>
               </span>
-              <ArrowRight size={20} className="directional-icon shrink-0 text-brand" aria-hidden="true" />
+              <ChevronRight size={20} className="directional-icon shrink-0 text-brand" aria-hidden="true" />
             </Link>
           </StaggeredItem>;
         })}
@@ -122,7 +127,7 @@ export function ReviewConsole({ lang, state, caseRequested, demoEnabled }: {
   lang: ShellLanguage; state: ConsoleState; caseRequested: boolean; demoEnabled: boolean;
 }) {
   if (state.kind === 'unavailable') return <ReviewMessage id="review.unavailable" lang={lang} />;
-  if (state.kind === 'forbidden' || state.kind === 'sign-in') return <div className="grid gap-3">
+  if (state.kind === 'forbidden' || state.kind === 'sign-in') return <div className="grid max-w-patient gap-5">
     {state.kind === 'forbidden' && <ReviewMessage id="review.forbidden" lang={lang} />}
     <ReviewSignIn lang={lang} />
     {demoEnabled && <DemoAccess lang={lang} signInAction={signInDemoPharmacist.bind(null, lang)} />}

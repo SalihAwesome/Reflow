@@ -4,7 +4,9 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const merge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['caption', 'ui', 'body', 'section', 'title', 'countdown'],
+      spacing: ['tap'],
+      radius: ['control', 'panel', 'pill'],
+      text: ['caption', 'ui', 'body', 'section', 'title', 'countdown', 'display', 'wordmark'],
     },
   },
 });

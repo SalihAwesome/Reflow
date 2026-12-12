@@ -8,16 +8,22 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 
 | Token | Light mode value | Use |
 |---|---|---|
-| `canvas` | `#f1f4ed` | App canvas, browser chrome, and splash background |
-| `surface` | `#fdfefa` | Header, navigation, and content panels |
-| `paper` | `#ffffff` | Text on dark green and inverse controls |
-| `ink` | `#182e28` | Headings and primary text |
-| `muted-ink` | `#4b6056` | Secondary body text and inactive navigation |
-| `line` | `#c8d4c9` | Panel borders and dividers |
-| `brand` | `#28614e` | Primary action and focus indicator |
-| `brand-deep` | `#183d33` | Next-dose panel, brand mark, and active navigation text |
-| `brand-soft` | `#dfeee2` | Selected and pressed surfaces |
-| `brand-on-dark` | `#c5ded0` | Secondary text on the next-dose panel and the lit row |
+| `welcome` | `#fcfdfb` | Public page and header, with ink or brand text |
+| `sun` | `#f8b754` | Sun behind the waves and the guided tour outline |
+| `sky` | `#e6f2f7` | Suhoor with simulated-ink |
+| `dawn` | `#fff3d9` | Iftar with amber-ink |
+| `evening` | `#eeeaf9` | Night with dusk |
+| `dusk` | `#554281` | Night icon or heading on evening |
+| `canvas` | `#f5f9f8` | App canvas, browser chrome, and splash background |
+| `surface` | `#ffffff` | Header, navigation, and content panels |
+| `paper` | `#ffffff` | Text on dark teal and inverse controls |
+| `ink` | `#102f32` | Headings and primary text |
+| `muted-ink` | `#486264` | Secondary body text and inactive navigation |
+| `line` | `#cfdfdc` | Panel borders and dividers |
+| `brand` | `#006961` | Primary action and focus indicator |
+| `brand-deep` | `#083e40` | Next-dose panel, wordmark, and active navigation background |
+| `brand-soft` | `#dff3ef` | Selected and pressed surfaces |
+| `brand-on-dark` | `#d5f4ee` | Secondary text on the next-dose panel and the lit row |
 
 | State | Ink | Surface |
 |---|---|---|
@@ -51,6 +57,12 @@ Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacis
 - Signed-out visitors get the start page. Its sample day uses "Medicine A" style names and an "Example" tag, so nobody can read it as advice.
 - Write for a patient. Say "what you sent" and "your plan". Keep "draft" and "cache" out of patient text.
 
+## Welcome and account access
+
+- The signed-out page pairs the account actions with an illustration of Doha at iftar. At 1024 px and wider, use two columns in the 1216 px `welcome` container. Stack them on smaller screens. The reading order and the illustrated subject both face the start of the line.
+- The landing header links directly to fasting help, the language switch and, on larger displays, sign-in. The patient tabs belong to the app. Use the shared demo sign-in only when enabled, with the demo label and account disclosure visible. Keep the warning about real information above editable demo profile and consent fields.
+- The bundled Noto Sans Arabic family covers both scripts throughout the product. The English welcome headline alone uses `editorial`, a local Georgia and Times serif stack, with the name of the month in teal italics. The Arabic headline uses the bundled family with no italics or tracking.
+
 ## Type and spacing
 
 Noto Sans Arabic covers Arabic and Latin. `next/font/local` bundles the variable font with the app. The WOFF2 font and its SIL Open Font License are in `app/fonts/`. Use localized digits for durations and tabular digits for countdowns. [Noto Sans Arabic upstream information](https://github.com/google/fonts/blob/main/ofl/notosansarabic/upstream_info.md)
@@ -62,6 +74,8 @@ Noto Sans Arabic covers Arabic and Latin. `next/font/local` bundles the variable
 | `body` | 18 px | 1.65 | Patient text |
 | `section` | 22 px | 1.45 | Section headings and wordmark |
 | `title` | 32 px | 1.3 | Page titles |
+| `wordmark` | 28 px | 1.25 | Header above phone widths |
+| `display` | 34–56 px | 1.08 Latin, 1.45 Arabic | Welcome heading |
 | `countdown` | 34–56 px | 1.25 | Time remaining |
 
 Spacing uses a 4 px grid. Use 4–8 px within a label or icon group, 12–16 px between related controls, 20 px at phone edges, and 24–28 px between sections. Patient content is at most 608 px wide. The console workspace is at most 1280 px wide. The compact breakpoint is 384 px and gives the header space to show the Fasting help label. Respect browser safe-area insets at the header, content edges, and bottom navigation.
@@ -70,8 +84,8 @@ Patient body text is at least **18 px** and patient tap targets are at least **4
 
 ## Components
 
-- Use `control` for 10 px corners on buttons and navigation, `panel` for 16 px content corners, and `pill` for compact status tags.
-- Use the `panel` shadow (`0 6px 16px #183d3311`) on the next-dose panel. Separate other surfaces with the `line` border.
+- Use `control` for 10 px corners on buttons and navigation, `panel` for 16 px content corners, and `pill` for compact status tags and standalone account or tour actions.
+- Use the `panel` shadow (`0 6px 16px #083e4011`) on the next-dose panel. Separate other surfaces with the `line` border.
 - Mirror placement with logical utilities and flip directional icons in Arabic. Keep symbols such as the clock and watch in their standard orientation.
 - Use the shared Sonner toaster for short confirmations. Keep safety alerts in a persistent screen or banner.
 - Keep pressed feedback visible. Use the short color transition only where it helps the user follow an interaction and disable it under reduced-motion preferences.
@@ -79,10 +93,16 @@ Patient body text is at least **18 px** and patient tap targets are at least **4
 
 ## Motion
 
-Use Motion for route and wizard entrances (240 ms), tab and spotlight movement (260 ms), and guide reactions (300 ms). Use a short ease-out curve (`0.22, 1, 0.36, 1`) and a 290 ms spring for the coach mark bubble. Forward entrances start at the inline end. Backward entrances start at the inline start. Keep presses and list-item reveals at 150 ms, and animate countdown digits over 220 ms. New content and controls are available as soon as they mount.
+Use Motion for route and wizard entrances (240 ms), tab and spotlight movement (260 ms), and guide transitions (240 ms). Use a short ease-out curve (`0.22, 1, 0.36, 1`) for the guide and progress transitions. Forward entrances start at the inline end. Backward entrances start at the inline start. Keep presses and list-item reveals at 150 ms, and animate countdown digits over 220 ms. New content and controls are available as soon as they mount.
 
-Under reduced motion, use 150 ms opacity fades for entrances and guide reactions. Update the active tab, spotlight position and countdown digits immediately. Keep skeletons still.
+Under reduced motion, use 150 ms opacity fades for entrances and guide transitions. Update the active tab, spotlight position and countdown digits immediately. Keep skeletons still.
 
 ## Guided tour
 
-Add a step to the appropriate tour in `components/tour/steps.ts` with its English and Arabic title and body, decorative asset, and guide reaction. Give the corresponding UI element a matching `data-tour` value. The engine scrolls the target into view, skips missing or hidden elements, and mirrors logical placement in Arabic. Use the existing images and license in `public/tour/`.
+The start page offers an on-demand tour beside Get started. Patient and pharmacist first visits keep their own completion state. Profile and the console sidebar can replay the appropriate walkthrough. Steps highlight real controls. Never place a clinical decision inside the guide.
+
+In `components/tour/steps.ts`, define a Lucide icon and the English and Arabic text for each step. Set the matching `data-tour` on its target. Use `data-tour-detail` inside tall sections to focus a shorter excerpt on small phones. Missing and invisible targets drop out of the progress count.
+
+- The Doha panorama anchors the guide. Use `shadow-guide` (0 12px 48px #062e3338) to lift it above the page and `shadow-step` (3 px sun ring and #062e33a8 overlay) to separate the active target. Keep Skip visible against the illustration.
+- Arrows follow reading direction. Home and End select the first and last available steps. Tab stays in the guide. Escape and Skip return focus. Tapping the backdrop advances, while tapping text in the guide does not.
+- The Fasting help step provides a live link within the guide and over the highlighted control.

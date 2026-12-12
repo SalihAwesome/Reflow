@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Clock3 } from 'lucide-react';
+import { Check, Clock3 } from 'lucide-react';
 import { saveDose } from '../../lib/daily-use/actions';
 import type { DoseLogEntry, DoseUpdate } from '../../lib/daily-use/occurrence';
 import { parseUtcTime } from '../../lib/contracts';
@@ -61,11 +61,12 @@ function DoseRow({ lang, dose, state }: { lang: ShellLanguage; dose: DailyDose; 
     </p>}
     <div className="grid grid-cols-2 gap-2">
       <Button variant={lit ? 'inverse' : 'default'} disabled={pending || dose.log?.status === 'taken'}
-        onClick={() => void mark('taken')} className="text-body">
+        onClick={() => void mark('taken')} className={cn('text-body', lit && 'focus-visible:outline-paper')}>
+        <Check size={20} className="shrink-0" aria-hidden="true" />
         <Message id="daily-use.taken" lang={lang} params={{}} />
       </Button>
       <Button variant={lit ? 'default' : 'inverse'} disabled={pending || dose.log?.status === 'not-taken'} onClick={() => void mark('not-taken')}
-        className={cn('border text-body', lit ? 'border-brand-on-dark' : 'border-line')}>
+        className={cn('border text-body', lit ? 'border-brand-on-dark focus-visible:outline-paper' : 'border-line')}>
         <Message id="daily-use.not-taken" lang={lang} params={{}} />
       </Button>
     </div>
