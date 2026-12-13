@@ -47,7 +47,9 @@ export async function loadMonitorBoard() {
   const token = await readSupabaseAccessToken();
   if (!token) return { kind: 'sign-in' } as const;
   try {
-    if ((await readMonitorViewer(token))?.role !== 'pharmacist') return { kind: 'sign-in' } as const;
+    const viewer = await readMonitorViewer(token);
+    if (!viewer) return { kind: 'sign-in' } as const;
+    if (viewer.role !== 'pharmacist') return { kind: 'forbidden' } as const;
     const response = await requestSupabase('/rest/v1/rpc/monitor_board', {}, token);
     if (!response.ok) throw new Error('Monitoring board could not load');
     return { kind: 'ready', patients: boardSchema.parse(await response.json()) } as const;

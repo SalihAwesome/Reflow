@@ -6,6 +6,7 @@ import { Message } from '../../../lib/messages';
 import { PatientProfile } from '../../../components/onboarding/profile';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { SignOutForm } from '../../../components/shell/sign-out-form';
 import { HomeTourReplay } from '../../../components/tour/launch';
 import { hasScanProfile } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
@@ -32,6 +33,7 @@ export default async function ProfilePage({ params, searchParams }: {
       {(state.kind === 'ready' || state.kind === 'sign-in') && <div className="mt-1">
         <HomeTourReplay id={state.kind === 'ready' ? 'patient' : 'welcome'} lang={lang} />
       </div>}
+      {(state.kind === 'ready' || state.kind === 'forbidden') && <SignOutForm lang={lang} />}
     </ShellFrame>
   );
 }

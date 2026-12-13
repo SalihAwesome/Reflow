@@ -10,6 +10,7 @@ import { shrinkPhoto } from '../lib/reading/shrink-photo';
 
 const { loadOnboarding } = vi.hoisted(() => ({ loadOnboarding: vi.fn() }));
 vi.mock('../lib/onboarding/server', () => ({ loadOnboarding }));
+vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn() }));
 vi.mock('../lib/reading/barcode', async (importOriginal) => ({
   ...await importOriginal<typeof import('../lib/reading/barcode')>(), readCode: vi.fn(),
 }));

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import settings from '../../generated/shared/caregiver.json';
 import { inviteTokenSchema } from '../../lib/caregiver/model';
 import { caregiverHref } from '../../lib/caregiver/routes';
+import { invitationStorageKey as storageKey } from '../../lib/caregiver/storage';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
 import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
@@ -17,7 +18,6 @@ import { patientSlots } from '../patient-plan/slots';
 import { usePlanClock } from '../patient-plan/runtime';
 import { Button } from '../ui/button';
 
-const storageKey = 'reflow-caregiver-invitation';
 const panel = 'grid gap-3 rounded-panel border border-line bg-surface p-5';
 
 async function command(body: object) {

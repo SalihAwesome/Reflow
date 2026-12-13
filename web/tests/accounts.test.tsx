@@ -4,15 +4,19 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import CaregiverPage from '../app/[lang]/caregiver/page';
 import DemoClockPage from '../app/[lang]/console/demo/page';
 import ConsolePage from '../app/[lang]/console/page';
+import MonitorPage from '../app/[lang]/console/monitor/page';
+import ReportsPage from '../app/[lang]/console/reports/page';
 import ProfilePage from '../app/[lang]/profile/page';
+import { renderTemplate } from '../lib/messages';
 import { signInDemoPatient, signUpPatient } from '../lib/onboarding/actions';
 import { onboardingCopy } from '../lib/onboarding/copy';
+import { signOut } from '../lib/supabase/actions';
 
-const { setCookie, redirect, revalidatePath } = vi.hoisted(() => ({
-  setCookie: vi.fn(), redirect: vi.fn(), revalidatePath: vi.fn(),
+const { getCookie, setCookie, deleteCookie, redirect, revalidatePath } = vi.hoisted(() => ({
+  getCookie: vi.fn(), setCookie: vi.fn(), deleteCookie: vi.fn(), redirect: vi.fn(), revalidatePath: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined, set: setCookie }) }));
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: getCookie, set: setCookie, delete: deleteCookie }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...await importOriginal<typeof import('next/navigation')>(), redirect, useRouter: () => ({ refresh: vi.fn() }),
 }));
@@ -55,8 +59,111 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  sessionStorage.removeItem('reflow-caregiver-invitation');
+  localStorage.removeItem('reflow.tour.patient');
+  Reflect.deleteProperty(navigator, 'serviceWorker');
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+test.each(['en', 'ar'])('revokes the current session and signs out to /%s', async (lang) => {
+  getCookie.mockReturnValueOnce({ value: 'session-fixture' });
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await signOut(lang);
+  expect(getCookie).toHaveBeenCalledWith('reflow-access-token');
+  expect(requestLog()).toEqual([{ path: '/auth/v1/logout?scope=local', method: 'POST', body: {} }]);
+  expect(new Headers(fetchMock.mock.calls[0][1].headers).get('Authorization')).toBe('Bearer session-fixture');
+  expect(deleteCookie).toHaveBeenCalledWith({ name: 'reflow-access-token', path: '/' });
+  expect(redirect).toHaveBeenCalledWith('/' + lang);
+});
+
+test.each(['HTTP error', 'timeout', 'missing cookie'])('still signs out after a %s', async (failure) => {
+  if (failure !== 'missing cookie') getCookie.mockReturnValueOnce({ value: 'session-fixture' });
+  if (failure === 'HTTP error') fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  if (failure === 'timeout') fetchMock.mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'));
+  await signOut('ar');
+  expect(fetchMock).toHaveBeenCalledTimes(failure === 'missing cookie' ? 0 : 1);
+  expect(deleteCookie).toHaveBeenCalledWith({ name: 'reflow-access-token', path: '/' });
+  expect(redirect).toHaveBeenCalledWith('/ar');
+});
+
+test.each([
+  { lang: 'en', label: 'Sign out' },
+  { lang: 'ar', label: 'تسجيل الخروج' },
+])('submits sign-out only from a signed-in profile in $lang', async ({ lang, label }) => {
+  const route = { params: Promise.resolve({ lang }) };
+  const view = render(await ProfilePage(route));
+  expect(screen.queryByRole('button', { name: label })).toBeNull();
+
+  const cookie = { value: 'session-fixture' };
+  getCookie.mockReturnValueOnce(cookie).mockReturnValueOnce(cookie);
+  fetchMock.mockResolvedValueOnce(Response.json({
+    accountId: patientId, patient: null, pharmacies: [{ id: patientId, name: 'Demo pharmacy' }],
+    consent: false, keepPhotos: null, photoConsentId: null, fake: true,
+  })).mockResolvedValueOnce(new Response(null, { status: 204 }));
+  view.rerender(await ProfilePage(route));
+  const button = screen.getByRole('button', { name: label });
+  expect(button).toHaveProperty('type', 'submit');
+  expect(button.closest('form')).toBeTruthy();
+  sessionStorage.setItem('reflow-caregiver-invitation', 'a'.repeat(64));
+  localStorage.setItem('reflow.tour.patient', 'complete');
+  const postMessage = vi.fn((_message, [port]) => port.postMessage(true));
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true, value: { getRegistration: async () => ({ active: { postMessage } }) },
+  });
+  fireEvent.click(button);
+  await waitFor(() => expect(redirect).toHaveBeenCalledWith('/' + lang));
+  expect(sessionStorage.getItem('reflow-caregiver-invitation')).toBeNull();
+  expect(localStorage.getItem('reflow.tour.patient')).toBe('complete');
+  expect(postMessage).toHaveBeenCalledWith({ kind: 'bind-notifications', patientId: null }, expect.any(Array));
+});
+
+const accountPages = [
+  { name: 'profile', page: ProfilePage, response: null },
+  { name: 'console', page: ConsolePage, response: null },
+  { name: 'monitor', page: MonitorPage, response: { id: patientId, role: 'caregiver', alerts: [] } },
+  { name: 'reports', page: ReportsPage, response: null },
+];
+
+for (const { name, page, response } of accountPages) {
+  test.each([
+    { lang: 'en', label: 'Sign out' },
+    { lang: 'ar', label: 'تسجيل الخروج' },
+  ] as const)(`offers sign-out for the wrong account on ${name} in $lang`, async ({ lang, label }) => {
+    getCookie.mockReturnValueOnce({ value: 'session-fixture' });
+    fetchMock.mockResolvedValueOnce(Response.json(response));
+    render(await page({ params: Promise.resolve({ lang }) }));
+    const message = name === 'profile' ? 'onboarding.wrongAccount' : 'review.forbidden';
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain(renderTemplate(message, {}, lang));
+    const button = screen.getByRole('button', { name: label });
+    expect(button.closest('main')).toBeTruthy();
+    expect(button).toHaveProperty('type', 'submit');
+    if (name !== 'profile') expect(alert.nextElementSibling).toBe(button.closest('form'));
+  });
+
+  test(`hides sign-out on ${name} without a session or when the account cannot load`, async () => {
+    const route = { params: Promise.resolve({ lang: 'en' }) };
+    const view = render(await page(route));
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+    getCookie.mockReturnValueOnce({ value: 'session-fixture' });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    view.rerender(await page(route));
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+}
+
+test.each([
+  { name: 'monitor', page: MonitorPage, responses: [{ id: patientId, role: 'pharmacist', alerts: [] }, []] },
+  { name: 'reports', page: ReportsPage, responses: [{
+    metrics: { approvedPlans: 0, averageReviewMinutes: null, handledAlerts: 0 }, patients: [],
+  }] },
+])('keeps sign-out in the sidebar for a pharmacist on $name', async ({ page, responses }) => {
+  getCookie.mockReturnValueOnce({ value: 'session-fixture' });
+  for (const response of responses) fetchMock.mockResolvedValueOnce(Response.json(response));
+  render(await page({ params: Promise.resolve({ lang: 'en' }) }));
+  const button = screen.getByRole('button', { name: 'Sign out' });
+  expect(button.closest('nav')).toBe(screen.getByRole('navigation'));
 });
 
 test('creates Auth and patient account rows before starting a session and redirecting to the profile', async () => {

@@ -13,6 +13,7 @@ import { StaggeredItem } from '../ui/motion';
 import { CaseReview } from './case';
 import { arabicFactorName, reviewCopy } from './copy';
 import { doseText, formatMoment, formatNumber, RiskBadge, tag, timingText } from './display';
+import { ConsoleForbidden } from './forbidden';
 import { ReviewMessage, ReviewSignIn } from './forms';
 
 function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['queue'] }) {
@@ -128,7 +129,7 @@ export function ReviewConsole({ lang, state, caseRequested, demoEnabled }: {
 }) {
   if (state.kind === 'unavailable') return <ReviewMessage id="review.unavailable" lang={lang} />;
   if (state.kind === 'forbidden' || state.kind === 'sign-in') return <div className="grid max-w-patient gap-5">
-    {state.kind === 'forbidden' && <ReviewMessage id="review.forbidden" lang={lang} />}
+    {state.kind === 'forbidden' && <ConsoleForbidden lang={lang} />}
     <ReviewSignIn lang={lang} />
     {demoEnabled && <DemoAccess lang={lang} signInAction={signInDemoPharmacist.bind(null, lang)} />}
   </div>;

@@ -11,19 +11,23 @@ import { demoCopy } from '../demo-clock/copy';
 import { TourLaunch } from '../tour/launch';
 import { RouteMotion } from '../ui/motion';
 import { PatientNavigation } from './patient-navigation';
+import { SignOutForm } from './sign-out-form';
 
 type FrameProps = {
   lang: ShellLanguage;
   screen: ScreenId;
   consoleSubpage?: { alternateHref: string; monitoring?: boolean; inbox?: boolean };
   consoleTour?: boolean;
+  consoleSignOut?: boolean;
   alternateHref?: string;
   helpPage?: boolean;
   welcome?: boolean;
   children: ReactNode;
 };
 
-export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternateHref, helpPage, welcome, children }: FrameProps) {
+export function ShellFrame({
+  lang, screen, consoleSubpage, consoleTour, consoleSignOut, alternateHref, helpPage, welcome, children,
+}: FrameProps) {
   const copy = shellCopy[lang];
   const otherLanguage = lang === 'en' ? 'ar' : 'en';
   const isConsole = screen === 'console';
@@ -134,6 +138,7 @@ export function ShellFrame({ lang, screen, consoleSubpage, consoleTour, alternat
               {copy.patientApp}
             </Link>
             {consoleTour && <TourLaunch id="console" lang={lang} replay />}
+            {consoleSignOut && <SignOutForm lang={lang} sidebar />}
           </nav>
           <main id="content" tabIndex={-1} className="min-w-0 md:col-span-3">
             <RouteMotion key={consoleSubpage?.alternateHref} lang={lang}>{children}</RouteMotion>
