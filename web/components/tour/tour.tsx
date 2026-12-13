@@ -23,6 +23,16 @@ function findTarget(step: TourStep) {
   return null;
 }
 
+function guideReaction(reaction: TourStep['reaction'], sign: number, reduced: boolean) {
+  if (reduced) return { opacity: [0.55, 1] };
+  switch (reaction) {
+    case 'slide': return { x: [sign * -16, 0], opacity: [0.55, 1] };
+    case 'wave': return { rotate: [sign * -12, sign * 9, 0], opacity: [0.55, 1] };
+    case 'bounce': return { y: [0, -9, 0], opacity: [0.65, 1] };
+    case 'point': return { x: [0, sign * 7, 0], rotate: [0, sign * 7, 0] };
+  }
+}
+
 type Frame = {
   spot: Spotlight;
   placement: ReturnType<typeof placeBubble>;
@@ -31,7 +41,7 @@ type Frame = {
 };
 
 export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLanguage; onClose: () => void }) {
-  const { steps } = tours[id];
+  const { steps, character } = tours[id];
   const [requested, setRequested] = useState(0);
   const [frame, setFrame] = useState<Frame>();
   const root = useRef<HTMLDivElement>(null);
@@ -39,6 +49,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
   const heading = useRef<HTMLHeadingElement>(null);
   const reduced = useReducedMotion();
   const rtl = lang === 'ar';
+  const sign = rtl ? -1 : 1;
   const titleId = useId();
   const step = frame?.step;
 
@@ -218,21 +229,23 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
         </motion.div>
         <div ref={bubble} className="tour-position" data-side={frame.placement.side}
           style={{ insetInlineStart: frame.placement.inline, insetBlockStart: frame.placement.block }}>
-          <motion.div className="tour-bubble" initial={{ opacity: 0.65, scale: reduced ? 1 : 0.97 }}
+          <motion.div className="tour-bubble"
+            data-guide-end={frame.placement.side === 'below' && frame.placement.arrow < 88 ? '' : undefined}
+            initial={{ opacity: 0.65, scale: reduced ? 1 : 0.97 }}
             animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0.15 : 0.24, ease: easeOut }}>
             <span className="tour-arrow" aria-hidden="true" style={
               frame.placement.side === 'above' || frame.placement.side === 'below'
                 ? { insetInlineStart: frame.placement.arrow - 7 } : { insetBlockStart: frame.placement.arrow - 7 }
             } />
+            <motion.div key={step.target} className="tour-character" data-motion={reduced ? 'fade' : step.reaction}
+              animate={guideReaction(step.reaction, frame.placement.side === 'inline-end' && step.reaction === 'point' ? -sign : sign, reduced)}
+              transition={{ duration: reduced ? 0.15 : 0.3, ease: easeOut }}>
+              <Image src={'/tour/' + character + '.png'} alt="" width={60} height={60} unoptimized />
+              <Image className="tour-object" src={'/tour/' + step.object + '.png'} alt="" width={28} height={28} unoptimized />
+            </motion.div>
             <div className="tour-bubble-content">
-              <div className="tour-view relative bg-brand-deep">
-                <Image src="/doha-bay.webp" width={1176} height={392} alt="" unoptimized
-                  className="absolute inset-0 h-full w-full object-cover rtl:-scale-x-100" />
-                <Button variant="inverse" className="relative ms-auto flex rounded-pill px-4 text-ui focus-visible:outline-paper"
-                  onClick={onClose}>{copy.skip}</Button>
-              </div>
               <div className="space-y-3 px-5 pt-4 pb-5">
-                <div className="flex items-center gap-3">
+                <div className="tour-heading flex items-center gap-3">
                   <p className="shrink-0 text-ui font-semibold text-brand">
                     {copy.progress(digits.format(index + 1), digits.format(frame.available.length))}
                   </p>
@@ -245,8 +258,7 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
                   initial={{ opacity: 0.6, x: reduced ? 0 : rtl ? -8 : 8 }} animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: reduced ? 0.15 : 0.24, ease: easeOut }}>
                   <h2 ref={heading} id={titleId} tabIndex={-1}
-                    className="flex items-center gap-2 text-section font-bold text-brand-deep focus:outline-none">
-                    <step.Icon size={24} className="shrink-0 text-brand" aria-hidden="true" />
+                    className="tour-heading text-section font-bold text-brand-deep focus:outline-none">
                     {step.target === 'fasting-help'
                       ? <Link href={breakFastHref(lang)} onClick={onClose} className="inline-flex min-h-tap items-center gap-2 underline underline-offset-4">
                           {step[lang][0]}<ArrowRight size={20} className="directional-icon" aria-hidden="true" />
@@ -255,12 +267,13 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
                   </h2>
                   <p id={titleId + '-description'} className="mt-1.5 text-body text-muted-ink">{step[lang][1]}</p>
                 </motion.div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <Button variant="inverse" className="rounded-pill border border-line px-3 text-body focus-visible:outline-brand"
+                <div className="flex flex-wrap items-center justify-between gap-1 pt-1 compact:gap-2">
+                  <Button variant="inverse" className="rounded-pill px-1 compact:px-2" onClick={onClose}>{copy.skip}</Button>
+                  <Button variant="inverse" className="rounded-pill border border-line px-2 text-body focus-visible:outline-brand compact:px-3"
                     disabled={!back} onClick={() => move(back)}>
                     <ArrowLeft className="directional-icon" size={19} aria-hidden="true" />{copy.back}
                   </Button>
-                  <Button className="grow rounded-pill px-3 text-body" onClick={advance}>
+                  <Button className="grow rounded-pill px-2 text-body compact:px-3" onClick={advance}>
                     {next ? copy.next : copy.done}
                     {next ? <ArrowRight className="directional-icon" size={19} aria-hidden="true" />
                       : <Check size={19} aria-hidden="true" />}

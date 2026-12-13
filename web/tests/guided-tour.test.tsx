@@ -29,6 +29,66 @@ function Welcome({ replay = false }: { replay?: boolean }) {
   </>;
 }
 
+function expectGuide(dialog: HTMLElement, character: string, object: string, reaction: string) {
+  const guide = dialog.querySelector<HTMLElement>('.tour-bubble > .tour-character')!;
+  expect(guide.dataset.motion).toBe(reaction);
+  expect(guide.querySelector('img')?.getAttribute('src')).toBe('/tour/' + character + '.png');
+  expect(guide.querySelector('.tour-object')?.getAttribute('src')).toBe('/tour/' + object + '.png');
+}
+
+test('the welcome guide changes objects and reactions while Skip stays in the button row', async () => {
+  render(<>
+    <button data-tour="fasting-help">Help</button>
+    <div data-tour="how" />
+    <div data-tour="example-day" />
+    <Welcome />
+  </>);
+  const dialog = await screen.findByRole('dialog', { name: 'Welcome to Reflow' });
+  expectGuide(dialog, 'guide-woman', 'wave', 'wave');
+  expect(dialog.querySelector('.tour-bubble-content img, h2 svg')).toBeNull();
+  const { getByRole, findByRole, findByText } = within(dialog);
+  const skip = getByRole('button', { name: 'Skip' });
+  const next = getByRole('button', { name: 'Next' });
+  expect(skip.nextElementSibling).toBe(getByRole('button', { name: 'Back' }));
+  fireEvent.click(next);
+  const link = await findByRole('link', { name: 'Fasting help' });
+  expectGuide(dialog, 'guide-woman', 'crescent-moon', 'slide');
+  next.focus();
+  fireEvent.keyDown(next, { key: 'Tab' });
+  expect(document.activeElement).toBe(link);
+  fireEvent.keyDown(link, { key: 'Tab', shiftKey: true });
+  expect(document.activeElement).toBe(next);
+  fireEvent.click(next);
+  await findByText('Step 3 of 5');
+  expectGuide(dialog, 'guide-woman', 'camera-with-flash', 'point');
+  fireEvent.click(next);
+  await findByText('Step 4 of 5');
+  expectGuide(dialog, 'guide-woman', 'alarm-clock', 'slide');
+  fireEvent.click(next);
+  await findByText('Step 5 of 5');
+  expectGuide(dialog, 'guide-woman', 'party-popper', 'bounce');
+});
+
+test.each(['en', 'ar'] as const)('the %s console guide moves away from an arrow near the start', async (lang) => {
+  vi.stubGlobal('innerWidth', 360);
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+    const start = lang === 'ar' ? 252 : 48;
+    return new DOMRect(this.dataset.tour === 'review-queue' ? start : 150, 60, 60, 40);
+  });
+  render(<>
+    <button data-tour="review-queue">Queue</button>
+    <button data-tour="patient-monitoring">Monitoring</button>
+    <TourLaunch id="console" lang={lang} />
+  </>);
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog.querySelector('[data-side="below"] .tour-bubble[data-guide-end]')).toBeTruthy());
+  expectGuide(dialog, 'pharmacist-man', 'clipboard', 'wave');
+  fireEvent.keyDown(document, { key: 'End' });
+  await waitFor(() => expect(dialog.querySelector('[data-tour-highlight="patient-monitoring"]')).toBeTruthy());
+  expect(dialog.querySelector('[data-guide-end]')).toBeNull();
+  expectGuide(dialog, 'pharmacist-man', 'bell', 'point');
+});
+
 test('follows the tour order, skipping a missing target, and supports Back, Next and tapping the backdrop', async () => {
   render(<Welcome />);
   const welcome = await screen.findByRole('heading', { name: 'Welcome to Reflow' });
@@ -108,10 +168,12 @@ test('reduced motion uses fades and skips a hidden target', async () => {
   </>);
   const dialog = await screen.findByRole('dialog', { name: 'Band' });
   expect(within(dialog).getByText('Step 1 of 2')).toBeTruthy();
-  await waitFor(() => expect(dialog.querySelector('[data-motion="fade"]')).toBeTruthy());
-  const guide = dialog.querySelector<HTMLElement>('[data-motion="fade"]')!;
-  expect(['', 'none']).toContain(guide.style.transform);
+  await waitFor(() => expectGuide(dialog, 'guide-woman', 'watch', 'fade'));
+  const fades = dialog.querySelectorAll<HTMLElement>('[data-motion="fade"]');
+  expect(fades).toHaveLength(2);
+  for (const element of fades) expect(['', 'none']).toContain(element.style.transform);
   fireEvent.click(within(dialog).getByRole('button', { name: 'Next' }));
   expect(await screen.findByRole('dialog', { name: 'Profile' })).toBeTruthy();
+  expectGuide(dialog, 'guide-woman', 'party-popper', 'fade');
   expect(dialog.querySelector('[data-motion="bounce"]')).toBeNull();
 });

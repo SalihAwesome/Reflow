@@ -101,8 +101,9 @@ Under reduced motion, use 150 ms opacity fades for entrances and guide transitio
 
 The start page offers an on-demand tour beside Get started. Patient and pharmacist first visits keep their own completion state. Profile and the console sidebar can replay the appropriate walkthrough. Steps highlight real controls. Never place a clinical decision inside the guide.
 
-In `components/tour/steps.ts`, define a Lucide icon and the English and Arabic text for each step. Set the matching `data-tour` on its target. Use `data-tour-detail` inside tall sections to focus a shorter excerpt on small phones. Missing and invisible targets drop out of the progress count.
+In `components/tour/steps.ts`, choose a Fluent Emoji character for each tour. Each step defines the object the character holds, a short reaction and the English and Arabic text. Set the matching `data-tour` on its target. Use `data-tour-detail` inside tall sections to focus a shorter excerpt on small phones. Missing and invisible targets drop out of the progress count.
 
-- The Doha panorama anchors the guide. Use `shadow-guide` (0 12px 48px #062e3338) to lift it above the page and `shadow-step` (3 px sun ring and #062e33a8 overlay) to separate the active target. Keep Skip visible against the illustration.
+- The character sits in the top start corner of the card and moves to the opposite corner when the arrow needs that space. With reduced motion, the character fades in. Skip comes before Back in the button row.
+- Use `shadow-guide` (0 12px 48px #062e3338) to lift the card above the page and `shadow-step` (3 px sun ring and #062e33a8 overlay) to separate the active target.
 - Arrows follow reading direction. Home and End select the first and last available steps. Tab stays in the guide. Escape and Skip return focus. Tapping the backdrop advances, while tapping text in the guide does not.
 - The Fasting help step provides a live link within the guide and over the highlighted control.

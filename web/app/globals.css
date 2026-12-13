@@ -198,17 +198,6 @@
     overscroll-behavior: contain;
   }
 
-  .tour-view {
-    block-size: 7.5rem;
-    padding: calc(var(--spacing) * 3);
-  }
-
-  @media (height < 48rem) {
-    .tour-view {
-      block-size: 4.5rem;
-    }
-  }
-
   .tour-arrow {
     position: absolute;
     inline-size: 14px;
@@ -219,8 +208,34 @@
 
   [data-side="inline-end"] .tour-arrow { inset-inline-start: -7px; }
   [data-side="inline-start"] .tour-arrow { inset-inline-end: -7px; }
-  [data-side="below"] .tour-arrow { inset-block-start: -7px; background: var(--color-brand); }
+  [data-side="below"] .tour-arrow { inset-block-start: -7px; }
   [data-side="above"] .tour-arrow { inset-block-end: -7px; }
+
+  .tour-character {
+    position: absolute;
+    inset-inline-start: 16px;
+    inset-block-start: -12px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .tour-heading {
+    padding-inline-start: 68px;
+  }
+
+  .tour-bubble[data-guide-end] .tour-character {
+    inset-inline: auto 16px;
+  }
+
+  .tour-bubble[data-guide-end] .tour-heading {
+    padding-inline: 0 68px;
+  }
+
+  .tour-object {
+    position: absolute;
+    inset-inline-end: -5px;
+    inset-block-end: -2px;
+  }
 
   .plan-tracker-step:not(:last-child)::after {
     content: "";
