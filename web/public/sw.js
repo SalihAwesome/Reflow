@@ -1,4 +1,4 @@
-const iconCache = 'reflow-icons-v1';
+const iconCache = 'reflow-icons-v2';
 const icons = ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -1,3 +1,6 @@
+import { shellCopy } from '../../lib/shell/copy';
+import { startCopy } from '../../lib/shell/start-copy';
+
 export type TourId = 'welcome' | 'patient' | 'console';
 
 export type TourStep = {
@@ -21,6 +24,21 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
         target: 'language', object: 'mobile-phone', reaction: 'point',
         en: ['Choose your language', 'Switch between English and Arabic here at any time.'],
         ar: ['اختر لغتك', 'يمكنك التبديل بين العربية والإنجليزية هنا في أي وقت.'],
+      },
+      {
+        target: 'fasting-help', object: 'crescent-moon', reaction: 'slide',
+        en: [shellCopy.en.fastingHelp, shellCopy.en.unwellHelp],
+        ar: [shellCopy.ar.fastingHelp, shellCopy.ar.unwellHelp],
+      },
+      {
+        target: 'how', object: 'camera-with-flash', reaction: 'point',
+        en: [startCopy.en.steps[0][0], startCopy.en.steps[0][1]],
+        ar: [startCopy.ar.steps[0][0], startCopy.ar.steps[0][1]],
+      },
+      {
+        target: 'example-day', object: 'alarm-clock', reaction: 'slide',
+        en: [startCopy.en.example, startCopy.en.slots.join(' · ')],
+        ar: [startCopy.ar.example, startCopy.ar.slots.join(' · ')],
       },
       {
         target: 'patient-access', object: 'party-popper', reaction: 'bounce',
@@ -88,11 +106,11 @@ export const tours: Record<TourId, { character: string; steps: readonly TourStep
 
 export const tourCopy = {
   en: {
-    back: 'Back', next: 'Next', done: 'Done', skip: 'Skip', replay: 'Show me the tour again',
+    start: 'Take a tour', back: 'Back', next: 'Next', done: 'Done', skip: 'Skip', replay: 'Show me the tour again',
     progress: (current: string, total: string) => `Step ${current} of ${total}`,
   },
   ar: {
-    back: 'السابق', next: 'التالي', done: 'تم', skip: 'تخطّي', replay: 'أرني الجولة مرة أخرى',
+    start: 'جولة تعريفية', back: 'السابق', next: 'التالي', done: 'تم', skip: 'تخطّي', replay: 'أرني الجولة مرة أخرى',
     progress: (current: string, total: string) => `الخطوة ${current} من ${total}`,
   },
 };

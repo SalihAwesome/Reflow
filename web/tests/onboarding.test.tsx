@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { onboardingCopy } from '../lib/onboarding/copy';
 import ProfilePage from '../app/[lang]/profile/page';
 import ScanPage from '../app/[lang]/scan/page';
 
@@ -123,4 +124,15 @@ test('identifies the first invalid profile field and names the recovery', async 
   expect(age.getAttribute('aria-invalid')).toBe('true');
   expect(document.activeElement).toBe(age);
   expect(screen.getByText('Enter your age in whole years.')).toBeTruthy();
+});
+
+test.each(['en', 'ar'] as const)('demo disclosure stays visible on profile and consent in %s', async (lang) => {
+  request.mockResolvedValueOnce(Response.json({ ...account, fake: true,
+    patient: { ...profile, ageYears: 62, weightKg: 71.5, sex: 'female', pharmacyId } }));
+  const copy = onboardingCopy[lang];
+  render(await ProfilePage({ params: Promise.resolve({ lang }) }));
+  expect(screen.getByText(copy.demoWarning)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: copy.next }));
+  expect(await screen.findByRole('heading', { name: copy.consentTitle })).toBeTruthy();
+  expect(screen.getByText(copy.demoWarning)).toBeTruthy();
 });

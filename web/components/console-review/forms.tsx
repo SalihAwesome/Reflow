@@ -1,9 +1,10 @@
 'use client';
 
 import { startTransition, useActionState, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { CircleAlert, Plus } from 'lucide-react';
+import { ArrowRight, CircleAlert, Plus, Stethoscope } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
+import { AccessField } from '../ui/access-field';
 import { Message } from '../../lib/messages';
 import { approveReview, editReview, reviewRedFlags, signInPharmacist } from '../../lib/console-review/actions';
 import type { ApprovalInput, EditInput, MedicineReview, ReviewDetail, ReviewedLine, ReviewResult, StartDraftInput } from '../../lib/console-review/model';
@@ -26,16 +27,17 @@ export function ReviewSignIn({ lang }: { lang: ShellLanguage }) {
   const copy = reviewCopy[lang];
   const [message, action, pending] = useActionState(signInPharmacist.bind(null, lang), null);
   return (
-    <form action={action} className="grid max-w-patient gap-4 rounded-panel border border-line bg-surface p-5">
-      <h2 className="text-section font-semibold">{copy.signIn}</h2>
-      <label className="grid gap-1 text-ui font-medium">{copy.email}
-        <input name="email" type="email" dir="ltr" autoComplete="username" className={control} required />
-      </label>
-      <label className="grid gap-1 text-ui font-medium">{copy.password}
-        <input name="password" type="password" autoComplete="current-password" className={control} required />
-      </label>
+    <form action={action} aria-busy={pending} className="grid min-w-0 max-w-patient gap-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
+      <h2 className="flex items-center gap-3 text-section font-bold text-brand-deep">
+        <Stethoscope size={24} className="shrink-0 text-brand" aria-hidden="true" />{copy.signIn}
+      </h2>
+      <AccessField label={copy.email} compact name="email" type="email" dir="ltr" autoComplete="username" required />
+      <AccessField label={copy.password} compact name="password" type="password" autoComplete="current-password" required />
       {message && <ReviewMessage id={message} lang={lang} />}
-      <Button type="submit" disabled={pending} className="justify-self-start">{pending ? copy.pending : copy.enter}</Button>
+      <Button type="submit" disabled={pending} className="rounded-pill py-3">
+        {pending ? copy.pending : copy.enter}
+        <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
+      </Button>
     </form>
   );
 }

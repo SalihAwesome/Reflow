@@ -6,7 +6,7 @@ export function PlanSkeleton({ lang, countdown = false }: { lang: ShellLanguage;
     <span className="sr-only"><Message id="patient-plan.loading" lang={lang} params={{}} /></span>
     {countdown ? <div aria-hidden="true" className="space-y-3">
       <div className="h-11 w-28 rounded-control bg-brand-on-dark/20" />
-      <div className="h-5 w-3/5 rounded-control bg-brand-on-dark/20" />
+      <div className="h-20 rounded-control bg-brand" />
       <div className="h-5 w-4/5 rounded-control bg-brand-on-dark/20" />
     </div> : <div aria-hidden="true" className="overflow-hidden rounded-panel border border-line bg-surface">
       {['suhoor', 'iftar', 'night'].map((slot) => <div key={slot} className="border-b border-line last:border-b-0">

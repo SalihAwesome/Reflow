@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarDays } from 'lucide-react';
 import type { PatientPlan } from '../../lib/patient-plan/model';
 import { patientScheduleTime } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
@@ -11,5 +12,10 @@ export function ScheduleDate({ plan, city, fake, lang }: { plan: PatientPlan; ci
   const format = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-QA-u-nu-arab' : 'en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Qatar',
   });
-  return <p className="min-h-7">{time && format.format(patientScheduleTime(city, plan, time, fake))}</p>;
+  return <p className="flex min-h-7 items-center gap-2">
+    {time && <>
+      <CalendarDays size={20} aria-hidden="true" className="shrink-0 text-brand" />
+      {format.format(patientScheduleTime(city, plan, time, fake))}
+    </>}
+  </p>;
 }

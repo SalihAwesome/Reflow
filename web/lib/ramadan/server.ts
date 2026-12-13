@@ -11,7 +11,7 @@ export async function loadRamadanReports() {
     const response = await requestSupabase('/rest/v1/rpc/ramadan_reports', {}, token);
     if (!response.ok) return { kind: 'error' } as const;
     const reports = reportsSchema.nullable().parse(await response.json());
-    if (!reports) return { kind: 'sign-in' } as const;
+    if (!reports) return { kind: 'forbidden' } as const;
     const patients: ReportPatient[] = reports.patients.map((patient) => ({
       ...patient,
       medicines: patient.medicines.map((medicine) => ({

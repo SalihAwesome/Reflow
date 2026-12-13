@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ConsoleForbidden } from '../../../../components/console-review/forbidden';
 import { NormalScheduleForm } from '../../../../components/ramadan/switch-back';
 import { PharmacyFigures, ReportPeriod, SummaryFigures } from '../../../../components/ramadan/reports';
 import { ShellFrame } from '../../../../components/shell/frame';
@@ -14,14 +15,16 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
   if (!isShellLanguage(lang)) notFound();
   const state = await loadRamadanReports();
   const other = lang === 'en' ? 'ar' : 'en';
-  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSubpage={{ alternateHref: reportsHref(other) }}>
+  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSignOut={state.kind === 'ready'}
+    consoleSubpage={{ alternateHref: reportsHref(other) }}>
     <header className="mb-5 space-y-1">
       <Link href={screenHref('console', lang)} className="inline-flex min-h-tap items-center text-ui font-semibold text-brand underline underline-offset-4 md:hidden">
         <Message id="ramadan.review-queue" lang={lang} params={{}} />
       </Link>
       <h1 className="text-title font-bold"><Message id="ramadan.reports" lang={lang} params={{}} /></h1>
     </header>
-    {state.kind !== 'ready' ? <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+    {state.kind === 'forbidden' ? <ConsoleForbidden lang={lang} />
+      : state.kind !== 'ready' ? <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
       <p role={state.kind === 'error' ? 'alert' : undefined} className="text-ui text-muted-ink">
         <Message id={state.kind === 'error' ? 'ramadan.report-error' : 'ramadan.sign-in'} lang={lang} params={{}} />
       </p>

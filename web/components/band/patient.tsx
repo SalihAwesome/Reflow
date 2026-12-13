@@ -18,6 +18,7 @@ import { now } from '../../lib/clock';
 import { shellCopy } from '../../lib/shell/copy';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { Button, buttonVariants } from '../ui/button';
+import { PageHeader } from '../shell/page-header';
 import { BandAlerts } from './alerts';
 import { BandTrends } from './trends';
 import { WearingOffCurve } from './wearing-off';
@@ -242,10 +243,10 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
 
   return (
     <div className="grid gap-5">
-      <h1 className="text-title font-bold">{shellCopy[lang].screens.devices}</h1>
-      <section className="rounded-panel border border-line bg-surface p-5">
+      <PageHeader lang={lang} title={shellCopy[lang].screens.devices} fake={!reading.loading && !reading.error && state.fake} />
+      <section className="rounded-panel bg-brand-soft p-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-deep"><Watch size={26} aria-hidden="true" /></span>
+          <span className="grid size-14 shrink-0 place-items-center rounded-pill bg-brand-deep text-paper"><Watch size={26} aria-hidden="true" /></span>
           <div role="status" className="min-w-0">
             <p className="text-body font-bold">{copy(simulated ? 'simulated' : status)}</p>
             {simulated && <p className="text-ui text-simulated-ink">{copy(status)}</p>}
@@ -258,11 +259,11 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
         </div>}
         {message && <p role="status" className="mt-3 text-body text-amber-ink">{copy(message)}</p>}
         {hasSource
-          ? <Button variant="inverse" className="mt-4 border border-line" onClick={stop}>{copy(simulated ? 'stop-preview' : 'disconnect')}</Button>
+          ? <Button variant="inverse" className="mt-4 w-full rounded-pill text-body" onClick={stop}>{copy(simulated ? 'stop-preview' : 'disconnect')}</Button>
           : !reading.loading && !reading.error && <div className="mt-4">
             {state.plan
               ? bluetooth
-                ? <Button className="gap-2" onClick={() => { void pair(); }}><Bluetooth size={20} aria-hidden="true" />{copy('pair')}</Button>
+                ? <Button className="w-full rounded-pill text-body" onClick={() => { void pair(); }}><Bluetooth size={20} aria-hidden="true" />{copy('pair')}</Button>
                 : <p className="text-body text-muted-ink">{copy('unsupported')}</p>
               : !state.canRecord && <p className="text-body text-muted-ink">{copy('active-required')}</p>}
             {state.canRecord && <Link className="inline-flex min-h-tap items-center font-semibold text-brand underline" href={'/' + lang + '/console/band'}>{copy('console-link')}</Link>}
@@ -276,12 +277,12 @@ export function BandPatient({ lang }: { lang: ShellLanguage }) {
       {state.fake && (!hasSource || simulated) && !reading.loading && !reading.error &&
         <section className="grid gap-3 rounded-panel border border-line bg-surface p-4" aria-labelledby="band-preview">
           <h2 id="band-preview" className="text-section font-bold">{copy('preview')}</h2>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-3 sm:flex">
             <select aria-label={copy('preview')} className="min-h-tap min-w-0 flex-1 rounded-control border border-line bg-surface px-3 text-body"
               value={scene} onChange={(event) => setScene(event.target.value as BandScene)}>
               {scenes.map(([value, label]) => <option value={value} key={value}>{copy(label)}</option>)}
             </select>
-            <Button onClick={() => {
+            <Button className="text-body" onClick={() => {
               const clock = model.current.clock?.read();
               start(simulatedSource(scene, clock ? clock.correctedUtcMs + clock.demoOffsetMs : now().getTime()));
             }}>{copy('play-scene')}</Button>

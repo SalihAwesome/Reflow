@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { CalendarClock, Moon, Package, Sunrise, Sunset } from 'lucide-react';
+import { CalendarClock, Package, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { parseUtcTime } from '../../lib/contracts';
 import type { PatientLine, PatientPlan } from '../../lib/patient-plan/model';
@@ -12,12 +12,7 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { StaggeredItem } from '../ui/motion';
 import { usePlanClock } from './runtime';
 import { PlanSkeleton } from './skeleton';
-
-export const patientSlots = [
-  { id: 'suhoor', Icon: Sunrise },
-  { id: 'iftar', Icon: Sunset },
-  { id: 'night', Icon: Moon },
-] as const;
+import { patientSlots } from './slots';
 
 export function DoseQuantity({ line, lang }: { line: ScheduledLine; lang: ShellLanguage }) {
   const id = ['tablet', 'tablets'].includes(line.unit)
@@ -95,10 +90,12 @@ function MedicineRow({ line, lang, time, index, state }: {
 }
 
 export function Pharmacist({ plan, lang }: { plan: PatientPlan; lang: ShellLanguage }) {
-  return <p className="text-body text-muted-ink">
-    <Message id="plan.status.approved" lang={lang} params={{}} />
-    {' '}
-    <bdi className="wrap-anywhere font-semibold text-ink">{plan.pharmacist}</bdi>
+  return <p className="flex items-start gap-2 text-body text-muted-ink">
+    <ShieldCheck size={21} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
+    <span>
+      <Message id="plan.status.approved" lang={lang} params={{}} />{' '}
+      <bdi className="wrap-anywhere font-semibold text-ink">{plan.pharmacist}</bdi>
+    </span>
   </p>;
 }
 
@@ -130,10 +127,10 @@ export function DayView({ plan, lang, city, fake }: { plan: PatientPlan; lang: S
         <Message id="patient-plan.no-timetable" lang={lang} params={{}} />
       </p>}
       {!at && !clockUnavailable ? <PlanSkeleton lang={lang} /> : <div className="overflow-hidden rounded-panel border border-line bg-surface">
-        {!isNormal && patientSlots.map(({ id, Icon }) => {
+        {!isNormal && patientSlots.map(({ id, Icon, tone }) => {
           const doses = dosesFor(id);
           return <section key={id} className="border-b border-line last:border-b-0">
-            <h3 className="flex items-center gap-2 bg-brand-soft px-3 py-2 text-body font-bold text-brand-deep">
+            <h3 className={cn('flex items-center gap-2 px-4 py-3 text-body font-bold', tone)}>
               <Icon size={22} aria-hidden="true" /><Message id={'plan.slot.' + id} lang={lang} params={{}} />
             </h3>
             {doses.length ? <ul className="divide-y divide-line">

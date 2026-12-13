@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Droplet, ListChecks } from 'lucide-react';
+import { ChevronRight, Droplet, ListChecks } from 'lucide-react';
 import { FastingHelpRow } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
@@ -30,8 +30,12 @@ function LogLinks({ lang }: { lang: ShellLanguage }) {
     {([['#daily-doses-heading', ListChecks, copy.logDoses], ['#check-in-heading', Droplet, copy.logFeeling]] as const)
       .map(([anchor, Icon, label]) => <li key={anchor}>
         <Link href={screenHref('daily', lang) + anchor} prefetch={false}
-          className="press-feedback flex h-full min-h-tap flex-col items-start gap-2 rounded-panel border border-line bg-surface p-4 text-body font-semibold hover:bg-brand-soft active:bg-brand-soft">
-          <Icon size={24} aria-hidden="true" className="text-brand" />{label}
+          className="press-feedback flex h-full min-h-tap flex-col gap-3 rounded-panel border border-line bg-surface p-4 text-body font-semibold hover:border-brand active:bg-brand-soft">
+          <span className="flex items-center justify-between text-brand">
+            <span className="grid size-11 place-items-center rounded-pill bg-brand-soft"><Icon size={23} aria-hidden="true" /></span>
+            <ChevronRight size={20} className="directional-icon" aria-hidden="true" />
+          </span>
+          {label}
         </Link>
       </li>)}
   </ul>;
@@ -46,8 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
     !plan?.active && !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
   ]);
-  if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home">
-    <TourLaunch key="welcome" id="welcome" lang={lang} />
+  if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home" welcome>
     <StartPage lang={lang} demoEnabled={demoSignInEnabled()} />
   </ShellFrame>;
 

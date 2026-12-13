@@ -1,6 +1,6 @@
 export const startCopy = {
   en: {
-    title: 'Plan your Ramadan medicines with your pharmacist',
+    title: ['Plan your ', 'Ramadan', ' medicines with your pharmacist'],
     intro: 'Send your medicine list to your pharmacy. After a pharmacist approves your plan, you see your dose times.',
     start: 'Get started', signIn: 'I already have an account',
     how: 'How it works',
@@ -14,7 +14,7 @@ export const startCopy = {
     medicines: ['Medicine A', 'Medicine B', 'Medicine C'],
   },
   ar: {
-    title: 'خطّط لأدويتك في رمضان مع صيدليك',
+    title: ['خطّط لأدويتك في ', 'رمضان', ' مع صيدليك'],
     intro: 'أرسل قائمة أدويتك إلى صيدليتك. وبعد أن يعتمد الصيدلي خطتك، تظهر لك مواعيد جرعاتك.',
     start: 'ابدأ الآن', signIn: 'لديّ حساب بالفعل',
     how: 'كيف يعمل التطبيق',

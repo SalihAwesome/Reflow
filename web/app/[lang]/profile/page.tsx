@@ -6,10 +6,11 @@ import { Message } from '../../../lib/messages';
 import { PatientProfile } from '../../../components/onboarding/profile';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { SignOutForm } from '../../../components/shell/sign-out-form';
 import { HomeTourReplay } from '../../../components/tour/launch';
 import { hasScanProfile } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
-import { isShellLanguage } from '../../../lib/shell/routes';
+import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
 
 export default async function ProfilePage({ params, searchParams }: {
   params: Promise<{ lang: string }>; searchParams?: Promise<{ step?: string | string[] }>;
@@ -19,8 +20,10 @@ export default async function ProfilePage({ params, searchParams }: {
   const state = await loadOnboarding();
   const step = (await searchParams)?.step;
   const startAtConsent = step === 'consent' && hasScanProfile(state);
+  const alternateHref = screenHref('profile', lang === 'en' ? 'ar' : 'en')
+    + (startAtConsent ? '?step=consent' : step === 'sign-up' ? '?step=sign-up' : '');
   return (
-    <ShellFrame lang={lang} screen="profile">
+    <ShellFrame lang={lang} screen="profile" alternateHref={alternateHref}>
       {state.kind === 'ready' && <SessionStarted key={state.accountId} />}
       <PatientProfile lang={lang} state={state} demoEnabled={demoSignInEnabled()} startAtConsent={startAtConsent}
         signUp={step === 'sign-up'} />
@@ -30,6 +33,7 @@ export default async function ProfilePage({ params, searchParams }: {
       {(state.kind === 'ready' || state.kind === 'sign-in') && <div className="mt-1">
         <HomeTourReplay id={state.kind === 'ready' ? 'patient' : 'welcome'} lang={lang} />
       </div>}
+      {(state.kind === 'ready' || state.kind === 'forbidden') && <SignOutForm lang={lang} />}
     </ShellFrame>
   );
 }

@@ -8,6 +8,7 @@ import type { MedicineReview, ReviewDetail, ReviewedLine } from '../lib/console-
 
 const { loadConsole, editReview } = vi.hoisted(() => ({ loadConsole: vi.fn(), editReview: vi.fn() }));
 vi.mock('../lib/clock/demo-account', () => ({ demoSignInEnabled: () => false }));
+vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn() }));
 vi.mock('../lib/console-review/server', () => ({ loadConsole }));
 vi.mock('../lib/console-review/actions', () => ({
   editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(), signInPharmacist: vi.fn(), signInDemoPharmacist: vi.fn(),
@@ -54,6 +55,23 @@ async function open(changes: Partial<ReviewDetail> = {}, lang = 'en') {
   loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, ...changes } });
   return render(await ConsolePage({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({ case: caseId }) }));
 }
+
+test.each([
+  { lang: 'en', label: 'Sign out' },
+  { lang: 'ar', label: 'تسجيل الخروج' },
+])('offers sign-out in the signed-in pharmacist navigation in $lang', async ({ lang, label }) => {
+  const route = { params: Promise.resolve({ lang }) };
+  loadConsole.mockResolvedValueOnce({ kind: 'sign-in' });
+  const view = render(await ConsolePage(route));
+  expect(screen.queryByRole('button', { name: label })).toBeNull();
+
+  loadConsole.mockResolvedValueOnce({ kind: 'ready', staff, queue, detail: null });
+  view.rerender(await ConsolePage(route));
+  const nav = screen.getByRole('navigation');
+  const button = within(nav).getByRole('button', { name: label });
+  expect(button).toHaveProperty('type', 'submit');
+  expect(button.closest('form')).toBe(nav.lastElementChild);
+});
 
 test('shows the submitted patient case in the pharmacist review queue', async () => {
   loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: null });
