@@ -41,9 +41,9 @@ export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnab
           </div>
         </div>
       </div>
-      <Image src="/doha-evening.webp" width={1448} height={1086} alt="" preload
-        sizes="(min-width: 1216px) 564px, (min-width: 1024px) 46vw, (min-width: 648px) 608px, 100vw"
-        className="welcome-illustration mx-auto w-full max-w-patient rounded-panel object-cover lg:h-full" />
+      <Image src="/welcome-medicines.webp" width={1600} height={900} alt="" preload
+        sizes="(min-width: 1216px) 564px, (min-width: 1024px) calc(50vw - 44px), (min-width: 648px) 608px, calc(100vw - 40px)"
+        className="mx-auto w-full max-w-patient rounded-panel object-cover max-lg:aspect-video lg:h-full" />
     </section>
     {demoEnabled && <div className="shell-gutter mx-auto max-w-welcome pb-8 max-lg:max-w-patient lg:pb-12">
       <DemoAccess lang={lang} signInAction={signInDemoPatient.bind(null, lang)} />

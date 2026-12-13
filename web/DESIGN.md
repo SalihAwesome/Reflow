@@ -59,7 +59,7 @@ Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacis
 
 ## Welcome and account access
 
-- The signed-out page pairs the account actions with an illustration of Doha at iftar. At 1024 px and wider, use two columns in the 1216 px `welcome` container. Stack them on smaller screens. The reading order and the illustrated subject both face the start of the line.
+- The signed-out page pairs the account actions with a photograph of medicines beside dates and water at iftar. At 1024 px and wider, use two columns in the 1216 px `welcome` container. On smaller screens, show the full 16:9 photo below the account actions.
 - The landing header links directly to fasting help, the language switch and, on larger displays, sign-in. The patient tabs belong to the app. Use the shared demo sign-in only when enabled, with the demo label and account disclosure visible. Keep the warning about real information above editable demo profile and consent fields.
 - The bundled Noto Sans Arabic family covers both scripts throughout the product. The English welcome headline alone uses `editorial`, a local Georgia and Times serif stack, with the name of the month in teal italics. The Arabic headline uses the bundled family with no italics or tracking.
 

@@ -14,7 +14,7 @@ Show the path from a medicine list to a pharmacist-reviewed Ramadan plan, then h
 
 ## Brand personality
 
-Calm, clear and personal. A familiar Doha evening introduces the app. The timetable takes priority once a patient has a plan.
+Calm, clear and personal. The welcome photo shows medicines beside dates and a glass of water at iftar. The timetable takes priority once a patient has a plan.
 
 ## Anti-references
 

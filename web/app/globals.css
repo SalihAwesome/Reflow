@@ -125,8 +125,6 @@
     line-height: 1.45;
   }
 
-  .welcome-illustration:dir(rtl) { transform: scaleX(-1); }
-
   .shell-header {
     padding-block-start: env(safe-area-inset-top);
   }
