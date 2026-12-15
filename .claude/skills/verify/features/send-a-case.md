@@ -27,7 +27,7 @@ Preconditions:
 - **Sign up.** Run `await page.goto('http://localhost:3210/')` and `await main.getByRole('link', { name: 'Get started' }).click()`. Fill the textboxes "Name", "Patient email", and "Password" (8 characters or more), then click the button "Create an account". "Age (years)" appears.
 - **Save the profile.** Fill "Age (years)" with 45 and "Weight (kg)" with 80. Run `await main.getByRole('combobox', { name: 'Sex' }).selectOption('male')` and `await main.getByRole('combobox', { name: 'Pharmacy' }).selectOption({ label: 'Reflow Demo Pharmacy' })`. Click "Continue". The heading changes to "Your consent".
 - **Give consent.** Run `await main.getByRole('checkbox', { name: /^I agree/ }).check()` and `await main.getByRole('radio', { name: 'Delete after pharmacist approval' }).check()`. Click "Save and continue". The heading changes to "Profile saved".
-- **Add a medicine from a photo.** Click the link "Scan medicines" and wait for the button "Take a photo". Run `await page.locator('input[type=file]').setInputFiles('data/boxes/chartwell-metformin.jpg')`. "Is this your medicine?" appears with Metformin. Fill "Strength printed on the box" with `500 mg` and "How many times a day do you take it?" with `3`. Click "Yes, this is my medicine".
+- **Add a medicine from a photo.** Click the link "Scan medicines" and wait for the button "Take a photo". Run `await page.locator('input[type=file]').setInputFiles('<repo>/data/boxes/chartwell-metformin.jpg')` with the absolute path of the repo. "Is this your medicine?" appears with Metformin. Fill "Strength printed on the box" with `500 mg` and "How many times a day do you take it?" with `3`. Click "Yes, this is my medicine".
 - **Or add it by name.** Click "Search by name" on the scan page. Run `await main.getByRole('searchbox', { name: 'Medicine name' }).fill('metformin')` and click the button "Metformin". Fill in the same two fields and confirm. "Medicines you added" lists Metformin.
 - **Open the questions.** Click the link "Continue to health questions" and wait for `**/health`.
 - **Answer them.** A man gets 13 questions and a woman gets 14. This loop picks the last answer of each question and "None of these" for the red flags. The heading "Diabetes fasting risk" then appears.
@@ -45,7 +45,7 @@ Preconditions:
 
 - **Send the case.** Click "Send to my pharmacy". A status reads "Your case was sent to your pharmacy."
 - **Confirm it.** Click "See what you sent". `/draft` reads "Waiting for pharmacist" and shows no times and no doses. In the database, the patient has a `plan_versions` row with status `draft`.
-- **Second view.** Sign in to `/console`. The queue lists the new patient.
+- **Second view.** Click "Sign out" on `/profile`, then sign in to `/console` at 1440 by 900. The queue lists the new patient.
 
 ## Gotchas
 

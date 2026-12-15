@@ -36,7 +36,7 @@ The app is ready when the last line is `READY http://localhost:3210`. Ready mean
 
 `next dev` picks up edits in `web/` without a restart. After a change in `supabase/`, `rules/`, or `shared/`, run `down` and then `up`.
 
-Only one run can exist per machine, because the ports and the project name are fixed. If `up` says that a run exists, do not drive it unless you started it.
+Only one run can exist per machine, because the ports and the project name are fixed. If `up` says that a run exists, do not drive it unless you started it. If it says that another checkout owns the database, it names that checkout. A run whose dev server is gone still holds its stopped containers until someone runs `down` in that checkout, so ask the user before you do.
 
 ## Doctor
 
@@ -88,7 +88,9 @@ Accounts. The password of each one is `reflow-verify`.
 | `pharmacist@reflow.test` | Demo Pharmacist | "Try the demo" on `/console` |
 | `caregiver@reflow.test` | Demo Caregiver | "Try the demo" on `/caregiver` |
 
-One browser holds one session. To change person, sign out with `await page.context().clearCookies({ name: 'reflow-access-token' })`, because the app has no sign-out button.
+One browser holds one session. To change person, click "Sign out" on `/profile` or in the console sidebar. It ends only this session and goes to the start page, `/en` or `/ar`. `/caregiver` has no "Sign out" button, so there run `await page.context().clearCookies({ name: 'reflow-access-token' })`.
+
+After you sign in with the form on `/profile`, wait for `main.getByRole('button', { name: 'Sign out' })` before you leave the page. "Manage caregiver access" also shows when signed out, so waiting for it proves nothing.
 
 Use a viewport of 412 by 915 for patient and caregiver screens and 1440 by 900 for the console. Arabic has the same paths under `/ar`. Check it for every screen you changed.
 
@@ -110,7 +112,7 @@ node .claude/skills/verify/verify.mjs sql "select reflow_private.restore_demo()"
 node .claude/skills/verify/verify.mjs evidence daily-log
 ```
 
-This prints the absolute path of a new folder in `.verify/evidence/` and saves the commit and the uncommitted diff in it as `code.txt`. Git ignores `.verify/`. Use the absolute path in `page.screenshot({ path })`. A relative path starts at the folder where the browser server started, which is not always the repo root.
+This prints the absolute path of a new folder in `.verify/evidence/` and saves the commit and the uncommitted diff in it as `code.txt`. Git ignores `.verify/`. Use the absolute path in `page.screenshot({ path, caret: 'initial' })` and in `setInputFiles`. A relative path starts at the folder where the browser server started, which is not always the repo root. Without `caret: 'initial'`, Playwright sets `caret-color: transparent` on the inputs. A screenshot taken before React loads then causes a hydration error, and the Next.js "1 Issue" toast covers the bottom left of the page, including "Sign out" on `/profile`.
 
 A proof has all of these:
 

@@ -14,7 +14,7 @@ A pharmacist works through a patient's case until nothing is left to do, and app
 
 - Open `/console`, sign in, and choose a patient in the queue.
 - Choose "Review queue" in the pharmacist navigation.
-- As the patient, open `/plan`, or follow the new plan notice on the home page.
+- As the patient, open `/plan`. The home page links to the new plan only when the patient already has an active plan, so Umm Yousef sees no link there.
 
 ## Driving it with the Playwright MCP
 
@@ -29,9 +29,9 @@ Preconditions:
 - **Identify the unknown medicine.** Open `/^Unknown medicine/`. Atorvastatin is already selected. Run `await list.getByRole('radio', { name: 'I asked the patient' }).check()` and click "Save medicine". Wait for `list.getByRole('button', { name: /^atorvastatin.*Done$/ })`.
 - **Approve gliclazide.** Open `/^Gliclazide/`, click "Approve dose", and wait for `list.getByRole('button', { name: /^Gliclazide.*Done$/ })`.
 - **Approve metformin.** Open `/^Metformin/`, click "Approve all doses", and wait for `list.getByRole('button', { name: /^Metformin.*Done$/ })`. `#review-progress` reads "Everything is checked".
-- **Approve the plan.** Click "Approve plan". The page reads "Plan approved" and "Approved by Demo Pharmacist". The version has status `approved`, and `pharmacist_name` and `approved_at` are set.
-- **Sign in as the patient.** Clear the session cookie, open `/profile`, and sign in as `review@reflow.test` with the form.
-- **Accept the plan.** Open `/plan`. Run `await page.locator('section[aria-labelledby="new-plan-heading"] button[type=submit]').click()` and `await page.locator('#new-plan-heading').waitFor({ state: 'detached' })`. The version has status `active` and `accepted_at` is set.
+- **Approve the plan.** Click "Approve plan". The page reads "Plan approved" and "Approved by Demo Pharmacist · Licence demo-licence". The version has status `approved`, and `pharmacist_name` and `approved_at` are set.
+- **Sign in as the patient.** Click "Sign out" in the navigation "Pharmacist navigation". Open `/profile`, sign in as `review@reflow.test` with the form, and wait for the button "Sign out".
+- **Accept the plan.** Open `/plan`. Run `await main.getByRole('button', { name: 'Accept this plan' }).click()` and `await page.locator('#new-plan-heading').waitFor({ state: 'detached' })`. The version has status `active` and `accepted_at` is set.
 
 ## Gotchas
 

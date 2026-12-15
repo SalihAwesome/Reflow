@@ -33,13 +33,13 @@ await page.evaluate(() => ['welcome', 'patient', 'console'].forEach((id) => loca
 ## Known noise
 
 - While signed out, the console logs 401 for `/api/monitor` and `/api/notifications`.
-- A screenshot that runs before React is ready causes a hydration error about `caret-color: transparent` on the inputs. Playwright sets that style, not the app. Load the page again without a screenshot to confirm it.
+- A hydration error about `caret-color: transparent` on the inputs comes from a screenshot without `caret: 'initial'` that ran before React was ready. Playwright sets that style, not the app. Its "1 Issue" toast blocks clicks at the bottom left. Load the page again without a screenshot to confirm it and to clear the toast.
 - Any other console error is a finding.
 - The round "Rendering" or "N" badge at the bottom left is the Next.js dev badge.
 
 ## Features
 
-- [Demo sign-in and home](./demo-home.md) covers the start page, the tours, and the next dose.
+- [Demo sign-in and home](./demo-home.md) covers the start page, the tours, the next dose, and signing out.
 - [Daily log](./daily-log.md) covers recording doses, check-ins, and red alerts.
 - [Send a case](./send-a-case.md) covers sign-up, profile, medicines, and health questions.
 - [Review and accept a plan](./plan-review.md) covers the pharmacist's review and the patient's acceptance.
