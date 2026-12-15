@@ -29,7 +29,7 @@ Preconditions:
 - **Create an invitation.** Clear the session cookie, sign in on `/profile` as `review@reflow.test`, and wait for the button "Sign out". Open `/caregiver` and click "Create invitation link". Run `const link = await main.locator('input[readonly]').inputValue()`.
 - **Open it as the caregiver.** Clear the session cookie. Run `await page.goto('about:blank')` and `await page.goto(link)`. "You received an invitation" appears. Click "Try the demo". "Patient Umm Yousef" appears.
 - **Accept it.** Click "Accept invitation". A status reads "Invitation accepted" and an "Umm Yousef" region appears. `caregiver_links` has a second row.
-- **Remove it.** Sign in as `review@reflow.test`, open `/caregiver`, and click "Remove access" next to Demo Caregiver. The row in `caregiver_links` stays and gets a `revoked_at` time. Sign in as the caregiver again: the "Umm Yousef" region is gone.
+- **Remove it.** Sign in as `review@reflow.test`, wait for the button "Sign out", open `/caregiver`, and click "Remove access" next to Demo Caregiver. The row in `caregiver_links` stays and gets a `revoked_at` time. Sign in as the caregiver again: the "Umm Yousef" region is gone.
 
 ## Gotchas
 

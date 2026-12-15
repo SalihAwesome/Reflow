@@ -88,7 +88,7 @@ Accounts. The password of each one is `reflow-verify`.
 | `pharmacist@reflow.test` | Demo Pharmacist | "Try the demo" on `/console` |
 | `caregiver@reflow.test` | Demo Caregiver | "Try the demo" on `/caregiver` |
 
-One browser holds one session. To change person, click "Sign out" on `/profile` or in the console sidebar. It ends only this session and goes to `/en`. `/caregiver` has no "Sign out" button, so there run `await page.context().clearCookies({ name: 'reflow-access-token' })`.
+One browser holds one session. To change person, click "Sign out" on `/profile` or in the console sidebar. It ends only this session and goes to the start page, `/en` or `/ar`. `/caregiver` has no "Sign out" button, so there run `await page.context().clearCookies({ name: 'reflow-access-token' })`.
 
 After you sign in with the form on `/profile`, wait for `main.getByRole('button', { name: 'Sign out' })` before you leave the page. "Manage caregiver access" also shows when signed out, so waiting for it proves nothing.
 
