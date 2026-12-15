@@ -123,7 +123,10 @@ async function doctor() {
 async function up() {
   if (readState()) throw new Error('This checkout already has a run. Run doctor to check it, or down to remove it');
   if (docker(['info']).status !== 0) throw new Error('Docker is not running. Start it with: docker desktop start');
-  if (containers().length) throw new Error('Another checkout owns the verification database. Run down there first');
+  if (containers().length) {
+    const workdir = docker(['inspect', '--format', '{{index .Config.Labels "com.supabase.cli.workdir"}}', containers()[0]]).stdout.trim();
+    throw new Error(`Another checkout owns the verification database: ${workdir.replace(/[\\/]\.verify[\\/]run$/, '')}. Run down there first`);
+  }
   for (const [name, port] of Object.entries(ports)) if (!await portFree(port)) throw new Error(`Port ${port} (${name}) is in use`);
   if (devServer()) throw new Error(`"next dev" already runs in web/ as pid ${devServer().pid}. Next allows one per checkout`);
   if (!existsSync(join(web, 'node_modules/next'))) throw new Error('Run "npm ci" in web/ first');
