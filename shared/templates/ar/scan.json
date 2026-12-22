@@ -54,7 +54,7 @@
     "reviewReason": "No reviewer has signed this template."
   },
   "scan.not-listed": {
-    "text": "لم نتمكن من إضافة هذه الأدوية من خطتك إلى القائمة. أضفها من جديد إذا كنت ما زلت تستخدمها.",
+    "text": "لم نتمكن من إضافة هذه الأدوية من خطتك إلى القائمة. إذا كنت ما زلت تستخدمها، فصوّر علبة كل دواء ليتحقق منها الصيدلي.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."

@@ -317,7 +317,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake, current = 
                 {answer === 'yes' && matched
                   ? <Check size={22} aria-hidden="true" className="mt-1 shrink-0 text-brand" />
                   : <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0 text-amber-ink" />}
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="min-w-0 flex-1 basis-48 space-y-1">
                   <p className="wrap-anywhere text-body font-semibold">
                     {product && answer === 'yes' ? <bdi>{productName(product)}</bdi> : <Message id="scan.unconfirmed" lang={lang} params={{}} />}
                   </p>
@@ -331,7 +331,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake, current = 
                     </p>
                   ))}
                 </div>
-                <Button className={secondaryButton} aria-label={product && answer === 'yes' ? `${copy.remove} (${productName(product)})` : copy.remove}
+                <Button className={`${secondaryButton} ms-auto`} aria-label={product && answer === 'yes' ? `${copy.remove} (${productName(product)})` : copy.remove}
                   disabled={saving} onClick={() => removeAnswer(index)}>{copy.remove}</Button>
               </li>
             ))}
