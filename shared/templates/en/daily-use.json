@@ -187,12 +187,6 @@
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
   },
-  "daily-use.signin": {
-    "text": "Sign in to log your readings, symptoms and doses.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "No reviewer has signed this template."
-  },
   "daily-use.loading": {
     "text": "Loading daily log…",
     "params": {},
@@ -282,6 +276,44 @@
     "params": {
       "number": "number"
     },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early": {
+    "text": "I took this early",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-question": {
+    "text": "This dose is planned for {{time}}. Did you already take it?",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-yes": {
+    "text": "Yes, I took it",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-no": {
+    "text": "No, go back",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.undo": {
+    "text": "Undo",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.change": {
+    "text": "Change",
+    "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
   }

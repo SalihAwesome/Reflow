@@ -1,13 +1,12 @@
 'use client';
 
 import { startTransition, useActionState, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { ArrowRight, CircleAlert, Plus, Stethoscope } from 'lucide-react';
+import { CircleAlert, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
-import { AccessField } from '../ui/access-field';
 import { Message } from '../../lib/messages';
-import { approveReview, editReview, reviewRedFlags, signInPharmacist } from '../../lib/console-review/actions';
-import type { ApprovalInput, EditInput, MedicineReview, ReviewDetail, ReviewedLine, ReviewResult, StartDraftInput } from '../../lib/console-review/model';
+import { approveReview, editReview, reviewRedFlags } from '../../lib/console-review/actions';
+import type { ApprovalInput, EditInput, MedicineReview, ReviewDetail, ReviewedLine, ReviewResult, ReviewTarget, StartDraftInput } from '../../lib/console-review/model';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { findingLabel, reviewCopy } from './copy';
@@ -21,25 +20,6 @@ const errors = {
 
 export function ReviewMessage({ id, lang }: { id: string; lang: ShellLanguage }) {
   return <p role="alert" className="rounded-control border border-line bg-surface p-3 text-ui text-ink"><Message id={id} lang={lang} params={{}} /></p>;
-}
-
-export function ReviewSignIn({ lang }: { lang: ShellLanguage }) {
-  const copy = reviewCopy[lang];
-  const [message, action, pending] = useActionState(signInPharmacist.bind(null, lang), null);
-  return (
-    <form action={action} aria-busy={pending} className="grid min-w-0 max-w-patient gap-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
-      <h2 className="flex items-center gap-3 text-section font-bold text-brand-deep">
-        <Stethoscope size={24} className="shrink-0 text-brand" aria-hidden="true" />{copy.signIn}
-      </h2>
-      <AccessField label={copy.email} compact name="email" type="email" dir="ltr" autoComplete="username" required />
-      <AccessField label={copy.password} compact name="password" type="password" autoComplete="current-password" required />
-      {message && <ReviewMessage id={message} lang={lang} />}
-      <Button type="submit" disabled={pending} className="rounded-pill py-3">
-        {pending ? copy.pending : copy.enter}
-        <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
-      </Button>
-    </form>
-  );
 }
 
 // The patient's header stays at the top of the page, where a toast would cover it.
@@ -83,11 +63,14 @@ function ReviewAction({ lang, children, action: text, primary = true, submit }: 
   );
 }
 
-export function ApprovePlan({ lang, target, cleanup = false }: { lang: ShellLanguage; target: ApprovalInput; cleanup?: boolean }) {
-  return <ReviewAction lang={lang} action={reviewCopy[lang][cleanup ? 'cleanup' : 'approve']} submit={() => approveReview(target)} />;
+export function ApprovePlan({ lang, target, leftOut, cleanup = false }: {
+  lang: ShellLanguage; target: ReviewTarget; leftOut: string[]; cleanup?: boolean;
+}) {
+  return <ReviewAction lang={lang} action={reviewCopy[lang][cleanup ? 'cleanup' : 'approve']}
+    submit={() => approveReview({ ...target, leftOut } satisfies ApprovalInput)} />;
 }
 
-export function SignFasting({ lang, target }: { lang: ShellLanguage; target: ApprovalInput }) {
+export function SignFasting({ lang, target }: { lang: ShellLanguage; target: ReviewTarget }) {
   return <ReviewAction lang={lang} action={reviewCopy[lang].signFasting}
     submit={() => editReview({ ...target, kind: 'sign-fasting' } satisfies EditInput)} />;
 }
@@ -115,7 +98,7 @@ function StrengthField({ lang, medicine }: { lang: ShellLanguage; medicine: Medi
 }
 
 export function SignDoses({ lang, target, medicine, lineIds }: {
-  lang: ShellLanguage; target: ApprovalInput; medicine: MedicineReview; lineIds: string[];
+  lang: ShellLanguage; target: ReviewTarget; medicine: MedicineReview; lineIds: string[];
 }) {
   const copy = reviewCopy[lang];
   return <ReviewAction lang={lang} action={lineIds.length > 1 ? copy.signAll : copy.sign} submit={(form) => editReview({
@@ -125,12 +108,12 @@ export function SignDoses({ lang, target, medicine, lineIds }: {
   </ReviewAction>;
 }
 
-export function ContactedPrescriber({ lang, target, line }: { lang: ShellLanguage; target: ApprovalInput; line: ReviewedLine }) {
+export function ContactedPrescriber({ lang, target, line }: { lang: ShellLanguage; target: ReviewTarget; line: ReviewedLine }) {
   return <ReviewAction lang={lang} action={reviewCopy[lang].send} primary={false}
     submit={() => editReview({ ...target, kind: 'send', lineId: line.id } satisfies EditInput)} />;
 }
 
-export function Note({ lang, target, line }: { lang: ShellLanguage; target: ApprovalInput; line: ReviewedLine }) {
+export function Note({ lang, target, line }: { lang: ShellLanguage; target: ReviewTarget; line: ReviewedLine }) {
   const copy = reviewCopy[lang];
   return <ReviewAction lang={lang} action={copy.saveNote} primary={false} submit={(form) => editReview({
     ...target, kind: 'note', lineId: line.id, note: optionalText(form.get('note')) ?? '',
@@ -143,7 +126,7 @@ const choice = 'flex min-h-tap cursor-pointer items-center gap-2 rounded-control
 
 // After another pharmacist saves this dose, the fields changed here stay and the others follow the saved dose.
 export function DoseForm({ lang, line, medicine, target, additional = false }: {
-  lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ApprovalInput; additional?: boolean;
+  lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ReviewTarget; additional?: boolean;
 }) {
   const copy = reviewCopy[lang];
   const saved = additional ? undefined : line.timing?.kind === 'fixed-clock' ? 'fixed-clock' : line.slot ?? undefined;
@@ -195,7 +178,7 @@ export function DoseForm({ lang, line, medicine, target, additional = false }: {
   );
 }
 
-export function AddDose(props: { lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ApprovalInput }) {
+export function AddDose(props: { lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ReviewTarget }) {
   const [open, setOpen] = useState(false);
   const copy = reviewCopy[props.lang];
   return open ? <div className="grid gap-3 rounded-control border border-line p-4">
@@ -209,7 +192,7 @@ export function AddDose(props: { lang: ShellLanguage; line: ReviewedLine; medici
 const evidenceKinds = ['box-photo', 'box-seen', 'patient', 'prescriber'] as const;
 
 export function IdentifyMedicine({ lang, medicine, products, target }: {
-  lang: ShellLanguage; medicine: MedicineReview; products: ReviewDetail['products']; target: ApprovalInput;
+  lang: ShellLanguage; medicine: MedicineReview; products: ReviewDetail['products']; target: ReviewTarget;
 }) {
   const copy = reviewCopy[lang];
   const suggested = products.some(({ id }) => id === medicine.suggestedProduct) ? medicine.suggestedProduct : null;

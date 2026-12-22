@@ -40,5 +40,23 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
+  },
+  "scan.current-list": {
+    "text": "هذه الأدوية موجودة في خطتك الآن. احذف ما لم تعد تستخدمه وأضف الجديد.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "scan.your-medicines": {
+    "text": "أدويتك",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "scan.not-listed": {
+    "text": "لم نتمكن من إضافة هذه الأدوية من خطتك إلى القائمة. إذا كنت ما زلت تستخدمها، فصوّر علبة كل دواء ليتحقق منها الصيدلي.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

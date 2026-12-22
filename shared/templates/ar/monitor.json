@@ -54,5 +54,41 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
+  },
+  "monitor.still-open": {
+    "text": "اطّلعت على هذا التنبيه. يبقى هنا حتى يغلقه صيدليك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.glucose-out-of-range": {
+    "text": "قراءة سكر المريض خارج النطاق الآمن للصيام",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.break-fast-out-of-range": {
+    "text": "أفطر المريض وقراءة السكر خارج النطاق الآمن",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.heart-rate-too-low": {
+    "text": "سجّل سوار المريض نبضًا منخفضًا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.wearing-off": {
+    "text": "يُظهر سوار المريض أن مفعول الدواء قد ينتهي مبكرًا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.break-fast-no-reading": {
+    "text": "أفطر المريض",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

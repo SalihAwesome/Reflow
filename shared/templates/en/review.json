@@ -5,18 +5,6 @@
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
-  "review.signInError": {
-    "text": "Sign-in failed. Check the pharmacist email and password and try again.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Template review is pending."
-  },
-  "review.forbidden": {
-    "text": "This account cannot review pharmacy cases. Sign in with your pharmacist account.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Template review is pending."
-  },
   "review.caseMissing": {
     "text": "This case is unavailable. Choose another case from the review queue.",
     "params": {},

@@ -9,7 +9,8 @@ const headers = { 'Cache-Control': 'private, no-store' };
 
 export async function GET() {
   const state = await loadMonitorViewer();
-  if (state.kind !== 'ready') return new Response(null, { status: state.kind === 'sign-in' ? 401 : 503, headers });
+  // Every page asks, so a visitor who is not signed in is an expected answer and not an error.
+  if (state.kind !== 'ready') return new Response(null, { status: state.kind === 'sign-in' ? 204 : 503, headers });
   return Response.json({ viewer: state.viewer, publicKey: vapidPublicKey() }, { headers });
 }
 

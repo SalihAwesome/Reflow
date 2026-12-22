@@ -23,18 +23,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "patient-plan.signin": {
-    "text": "سجّل الدخول من ملفك الشخصي لعرض خطتك.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
-  "patient-plan.profile": {
-    "text": "فتح الملف الشخصي",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "patient-plan.empty": {
     "text": "ليست لديك خطة بعد. اتبع الخطوات في الصفحة الرئيسية لإعدادها.",
     "params": {},
@@ -201,5 +189,53 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.change-medicines": {
+    "text": "تغيّرت أدويتي",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-help": {
+    "text": "أرسل قائمة محدّثة إلى صيدليك. تبقى خطتك الحالية سارية حتى تقبل خطة جديدة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-waiting": {
+    "text": "يراجع صيدليك تغييرًا في خطتك. تابع هذه الخطة حتى تقبل خطة جديدة.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.changes": {
+    "text": "ما الذي يتغيّر",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-added": {
+    "text": "جديد في هذه الخطة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-moved": {
+    "text": "وقت جديد أو كمية جديدة",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-none": {
+    "text": "تبقى أدويتك وأوقاتها وكمياتها كما هي.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-removed": {
+    "text": "غير موجود في الخطة الجديدة. إذا كنت لا تزال تستخدم هذا الدواء، فاسأل صيدليك قبل أن تقبل.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

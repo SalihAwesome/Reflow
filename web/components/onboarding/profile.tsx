@@ -2,22 +2,21 @@
 
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Camera, Check, CircleAlert, Clock3, MapPin, ShieldCheck, Sunrise, Sunset } from 'lucide-react';
-import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from 'react';
 import { Message } from '../../lib/messages';
-import { signInDemoPatient, signInPatient, signUpPatient, savePatientProfile } from '../../lib/onboarding/actions';
+import { savePatientProfile } from '../../lib/onboarding/actions';
 import { onboardingCopy } from '../../lib/onboarding/copy';
-import { parseProfileFields, type OnboardingState, type WindowPreview } from '../../lib/onboarding/model';
+import { canScan, parseProfileFields, type OnboardingState, type WindowPreview } from '../../lib/onboarding/model';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
-import { DemoAccess } from '../demo-clock/demo-access';
-import { AccessField } from '../ui/access-field';
+import { DemoWarning } from '../accounts/demo-warning';
 import { Button, buttonVariants } from '../ui/button';
 import { CheckPop, SlideIn } from '../ui/motion';
+import { ProfileSummary } from './summary';
 
 const inputClass = 'min-h-tap w-full min-w-0 rounded-control border border-muted-ink/70 bg-paper px-3 py-2 text-body font-normal text-ink tabular-nums focus:border-brand aria-invalid:border-red-ink';
 const labelClass = 'grid min-w-0 gap-1.5 text-body font-semibold';
 const panelClass = 'rounded-panel border border-line bg-surface p-4 sm:p-6';
-const accountToggleClass = 'w-full bg-surface text-body text-brand underline underline-offset-4 hover:bg-brand-soft active:bg-brand-soft';
 const subscribeToHydration = () => () => undefined;
 
 function Status({ id, lang, error = true }: { id: string; lang: ShellLanguage; error?: boolean }) {
@@ -73,124 +72,8 @@ function MealTimes({ window, demo, lang }: { window: WindowPreview; demo: boolea
   );
 }
 
-function PatientAccess({ lang, wrongAccount, demoEnabled, signUp }: {
-  lang: ShellLanguage; wrongAccount: boolean; demoEnabled: boolean; signUp: boolean;
-}) {
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>(signUp && !wrongAccount ? 'sign-up' : 'sign-in');
-  const [email, setEmail] = useState('');
-  const heading = useRef<HTMLHeadingElement>(null);
-  const switched = useRef(false);
-
-  useEffect(() => {
-    if (switched.current) heading.current?.focus();
-  }, [mode]);
-
-  function switchMode(next: typeof mode, currentEmail: string) {
-    switched.current = true;
-    setEmail(currentEmail);
-    setMode(next);
-  }
-
-  const copy = onboardingCopy[lang];
-  return (
-    <div className="mt-5 space-y-5">
-      {wrongAccount && <Status id="onboarding.wrongAccount" lang={lang} />}
-      <section className={`${panelClass} space-y-5`} aria-labelledby="patient-access-title">
-        <h2 id="patient-access-title" ref={heading} tabIndex={-1} className="text-section font-bold text-brand-deep">
-          {mode === 'sign-in' ? copy.signIn : copy.createAccount}
-        </h2>
-        {mode === 'sign-in' ? (
-          <SignIn lang={lang} initialEmail={email} onSignUp={wrongAccount ? undefined : (value) => switchMode('sign-up', value)} />
-        ) : <SignUp lang={lang} initialEmail={email} onSignIn={(value) => switchMode('sign-in', value)} />}
-      </section>
-      {mode === 'sign-in' && demoEnabled && <DemoAccess lang={lang} signInAction={signInDemoPatient.bind(null, lang)} />}
-    </div>
-  );
-}
-
-function SignIn({ lang, initialEmail, onSignUp }: { lang: ShellLanguage; initialEmail: string; onSignUp?: (email: string) => void }) {
-  const copy = onboardingCopy[lang];
-  const [error, action, pending] = useActionState(signInPatient.bind(null, lang), null);
-  const email = useRef<HTMLInputElement>(null);
-  return (
-    <form action={action} className="space-y-4" aria-busy={pending}>
-      <AccessField label={copy.email} ref={email} name="email" type="email" dir="ltr" autoComplete="username" defaultValue={initialEmail} required />
-      <AccessField label={copy.password} name="password" type="password" autoComplete="current-password" required />
-      {error && <Status id={error} lang={lang} />}
-      <Button type="submit" disabled={pending} className="w-full rounded-pill py-3 text-body">
-        {pending ? copy.signingIn : copy.signInAction}
-        <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
-      </Button>
-      {onSignUp && <Button disabled={pending} className={accountToggleClass} onClick={() => onSignUp(email.current?.value ?? '')}>
-        {copy.createAccount}
-      </Button>}
-    </form>
-  );
-}
-
-function DemoWarning({ lang }: { lang: ShellLanguage }) {
-  return <p className="flex items-start gap-2 rounded-control bg-fake-surface p-3 text-body text-fake-ink">
-    <CircleAlert size={20} className="mt-1 shrink-0" aria-hidden="true" />
-    {onboardingCopy[lang].demoWarning}
-  </p>;
-}
-
-function SignUp({ lang, initialEmail, onSignIn }: { lang: ShellLanguage; initialEmail: string; onSignIn: (email: string) => void }) {
-  const copy = onboardingCopy[lang];
-  const [result, action, pending] = useActionState(signUpPatient.bind(null, lang), null);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState(initialEmail);
-  const form = useRef<HTMLFormElement>(null);
-  const invalid = result?.kind === 'invalid' ? result.fields : [];
-  const message = result?.kind === 'email-exists' ? copy.emailExists
-    : result?.kind === 'sign-in' ? copy.accountCreated
-      : result?.kind === 'unavailable' ? copy.signUpUnavailable : null;
-
-  useEffect(() => {
-    if (result?.kind !== 'invalid') return;
-    const field = form.current?.elements.namedItem(result.fields[0]);
-    if (field instanceof HTMLElement) field.focus();
-  }, [result]);
-
-  return (
-    <form ref={form} action={action} noValidate aria-busy={pending} className="space-y-4">
-      <DemoWarning lang={lang} />
-      <div>
-        <AccessField label={copy.name} name="name" autoComplete="name" dir="auto" value={name} maxLength={120} required
-          onChange={(event) => setName(event.target.value)} aria-invalid={invalid.includes('name') || undefined}
-          aria-describedby={invalid.includes('name') ? 'sign-up-name-error' : undefined} />
-        {invalid.includes('name') && <p id="sign-up-name-error" role="alert" className="text-body text-red-ink">{copy.nameError}</p>}
-      </div>
-      <div>
-        <AccessField label={copy.email} name="email" type="email" dir="ltr" autoComplete="username" value={email} required
-          onChange={(event) => setEmail(event.target.value)} aria-invalid={invalid.includes('email') || undefined}
-          aria-describedby={invalid.includes('email') ? 'sign-up-email-error' : undefined} />
-        {invalid.includes('email') && <p id="sign-up-email-error" role="alert" className="text-body text-red-ink">{copy.emailError}</p>}
-      </div>
-      <div>
-        <AccessField label={copy.password} name="password" type="password" autoComplete="new-password" minLength={8} required
-          aria-invalid={invalid.includes('password') || undefined} aria-describedby="sign-up-password-hint" />
-        <p id="sign-up-password-hint" role={invalid.includes('password') ? 'alert' : undefined}
-          className={'mt-1 text-body ' + (invalid.includes('password') ? 'text-red-ink' : 'text-muted-ink')}>
-          {result?.kind === 'invalid' && result.weakPassword ? copy.weakPassword : copy.passwordMinimum}
-        </p>
-      </div>
-      {message && <p role={result?.kind === 'sign-in' ? 'status' : 'alert'}
-        className={'rounded-control p-3 text-body ' + (result?.kind === 'sign-in' ? 'bg-brand-soft text-brand-deep' : 'bg-amber-surface text-amber-ink')}>
-        {message}
-      </p>}
-      {result?.kind !== 'sign-in' && <Button type="submit" disabled={pending} className="w-full rounded-pill py-3 text-body">
-        {pending ? copy.creatingAccount : copy.createAccount}
-        <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
-      </Button>}
-      <Button disabled={pending} className={result?.kind === 'sign-in' ? 'w-full rounded-pill py-3 text-body' : accountToggleClass}
-        onClick={() => onSignIn(email)}>{copy.signInAction}</Button>
-    </form>
-  );
-}
-
-function Wizard({ lang, account, startAtConsent }: {
-  lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }>; startAtConsent: boolean;
+function Wizard({ lang, account, startAtConsent, onSaved }: {
+  lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }>; startAtConsent: boolean; onSaved?: () => void;
 }) {
   const copy = onboardingCopy[lang];
   const numbers = new Intl.NumberFormat(lang === 'ar' ? 'ar-QA-u-nu-arab' : 'en', {
@@ -252,7 +135,7 @@ function Wizard({ lang, account, startAtConsent }: {
           ...profile.data, city: 'Doha', language: lang, consent, keepPhotos,
           photoConsentId: account.photoConsentId, accountId: account.accountId,
         });
-        if (result.kind === 'saved') go('saved');
+        if (result.kind === 'saved') (onSaved ?? (() => go('saved')))();
         else if (result.kind === 'sign-in') setError('onboarding.sessionExpired');
         else if (result.kind === 'conflict') setError('onboarding.consentConflict');
         else if (result.kind === 'invalid') setError('onboarding.invalidProfile');
@@ -403,24 +286,25 @@ function Wizard({ lang, account, startAtConsent }: {
   );
 }
 
-export function PatientProfile({ lang, state, demoEnabled, startAtConsent = false, signUp = false }: {
-  lang: ShellLanguage; state: OnboardingState; demoEnabled: boolean; startAtConsent?: boolean; signUp?: boolean;
+export function PatientProfile({ lang, state, startAtConsent = false }: {
+  lang: ShellLanguage; state: OnboardingState; startAtConsent?: boolean;
 }) {
-  if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} startAtConsent={startAtConsent} />;
-  const copy = onboardingCopy[lang];
-  const wantsSignIn = state.kind === 'sign-in' || state.kind === 'forbidden';
+  // Saving refreshes the page data, so the first set-up keeps its own last step instead of turning into the summary.
+  const [view, setView] = useState<'set-up' | 'summary' | 'edit' | 'updated'>(startAtConsent || !canScan(state) ? 'set-up' : 'summary');
+  if (state.kind === 'ready' && state.pharmacies.length) return view === 'summary' || view === 'updated'
+    ? <ProfileSummary lang={lang} account={state} saved={view === 'updated'} onEdit={() => setView('edit')} />
+    : <Wizard lang={lang} account={state} startAtConsent={startAtConsent}
+        onSaved={view === 'edit' ? () => setView('updated') : undefined} />;
+  const noPharmacies = state.kind === 'ready';
   return (
     <>
       <h1 className="text-title font-bold">{shellCopy[lang].screens.profile}</h1>
-      {wantsSignIn ? <PatientAccess lang={lang} wrongAccount={state.kind === 'forbidden'} demoEnabled={demoEnabled} signUp={signUp} /> : (
-        <div className={panelClass + ' mt-4 space-y-4'}>
-          <ShieldCheck size={24} className="text-brand" aria-hidden="true" />
-          <Status lang={lang} id={state.kind === 'unavailable' ? 'onboarding.loadError' : 'onboarding.noPharmacies'}
-            error={state.kind === 'unavailable'} />
-          <Link href={screenHref('profile', lang)} onClick={(event) => { event.preventDefault(); window.location.reload(); }}
-            className={buttonVariants({ className: 'text-body' })}>{copy.retry}</Link>
-        </div>
-      )}
+      <div className={panelClass + ' mt-4 space-y-4'}>
+        <ShieldCheck size={24} className="text-brand" aria-hidden="true" />
+        <Status lang={lang} id={noPharmacies ? 'onboarding.noPharmacies' : 'onboarding.loadError'} error={!noPharmacies} />
+        <Link href={screenHref('profile', lang)} onClick={(event) => { event.preventDefault(); window.location.reload(); }}
+          className={buttonVariants({ className: 'text-body' })}>{onboardingCopy[lang].retry}</Link>
+      </div>
     </>
   );
 }

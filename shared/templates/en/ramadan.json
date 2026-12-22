@@ -67,20 +67,8 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "ramadan.sign-in": {
-    "text": "Sign in as a pharmacist to view reports.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "ramadan.retry": {
     "text": "Try again",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
-  "ramadan.review-queue": {
-    "text": "Back to review queue",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."

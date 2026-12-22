@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { bandModeSchema, labelIdSchema, medicineIdSchema, slotIdSchema, utcTimeSchema } from '../contracts';
 import type { PlanIssue } from '../engine/plan-check';
+import { medicineNameSchema } from '../patient-plan/model';
 
 export const riskCategory = z.enum(['low', 'moderate', 'high', 'incomplete']);
 const versionStatus = z.enum(['draft', 'approved', 'active', 'ended']);
@@ -112,11 +113,13 @@ export const editInput = z.discriminatedUnion('kind', [
   z.object({ ...onLine, kind: z.literal('schedule'), schedule }),
   z.object({ ...common, kind: z.literal('sign-fasting') }),
 ]);
-export const approvalInput = z.object(common);
+// `leftOut` is the list of stopped medicines that the pharmacist checked.
+export const approvalInput = z.object({ ...common, leftOut: z.array(z.string()) });
 export const startDraftInput = z.object(caseTarget);
 export type StartDraftInput = z.infer<typeof startDraftInput>;
 export type EditInput = z.infer<typeof editInput>;
 export type ApprovalInput = z.infer<typeof approvalInput>;
+export type ReviewTarget = Omit<ApprovalInput, 'leftOut'>;
 
 export type BlockerCode = PlanIssue['code'] | 'newer-red-flags' | 'superseded' | 'red-flags-unreviewed' | 'no-lines'
   | 'no-timetable' | 'plan-unreadable' | 'confirm-medicine' | 'missing-strength' | 'missing-frequency' | 'no-rule' | 'unsupported-unit';
@@ -146,7 +149,13 @@ export type ReviewDetail = {
   blockers: Finding[]; warnings: Finding[];
   approvable: boolean; canStartRedFlagDraft: boolean; photoCleanup: boolean;
   products: { id: string; name: string }[];
+  // In the active plan, but not in this request.
+  leftOut: string[];
 };
+export const currentMedicines = z.array(z.object({
+  productId: z.string().nullable(), name: medicineNameSchema, strength: z.string().nullable(), timesPerDay: z.int().nullable(),
+}));
+export type CurrentMedicine = z.infer<typeof currentMedicines>[number];
 export type ConsoleState = { kind: 'ready'; detail: ReviewDetail | null } & QueueResponse
   | { kind: 'sign-in' | 'forbidden' | 'unavailable' };
 export type ReviewResult =

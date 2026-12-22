@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { topics, type EventType } from '../lib/contracts';
 import { demoDay } from '../lib/clock/handlers';
 import { fastingWindow } from '../lib/engine/fasting-window';
+import { alertTime } from '../lib/monitoring/copy';
 import { alertRouting, monitorLight, closedDoseWindows } from '../lib/monitoring/policy';
 import type { PatientPlan } from '../lib/patient-plan/model';
 
@@ -74,4 +75,17 @@ test('pharmacist pushes identify the patient and direct staff to the board', asy
 test('red symptom alerts direct the patient to the safety screen', async () => {
   const { alertCopy } = await import('../lib/monitoring/copy');
   expect(alertCopy({ type: 'alarmingSymptom', slot: null }, 'en').next).toContain('Break your fast');
+  for (const type of types) {
+    expect(alertCopy({ type, slot: 'iftar' }, 'en', 'other').title, type).not.toMatch(/\byou/i);
+  }
+});
+
+test('an alert says today or yesterday by the calendar in Qatar, and older ones show the date', () => {
+  const now = Date.parse('2026-12-22T21:30:00Z');
+  const day = (value: string, lang: 'en' | 'ar' = 'en') => alertTime(value, lang, now).day;
+  expect(day('2026-12-22T21:05:00Z')).toBe('Today');
+  expect(day('2026-12-22T20:55:00Z')).toBe('Yesterday');
+  expect(day('2026-12-22T20:55:00Z', 'ar')).toBe('أمس');
+  expect(day('2026-12-21T20:55:00Z')).toBe('Dec 21, 2026');
+  expect(day('2026-12-23T21:05:00Z')).toBe('Dec 24, 2026');
 });

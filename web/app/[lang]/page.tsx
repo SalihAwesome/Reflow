@@ -5,15 +5,16 @@ import { FastingHelpRow } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
-import { NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
+import { ChangeNotice, NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
 import { ScheduleDate } from '../../components/patient-plan/today';
 import { PlanTracker } from '../../components/patient-plan/tracker';
 import { RamadanHome } from '../../components/ramadan/home';
 import { ShellFrame } from '../../components/shell/frame';
 import { PageHeader } from '../../components/shell/page-header';
+import { SessionStarted } from '../../components/shell/session-started';
 import { StartPage } from '../../components/shell/start';
 import { TourLaunch } from '../../components/tour/launch';
-import { demoSignInEnabled } from '../../lib/clock/demo-account';
+import { demoSignInEnabled, requireRole } from '../../lib/accounts/server';
 import { loadScanIntake, loadWaitingCase } from '../../lib/intake/server';
 import { notificationPlan } from '../../lib/notifications/model';
 import { vapidPublicKey } from '../../lib/notifications/server';
@@ -48,12 +49,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const plan = state.kind === 'ready' ? state.plan : null;
   const [onboarding, waiting] = await Promise.all([
     !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
-    !plan?.active && !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
+    !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
   ]);
   if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home" welcome>
     <StartPage lang={lang} demoEnabled={demoSignInEnabled()} />
   </ShellFrame>;
 
+  if (onboarding?.kind === 'forbidden') await requireRole(lang, 'home');
   const signedIn = state.kind === 'ready' || onboarding?.kind === 'ready';
   const scan = waiting?.kind !== 'ready' && onboarding && canScan(onboarding) ? await loadScanIntake() : null;
   const progress = signedIn ? planProgress({ onboarding, scan, waiting, plan: state }) : null;
@@ -61,20 +63,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return <ShellFrame lang={lang} screen="home">
     {plan && <PlanUpdates plan={notificationPlan(plan)} />}
-    {signedIn && <TourLaunch key="patient" id="patient" lang={lang} />}
+    {signedIn && <><SessionStarted /><TourLaunch key="patient" id="patient" lang={lang} /></>}
     <div className="space-y-5">
       <PageHeader lang={lang} tour="home-title" title={plan?.active ? copy.today : copy.gettingReady}
         intro={plan?.active && <ScheduleDate plan={plan.active} city={plan.city} fake={plan.fake} lang={lang} />}
         fake={plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)} />
       {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
       {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
+      {plan?.active && waiting?.kind === 'ready' && <ChangeNotice lang={lang} />}
       {plan?.active && <>
         <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake} />
         <LogLinks lang={lang} />
       </>}
       {progress && <PlanTracker lang={lang} progress={progress} />}
-      {!signedIn && <PatientPlanNotice lang={lang} localScreen="home"
-        state={onboarding?.kind === 'forbidden' ? 'sign-in' : 'unavailable'} />}
+      {!signedIn && <PatientPlanNotice lang={lang} localScreen="home" state="unavailable" />}
       {plan && <RamadanHome lang={lang} period={plan.ramadan ?? null} active={plan.active}
         approved={plan.approved} waiting={waiting?.kind === 'ready' || !!plan.reviewHold} />}
       <FastingHelpRow lang={lang} />

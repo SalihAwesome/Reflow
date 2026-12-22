@@ -2,10 +2,13 @@ import { z } from 'zod';
 import { slotIdSchema } from '../contracts';
 import { periodSchema } from '../ramadan/model';
 
+// The catalog stores ingredients in lower case.
+export const medicineNameSchema = z.string().min(1).transform((name) => name.charAt(0).toUpperCase() + name.slice(1));
+
 const commonLine = {
   id: z.uuid(),
   medicineId: z.uuid(),
-  name: z.string().min(1),
+  name: medicineNameSchema,
   productId: z.string().nullable().optional(),
   photo: z.boolean(),
 };

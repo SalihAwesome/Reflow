@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleAlert, Info, Phone, Pill } from 'lucide-react';
-import type { ApprovalInput, Finding, MedicineReview, ReviewDetail, ReviewedLine } from '../../lib/console-review/model';
+import type { Finding, MedicineReview, ReviewDetail, ReviewedLine, ReviewTarget } from '../../lib/console-review/model';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
@@ -46,7 +46,7 @@ function hasAllowedTime({ kind, slot, timing, timings, dose_unit }: ReviewedLine
 }
 
 function Dose({ lang, line, medicine, target }: {
-  lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ApprovalInput | null;
+  lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ReviewTarget | null;
 }) {
   const copy = reviewCopy[lang];
   const [editing, setEditing] = useState(false);
@@ -122,7 +122,7 @@ const progressIcons = { todo: Pill, waiting: Phone, done: Check };
 export const medicineCardId = (id: string) => 'medicine-' + id;
 
 export function MedicineCard({ lang, detail, medicine, target, open, onToggle }: {
-  lang: ShellLanguage; detail: ReviewDetail; medicine: MedicineReview; target: ApprovalInput | null; open: boolean; onToggle: () => void;
+  lang: ShellLanguage; detail: ReviewDetail; medicine: MedicineReview; target: ReviewTarget | null; open: boolean; onToggle: () => void;
 }) {
   const copy = reviewCopy[lang];
   const state = detail.version ? progress(medicine) : null;

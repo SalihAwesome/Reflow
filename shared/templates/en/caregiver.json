@@ -17,12 +17,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review."
   },
-  "caregiver.switchAccount": {
-    "text": "Sign in with another account",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English caregiver text."
-  },
   "caregiver.title": {
     "text": "Caregiver access",
     "params": {},
@@ -30,13 +24,13 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.patientHelp": {
-    "text": "Invite someone you trust to follow your accepted plan and receive alerts.",
+    "text": "Invite someone you trust to follow your accepted plan, see which doses you record, and receive your alerts.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.caregiverHelp": {
-    "text": "Follow the plans shared with you and view their alerts.",
+    "text": "Follow the plans shared with you, see which doses are recorded today, and view alerts.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -128,7 +122,7 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.revokeHelp": {
-    "text": "Remove access when this person no longer follows your plan or receives your alerts.",
+    "text": "Linked caregivers see your plan, the doses you record, and your alerts. They do not see your glucose readings. Remove access when this person no longer follows your plan.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -140,7 +134,7 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.acceptHelp": {
-    "text": "Accept to follow this patient's accepted plan and receive their alerts.",
+    "text": "Accept to follow this patient's accepted plan, see the doses they record, and receive their alerts.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -157,20 +151,8 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
-  "caregiver.wrongRole": {
-    "text": "Use a patient account to invite someone or a caregiver account to follow a plan.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
   "caregiver.caregiverRequired": {
     "text": "Sign in with a caregiver account to accept this invitation.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
-  "caregiver.signIn": {
-    "text": "Sign in to continue",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -222,5 +204,23 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.noRecord": {
+    "text": "Recorded doses could not load. This page tries again on its own.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.signUp": {
+    "text": "Create a caregiver account",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.wrongAccount": {
+    "text": "This account can’t follow a plan. To use an invitation, sign out and use a caregiver account.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

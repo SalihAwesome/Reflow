@@ -45,14 +45,12 @@ test('a patient keeps the current plan and learns that the new one is held', asy
   expect(screen.getByRole('heading', { name: 'Active plan' })).toBeTruthy();
 });
 
-test.each([
-  ['forbidden', 'empty', 'Open profile', '/profile'], ['unavailable', 'unavailable', 'Try again', '/'],
-] as const)('Home with a %s account offers a working next step', async (account, plan, action, href) => {
-  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: plan });
-  vi.mocked(loadOnboarding).mockResolvedValue({ kind: account });
+test('Home that cannot load offers to try again', async () => {
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'unavailable' });
+  vi.mocked(loadOnboarding).mockResolvedValue({ kind: 'unavailable' });
   request.mockResolvedValue(Response.json(null));
   render(await Home(lang));
-  expect(screen.getByRole('link', { name: action }).getAttribute('href')).toBe(href);
+  expect(screen.getByRole('link', { name: 'Try again' }).getAttribute('href')).toBe('/');
 });
 
 test('the daily log puts today’s doses before the check-in', async () => {

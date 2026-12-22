@@ -2,6 +2,7 @@ import 'server-only';
 
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { currentMedicines } from '../console-review/model';
 import { fastingWindow } from '../engine/fasting-window';
 import { canScan } from '../onboarding/model';
 import { loadOnboarding } from '../onboarding/server';
@@ -110,6 +111,18 @@ export async function assessHealth(input: unknown, save: boolean): Promise<Asses
     return { kind: 'submitted', id: z.uuid().parse(await response.json()) };
   } catch {
     return { kind: 'unavailable' };
+  }
+}
+
+// Null means the list could not be read. An empty scan would then look like the full list, so the page stops there.
+export async function loadCurrentMedicines() {
+  try {
+    const token = await readSupabaseAccessToken();
+    if (!token) return null;
+    const response = await requestSupabase('/rest/v1/rpc/patient_current_medicines', {}, token);
+    return response.ok ? currentMedicines.nullable().parse(await response.json()) ?? [] : null;
+  } catch {
+    return null;
   }
 }
 

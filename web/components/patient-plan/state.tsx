@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { ClipboardCheck, ClipboardList, Clock, RefreshCw, UserRound } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Clock, Pill, RefreshCw } from 'lucide-react';
 import { Message } from '../../lib/messages';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Notice } from '../shell/notice';
 import { buttonVariants } from '../ui/button';
 
 const notices = {
-  'sign-in': { Icon: UserRound, message: 'patient-plan.signin', action: 'patient-plan.profile', screen: 'profile' },
   empty: { Icon: ClipboardList, message: 'patient-plan.empty', action: 'patient-plan.home', screen: 'home' },
   unavailable: { Icon: RefreshCw, message: 'patient-plan.error', action: 'patient-plan.retry', screen: null },
   waiting: { Icon: Clock, message: 'countdown.waiting-for-pharmacist', action: 'patient-plan.draft', screen: 'draft' },
@@ -32,6 +31,29 @@ export function NewPlanNotice({ lang }: { lang: ShellLanguage }) {
     <Link href={screenHref('plan', lang) + '#new-plan-heading'} prefetch={false}
       className={buttonVariants({ className: 'w-full text-body' })}>
       <Message id="patient-plan.review-new" lang={lang} params={{}} />
+    </Link>
+  </section>;
+}
+
+export function ChangeMedicines({ lang }: { lang: ShellLanguage }) {
+  return <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+    <p className="text-body text-muted-ink"><Message id="patient-plan.change-help" lang={lang} params={{}} /></p>
+    <Link href={screenHref('scan', lang)} prefetch={false}
+      className={buttonVariants({ variant: 'inverse', className: 'w-full border border-line text-body' })}>
+      <Pill size={20} aria-hidden="true" className="shrink-0" />
+      <Message id="patient-plan.change-medicines" lang={lang} params={{}} />
+    </Link>
+  </section>;
+}
+
+export function ChangeNotice({ lang }: { lang: ShellLanguage }) {
+  return <section className="space-y-2 rounded-panel bg-amber-surface p-4 text-amber-ink">
+    <p role="status" className="flex items-start gap-3 text-body">
+      <Clock size={22} aria-hidden="true" className="mt-1 shrink-0" />
+      <Message id="patient-plan.change-waiting" lang={lang} params={{}} />
+    </p>
+    <Link href={screenHref('draft', lang)} prefetch={false} className="inline-flex min-h-tap items-center text-body font-semibold underline underline-offset-4">
+      <Message id="patient-plan.draft" lang={lang} params={{}} />
     </Link>
   </section>;
 }

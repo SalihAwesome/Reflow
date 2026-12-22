@@ -1,12 +1,14 @@
 import Link from 'next/link';
-import { CircleAlert, CircleCheck, Mail, Phone, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleDashed, History, Mail, Phone, TriangleAlert } from 'lucide-react';
 import { z } from 'zod';
+import { historyCopy } from '../../lib/daily-use/history-copy';
 import { renderTemplate } from '../../lib/messages';
-import { breakFastHref, type ShellLanguage } from '../../lib/shell/routes';
+import { breakFastHref, recordHref, type ShellLanguage } from '../../lib/shell/routes';
 import { alertCopy, alertTime, monitorMarkup } from '../../lib/monitoring/copy';
 import type { MonitorAlert, MonitorPatient, MonitorViewer } from '../../lib/monitoring/model';
 import { monitorLight } from '../../lib/monitoring/policy';
 import { cn } from '../../lib/utils';
+import { FilterList } from '../shell/filter-list';
 import { AlertAction, OpenPlan } from './actions';
 
 const panel = 'rounded-panel border border-line bg-surface p-5';
@@ -16,8 +18,15 @@ const levels = {
   red: { icon: CircleAlert, tone: 'bg-red-surface text-red-ink' },
   amber: { icon: TriangleAlert, tone: 'bg-amber-surface text-amber-ink' },
   green: { icon: CircleCheck, tone: 'bg-green-surface text-green-ink' },
+  planless: { icon: CircleDashed, tone: 'bg-unscheduled-surface text-unscheduled-ink' },
 };
 const priority = { red: 0, amber: 1, green: 2 };
+const boardOrder = ['red', 'amber', 'green', 'planless'] as const;
+// Nobody follows a patient without an active plan, so "On track" would claim too much.
+function patientLight({ alerts, hasPlan }: MonitorPatient): keyof typeof levels {
+  const light = monitorLight(alerts);
+  return light === 'green' && !hasPlan ? 'planless' : light;
+}
 const compareAlerts = (a: MonitorAlert, b: MonitorAlert) =>
   priority[a.level] - priority[b.level] || Date.parse(b.occurredAt) - Date.parse(a.occurredAt);
 
@@ -30,25 +39,21 @@ function AlertTime({ value, lang, large = false }: { value: string; lang: ShellL
 }
 
 export function MonitorState({ lang, kind, href, console = false }: {
-  lang: ShellLanguage; kind: 'sign-in' | 'unavailable' | 'loading' | 'empty'; href: string; console?: boolean;
+  lang: ShellLanguage; kind: 'unavailable' | 'loading' | 'empty'; href: string; console?: boolean;
 }) {
   const copy = monitorMarkup[lang];
   const label = {
-    'sign-in': copy.signIn, unavailable: renderTemplate('monitor.load-error', {}, lang), loading: copy.loading,
+    unavailable: renderTemplate('monitor.load-error', {}, lang), loading: copy.loading,
     empty: console ? copy.emptyBoard : copy.emptyInbox,
   }[kind];
 
   return <section className={panel} aria-busy={kind === 'loading' || undefined}>
     <p role={kind === 'unavailable' ? 'alert' : 'status'} className="text-body text-muted-ink">{label}</p>
-    {(kind === 'sign-in' || kind === 'unavailable') && (
-      <Link href={href} prefetch={false} className={cn(action, 'mt-3')}>
-        {kind === 'sign-in' ? copy.signInLink : copy.retry}
-      </Link>
-    )}
+    {kind === 'unavailable' && <Link href={href} prefetch={false} className={cn(action, 'mt-3')}>{copy.retry}</Link>}
   </section>;
 }
 
-function Level({ lang, level }: { lang: ShellLanguage; level: MonitorAlert['level'] }) {
+function Level({ lang, level }: { lang: ShellLanguage; level: keyof typeof levels }) {
   const { icon: Icon, tone } = levels[level];
   return <span className={cn(pill, tone)}>
     <Icon size={16} aria-hidden="true" />{monitorMarkup[lang][level]}
@@ -60,7 +65,7 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
   if (!viewer.alerts.length) return <MonitorState lang={lang} kind="empty" href="" />;
   return <ul className="grid gap-3">
     {viewer.alerts.toSorted(compareAlerts).map((alert) => {
-      const content = alertCopy(alert, lang);
+      const content = alertCopy(alert, lang, viewer.role === 'patient' ? 'patient' : 'other');
       return <li key={alert.id} className={panel}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -78,8 +83,9 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
             {renderTemplate('safety.break-fast.title', {}, lang)}
           </Link>
         )}
-        {alert.acknowledged && <p className="mt-2 text-caption text-muted-ink">{copy.patientAcknowledged}</p>}
-        {viewer.role === 'patient' && <AlertAction id={alert.id} lang={lang} />}
+        {alert.acknowledged ? <p className="mt-2 text-body text-muted-ink">
+          {viewer.role === 'patient' ? renderTemplate('monitor.still-open', {}, lang) : copy.patientAcknowledged}
+        </p> : viewer.role === 'patient' && <AlertAction id={alert.id} lang={lang} />}
       </li>;
     })}
   </ul>;
@@ -90,7 +96,7 @@ function TimelineRow({ alert, lang }: { alert: MonitorPatient['alerts'][number];
   return <li className="grid gap-2 py-3 first:pt-0 last:pb-0">
     <div className="flex items-start justify-between gap-4">
       <div className="grid min-w-0 gap-2">
-        <p className="text-ui font-semibold wrap-anywhere">{alertCopy(alert, lang).title}</p>
+        <p className="text-ui font-semibold wrap-anywhere">{alertCopy(alert, lang, 'other').title}</p>
         <div className="flex flex-wrap items-center gap-2">
           {alert.status === 'open' ? <Level level={alert.level} lang={lang} /> : (
             <span className={cn(pill, 'bg-unscheduled-surface text-unscheduled-ink')}>{copy.closed}</span>
@@ -110,27 +116,18 @@ function TimelineRow({ alert, lang }: { alert: MonitorPatient['alerts'][number];
 
 export function PatientBoard({ patients, lang }: { patients: MonitorPatient[]; lang: ShellLanguage }) {
   const copy = monitorMarkup[lang];
-  const sorted = patients.map((patient) => ({ ...patient, light: monitorLight(patient.alerts) }))
-    .sort((a, b) => priority[a.light] - priority[b.light] || a.name.localeCompare(b.name, lang));
-  const count = new Intl.NumberFormat(lang, { numberingSystem: lang === 'ar' ? 'arab' : 'latn' });
-  return <>
-    <ul className="mb-5 grid grid-cols-3 rounded-panel border border-line bg-surface" aria-label={copy.filter}>
-      {(Object.keys(priority) as (keyof typeof priority)[]).map((level) => {
-        const Icon = levels[level].icon;
-        return <li key={level} className="grid content-start gap-1 border-s border-line px-2 py-3 first:border-s-0 sm:px-4">
-          <span className="text-section font-bold tabular-nums">{count.format(sorted.filter(({ light }) => light === level).length)}</span>
-          <span className="flex items-center gap-1.5 text-caption text-muted-ink">
-            <Icon size={16} aria-hidden="true" className="shrink-0" />{copy[level]}
-          </span>
-        </li>;
-      })}
-    </ul>
-    <ul className="grid gap-4">
-      {sorted.map((patient) => {
+  const sorted = patients.map((patient) => ({ ...patient, light: patientLight(patient) }))
+    .sort((a, b) => boardOrder.indexOf(a.light) - boardOrder.indexOf(b.light) || a.name.localeCompare(b.name, lang));
+  return <FilterList lang={lang} label={copy.filter} barClass="mb-5" listClass="grid gap-4"
+    filters={boardOrder.map((level) => {
+      const Icon = levels[level].icon;
+      return { id: level, label: copy[level], icon: <Icon size={18} aria-hidden="true" className="shrink-0" /> };
+    })}
+    items={sorted.map((patient) => {
         const email = z.email().safeParse(patient.email);
         const open = patient.alerts.filter(({ status }) => status === 'open').sort(compareAlerts);
         const closed = patient.alerts.filter(({ status }) => status === 'closed');
-        return <li key={patient.id} className={panel}>
+        const row = <li key={patient.id} className={panel}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-section font-bold wrap-anywhere"><bdi>{patient.name}</bdi></h2>
@@ -143,9 +140,11 @@ export function PatientBoard({ patients, lang }: { patients: MonitorPatient[]; l
             {email.success && <a href={'mailto:' + encodeURIComponent(email.data).replace('%40', '@')} className={action}>
               <Mail size={18} aria-hidden="true" />{copy.message}
             </a>}
+            {patient.hasPlan && <Link href={recordHref(lang, patient.id)} prefetch={false} className={action}>
+              <History size={18} aria-hidden="true" />{historyCopy[lang].record}
+            </Link>}
             {patient.caseId && <OpenPlan lang={lang} patient={patient.id} />}
             {!patient.phone && !email.success && <span className="text-caption text-muted-ink">{copy.noContact}</span>}
-            {!patient.caseId && <span className="text-caption text-muted-ink">{copy.noPlan}</span>}
           </div>
           <section className="mt-4 border-t border-line pt-4" aria-label={copy.timeline}>
             {open.length ? <ul className="divide-y divide-line">
@@ -159,7 +158,6 @@ export function PatientBoard({ patients, lang }: { patients: MonitorPatient[]; l
             </details>}
           </section>
         </li>;
-      })}
-    </ul>
-  </>;
+        return { id: patient.id, name: patient.name, tags: [patient.light], row };
+      })} />;
 }

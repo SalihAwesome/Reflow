@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { deleteUnkeptPhotos } from '../storage/box-photos';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService, supabaseConfiguration } from '../supabase/session';
-import { approvalInput, caseResponse, editInput, queueResponse, startDraftInput, type ConsoleState, type EditInput, type ReviewResult, type StartDraftInput } from './model';
-import { approvalBlockers, checkedPlan, identifiedMedicine, refreshedFastAnywaySafety, reviewChanges, reviewDetail, reviewedRedFlagDraft, signable } from './plan';
+import { approvalInput, caseResponse, currentMedicines, editInput, queueResponse, startDraftInput, type ConsoleState, type EditInput, type ReviewResult, type StartDraftInput } from './model';
+import { approvalBlockers, checkedPlan, identifiedMedicine, leftOutMedicines, refreshedFastAnywaySafety, reviewChanges, reviewDetail, reviewedRedFlagDraft, signable } from './plan';
 
 const rpc = '/rest/v1/rpc/';
 const dbError = z.object({ code: z.string() });
@@ -29,13 +29,23 @@ async function reviewCase(token: string, caseId: string) {
   return { raw, data, revision: createHash('sha256').update(JSON.stringify(raw)).digest('hex') };
 }
 
+async function medicinesNow(token: string, caseId: string) {
+  const response = await requestSupabase(rpc + 'console_current_medicines', { case_id: caseId }, token);
+  if (response.status === 401) return null;
+  // Without this list the pharmacist could approve a plan that drops a medicine, so a failed read closes the case.
+  if (!response.ok) throw new Error('Could not read the current medicines');
+  return currentMedicines.nullable().parse(await response.json()) ?? [];
+}
+
 export async function loadConsole(caseId?: string): Promise<ConsoleState> {
   try {
     const token = await readSupabaseAccessToken();
     if (!token) return { kind: 'sign-in' };
-    const [queue, selected] = await Promise.all([reviewQueue(token), caseId ? reviewCase(token, caseId) : null]);
+    const [queue, selected, current] = await Promise.all([
+      reviewQueue(token), caseId ? reviewCase(token, caseId) : null, caseId ? medicinesNow(token, caseId) : null,
+    ]);
     if (queue.kind !== 'ready') return queue;
-    return { ...queue, detail: selected ? reviewDetail(selected.data, selected.revision) : null };
+    return { ...queue, detail: selected ? reviewDetail(selected.data, selected.revision, current ?? []) : null };
   } catch {
     return { kind: 'unavailable' };
   }
@@ -48,7 +58,7 @@ async function authorizedCase(input: StartDraftInput & { versionId?: string }) {
   if (queue.kind === 'unavailable') return queue;
   if (queue.kind !== 'ready' || queue.staff.id !== input.actor) return { kind: 'signed-out' } as const;
   if (!selected || selected.data.version?.id !== input.versionId || selected.revision !== input.revision) return { kind: 'changed' } as const;
-  return { kind: 'ready', ...selected, staff: queue.staff } as const;
+  return { kind: 'ready', ...selected, token, staff: queue.staff } as const;
 }
 
 async function failed(response: Response): Promise<ReviewResult> {
@@ -132,6 +142,10 @@ export async function commitApproval(input: unknown): Promise<ReviewResult> {
     if (context.data.version?.status === 'draft') {
       const blockers = approvalBlockers(context.data, checkedPlan(context.data));
       if (blockers.length > 0) return { kind: 'blocked', reasons: [...new Set(blockers.map(({ code }) => code))] };
+      // The revision covers this case only. The patient can accept another plan while the page is open.
+      const current = await medicinesNow(context.token, approval.caseId);
+      if (!current) return { kind: 'signed-out' };
+      if (JSON.stringify(leftOutMedicines(context.data, current)) !== JSON.stringify(approval.leftOut)) return { kind: 'changed' };
       const response = await requestSupabaseAsService(rpc + 'approve_plan_version', {
         version_id: approval.versionId, pharmacist_name: context.staff.name, licence_number: context.staff.licence,
         console_actor: context.staff.id, case_id: approval.caseId, checked_case: context.raw,

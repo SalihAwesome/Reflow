@@ -1,8 +1,8 @@
-import type { ShellLanguage } from '../shell/routes';
+import { publicHref, type ShellLanguage } from '../shell/routes';
 
 export function monitorHref(lang: ShellLanguage) {
-  return (lang === 'ar' ? '/ar' : '') + '/console/monitor';
+  return publicHref('/console/monitor', lang);
 }
 export function alertsHref(lang: ShellLanguage) {
-  return (lang === 'ar' ? '/ar' : '') + '/alerts';
+  return publicHref('/alerts', lang);
 }

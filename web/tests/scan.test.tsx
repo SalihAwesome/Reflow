@@ -3,14 +3,17 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import seed from '../../supabase/seed/fake-abu-khalid-medicines.json';
 import ScanPage from '../app/[lang]/scan/page';
+import type { CurrentMedicine } from '../lib/console-review/model';
 import { drugCatalog } from '../lib/contracts/drugs';
 import * as reading from '../lib/reading';
 import { readCode } from '../lib/reading/barcode';
 import { shrinkPhoto } from '../lib/reading/shrink-photo';
 
-const { loadOnboarding } = vi.hoisted(() => ({ loadOnboarding: vi.fn() }));
+const { loadOnboarding, loadCurrentMedicines } = vi.hoisted(() => ({ loadOnboarding: vi.fn(), loadCurrentMedicines: vi.fn() }));
+vi.mock('server-only', () => ({}));
 vi.mock('../lib/onboarding/server', () => ({ loadOnboarding }));
-vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn() }));
+vi.mock('../lib/intake/server', () => ({ loadCurrentMedicines }));
+vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn(), switchCaregiverAccount: vi.fn() }));
 vi.mock('../lib/reading/barcode', async (importOriginal) => ({
   ...await importOriginal<typeof import('../lib/reading/barcode')>(), readCode: vi.fn(),
 }));
@@ -22,7 +25,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function openScan(fake = true, lang = 'en') {
+async function openScan(fake = true, lang = 'en', current: CurrentMedicine[] | null = []) {
+  loadCurrentMedicines.mockResolvedValue(current);
   const id = seed.medicines[0].id;
   loadOnboarding.mockResolvedValue({
     kind: 'ready', fake, consent: true, keepPhotos: false,
@@ -72,7 +76,8 @@ test('an unavailable upload leads to manual search and a patient confirmation', 
   fireEvent.change(screen.getByLabelText('How many times a day do you take it?'), { target: { value: 'Unsure' } });
   fireEvent.click(screen.getByRole('button', { name: 'Yes, this is my medicine' }));
   expect(screen.getByText('Gliclazide')).toBeTruthy();
-  expect(screen.getAllByText('Patient-entered')).toHaveLength(2);
+  expect(screen.getByText('Strength:').parentElement?.textContent).toBe('Strength: See box');
+  expect(screen.getByText('Times a day:').parentElement?.textContent).toBe('Times a day: Unsure');
   expect(screen.getByRole('link', { name: 'Continue to health questions' }).getAttribute('href')).toBe('/health');
   fireEvent.click(screen.getByRole('button', { name: 'Add another medicine' }));
   fireEvent.click(screen.getByRole('button', { name: 'Review added medicines' }));
@@ -144,4 +149,38 @@ test('manual selection after a disagreement retains the review status and scanne
   const submittedPhoto = body.get('photo-0');
   expect(submittedPhoto).toBeInstanceOf(Blob);
   if (submittedPhoto instanceof Blob) expect(submittedPhoto.size).toBe(resized.size);
+});
+
+test('a patient with a plan starts from all of their current medicines', async () => {
+  const saved = vi.fn<typeof fetch>(async () => new Response(null, { status: 503 }));
+  vi.stubGlobal('fetch', saved);
+  await openScan(false, 'en', [
+    { productId: 'metformin', name: 'metformin 500 mg', strength: '500 mg', timesPerDay: 3 },
+    { productId: 'levodopa', name: 'levodopa', strength: null, timesPerDay: 2 },
+  ]);
+  expect(screen.getByText(/These medicines are in your plan now/)).toBeTruthy();
+  expect(screen.getByText('500 mg')).toBeTruthy();
+  fireEvent.click(screen.getByRole('link', { name: 'Continue to health questions' }));
+  await screen.findByRole('alert');
+  const form = saved.mock.calls[0][1]?.body;
+  if (!(form instanceof FormData)) throw new Error('The scan was not sent as a form');
+  expect(JSON.parse(String(form.get('selections'))).selections).toEqual([
+    { productId: 'metformin', source: 'manual', answer: 'yes', strength: '500 mg', frequency: '3', receipt: null },
+    { productId: 'levodopa', source: 'manual', answer: 'yes', strength: null, frequency: '2', receipt: null },
+  ]);
+});
+
+test('a current medicine that the list cannot hold is named', async () => {
+  await openScan(false, 'en', [
+    { productId: 'metformin', name: 'metformin 500 mg', strength: '500 mg', timesPerDay: 3 },
+    { productId: 'gone-from-the-catalog', name: 'digoxin 125 micrograms', strength: '125 micrograms', timesPerDay: 1 },
+  ]);
+  expect(screen.getByText(/We couldn’t add these medicines from your plan/)).toBeTruthy();
+  expect(screen.getByText('digoxin 125 micrograms')).toBeTruthy();
+});
+
+test('the scan step stays closed when the current medicines cannot be read', async () => {
+  await openScan(false, 'en', null);
+  expect(screen.getByRole('alert')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Take a photo' })).toBeNull();
 });

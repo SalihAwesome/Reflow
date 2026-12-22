@@ -86,5 +86,17 @@
     "reviewReason": "Pharmacist review is pending.",
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
+  },
+  "console.left-out": {
+    "text": "This patient takes these medicines now, but they are not in this request. Approving replaces the current plan, so these medicines would stop.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "console.left-out-checked": {
+    "text": "I checked with the patient or their doctor that these medicines should stop.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

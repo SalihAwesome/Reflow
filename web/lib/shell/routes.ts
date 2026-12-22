@@ -15,6 +15,14 @@ export const screenPaths = {
 
 export type ScreenId = keyof typeof screenPaths;
 
+// Every page, without its language prefix. The English rewrites and the language redirect both read this list.
+export const publicPaths = [
+  ...Object.values(screenPaths), '/daily/break-fast', '/daily/history', '/sign-in', '/sign-up', '/forgot-password',
+  '/reset-password', '/help', '/privacy', '/about', '/account', '/alerts', '/caregiver', '/console/access', '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
+] as const;
+
+export type PublicPath = (typeof publicPaths)[number];
+
 export function isShellLanguage(value: string): value is ShellLanguage {
   return languages.some((language) => language === value);
 }
@@ -23,19 +31,35 @@ export function direction(lang: ShellLanguage) {
   return lang === 'ar' ? 'rtl' : 'ltr';
 }
 
-export function screenHref(screen: ScreenId, lang: ShellLanguage) {
+export function publicHref(path: PublicPath, lang: ShellLanguage) {
   const prefix = lang === 'ar' ? '/ar' : '';
-  return prefix + screenPaths[screen] || '/';
+  return prefix + path || '/';
+}
+
+export function screenHref(screen: ScreenId, lang: ShellLanguage) {
+  return publicHref(screenPaths[screen], lang);
 }
 
 export function demoClockHref(lang: ShellLanguage) {
-  return screenHref('console', lang) + '/demo';
+  return publicHref('/console/demo', lang);
 }
 
 export function breakFastHref(lang: ShellLanguage) {
-  return screenHref('daily', lang) + '/break-fast';
+  return publicHref('/daily/break-fast', lang);
+}
+
+export function historyHref(lang: ShellLanguage) {
+  return publicHref('/daily/history', lang);
+}
+
+export function recordHref(lang: ShellLanguage, patient?: string) {
+  return publicHref('/console/record', lang) + (patient ? '?' + new URLSearchParams({ patient }) : '');
 }
 
 export function reportsHref(lang: ShellLanguage) {
-  return '/' + lang + '/console/reports';
+  return publicHref('/console/reports', lang);
+}
+
+export function bandRecorderHref(lang: ShellLanguage) {
+  return publicHref('/console/band', lang);
 }

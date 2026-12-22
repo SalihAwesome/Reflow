@@ -7,11 +7,12 @@ import { parseUtcTime } from '../lib/contracts';
 import type { MedicineReview, ReviewDetail, ReviewedLine } from '../lib/console-review/model';
 
 const { loadConsole, editReview } = vi.hoisted(() => ({ loadConsole: vi.fn(), editReview: vi.fn() }));
-vi.mock('../lib/clock/demo-account', () => ({ demoSignInEnabled: () => false }));
-vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn() }));
+vi.mock('server-only', () => ({}));
+vi.mock('../lib/accounts/server', () => ({ requireRole: vi.fn() }));
+vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn(), switchCaregiverAccount: vi.fn() }));
 vi.mock('../lib/console-review/server', () => ({ loadConsole }));
 vi.mock('../lib/console-review/actions', () => ({
-  editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(), signInPharmacist: vi.fn(), signInDemoPharmacist: vi.fn(),
+  editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -48,7 +49,7 @@ const detail: ReviewDetail = {
   redFlags: [], redFlagReview: null, newerRedFlagCase: null, laterCase: null, factors: [], riskReason: null, canStartRedFlagDraft: false,
   version: { id: caseId, status: 'draft', pharmacist_name: null, licence_number: null },
   medicines: [medicine, levodopa], edits: [], blockers: [], warnings: [], approvable: false, photoCleanup: false,
-  products: [{ id: 'metformin', name: 'Metformin' }],
+  products: [{ id: 'metformin', name: 'Metformin' }], leftOut: [],
 };
 
 async function open(changes: Partial<ReviewDetail> = {}, lang = 'en') {
@@ -61,13 +62,13 @@ test.each([
   { lang: 'ar', label: 'تسجيل الخروج' },
 ])('offers sign-out in the signed-in pharmacist navigation in $lang', async ({ lang, label }) => {
   const route = { params: Promise.resolve({ lang }) };
-  loadConsole.mockResolvedValueOnce({ kind: 'sign-in' });
+  loadConsole.mockResolvedValueOnce({ kind: 'unavailable' });
   const view = render(await ConsolePage(route));
   expect(screen.queryByRole('button', { name: label })).toBeNull();
 
   loadConsole.mockResolvedValueOnce({ kind: 'ready', staff, queue, detail: null });
   view.rerender(await ConsolePage(route));
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: /Console navigation|لوحة التحكم/ });
   const button = within(nav).getByRole('button', { name: label });
   expect(button).toHaveProperty('type', 'submit');
   expect(button.closest('form')).toBe(nav.lastElementChild);
@@ -79,7 +80,24 @@ test('shows the submitted patient case in the pharmacist review queue', async ()
   const link = screen.getByRole('link', { name: /Abu Khalid/ });
   expect(link.getAttribute('href')).toBe('/console?case=' + caseId);
   expect(link.textContent).toContain('Medicines: 2');
-  expect(screen.getByText('High risk')).toBeTruthy();
+  expect(within(link).getByText('High risk')).toBeTruthy();
+});
+
+test('the review queue can be searched by name and filtered', async () => {
+  const other = { ...queue[0], id: '20000000-0000-4000-8000-0000000000ff', name: 'أمّ يوسف', category: 'low', redFlags: [], unconfirmed: false };
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue: [queue[0], other], detail: null });
+  render(await ConsolePage({ params, searchParams: Promise.resolve({}) }));
+  const patients = () => screen.queryAllByRole('link', { name: /Abu Khalid|يوسف/ }).map(({ textContent }) => textContent!.includes('Abu Khalid') ? 'Abu Khalid' : 'Umm Yousef');
+  const search = screen.getByRole('searchbox', { name: 'Find a patient' });
+  fireEvent.change(search, { target: { value: 'ام يوسف' } });
+  expect(patients()).toEqual(['Umm Yousef']);
+  fireEvent.change(search, { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: /^High risk/ }));
+  expect(patients()).toEqual(['Abu Khalid']);
+  fireEvent.change(search, { target: { value: 'nobody' } });
+  expect(screen.getByRole('status').textContent).toBe('No patient matches.');
+  fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+  expect(patients()).toHaveLength(2);
 });
 
 test('holds approval, says how much is left and opens the first medicine that needs work', async () => {
@@ -288,4 +306,22 @@ test('a medicine the patient rejected asks for the product, the evidence and an 
   expect(screen.getByRole('textbox', { name: 'Why is this different from the patient’s answer?' })).toHaveProperty('required', true);
   expect(screen.queryByRole('radio', { name: 'I read the box photo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Approve dose' })).toBeNull();
+});
+
+test('a plan that leaves out a current medicine needs a check before approval', async () => {
+  await open({ medicines: [{ ...medicine, blockers: [] }], approvable: true, leftOut: ['Warfarin 5 mg'] });
+  expect(screen.getByText('Warfarin 5 mg')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
+  fireEvent.click(screen.getByRole('checkbox', { name: /these medicines should stop/ }));
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', false);
+});
+
+test('a medicine that joins the list of stopped medicines needs a new check', async () => {
+  const ready = { medicines: [{ ...medicine, blockers: [] }], approvable: true };
+  const { rerender } = await open({ ...ready, leftOut: ['Warfarin 5 mg'] });
+  fireEvent.click(screen.getByRole('checkbox', { name: /these medicines should stop/ }));
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, ...ready, revision: 'r2', leftOut: ['Warfarin 5 mg', 'Digoxin 125 micrograms'] } });
+  rerender(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
+  expect(screen.getByRole('checkbox', { name: /these medicines should stop/ })).toHaveProperty('checked', false);
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
 });

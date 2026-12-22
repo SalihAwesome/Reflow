@@ -7,7 +7,7 @@ import { fastingWindow, timetableTimeZone } from '../engine/fasting-window';
 import { bandModesFor, draftLinesFor, draftPlan, fastAnywaySafety, findDrug, warningsFor } from '../engine/plan';
 import { checkPlan, type PlanIssue } from '../engine/plan-check';
 import type { RiskScore } from '../engine/risk';
-import type { BlockerCode, DbCase, DbLine, EditInput, Finding, Remedy, ReviewDetail, ReviewedLine, TimingChoice } from './model';
+import type { BlockerCode, CurrentMedicine, DbCase, DbLine, EditInput, Finding, Remedy, ReviewDetail, ReviewedLine, TimingChoice } from './model';
 
 export const sentToPrescriber = 'Sent to prescriber';
 export const photoDeleted = 'Photo removed from the medicine after pharmacist approval';
@@ -286,7 +286,16 @@ function reviewLine(data: DbCase, line: DbLine): ReviewedLine {
   };
 }
 
-export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
+// Medicines of the active plan that this request does not hold. Approval would end them.
+export function leftOutMedicines(data: DbCase, current: readonly CurrentMedicine[]) {
+  const sent = new Set(data.medicines.map((row) => {
+    const selection = data.selections.find(({ id }) => id === row.id);
+    return row.product_id ?? (selection?.answer === 'no' ? null : selection?.productId);
+  }));
+  return current.filter(({ productId }) => !productId || !sent.has(productId)).map(({ name }) => name);
+}
+
+export function reviewDetail(data: DbCase, revision: string, current: readonly CurrentMedicine[] = []): ReviewDetail {
   const version = data.version;
   const draft = version?.status === 'draft';
   const check = draft ? checkedPlan(data) : null;
@@ -326,6 +335,7 @@ export function reviewDetail(data: DbCase, revision: string): ReviewDetail {
     edits: version?.edits ?? [], blockers: blockers.filter(onCase), warnings: warnings.filter(onCase),
     approvable: !!draft && blockers.length === 0, photoCleanup: data.photoCleanup,
     products: draft ? drugCatalog.drugs.map((drug) => ({ id: drug.id, name: medicineName(drug) ?? drug.id })) : [],
+    leftOut: draft ? leftOutMedicines(data, current) : [],
   };
 }
 

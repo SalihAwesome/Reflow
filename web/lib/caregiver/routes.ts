@@ -1,5 +1,5 @@
-import type { ShellLanguage } from '../shell/routes';
+import { publicHref, type ShellLanguage } from '../shell/routes';
 
 export function caregiverHref(lang: ShellLanguage) {
-  return (lang === 'ar' ? '/ar' : '') + '/caregiver';
+  return publicHref('/caregiver', lang);
 }

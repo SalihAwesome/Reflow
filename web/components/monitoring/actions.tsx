@@ -11,8 +11,8 @@ import {
 } from '../../lib/notifications/browser';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { alertClient, sessionStartedEvent, updateMonitor } from '../../lib/monitoring/browser';
-import { monitorMarkup } from '../../lib/monitoring/copy';
-import type { MonitorAlert } from '../../lib/monitoring/model';
+import { alertCopy, monitorMarkup } from '../../lib/monitoring/copy';
+import type { MonitorViewer } from '../../lib/monitoring/model';
 import { alertsHref } from '../../lib/monitoring/routes';
 import { Button } from '../ui/button';
 
@@ -146,7 +146,7 @@ export function MonitorRefresh() {
 
 export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
   const pathname = usePathname();
-  const [pending, setPending] = useState<MonitorAlert['level'] | null>(null);
+  const [pending, setPending] = useState<MonitorViewer['alerts']>([]);
   const show = Boolean(pathname) && pathname !== alertsHref(lang) && !pathname?.split('/').includes('console');
   useEffect(() => {
     if (!show) return;
@@ -160,8 +160,9 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
         const client = await alertClient(controller.signal);
         if (index === latest && !controller.signal.aborted) {
           if (!client) stop();
-          const alerts = client?.viewer.alerts ?? [];
-          setPending(alerts.some(({ level }) => level === 'red') ? 'red' : alerts.some(({ level }) => level === 'amber') ? 'amber' : null);
+          // Only the patient can acknowledge an alert. A caregiver keeps the banner until the pharmacy closes it.
+          setPending((client?.viewer.alerts ?? []).filter(({ level, acknowledged }) =>
+            level !== 'green' && !(acknowledged && client?.viewer.role === 'patient')));
         }
       } catch {
         // Keep a visible alert while its refresh is temporarily unavailable.
@@ -187,10 +188,17 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
       window.removeEventListener(sessionStartedEvent, start);
     };
   }, [show, pathname]);
-  const tone = pending === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink';
-  return show && pending ? <div className={'border-b ' + tone}>
-    <Link href={alertsHref(lang)} className="shell-gutter mx-auto flex min-h-tap max-w-patient items-center gap-2 font-semibold">
-      <Bell size={22} aria-hidden="true" />{monitorMarkup[lang].view}
+  const first = pending.find(({ level }) => level === 'red') ?? pending[0];
+  if (!show || !first) return null;
+  const copy = monitorMarkup[lang];
+  const more = pending.length - 1;
+  return <div className={'border-b print:hidden ' + (first.level === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink')}>
+    <Link href={alertsHref(lang)} className="shell-gutter mx-auto flex min-h-tap max-w-patient items-center gap-3 py-2 text-body font-semibold">
+      <Bell size={22} aria-hidden="true" className="shrink-0" />
+      <span className="min-w-0 flex-1">{alertCopy(first, lang, first.patientName ? 'other' : 'patient').title}
+        {more > 0 && <span className="font-normal"> {copy.more.replace('{count}', new Intl.NumberFormat(lang, { numberingSystem: lang === 'ar' ? 'arab' : 'latn' }).format(more))}</span>}
+      </span>
+      <span className="shrink-0 underline underline-offset-4">{copy.view}</span>
     </Link>
-  </div> : null;
+  </div>;
 }

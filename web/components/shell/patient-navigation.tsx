@@ -20,7 +20,7 @@ const tabTransition = { duration: 0.26, ease: easeOut };
 export function PatientNavigation({ lang, screen, inbox }: { lang: ShellLanguage; screen: ScreenId; inbox?: boolean }) {
   const copy = shellCopy[lang];
   const reduced = useReducedMotion();
-  return <nav aria-label={copy.patientNavigation} className="patient-nav sticky bottom-0 z-10 border-t border-line bg-surface">
+  return <nav aria-label={copy.patientNavigation} className="patient-nav print:hidden sticky bottom-0 z-10 border-t border-line bg-surface">
     <ul className="shell-gutter mx-auto grid max-w-patient grid-cols-4 gap-1 py-2 md:gap-2 md:py-3">
       {tabs.map(({ screen: item, Icon }) => {
         const active = screen === item && !inbox;

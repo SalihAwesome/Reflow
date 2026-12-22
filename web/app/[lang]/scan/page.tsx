@@ -4,29 +4,36 @@ import demoMedicines from '../../../generated/seed/fake-abu-khalid-medicines.jso
 import { ScanScreen } from '../../../components/scan/scan-screen';
 import { ShellFrame } from '../../../components/shell/frame';
 import { Button, buttonVariants } from '../../../components/ui/button';
+import { requireRole } from '../../../lib/accounts/server';
+import { loadCurrentMedicines } from '../../../lib/intake/server';
 import { Message } from '../../../lib/messages';
 import { onboardingCopy } from '../../../lib/onboarding/copy';
 import { canScan } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
 import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/scan');
 
 export default async function ScanPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadOnboarding();
-  if (state.kind === 'ready' && state.patient && canScan(state)) {
+  const current = state.kind === 'ready' && state.patient && canScan(state) ? await loadCurrentMedicines() : null;
+  if (state.kind === 'ready' && state.patient && current) {
     const cachedProductIds = state.fake && demoMedicines.fake
       ? demoMedicines.medicines.map(({ productId }) => productId)
       : [];
     return (
       <ShellFrame lang={lang} screen="scan">
-        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} fake={state.fake} />
+        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} fake={state.fake} current={current} />
       </ShellFrame>
     );
   }
 
-  const unavailable = state.kind === 'unavailable';
+  if (state.kind !== 'ready') await requireRole(lang, 'scan');
+  const unavailable = state.kind !== 'ready' || canScan(state);
   const copy = onboardingCopy[lang];
   return (
     <ShellFrame lang={lang} screen="scan">

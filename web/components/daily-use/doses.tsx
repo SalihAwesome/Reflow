@@ -1,23 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Clock3 } from 'lucide-react';
+import { CalendarClock, Check, CircleCheck, CircleX, Clock3, Undo2 } from 'lucide-react';
 import { saveDose } from '../../lib/daily-use/actions';
 import type { DoseLogEntry, DoseUpdate } from '../../lib/daily-use/occurrence';
 import { parseUtcTime } from '../../lib/contracts';
 import { Message } from '../../lib/messages';
+import type { ScheduledLine } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { clockTone, DoseClock, type RowState } from '../patient-plan/day-view';
 import { usePlanClock } from '../patient-plan/runtime';
+import { patientSlots } from '../patient-plan/slots';
 import { Button } from '../ui/button';
 
-export type DailyDose = Omit<DoseUpdate, 'status'> & { id: string; name: string; log: DoseLogEntry | undefined };
+export type DailyDose = Omit<DoseUpdate, 'status'> & {
+  id: string; name: string; slot: ScheduledLine['slot']; closesAt: string; log: DoseLogEntry | undefined;
+};
 
-// The latest unrecorded dose whose time has come; the first listed wins a tie.
 const recorded = (dose: DailyDose) => dose.log?.status === 'taken' || dose.log?.status === 'not-taken';
 
+// The latest unrecorded dose whose time has come; the first listed wins a tie.
 function dueDose(doses: readonly DailyDose[], at: number) {
   let due: DailyDose | undefined;
   for (const dose of doses) {
@@ -27,66 +31,101 @@ function dueDose(doses: readonly DailyDose[], at: number) {
   return due?.id;
 }
 
-function DoseRow({ lang, dose, state }: { lang: ShellLanguage; dose: DailyDose; state: RowState }) {
+const quiet = 'border border-line text-body';
+
+function DoseRow({ lang, dose, state, now }: { lang: ShellLanguage; dose: DailyDose; state: RowState; now: number | undefined }) {
   const lit = state === 'next';
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
+  const [asking, setAsking] = useState<'early' | 'change' | null>(null);
+  const early = !recorded(dose) && now !== undefined && now < Date.parse(dose.scheduledAt);
+  const undoable = now !== undefined && now < Date.parse(dose.closesAt);
 
-  async function mark(status: DoseUpdate['status']) {
+  function mark(status: DoseUpdate['status']) {
     const { versionId, lineId, scheduledAt } = dose;
-    setPending(true);
-    const saved = await saveDose({ versionId, lineId, scheduledAt, status }).catch(() => false);
-    setFailed(!saved);
-    setPending(false);
-    if (saved) router.refresh();
+    startSaving(async () => {
+      const saved = await saveDose({ versionId, lineId, scheduledAt, status }).catch(() => false);
+      setFailed(!saved);
+      if (!saved) return;
+      setAsking(null);
+      router.refresh();
+    });
   }
 
-  return <li className={cn('space-y-3 p-4', lit && 'bg-brand-deep text-paper')}>
+  const time = parseUtcTime(dose.scheduledAt);
+  return <li className={cn('space-y-3 p-4', lit && 'bg-brand-deep text-paper')} aria-busy={saving || undefined}>
     <div className="flex items-center justify-between gap-3">
       <p className="min-w-0 wrap-anywhere text-body font-semibold"><bdi>{dose.name}</bdi></p>
       <span>
-        <span className="sr-only"><Message id="daily-use.dose-time" lang={lang} params={{ time: parseUtcTime(dose.scheduledAt) }} /></span>
+        <span className="sr-only"><Message id="daily-use.dose-time" lang={lang} params={{ time }} /></span>
         <time aria-hidden="true" dateTime={dose.scheduledAt}>
           <DoseClock time={Date.parse(dose.scheduledAt)} lang={lang} className={clockTone(state)} />
         </time>
       </span>
     </div>
-    {dose.log?.taken_at && <p role="status" className="text-body text-green-ink">
-      <Message id="daily-use.taken-at" lang={lang}
-        params={{ time: parseUtcTime(dose.log.taken_at) }} />
-    </p>}
-    {dose.log?.status === 'not-taken' && <p role="status" className="text-body text-muted-ink">
-      <Message id="daily-use.not-taken" lang={lang} params={{}} />
-    </p>}
-    <div className="grid grid-cols-2 gap-2">
-      <Button variant={lit ? 'inverse' : 'default'} disabled={pending || dose.log?.status === 'taken'}
-        onClick={() => void mark('taken')} className={cn('text-body', lit && 'focus-visible:outline-paper')}>
-        <Check size={20} className="shrink-0" aria-hidden="true" />
-        <Message id="daily-use.taken" lang={lang} params={{}} />
+    {recorded(dose) && asking !== 'change' ? <div className="flex flex-wrap items-center justify-between gap-2">
+      <p role="status" className={cn('flex items-center gap-2 text-body font-semibold', dose.log?.taken_at ? 'text-green-ink' : 'text-amber-ink')}>
+        {dose.log?.taken_at ? <CircleCheck size={21} aria-hidden="true" className="shrink-0" /> : <CircleX size={21} aria-hidden="true" className="shrink-0" />}
+        {dose.log?.taken_at ? <Message id="daily-use.taken-at" lang={lang} params={{ time: parseUtcTime(dose.log.taken_at) }} />
+          : <Message id="daily-use.not-taken" lang={lang} params={{}} />}
+      </p>
+      <Button variant="inverse" disabled={saving} className={quiet} onClick={() => undoable ? mark('cleared') : setAsking('change')}>
+        <Undo2 size={19} aria-hidden="true" className="directional-icon shrink-0" />
+        <Message id={undoable ? 'daily-use.undo' : 'daily-use.change'} lang={lang} params={{}} />
+        <span className="sr-only"><bdi>{dose.name}</bdi></span>
       </Button>
-      <Button variant={lit ? 'default' : 'inverse'} disabled={pending || dose.log?.status === 'not-taken'} onClick={() => void mark('not-taken')}
-        className={cn('border text-body', lit ? 'border-brand-on-dark focus-visible:outline-paper' : 'border-line')}>
-        <Message id="daily-use.not-taken" lang={lang} params={{}} />
-      </Button>
-    </div>
-    {pending && <p role="status"><Message id="daily-use.saving" lang={lang} params={{}} /></p>}
+    </div> : early && asking !== 'early' ? <Button variant="inverse" className={quiet} onClick={() => setAsking('early')}>
+      <Message id="daily-use.early" lang={lang} params={{}} /><span className="sr-only"><bdi>{dose.name}</bdi></span>
+    </Button> : <>
+      {early && <p role="status" className="text-body"><Message id="daily-use.early-question" lang={lang} params={{ time }} /></p>}
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant={lit ? 'inverse' : 'default'} disabled={saving || dose.log?.status === 'taken'}
+          onClick={() => mark('taken')} className={cn('text-body', lit && 'focus-visible:outline-paper')}>
+          <Check size={20} className="shrink-0" aria-hidden="true" />
+          <Message id={early ? 'daily-use.early-yes' : 'daily-use.taken'} lang={lang} params={{}} />
+        </Button>
+        {early ? <Button variant="inverse" disabled={saving} className={quiet} onClick={() => setAsking(null)}>
+          <Message id="daily-use.early-no" lang={lang} params={{}} />
+        </Button> : <Button variant={lit ? 'default' : 'inverse'} disabled={saving || dose.log?.status === 'not-taken'} onClick={() => mark('not-taken')}
+          className={cn('border text-body', lit ? 'border-brand-on-dark focus-visible:outline-paper' : 'border-line')}>
+          <Message id="daily-use.not-taken" lang={lang} params={{}} />
+        </Button>}
+      </div>
+    </>}
+    {saving && <p role="status" className="sr-only"><Message id="daily-use.saving" lang={lang} params={{}} /></p>}
     {failed && <p role="alert"><Message id="daily-use.save-error" lang={lang} params={{}} /></p>}
   </li>;
 }
 
+const groups = [
+  ...patientSlots.map(({ id, Icon, tone }) => ({ slot: id, Icon, tone, label: 'plan.slot.' + id })),
+  { slot: null, Icon: CalendarClock, tone: 'bg-brand-soft text-brand-deep', label: 'patient-plan.fixed' },
+];
+
 export function DailyDoses({ lang, doses }: { lang: ShellLanguage; doses: DailyDose[] | null }) {
   const { time } = usePlanClock();
-  const due = doses && time ? dueDose(doses, time.getTime()) : undefined;
+  const now = time?.getTime();
+  const due = doses && now !== undefined ? dueDose(doses, now) : undefined;
   const stateOf = (dose: DailyDose): RowState => dose.id === due ? 'next' : recorded(dose) ? 'past' : 'later';
   return <section aria-labelledby="daily-doses-heading" className="space-y-3">
     <h2 id="daily-doses-heading" className="flex items-center gap-2 text-section font-bold">
       <Clock3 size={21} aria-hidden="true" />
       <Message id="daily-use.doses" lang={lang} params={{}} />
     </h2>
-    {doses?.length ? <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
-      {doses.map((dose) => <DoseRow key={dose.id} lang={lang} dose={dose} state={stateOf(dose)} />)}
-    </ul> : <p className="rounded-panel border border-line bg-surface p-4 text-body text-muted-ink">
+    {doses?.length ? <div className="overflow-hidden rounded-panel border border-line bg-surface">
+      {groups.map(({ slot, Icon, tone, label }) => {
+        const rows = doses.filter((dose) => dose.slot === slot);
+        return rows.length > 0 && <section key={label} className="border-b border-line last:border-b-0">
+          <h3 className={cn('flex items-center gap-2 px-4 py-3 text-body font-bold', tone)}>
+            <Icon size={22} aria-hidden="true" /><Message id={label} lang={lang} params={{}} />
+          </h3>
+          <ul className="divide-y divide-line">
+            {rows.map((dose) => <DoseRow key={dose.id} lang={lang} dose={dose} state={stateOf(dose)} now={now} />)}
+          </ul>
+        </section>;
+      })}
+    </div> : <p className="rounded-panel border border-line bg-surface p-4 text-body text-muted-ink">
       <Message id={doses ? 'daily-use.dose-empty' : 'daily-use.schedule-unavailable'} lang={lang} params={{}} />
     </p>}
   </section>;

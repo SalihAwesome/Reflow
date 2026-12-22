@@ -5,18 +5,6 @@
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
-  "review.signInError": {
-    "text": "تعذر تسجيل الدخول. تحقق من بريد الصيدلي وكلمة المرور وحاول مرة أخرى.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending."
-  },
-  "review.forbidden": {
-    "text": "هذا الحساب لا يملك صلاحية مراجعة الحالات. سجّل الدخول بحساب الصيدلي.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending."
-  },
   "review.caseMissing": {
     "text": "هذه الحالة غير متاحة. اختر حالة أخرى من قائمة المراجعة.",
     "params": {},

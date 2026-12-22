@@ -6,6 +6,8 @@ import { PendingAlerts } from '../../components/monitoring/actions';
 import { PatientNotificationRuntime } from '../../components/patient-plan/notifications';
 import { ShellRuntime } from '../../components/shell/runtime';
 import { direction, isShellLanguage, languages } from '../../lib/shell/routes';
+import { shellCopy } from '../../lib/shell/copy';
+import { siteCopy } from '../../lib/shell/site-copy';
 import '../globals.css';
 
 const reflowFont = localFont({
@@ -15,12 +17,24 @@ const reflowFont = localFont({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Reflow',
-  applicationName: 'Reflow',
-  manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
-};
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isShellLanguage(lang)) return {};
+  const { title, description } = siteCopy[lang];
+  const brand = shellCopy[lang].brand;
+  return {
+    title: { default: title, template: '%s | ' + brand },
+    description,
+    applicationName: brand,
+    manifest: '/manifest.webmanifest',
+    icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
+    openGraph: {
+      type: 'website', siteName: brand, title, description, locale: lang === 'ar' ? 'ar_QA' : 'en_GB',
+      images: [{ url: '/share-' + lang + '.jpg', width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: 'summary_large_image' },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#f5f9f8',

@@ -5,6 +5,7 @@ import { IntakeRouteState } from '../../../components/intake/route-state';
 import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
 import { PageHeader } from '../../../components/shell/page-header';
+import { requireRole } from '../../../lib/accounts/server';
 import { findDrug } from '../../../lib/engine/plan';
 import { loadWaitingCase } from '../../../lib/intake/server';
 import { notificationPlan } from '../../../lib/notifications/model';
@@ -12,6 +13,9 @@ import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { Message } from '../../../lib/messages';
 import { productName } from '../../../lib/reading/scan-copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/draft');
 
 export default async function DraftPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -20,7 +24,10 @@ export default async function DraftPage({ params }: { params: Promise<{ lang: st
   if (state.kind === 'empty' && plan.kind === 'ready' && (plan.plan.approved || plan.plan.active || plan.plan.reviewHold)) {
     redirect(screenHref('plan', lang));
   }
-  if (state.kind !== 'ready') return <IntakeRouteState lang={lang} screen="draft" state={state.kind} />;
+  if (state.kind !== 'ready') {
+    await requireRole(lang, 'draft');
+    return <IntakeRouteState lang={lang} screen="draft" state={state.kind === 'sign-in' ? 'unavailable' : state.kind} />;
+  }
 
   return (
     <ShellFrame lang={lang} screen="draft">

@@ -1,45 +1,41 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
-import { Bell, LockKeyhole, Users } from 'lucide-react';
+import { Bell, LockKeyhole, Settings, Users } from 'lucide-react';
+import { DemoAccess } from '../../../components/accounts/demo-access';
+import { SignInForm } from '../../../components/accounts/sign-in';
 import { CreateInvitation, ReceiveInvitation, RemoveCaregiver, SharedDoses } from '../../../components/caregiver/actions';
-import { DemoSignIn } from '../../../components/demo-clock/sign-in';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
 import { Pharmacist } from '../../../components/patient-plan/day-view';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { SignOutForm, SwitchAccountForm } from '../../../components/shell/sign-out-form';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
+import { accountCopy } from '../../../lib/accounts/copy';
+import { destinationHref, homeHref, signUpHref } from '../../../lib/accounts/roles';
+import { demoSignInEnabled, passwordResetOrigin, readAccount } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
+import { sharedPatients } from '../../../lib/caregiver/shared';
 import { loadCaregiver } from '../../../lib/caregiver/server';
-import { demoSignInEnabled, signInWithDemoAccount } from '../../../lib/clock/demo-account';
-import { signInToDemo } from '../../../lib/clock/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
+import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/caregiver');
 
 const panel = 'space-y-3 rounded-panel border border-line bg-surface p-5';
 
 export default async function CaregiverPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
-  const language = lang;
   const state = await loadCaregiver();
+  // An invitation sits behind the # sign, where the server cannot see it. A redirect would lose it without a word.
+  const staff = state.kind === 'wrong-role' ? await readAccount().catch(() => null) : null;
   const data = state.kind === 'ready' ? state.data : null;
-  async function signIn(demo: boolean, _state: string | null, form: FormData) {
-    'use server';
-    try {
-      const role = demo ? await signInWithDemoAccount('caregiver') : await signInToDemo(form);
-      if (!role) return 'demoClock.signInError' as const;
-      revalidatePath(caregiverHref(language));
-      return null;
-    } catch {
-      return 'demoClock.unavailable' as const;
-    }
-  }
-  const signInAction = signIn.bind(null, false);
-  const demoAction = demoSignInEnabled() ? signIn.bind(null, true) : undefined;
-  return <ShellFrame lang={lang} screen="profile" consoleSubpage={{ alternateHref: caregiverHref(lang === 'en' ? 'ar' : 'en') }}>
+  const patients = data?.role === 'caregiver' ? await sharedPatients(data.patients) : [];
+  return <ShellFrame lang={lang} screen="profile" alternateHref={caregiverHref(lang === 'en' ? 'ar' : 'en')}>
     <div className="space-y-5">
       <header className="space-y-3">
         <h1 className="text-title font-bold"><Message id="caregiver.title" lang={lang} params={{}} /></h1>
@@ -48,24 +44,26 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
         </p>}
       </header>
       <ReceiveInvitation lang={lang} role={data?.role ?? null} accountName={data?.name ?? null} accountId={data?.id ?? null} />
-      {state.kind === 'sign-in' && <section className="space-y-3">
-        <h2 className="text-section font-bold"><Message id="caregiver.signIn" lang={lang} params={{}} /></h2>
-        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
+      {state.kind === 'sign-in' && <>
+        <SignInForm lang={lang} next="caregiver" canReset={passwordResetOrigin() !== null} />
+        <Link href={signUpHref(lang, 'caregiver', 'caregiver')} prefetch={false}
+          className="inline-flex min-h-tap items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Message id="caregiver.signUp" lang={lang} params={{}} />
+        </Link>
+        {demoSignInEnabled() && <DemoAccess lang={lang} next="caregiver" roles={['caregiver']} />}
+      </>}
+      {staff && <section className={panel}>
+        <p className="text-body text-muted-ink"><Message id="caregiver.wrongAccount" lang={lang} params={{}} /></p>
+        <SwitchAccountForm lang={lang} />
+        <Link href={homeHref(staff.role, lang)} className="inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline underline-offset-4">
+          {shellCopy[lang].backHome}
+        </Link>
       </section>}
-      {(state.kind === 'wrong-role' || state.kind === 'unavailable') && <section className={panel}>
-        <p role="alert" className="text-body text-muted-ink">
-          <Message id={state.kind === 'wrong-role' ? 'caregiver.wrongRole' : 'caregiver.loadError'} lang={lang} params={{}} />
-        </p>
+      {(state.kind === 'unavailable' || (state.kind === 'wrong-role' && !staff)) && <section className={panel}>
+        <p role="alert" className="text-body text-muted-ink"><Message id="caregiver.loadError" lang={lang} params={{}} /></p>
         <Link href={caregiverHref(lang)} className={buttonVariants()}><Message id="caregiver.refresh" lang={lang} params={{}} /></Link>
-        {state.kind === 'wrong-role' && <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />}
       </section>}
       {data && <><SessionStarted key={data.id} /><MonitorRefresh /></>}
-      {data && <details>
-        <summary className="w-fit min-h-tap cursor-pointer py-3 text-body font-semibold text-brand-deep">
-          <Message id="caregiver.switchAccount" lang={lang} params={{}} />
-        </summary>
-        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
-      </details>}
       {data?.role === 'patient' && <>
         <CreateInvitation lang={lang} />
         <section className={panel}>
@@ -89,8 +87,8 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </Link>
           <MonitorOptIn lang={lang} />
         </div>
-        {data.patients.length === 0 && <p className={panel + ' text-body text-muted-ink'}><Message id="caregiver.emptyPatients" lang={lang} params={{}} /></p>}
-        {data.patients.map((patient) => <section key={patient.id} className="space-y-3" aria-label={patient.name}>
+        {patients.length === 0 && <p className={panel + ' text-body text-muted-ink'}><Message id="caregiver.emptyPatients" lang={lang} params={{}} /></p>}
+        {patients.map((patient) => <section key={patient.id} className="space-y-3" aria-label={patient.name}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-section font-bold wrap-anywhere"><bdi>{patient.name}</bdi></h2>
             {patient.fake && <StatusTag lang={lang} kind="fake" />}
@@ -100,12 +98,18 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </p>
           {patient.active && patient.active.lines.length ? <>
             <Pharmacist plan={patient.active} lang={lang} />
-            <SharedDoses plan={patient.active} city={patient.city} fake={patient.fake} lang={lang} />
+            {!patient.today && <p role="status" className="text-body text-muted-ink"><Message id="caregiver.noRecord" lang={lang} params={{}} /></p>}
+            <SharedDoses plan={patient.active} city={patient.city} fake={patient.fake} today={patient.today} lang={lang} />
           </> : <p className={panel + ' text-body text-muted-ink'}>
             <Message id={patient.active ? 'caregiver.emptyPlan' : 'caregiver.noPlan'} lang={lang} params={{}} />
           </p>}
         </section>)}
       </>}
+      {data?.role === 'caregiver' && <Link href={destinationHref('account', lang)}
+        className="inline-flex min-h-tap items-center gap-2 text-body font-semibold text-brand-deep underline underline-offset-4">
+        <Settings size={20} aria-hidden="true" className="shrink-0" />{accountCopy[lang].settings}
+      </Link>}
+      {data && <SignOutForm lang={lang} />}
     </div>
   </ShellFrame>;
 }

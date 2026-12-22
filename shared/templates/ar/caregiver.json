@@ -17,12 +17,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review."
   },
-  "caregiver.switchAccount": {
-    "text": "تسجيل الدخول بحساب آخر",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the Arabic caregiver text."
-  },
   "caregiver.title": {
     "text": "وصول مقدم الرعاية",
     "params": {},
@@ -30,13 +24,13 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.patientHelp": {
-    "text": "ادعُ شخصًا تثق به لمتابعة خطتك المقبولة واستقبال التنبيهات.",
+    "text": "ادعُ شخصًا تثق به لمتابعة خطتك المقبولة ورؤية الجرعات التي تسجّلها واستقبال تنبيهاتك.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.caregiverHelp": {
-    "text": "تابع الخطط التي تمت مشاركتها معك واعرض تنبيهاتها.",
+    "text": "تابع الخطط التي تمت مشاركتها معك، واعرف الجرعات المسجّلة اليوم، واعرض التنبيهات.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -128,7 +122,7 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.revokeHelp": {
-    "text": "إزالة الوصول تمنع عرض الخطة واستقبال التنبيهات مستقبلًا.",
+    "text": "يرى مقدمو الرعاية المرتبطون خطتك والجرعات التي تسجّلها وتنبيهاتك، ولا يرون قراءات السكر. أزل الوصول عندما لا يعود هذا الشخص يتابع خطتك.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -140,7 +134,7 @@
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
   "caregiver.acceptHelp": {
-    "text": "اقبل الدعوة لمتابعة خطة المريض المقبولة واستقبال تنبيهاته.",
+    "text": "اقبل الدعوة لمتابعة خطة المريض المقبولة ورؤية الجرعات التي يسجّلها واستقبال تنبيهاته.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -157,20 +151,8 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
-  "caregiver.wrongRole": {
-    "text": "استخدم حساب مريض لإرسال الدعوات أو حساب مقدم رعاية لمتابعة خطة.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
   "caregiver.caregiverRequired": {
     "text": "سجّل الدخول بحساب مقدم رعاية لقبول هذه الدعوة.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
-  "caregiver.signIn": {
-    "text": "سجّل الدخول للمتابعة",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
@@ -222,5 +204,23 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
+  },
+  "caregiver.noRecord": {
+    "text": "تعذّر تحميل الجرعات المسجّلة. تحاول هذه الصفحة مجددًا تلقائيًا.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.signUp": {
+    "text": "إنشاء حساب مقدّم رعاية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.wrongAccount": {
+    "text": "لا يمكن لهذا الحساب متابعة خطة. لاستخدام دعوة، سجّل الخروج واستخدم حساب مقدم رعاية.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }
