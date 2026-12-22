@@ -8,17 +8,18 @@ import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/act
 import { Pharmacist } from '../../../components/patient-plan/day-view';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
-import { SignOutForm } from '../../../components/shell/sign-out-form';
+import { SignOutForm, SwitchAccountForm } from '../../../components/shell/sign-out-form';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
 import { accountCopy } from '../../../lib/accounts/copy';
-import { destinationHref, signUpHref } from '../../../lib/accounts/roles';
-import { demoSignInEnabled, passwordResetOrigin, requireRole } from '../../../lib/accounts/server';
+import { destinationHref, homeHref, signUpHref } from '../../../lib/accounts/roles';
+import { demoSignInEnabled, passwordResetOrigin, readAccount } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { sharedPatients } from '../../../lib/caregiver/shared';
 import { loadCaregiver } from '../../../lib/caregiver/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
+import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
 import { pageMetadata } from '../../../lib/shell/page-metadata';
 
@@ -30,7 +31,8 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadCaregiver();
-  if (state.kind === 'wrong-role') await requireRole(lang, 'caregiver');
+  // An invitation sits behind the # sign, where the server cannot see it. A redirect would lose it without a word.
+  const staff = state.kind === 'wrong-role' ? await readAccount().catch(() => null) : null;
   const data = state.kind === 'ready' ? state.data : null;
   const patients = data?.role === 'caregiver' ? await sharedPatients(data.patients) : [];
   return <ShellFrame lang={lang} screen="profile" alternateHref={caregiverHref(lang === 'en' ? 'ar' : 'en')}>
@@ -50,7 +52,14 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
         </Link>
         {demoSignInEnabled() && <DemoAccess lang={lang} next="caregiver" roles={['caregiver']} />}
       </>}
-      {(state.kind === 'wrong-role' || state.kind === 'unavailable') && <section className={panel}>
+      {staff && <section className={panel}>
+        <p className="text-body text-muted-ink"><Message id="caregiver.wrongAccount" lang={lang} params={{}} /></p>
+        <SwitchAccountForm lang={lang} />
+        <Link href={homeHref(staff.role, lang)} className="inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline underline-offset-4">
+          {shellCopy[lang].backHome}
+        </Link>
+      </section>}
+      {(state.kind === 'unavailable' || (state.kind === 'wrong-role' && !staff)) && <section className={panel}>
         <p role="alert" className="text-body text-muted-ink"><Message id="caregiver.loadError" lang={lang} params={{}} /></p>
         <Link href={caregiverHref(lang)} className={buttonVariants()}><Message id="caregiver.refresh" lang={lang} params={{}} /></Link>
       </section>}

@@ -310,6 +310,17 @@ test.each([
   expect(postMessage).toHaveBeenCalledWith({ kind: 'bind-notifications', patientId: null }, expect.any(Array));
 });
 
+test('an invitation opened by a pharmacist stays on the page with a way to switch account', async () => {
+  signedIn('pharmacist');
+  answers['/rest/v1/rpc/caregiver_context'] = () => Response.json(null);
+  history.replaceState(null, '', '/caregiver#invite=' + 'a'.repeat(64));
+  render(await CaregiverPage({ params: Promise.resolve({ lang: 'en' }) }));
+  expect(await screen.findByText('You received an invitation')).toBeTruthy();
+  expect(sessionStorage.getItem(invitationKey)).toBe('a'.repeat(64));
+  expect(screen.getByRole('button', { name: accountCopy.en.switchAccount })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Back to home' }).getAttribute('href')).toBe('/console');
+});
+
 test('a patient who opens an invitation can switch account without losing it', async () => {
   signedIn('patient');
   redirect.mockImplementation(() => undefined);
@@ -322,12 +333,6 @@ test('a patient who opens an invitation can switch account without losing it', a
   expect(requestLog().at(-1)?.path).toBe(logoutPath);
   redirect.mockImplementation((href) => { throw new Redirected(href); });
   expect(await sentTo(switchCaregiverAccount('ar'))).toBe('/ar/caregiver');
-});
-
-test('a pharmacist on the caregiver page goes to the console', async () => {
-  signedIn('pharmacist');
-  answers['/rest/v1/rpc/caregiver_context'] = () => Response.json(null);
-  expect(await sentTo(CaregiverPage({ params: Promise.resolve({ lang: 'en' }) }))).toBe('/console');
 });
 
 test.each([
@@ -486,12 +491,19 @@ test('a reset link sets the new password once and leaves the address bar', async
   expect(setCookie).not.toHaveBeenCalled();
 });
 
+test('a pharmacist who waits for approval can reset a forgotten password', async () => {
+  answers[detailsPath] = () => Response.json(null);
+  answers[userPath] = () => Response.json({});
+  expect(await sentTo(resetPassword('en', 'waiting', null, form({ password })))).toBe('/sign-in?notice=password-changed');
+});
+
 test('a reset link that expired, or one for a demo account, changes nothing', async () => {
-  answers[detailsPath] = () => new Response(null, { status: 401 });
-  expect(await resetPassword('en', 'old', null, form({ password }))).toEqual({ kind: 'expired' });
   answers[detailsPath] = () => details('patient', true);
   expect(await resetPassword('en', 'demo', null, form({ password }))).toEqual({ kind: 'demo' });
   expect(requestLog().some(({ path }) => path === userPath)).toBe(false);
+  answers[detailsPath] = () => new Response(null, { status: 401 });
+  answers[userPath] = () => new Response(null, { status: 403 });
+  expect(await resetPassword('en', 'old', null, form({ password }))).toEqual({ kind: 'expired' });
   render(await ResetPasswordPage({ params: Promise.resolve({ lang: 'en' }) }));
   expect((await screen.findByRole('alert')).textContent).toBe(accountCopy.en.resetExpired);
 });
@@ -555,7 +567,9 @@ test.each([['photos', storagePath], ['records', deletePath]])('a failed deletion
 
 test('the sign-in page says what just happened, from a fixed list', async () => {
   const page = async (notice: string) => render(await SignInPage({ params: Promise.resolve({ lang: 'en' }), searchParams: Promise.resolve({ notice }) }));
+  sessionStorage.setItem(invitationKey, 'a'.repeat(64));
   await page('account-deleted');
+  expect(sessionStorage.getItem(invitationKey)).toBeNull();
   expect(screen.getByRole('status').textContent).toBe(accountCopy.en.notices['account-deleted']);
   cleanup();
   await page('<b>anything</b>');

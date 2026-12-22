@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PendingAlerts } from '../components/monitoring/actions';
 import { PatientNotificationRuntime } from '../components/patient-plan/notifications';
@@ -66,6 +66,16 @@ test('keeps the monitoring fallback for a signed-in caregiver without a patient 
   render(<PatientNotificationRuntime lang="en" />);
   await advance(20_000);
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/notifications', '/api/monitor', '/api/monitor']);
+});
+
+test.each([['patient', 0], ['caregiver', 1]] as const)('an alert the patient acknowledged leaves the banner of a %s with %i link', async (role, links) => {
+  fetchMock.mockImplementation(async () => Response.json({ viewer: { id: 'd0000000-0000-4000-8000-000000000003', role, alerts: [{
+    id: 'd0000000-0000-4000-8000-000000000009', type: 'fall', occurredAt: '2026-12-20T10:00:00Z', slot: null, level: 'red', status: 'open',
+    simulated: false, patientName: role === 'caregiver' ? 'Abu Khalid' : null, acknowledged: true,
+  }] }, publicKey: null }));
+  render(<PendingAlerts lang="en" />);
+  await advance();
+  expect(screen.queryAllByRole('link')).toHaveLength(links);
 });
 
 test('uses the page plan on mount and reads again on wake-up or a stalled realtime refresh', async () => {

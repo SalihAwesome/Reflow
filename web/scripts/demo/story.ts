@@ -128,7 +128,7 @@ test('builds the demo', async () => {
   expect(await saveReview({ ...review.target, kind: 'sign-fasting' })).toEqual({ kind: 'saved' });
   review = await openCase(caseId);
   expect(review.detail.blockers.concat(review.detail.medicines.flatMap(({ blockers }) => blockers))).toEqual([]);
-  expect(await commitApproval(review.target)).toEqual({ kind: 'approved' });
+  expect(await commitApproval({ ...review.target, leftOut: review.detail.leftOut })).toEqual({ kind: 'approved' });
 
   await signIn('patient@reflow.test');
   await rpc('accept_plan_version', { version_id: review.target.versionId });

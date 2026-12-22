@@ -286,6 +286,15 @@ function reviewLine(data: DbCase, line: DbLine): ReviewedLine {
   };
 }
 
+// Medicines of the active plan that this request does not hold. Approval would end them.
+export function leftOutMedicines(data: DbCase, current: readonly CurrentMedicine[]) {
+  const sent = new Set(data.medicines.map((row) => {
+    const selection = data.selections.find(({ id }) => id === row.id);
+    return row.product_id ?? (selection?.answer === 'no' ? null : selection?.productId);
+  }));
+  return current.filter(({ productId }) => !productId || !sent.has(productId)).map(({ name }) => name);
+}
+
 export function reviewDetail(data: DbCase, revision: string, current: readonly CurrentMedicine[] = []): ReviewDetail {
   const version = data.version;
   const draft = version?.status === 'draft';
@@ -295,10 +304,6 @@ export function reviewDetail(data: DbCase, revision: string, current: readonly C
   const warnings = [...new Map((check?.issues ?? []).filter(({ severity }) => severity === 'warn')
     .map((issue) => [issue.code + issue.medicineIds.join(), finding(issue.code, ...issue.medicineIds)])).values()];
   const listed = new Set<string>(data.medicines.map(({ id }) => id));
-  const sent = new Set(data.medicines.map((row) => {
-    const selection = data.selections.find(({ id }) => id === row.id);
-    return row.product_id ?? (selection?.answer === 'no' ? null : selection?.productId);
-  }));
   const onMedicine = (id: string) => ({ medicineIds }: Finding) => medicineIds.includes(id);
   const onCase = ({ medicineIds }: Finding) => !medicineIds.some((id) => listed.has(id));
   return {
@@ -330,7 +335,7 @@ export function reviewDetail(data: DbCase, revision: string, current: readonly C
     edits: version?.edits ?? [], blockers: blockers.filter(onCase), warnings: warnings.filter(onCase),
     approvable: !!draft && blockers.length === 0, photoCleanup: data.photoCleanup,
     products: draft ? drugCatalog.drugs.map((drug) => ({ id: drug.id, name: medicineName(drug) ?? drug.id })) : [],
-    leftOut: draft ? current.filter(({ productId }) => !productId || !sent.has(productId)).map(({ name }) => name) : [],
+    leftOut: draft ? leftOutMedicines(data, current) : [],
   };
 }
 

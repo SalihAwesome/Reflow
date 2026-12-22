@@ -216,5 +216,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.wrongAccount": {
+    "text": "لا يمكن لهذا الحساب متابعة خطة. لاستخدام دعوة، سجّل الخروج واستخدم حساب مقدم رعاية.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

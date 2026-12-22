@@ -30,9 +30,12 @@ function searchTerms(text: string) {
 const unanswered = { value: null, reason: 'Patient did not supply this field' } as const;
 
 // A patient with a plan changes the list they have. Starting empty would drop every medicine they do not scan again.
+const catalogProduct = (medicine: CurrentMedicine) => drugCatalog.drugs.find(({ id }) => id === medicine.productId);
+
 function answersFor(current: readonly CurrentMedicine[], fake: boolean): PatientAnswer[] {
-  return current.flatMap(({ productId, strength, timesPerDay }) => {
-    const product = drugCatalog.drugs.find(({ id }) => id === productId);
+  return current.flatMap((medicine) => {
+    const { strength, timesPerDay } = medicine;
+    const product = catalogProduct(medicine);
     if (!product) return [];
     const cached = fake && product.demo;
     return [{
@@ -47,6 +50,7 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake, current = 
   lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string; fake: boolean; current?: readonly CurrentMedicine[];
 }) {
   const [start] = useState(() => answersFor(current, fake));
+  const notListed = current.filter((medicine) => !catalogProduct(medicine));
   const [state, setState] = useState<ScanState>({ kind: start.length > 0 ? 'confirmed' : 'capture' });
   const [query, setQuery] = useState('');
   const [answers, setAnswers] = useState<PatientAnswer[]>(start);
@@ -189,6 +193,12 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake, current = 
     <div className="space-y-5">
       {state.kind !== 'confirm' && <h1 className="text-title font-bold">{start.length > 0
         ? <Message id="patient-plan.change-medicines" lang={lang} params={{}} /> : shellCopy[lang].screens.scan}</h1>}
+      {notListed.length > 0 && <section className="space-y-2 rounded-panel bg-amber-surface p-4 text-body text-amber-ink">
+        <p className="flex items-start gap-2">
+          <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0" /><Message id="scan.not-listed" lang={lang} params={{}} />
+        </p>
+        <ul className="ms-5 list-disc font-semibold">{notListed.map(({ name }) => <li key={name}><bdi>{name}</bdi></li>)}</ul>
+      </section>}
       <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={copy.takePhoto}
         hidden onChange={capturePhoto} />
 

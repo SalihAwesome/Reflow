@@ -1,6 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
+import { useEffect } from 'react';
 import { accountCopy } from '../../lib/accounts/copy';
 import { invitationStorageKey } from '../../lib/caregiver/storage';
 import { sendToNotificationWorker, workerRegistration } from '../../lib/notifications/browser';
@@ -17,9 +18,15 @@ function unbindNotifications() {
   }
 }
 
-export function clearSessionData() {
+function clearSessionData() {
   try { sessionStorage.removeItem(invitationStorageKey); } catch { /* Storage can be disabled. */ }
   unbindNotifications();
+}
+
+// Deleting an account can fail, so the page that confirms it clears the browser and not the form that asks for it.
+export function AccountDeleted() {
+  useEffect(clearSessionData, []);
+  return null;
 }
 
 export function SwitchAccountForm({ lang }: { lang: ShellLanguage }) {

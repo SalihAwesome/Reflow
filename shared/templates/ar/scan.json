@@ -52,5 +52,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "scan.not-listed": {
+    "text": "لم نتمكن من إضافة هذه الأدوية من خطتك إلى القائمة. أضفها من جديد إذا كنت ما زلت تستخدمها.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

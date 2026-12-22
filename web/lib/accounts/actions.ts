@@ -112,9 +112,8 @@ export async function resetPassword(lang: string, token: string, _previous: Rese
   const password = accountPassword.safeParse(form.get('password'));
   if (!password.success) return { kind: 'short' };
   try {
-    const account = await accountDetails(token);
-    if (!account) return { kind: 'expired' };
-    if (account.demo) return { kind: 'demo' };
+    // A pharmacist who waits for approval has no account row yet, so only Supabase can say that a link is dead.
+    if ((await accountDetails(token))?.demo) return { kind: 'demo' };
     const result = await setPassword(token, password.data);
     if (result !== 'changed') return { kind: result };
   } catch {

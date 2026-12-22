@@ -160,7 +160,9 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
         const client = await alertClient(controller.signal);
         if (index === latest && !controller.signal.aborted) {
           if (!client) stop();
-          setPending((client?.viewer.alerts ?? []).filter(({ level, acknowledged }) => level !== 'green' && !acknowledged));
+          // Only the patient can acknowledge an alert. A caregiver keeps the banner until the pharmacy closes it.
+          setPending((client?.viewer.alerts ?? []).filter(({ level, acknowledged }) =>
+            level !== 'green' && !(acknowledged && client?.viewer.role === 'patient')));
         }
       } catch {
         // Keep a visible alert while its refresh is temporarily unavailable.

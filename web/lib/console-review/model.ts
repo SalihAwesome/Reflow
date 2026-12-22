@@ -113,11 +113,13 @@ export const editInput = z.discriminatedUnion('kind', [
   z.object({ ...onLine, kind: z.literal('schedule'), schedule }),
   z.object({ ...common, kind: z.literal('sign-fasting') }),
 ]);
-export const approvalInput = z.object(common);
+// `leftOut` is the list of stopped medicines that the pharmacist checked.
+export const approvalInput = z.object({ ...common, leftOut: z.array(z.string()) });
 export const startDraftInput = z.object(caseTarget);
 export type StartDraftInput = z.infer<typeof startDraftInput>;
 export type EditInput = z.infer<typeof editInput>;
 export type ApprovalInput = z.infer<typeof approvalInput>;
+export type ReviewTarget = Omit<ApprovalInput, 'leftOut'>;
 
 export type BlockerCode = PlanIssue['code'] | 'newer-red-flags' | 'superseded' | 'red-flags-unreviewed' | 'no-lines'
   | 'no-timetable' | 'plan-unreadable' | 'confirm-medicine' | 'missing-strength' | 'missing-frequency' | 'no-rule' | 'unsupported-unit';

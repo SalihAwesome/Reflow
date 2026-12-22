@@ -7,7 +7,6 @@ import { accountCopy } from '../../lib/accounts/copy';
 import type { Account } from '../../lib/accounts/server';
 import { changePassword, deleteAccount, renameAccount, type SettingsResult } from '../../lib/accounts/settings';
 import { historyHref, type ShellLanguage } from '../../lib/shell/routes';
-import { clearSessionData } from '../shell/sign-out-form';
 import { AccessField } from '../ui/access-field';
 import { Button } from '../ui/button';
 import { accountPanel, FormMessage, keepFields } from './form';
@@ -71,10 +70,9 @@ function PasswordForm({ account, lang }: { account: Account; lang: ShellLanguage
 function DeleteForm({ role, email, lang }: { role: 'patient' | 'caregiver'; email: string | null; lang: ShellLanguage }) {
   const copy = accountCopy[lang];
   const [result, action, pending] = useActionState(deleteAccount.bind(null, lang), null);
-  const send = keepFields(action);
   return <details className={accountPanel}>
     <summary className="min-h-tap cursor-pointer py-2 text-section font-bold text-red-ink">{copy.deleteAccount}</summary>
-    <form action={action} onSubmit={(event) => { clearSessionData(); send(event); }} noValidate aria-busy={pending} className="space-y-3 pt-2">
+    <form action={action} onSubmit={keepFields(action)} noValidate aria-busy={pending} className="space-y-3 pt-2">
       <p className="text-body">{role === 'patient' ? copy.deletePatient : copy.deleteCaregiver}</p>
       {role === 'patient' && <Link href={historyHref(lang)} prefetch={false}
         className="inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline underline-offset-4">{copy.deletePrint}</Link>}

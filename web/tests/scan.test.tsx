@@ -170,6 +170,15 @@ test('a patient with a plan starts from all of their current medicines', async (
   ]);
 });
 
+test('a current medicine that the list cannot hold is named', async () => {
+  await openScan(false, 'en', [
+    { productId: 'metformin', name: 'metformin 500 mg', strength: '500 mg', timesPerDay: 3 },
+    { productId: 'gone-from-the-catalog', name: 'digoxin 125 micrograms', strength: '125 micrograms', timesPerDay: 1 },
+  ]);
+  expect(screen.getByText(/We couldn’t add these medicines from your plan/)).toBeTruthy();
+  expect(screen.getByText('digoxin 125 micrograms')).toBeTruthy();
+});
+
 test('the scan step stays closed when the current medicines cannot be read', async () => {
   await openScan(false, 'en', null);
   expect(screen.getByRole('alert')).toBeTruthy();

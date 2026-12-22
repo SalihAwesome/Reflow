@@ -315,3 +315,13 @@ test('a plan that leaves out a current medicine needs a check before approval', 
   fireEvent.click(screen.getByRole('checkbox', { name: /these medicines should stop/ }));
   expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', false);
 });
+
+test('a medicine that joins the list of stopped medicines needs a new check', async () => {
+  const ready = { medicines: [{ ...medicine, blockers: [] }], approvable: true };
+  const { rerender } = await open({ ...ready, leftOut: ['Warfarin 5 mg'] });
+  fireEvent.click(screen.getByRole('checkbox', { name: /these medicines should stop/ }));
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue, detail: { ...detail, ...ready, revision: 'r2', leftOut: ['Warfarin 5 mg', 'Digoxin 125 micrograms'] } });
+  rerender(await ConsolePage({ params, searchParams: Promise.resolve({ case: caseId }) }));
+  expect(screen.getByRole('checkbox', { name: /these medicines should stop/ })).toHaveProperty('checked', false);
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
+});

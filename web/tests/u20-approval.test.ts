@@ -107,6 +107,17 @@ test('names the current medicines that a new plan leaves out', async () => {
   expect(state.kind === 'ready' && state.detail?.leftOut).toEqual(['Now not-in-this-request']);
 });
 
+test('approval stops when the medicines it would end are not the ones the pharmacist checked', async () => {
+  const schedule = { slot: 'iftar', clock: null, beforeMealMinutes: null, unit: 'prescribed-dose', prescriber: 'Demo Prescriber' };
+  await saveReview({ ...await target(), kind: 'schedule', lineId: lineFor('insulin-glargine').id, schedule: { ...schedule, dose: 1 / 2 } });
+  await saveReview({ ...await target(), kind: 'schedule', lineId: lineFor('levodopa').id, schedule: { ...schedule, dose: 1 } });
+  service.mockClear();
+  taking = [{ productId: 'warfarin', name: 'Warfarin 5 mg', strength: null, timesPerDay: null }];
+  expect(await approve()).toEqual({ kind: 'changed' });
+  expect(service).not.toHaveBeenCalled();
+  expect(await approve(['Warfarin 5 mg'])).toEqual({ kind: 'approved' });
+});
+
 test('a case stays closed when the current medicines cannot be read', async () => {
   const answer = request.getMockImplementation()!;
   request.mockImplementation(async (path: string) => path.endsWith('console_current_medicines') ? new Response(null, { status: 404 }) : answer(path));
@@ -141,11 +152,11 @@ test('resolving a provisional insulin line updates monitoring before approval', 
     fastAnyway: { ...provisional.fasting.fastAnyway, bandModes: [...provisional.fasting.fastAnyway.bandModes] } };
   Object.assign(insulin, { kind: 'unscheduled', labels: null, rule_id: null, rule_version: null, reason: 'not-confirmed' });
   expect((await detail()).blockers).toContainEqual(expect.objectContaining({ code: 'band-modes-mismatch', remedy: 'fasting' }));
-  expect((await commitApproval(await target())).kind).toBe('blocked');
+  expect((await approve()).kind).toBe('blocked');
   expect((await saveReview({ ...await target(), kind: 'schedule', lineId: insulin.id, schedule: {
     slot: 'iftar', clock: null, beforeMealMinutes: null, dose: 1 / 2, unit: 'prescribed-dose', prescriber: 'Demo Prescriber',
   } })).kind).toBe('saved');
-  expect((await commitApproval(await target())).kind).toBe('approved');
+  expect((await approve()).kind).toBe('approved');
   expect(version.fasting).toMatchObject({ fastAnyway: { bandModes: expect.arrayContaining(['lowSugarWarning']) } });
 });
 
@@ -158,7 +169,7 @@ test('a newer unreviewed red-flag case disables approval of an otherwise clean d
   expect((await detail()).approvable).toBe(true);
   current.newerRedFlagCase = '72000000-0000-4000-8000-000000000003';
   expect(await detail()).toMatchObject({ approvable: false, newerRedFlagCase: current.newerRedFlagCase });
-  expect((await commitApproval(await target())).kind).toBe('blocked');
+  expect((await approve()).kind).toBe('blocked');
 });
 
 test('starting a red-flag draft sends the engine draft for the pharmacist record', async () => {
@@ -169,7 +180,7 @@ test('starting a red-flag draft sends the engine draft for the pharmacist record
   current.intake.fastAnyway = false;
   expect(await detail()).toMatchObject({ canStartRedFlagDraft: true, redFlagReview: null, version: null, approvable: false });
   const { revision } = await detail();
-  expect((await commitApproval({ caseId, versionId, actor: staff.id, revision })).kind).toBe('changed');
+  expect((await commitApproval({ caseId, versionId, actor: staff.id, revision, leftOut: [] })).kind).toBe('changed');
   expect(service).not.toHaveBeenCalled();
   service.mockResolvedValueOnce(Response.json(versionId));
   expect((await startRedFlagDraft({ caseId, actor: staff.id, revision })).kind).toBe('saved');
@@ -199,6 +210,7 @@ async function detail() {
 async function target() {
   return { caseId, versionId, actor: staff.id, revision: (await detail()).revision };
 }
+const approve = async (leftOut: string[] = []) => commitApproval({ ...await target(), leftOut });
 function lineFor(productId: string) {
   const medicine = current.medicines.find(({ product_id }) => product_id === productId)!;
   return current.version!.lines.find(({ medicine_id }) => medicine_id === medicine.id)!;
@@ -217,13 +229,13 @@ test('checks the full demo plan, records both prescriber decisions and calls pho
   expect(edited.kind).toBe('saved');
   expect((await saveReview({ ...await target(), kind: 'send', lineId: levodopa.id })).kind).toBe('saved');
   expect((await detail()).approvable).toBe(false);
-  expect((await commitApproval(await target())).kind).toBe('blocked');
+  expect((await approve()).kind).toBe('blocked');
   expect(cleanup).not.toHaveBeenCalled();
   expect((await saveReview({ ...await target(), kind: 'schedule', lineId: levodopa.id, schedule: { ...schedule, dose: 1 } })).kind).toBe('saved');
   const ready = await detail();
   expect(allBlockers(ready)).toEqual([]);
   expect(ready.approvable).toBe(true);
-  expect((await commitApproval(await target())).kind).toBe('approved');
+  expect((await approve()).kind).toBe('approved');
   const approved = await detail();
   expect(approved.version).toEqual({ id: versionId, status: 'approved', pharmacist_name: staff.name, licence_number: staff.licence });
   expect(approved.edits).toHaveLength(3);
@@ -235,7 +247,7 @@ test('a non-fake patient cannot approve an unsigned rule', async () => {
   current.fake = false;
   const caseTarget = await target();
   expect(allBlockers(await detail())).toContainEqual(expect.objectContaining({ code: 'unsigned-rule' }));
-  expect((await commitApproval(caseTarget)).kind).toBe('blocked');
+  expect((await commitApproval({ ...caseTarget, leftOut: [] })).kind).toBe('blocked');
   expect(service).not.toHaveBeenCalled();
 });
 

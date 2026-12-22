@@ -216,5 +216,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.wrongAccount": {
+    "text": "This account can’t follow a plan. To use an invitation, sign out and use a caregiver account.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }
