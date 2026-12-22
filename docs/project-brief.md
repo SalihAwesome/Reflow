@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. On 2026-12-22 the band became two printed pods on a Seeed Studio XIAO ESP32-S3 Plus, which charges the battery itself, and the lid got the new Reflow logo. The parts, power, layout and shopping list changed to match, and the four-pod power chain moved to docs/band-pods.md. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
@@ -181,94 +181,87 @@ When a line needs a prescriber, the console creates a short referral note the pa
 
 ## Reflow Band hardware
 
-The band is a soft two-layer fabric band with no screen and no button (team decision, 29 Nov: replaces the single pod on a silicone strap, and then the terry sweatband, which was hot and held sweat). Four 3D-printed pods sit in pockets between its two layers and hold a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
+The band is a soft two-layer fabric band with no screen and no button (team decision, 29 Nov: replaces the single pod on a silicone strap, and then the terry sweatband, which was hot and held sweat). Two 3D-printed pods sit in pockets between its two layers (team decision, 22 Dec: replaces the four pods) and hold a heart-rate sensor, a motion sensor, a sweat (skin-conductance) sensor and a vibration motor, linked to the phone over Bluetooth. Its job is to check live whether the fasting plan is holding. It does not measure glucose; it notices the body's warning signs and tells the patient to check.
+
+![The Reflow Band: a green fabric band with a light watch pod and the black R logo on its lid](images/band-two-pod.png)
 
 | Part | Suggested component | What it is for | Approx. cost (QAR) |
 |---|---|---|---|
-| Microcontroller + Bluetooth | GOOUUU ESP32-S3 dev board with an ESP32-S3-N16R8 module: 16 MB flash, 8 MB octal PSRAM, two USB-C ports (team decision, 29 Nov: the team has this board and no XIAO). It is about 65 × 28 mm and has no battery charger. | Bluetooth LE and the sensor processing | Already bought |
+| Microcontroller + Bluetooth | Seeed Studio XIAO ESP32-S3 Plus (team decision, 22 Dec: replaces the GOOUUU ESP32-S3 dev board, which needed its own charger and boost module). It is 21 × 17.8 mm, has 16 MB of flash and charges the battery itself. | Bluetooth LE, the sensor processing and battery charging | Not checked |
 | Motion sensor (IMU) | GY-521 board with an MPU-6050, 6-axis (team decision, 23 Nov: replaces the LSM6DSO). Its hardware interrupts cover free fall, motion and zero motion, not taps, so the firmware finds the taps in the accelerometer samples. | Tremor, slowness, falls, seizure shaking, sleep/wake, 3-tap SOS (three single taps counted by the firmware) | Not checked |
 | Heart rate (PPG) | MAX30102 breakout, red and infrared LEDs (team decision, 22 Nov: the team has MAX30102 boards and no MAX30101). It reads worse at the wrist than a sensor with a green LED, so wear the band snug on the inside of the wrist and read heart rate while still. | Heart rate and heart-rate changes | Already bought |
 | Sweat sensor (EDA) | Two stainless M3 button-head screws on the sensor pod as skin electrodes + a tiny op-amp circuit (team decision, 29 Nov: the team's ECG snap leads don't fit inside the pod; they stay for bench tests with gel electrodes). The team has two 8-pin DIP chips for it; confirm the part number from the marking before wiring. | Sweating: a key sign of low blood sugar and of some seizures | 30–50 |
 | Vibration alert | 10 mm coin vibration motor + transistor driver | Silent dose-time and alert buzzes, including at night | 5–10 |
 | Battery | Flat 3.7 V 400 mAh LiPo, type 802035, about 35 × 20 × 8 mm (team decision, 29 Nov: the team has this cell; an 18650 is too thick and heavy for the wrist) | At least 1 hour per charge (team decision, 20 Nov). U34 measures it. | Already bought |
-| Charger | TP4056 USB-C module with battery protection (DW01A and 8205A chips, pads B+ B− OUT+ OUT−) | Charges the battery and protects it from overcharge, overdischarge and shorts | Not checked |
-| 5 V boost | MT3608 boost module, set to 5.0 V | Turns the battery's 3.3–4.2 V into the 5 V that the board's own regulator expects | Not checked |
-| Power switch | Mini slide switch, type SS12D00 | Turns the band off for storage, flashing and resets | Not checked |
-| Case and band | Four 3D-printed PETG pods (the team's printer probably can't print TPU well) in pockets between two fabric layers: thin polyester-spandex sports fabric outside and 3D air mesh against the skin. The band is about 9 cm tall and closes with hook-and-loop. `docs/band-pods.md` has the full pod design | Comfortable, holds the sensors against the skin | Not checked |
+| Power switch | Mini slide switch, type SS12D00 | Turns the band off for storage and resets. It sits between the battery and the charger, so it must be on while the band charges. | Not checked |
+| Case and band | Two 3D-printed PETG pods (the team's printer probably can't print TPU well) in pockets between two fabric layers: thin polyester-spandex sports fabric outside and 3D air mesh against the skin. The band is about 7 cm tall and closes with hook-and-loop. `docs/band-two-pod.md` has the full design | Comfortable, holds the sensors against the skin | Not checked |
 
-Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the XIAO, the MAX30102 and the LSM6DSO. It does not cover the GOOUUU board, the GY-521, the power modules or the sweatband.
+Roughly QAR 150–230 in parts per band (approximate; check local prices). This estimate assumed the plain XIAO ESP32-S3, the MAX30102 and the LSM6DSO. It does not cover the XIAO ESP32-S3 Plus, the GY-521, the fabric or the filament.
 
 ### Power
 
-The band does not connect the battery to the board directly. The board needs a steady 3.3 V, and the battery gives 4.2 V when full and about 3.3 V when nearly empty. The board's own regulator was made for USB, and a 3.7 V battery on its 5V pin (V5IN) leaves the chip too little voltage once the battery drains. The battery on the 3V3 pin gives the chip up to 4.2 V, which is above its 3.6 V limit.
+The XIAO ESP32-S3 Plus has the charger and the 3.3 V regulator on the board. The battery connects to its BAT+ and BAT− pads, so the band has no charger module and no boost module.
 
 ```
-USB cable ──► TP4056 ── B+/B− ──► 400 mAh LiPo
+USB cable ──► XIAO ESP32-S3 Plus
                  │
-             OUT+/OUT−
+             BAT+/BAT−
                  │
-           SS12D00 switch
+           SS12D00 switch (in the + wire)
                  │
-          MT3608 (5.0 V) ──► board V5IN and GND
+          400 mAh protected LiPo
 ```
 
-- The TP4056 charges the battery whether the switch is on or off.
-- Set the MT3608 to 5.0 V with a multimeter before you connect the board. Out of the bag it can output much more and destroy the board.
-- Most TP4056 modules come set to 1 A, which is too fast for a 400 mAh cell. Replace the module's R_PROG resistor (often marked R3) with 3 kΩ for about 400 mA, or 5 kΩ for about 250 mA.
-- Neither module switches itself off at low current. Avoid IP5306 charge-and-boost modules. They turn off after about 30 seconds below about 50 mA, and the band draws less.
-- Charge with the switch off. While the band runs, the TP4056 counts the band's current as charge current, never sees the battery as full, and holds the cell at 4.2 V. A supervised hour on the charger is fine. Overnight is not.
-- Switch the battery off before you plug USB into the ESP32 board to flash it, so USB and the battery never power the board together.
-- Until the pods go into the fabric band, the battery's plug can stand in for the switch.
+- Take the band off the wrist before you plug in the USB cable.
+- Charge with the switch on. The switch sits between the battery and the charger, so the battery doesn't charge with the switch off.
+- Charge indoors, below 35 °C, and stay with the band. The charger can't feel the battery's temperature.
+- Use only a LiPo with its own protection circuit. The XIAO is not a substitute for one.
 
 ### Layout and comfort
 
-`docs/band-pods.md` is the full design for printing: the inside layout of each pod, how each part is held, the lids, the openings, the wire exits and the fit allowances. Change sizes there first. This section is the summary.
+`docs/band-two-pod.md` is the full design: the pods, the logo, the pins, the sweat circuit and the parts list. Change sizes there first. This section is the summary. The print files are in `Hardware/two-pod-band/`.
 
 | Pod | Place on the left forearm | Contents | Size along the arm × around the wrist × height |
 |---|---|---|---|
-| A | Back of the wrist | ESP32-S3 board, with its pin headers removed | About 73 × 32 × 9.5 mm |
-| D | Between A and B | MT3608 boost and the GY-521 motion sensor | About 64 × 21 × 9.3 mm |
-| B | Pinky side | LiPo, TP4056 and switch, with the USB-C port and the switch at the pocket opening | About 74 × 26 × 11.6 mm |
-| C | Inside of the wrist, against the skin | MAX30102 behind a window, the two electrodes, the coin motor, and the op-amp and motor-driver perfboard | About 41 × 32 × 10.6 mm |
+| Watch pod | Back of the wrist | XIAO, battery, GY-521 motion sensor, sweat and motor board, coin motor, switch, antenna | About 51 × 46 × 13 mm |
+| Sensor pod | Inside of the wrist, against the skin | MAX30102 behind a clear window, and the two electrodes | About 42 × 20 × 8 mm |
+
+The lid of the watch pod carries the Reflow logo in black and no text. The logo is three pieces printed on their own and glued into the lid.
 
 The band has two layers sewn together:
 
 - The outer layer is thin polyester-spandex sports fabric, like a running shirt. It stretches and dries fast.
 - The inner layer, against the skin, is 3D air mesh, like the back straps of a backpack. Air moves through it, it cushions the pods, and it does not soak up sweat.
-- The pods sit in pockets between the layers. Each pocket opens at its elbow end, where the pod's ports and wires are, and a hook-and-loop flap closes it so the pod can't slide out.
-- The mesh covers pods A, B and D, so no hard edge touches the skin. Pod C sits in a cut-out in the mesh and stands 1 to 2 mm out from it, so the band presses the heart-rate sensor and the electrodes on the skin.
+- The pods sit in pockets between the layers. The watch pocket opens at its elbow end, where the USB-C port and the switch are, and a flap folds over it so the pod can't slide out.
+- The mesh covers the watch pod, so no hard edge touches the skin. The sensor pod sits in a cut-out in the mesh, so the band presses the heart-rate sensor and the electrodes on the skin.
 
 Wiring:
 
-- Pod B sends the switched battery to pod D. Pod D sends 5 V to the board in pod A and connects the GY-521 to it. Pod A sends 3V3, GND, SDA, SCL, motor and EDA to pod C.
-- The wires from A to C run in a sewn channel along the elbow-side edge of the band. The thumb side has no wires.
-- Use thin silicone wire laid in a zigzag, glued where it leaves each pod with a flexible glue, with slack at each end, so it survives the band stretching.
+- Five wires join the two pods: 3V3, GND, SDA, SCL and the skin wire of the sweat circuit. They run between the fabric layers on the little-finger side.
+- Use thin silicone wire, cut to 150 mm. The longest run is about 110 mm, and the rest is slack.
+- Fill the wire slot in each pod with neutral-cure silicone after the final test.
 
 Pods:
 
-- Print the final pods in PETG. PLA softens at about 55 to 60 °C, which a parked car in Doha passes. PLA is fine for test fits. Print pod C in black PETG, so it blocks outside light from the heart-rate sensor.
-- Each pod has a flat underside with chamfered long edges and prints floor-down with no supports. A flat pod wastes less height than a curved one, and the air mesh fills the gap to the arm.
-- Each lid hooks under one end wall and closes with two M2 screws at the other end, so the team can open the pods often while testing. In pods A and D the same two screws also clamp the circuit board.
-- Print with 4 walls, about 1.6 mm with a 0.4 mm nozzle, 5 top and bottom layers, and 15 to 20% infill. The pods are thin hollow boxes, so the walls give the strength and the infill setting barely matters.
-- The two electrodes sit on either side of the MAX30102 window along the arm, 29 mm apart. The fabric edge of the cut-out stays at least 5 mm from each electrode, so damp fabric cannot connect them and fake a sweat reading.
-- Point the board's antenna end toward the hand, away from the wires, the battery and any metal.
+- Print the pods in PETG. PLA softens at about 55 to 60 °C, which a parked car in Doha passes. Print the sensor pod and the logo in black, and the watch pod in a light colour. Black walls block outside light from the heart-rate sensor.
+- Each part prints flat with no supports. Use 3 walls and 0.2 mm layers. The watch pod lid and the logo pieces need 100% infill, and the other parts need 15%.
+- Small self-tapping screws close both lids: three M2 × 8 in the watch pod and two M2 × 6 in the sensor pod.
+- The two electrodes sit on either side of the MAX30102 window along the arm, about 30 mm apart. Keep the fabric edge away from them, so damp fabric cannot connect them and fake a sweat reading.
 
 Fit and build:
 
-- Wear the band on the left forearm, with its hand-side edge about 15 mm above the wrist crease, clear of the wrist bones. The board's layout puts every wire on the pinky side only on the left arm.
-- The four pods take up about 127 mm around the arm, gaps included, so the band cannot stretch over the hand. A hook-and-loop opening on the thumb side lets the patient put it on and set how tight it is. It fits forearms of about 150 mm and more.
+- Wear the band on the left forearm, with its hand-side edge about 15 mm above the wrist bone.
+- A hook-and-loop opening on the thumb side lets the patient put the band on and set how tight it is. The sewing pattern is `Hardware/Reflow band sewing pattern.pdf`. It is drawn for a wrist of 172 mm and says how to change the size.
 - If the band rotates and moves the heart-rate sensor off the inside of the wrist, add a thin silicone gripper strip along the inner edges.
-- Targets: each pod under 12 mm tall, and under 70 g for the whole band. Weigh every part before printing.
-- Print pod A first in PLA and try it on with the real board inside before you print the others. Test on several forearm sizes. Then print all four pods in PETG.
-- Take the PETG pods, `docs/band-pods.md` and a sketch to a tailor, who can sew the band around them in about a day.
-- Charging: USB-C on the TP4056 in pod B, once a day with the switch off, for example during iftar.
-- Safety: a protected LiPo cell in a padded pocket that nothing presses on, no exposed battery contacts, smooth stainless electrodes. The band only measures and alerts; it never doses or treats.
+- Targets: each pod under 12 mm tall, and under 70 g for the whole band. The model gives about 53 g. The watch pod is 13.1 mm tall, 1.1 mm over the target.
+- Print the two bases first and drop every part in before you solder.
+- Safety: a protected LiPo cell in its own bay that nothing presses on, no exposed battery contacts, smooth stainless electrodes, and a resistor in line with each electrode. The band only measures and alerts; it never doses or treats.
 
 ### How the band talks without a screen
 
 - 2 short buzzes: time for your dose (at the same moment as the app notification).
 - 1 long buzz: check the app ("check your glucose" or "contact your pharmacist").
-- 3 taps on the band: SOS to the caregiver, detected by the motion sensor.
+- 3 taps on the logo: SOS to the caregiver, detected by the motion sensor.
 - Alerts are acknowledged in the app, and the band sleeps on its own when idle.
 
 ## Band firmware and detection modes
@@ -335,7 +328,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 | Prayer times | Qatar's official timetable, or a calculation library set to match it | Check the calculation method against the official times |
 | Notifications | Firebase Cloud Messaging (web push) | Countdown alerts, suhoor deadline, caregiver alerts |
 | Hosting | HTTPS deployment (e.g. Vercel) for the hackathon; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
-| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | The `band` build targets the GOOUUU ESP32-S3-N16R8 dev board |
+| Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | The `band` build targets the GOOUUU ESP32-S3-N16R8 dev board, and the `band_xiao` build targets the XIAO ESP32-S3 Plus in the two-pod band |
 
 ### Core data model
 
@@ -554,18 +547,11 @@ The ESP32-C3 SuperMini is the part least likely to be in stock locally. Ask abou
 
 ### Band (parts for 2 bands)
 
-- 2× GOOUUU ESP32-S3-N16R8 dev board (the team already has these, team decision 29 Nov, replaces the XIAO)
-- 2× GY-521 motion sensor board with an MPU-6050 (team decision 23 Nov, replaces the LSM6DSO)
-- 2× MAX30102 heart-rate breakout (the team already has these, team decision 22 Nov)
-- 4× M3 × 6 ISO 7380 stainless button-head screws, 4× M3 nuts and 4× M3 ring terminals for the electrodes + 2× small op-amp (the team has 8-pin DIP chips) + resistors
-- 2× 10 mm coin vibration motor + small transistor
-- 2× 400 mAh LiPo, type 802035 (the team already has these, team decision 29 Nov)
-- 2× TP4056 USB-C charger module with protection (DW01A and 8205A)
-- 2× MT3608 boost module, at most 6 mm tall, with a small flat trimmer. The common version with a tall blue trimmer is about 12 mm tall and does not fit pod D.
-- 2× SS12D00 mini slide switch
-- 2× 3 kΩ or 5 kΩ resistor to lower each TP4056's charging current
-- Thin polyester-spandex sports fabric and 3D air mesh for 2 bands, each about 9 cm tall, plus hook-and-loop tape. A tailor can sew both bands around the printed pods.
-- Thin silicone wire, PETG filament with one black roll for pod C, PLA filament for test fits, 8× M2 × 8 machine screws with 8× M2 nuts, 8× M2 × 6 self-tapping screws, 0.5 mm double-sided foam tape, 1 mm EVA foam, and E6000 or neutral-cure silicone
+The parts for one band are in `docs/band-two-pod.md`, under "Parts for one band". Buy double for two bands. The team decision of 22 December changed this list:
+
+- New: 2× XIAO ESP32-S3 Plus with its flat antenna. It replaces the GOOUUU ESP32-S3-N16R8 dev board in the band.
+- No longer needed: the TP4056 charger, the MT3608 boost module, the 3 kΩ or 5 kΩ charge-current resistor, and the M2 × 8 machine screws with nuts.
+- The team has one GY-521, one MAX30102 board of the right type, one 802035 battery and two 8-pin DIP op-amps. Buy the second set for the second band.
 
 ### Tools and wiring
 

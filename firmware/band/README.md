@@ -1,8 +1,8 @@
 # Reflow Band firmware
 
-The `band` build uses the `esp32-s3-devkitc-1` profile for the team's GOOUUU ESP32-S3 dev board. The GY-521 MPU-6050 and MAX30102 share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
+The band has two builds. `band_xiao` is for the XIAO ESP32-S3 Plus in the [two-pod band](../../docs/band-two-pod.md), the team's current design. `band` is for the team's GOOUUU ESP32-S3 dev board. Both use the `esp32-s3-devkitc-1` profile, the same source and the same GPIO numbers. The GY-521 MPU-6050 and MAX30102 share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
 
-The team's board has an ESP32-S3-N16R8 module (team decision, 29 Nov). The analog wiring still needs confirmation.
+The GOOUUU board has an ESP32-S3-N16R8 module (team decision, 29 Nov). The analog wiring still needs confirmation.
 
 ```json
 {
@@ -16,14 +16,28 @@ The team's board has an ESP32-S3-N16R8 module (team decision, 29 Nov). The analo
   },
   "batteryGauge": {
     "value": null,
-    "reason": "The band powers the board through a TP4056 charger and an MT3608 5 V boost, and no battery measurement circuit has been specified."
+    "reason": "Neither band design has a battery measurement circuit."
   }
 }
 ```
 
+## Planned wiring on the XIAO ESP32-S3 Plus
+
+The battery connects to the XIAO's BAT+ and BAT− pads through the slide switch. The XIAO charges it over USB-C.
+
+| Signal | GPIO | XIAO pad |
+|---|---|---|
+| I²C SDA for the MPU-6050 and MAX30102 | 8 | D9 |
+| I²C SCL | 9 | D10 |
+| Motor transistor | 4 | D3 |
+| EDA op-amp output | 7 | D8 |
+| Sensor power | None | 3V3 and GND |
+
+Build and flash from `firmware/` with `pio run -e band_xiao -t upload`. This environment adds `-D ARDUINO_USB_CDC_ON_BOOT=1`, because the XIAO's only USB port is its native one. Nobody has compiled it yet, and CI builds only `band` and `rig`.
+
 ## Planned wiring on the GOOUUU board
 
-The power chain and pod layout are in the Reflow Band hardware section of `docs/project-brief.md`. The board is powered at 5 V through V5IN.
+This wiring belongs to the older four-pod band. Its power chain and pod layout are in `docs/band-pods.md`. The board is powered at 5 V through V5IN.
 
 | Signal | Board pin | Note |
 |---|---|---|

@@ -1,6 +1,8 @@
 # Band pods: design spec for 3D printing
 
-This file describes the printed pods of the Reflow Band in enough detail to model them in CAD. Give it to whoever builds the 3D files, person or AI. It replaces the pod sizes in the "Layout and comfort" part of `docs/project-brief.md`.
+> The team replaced this design on 22 December 2026 with the [two-pod band](band-two-pod.md). Don't print or build from this file. It stays as the record of the four-pod design.
+
+This file describes the printed pods of the Reflow Band in enough detail to model them in CAD. Give it to whoever builds the 3D files, person or AI. The four-pod band used the GOOUUU ESP32-S3 dev board with a separate charger and boost module.
 
 All sizes are in millimetres. Sizes marked "measure" are estimates. Measure them with calipers on the real part before you model or print, and change the number in this file.
 
@@ -117,6 +119,30 @@ Why the left wrist: lay the ESP32 board components-up with its USB end toward th
 | B → D | Switched battery + (TP4056 OUT+ through the switch), GND |
 | D → A | 5 V (MT3608 OUT+ to V5IN), GND, 3V3, SDA (G8), SCL (G9) for the GY-521 |
 | A → C | 3V3, GND, SDA, SCL, motor (G4), EDA (the pin set by `REFLOW_EDA_PIN`) |
+
+## Power
+
+This section moved here from `docs/project-brief.md` on 22 December 2026.
+
+The band does not connect the battery to the board directly. The board needs a steady 3.3 V, and the battery gives 4.2 V when full and about 3.3 V when nearly empty. The board's own regulator was made for USB, and a 3.7 V battery on its 5V pin (V5IN) leaves the chip too little voltage once the battery drains. The battery on the 3V3 pin gives the chip up to 4.2 V, which is above its 3.6 V limit.
+
+```
+USB cable ──► TP4056 ── B+/B− ──► 400 mAh LiPo
+                 │
+             OUT+/OUT−
+                 │
+           SS12D00 switch
+                 │
+          MT3608 (5.0 V) ──► board V5IN and GND
+```
+
+- The TP4056 charges the battery whether the switch is on or off.
+- Set the MT3608 to 5.0 V with a multimeter before you connect the board. Out of the bag it can output much more and destroy the board.
+- Most TP4056 modules come set to 1 A, which is too fast for a 400 mAh cell. Replace the module's R_PROG resistor (often marked R3) with 3 kΩ for about 400 mA, or 5 kΩ for about 250 mA.
+- Neither module switches itself off at low current. Avoid IP5306 charge-and-boost modules. They turn off after about 30 seconds below about 50 mA, and the band draws less.
+- Charge with the switch off. While the band runs, the TP4056 counts the band's current as charge current, never sees the battery as full, and holds the cell at 4.2 V. A supervised hour on the charger is fine. Overnight is not.
+- Switch the battery off before you plug USB into the ESP32 board to flash it, so USB and the battery never power the board together.
+- Until the pods go into the fabric band, the battery's plug can stand in for the switch.
 
 ## Pod A: ESP32-S3 board
 

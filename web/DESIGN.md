@@ -38,6 +38,12 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 | Fake data | `fake-ink` `#6a481b` | `fake-surface` `#f6ecd9` |
 | Simulated | `simulated-ink` `#315669` | `simulated-surface` `#e3eff4` |
 
+## Logo
+
+The Reflow logo is an R made of a stem, a circle and a leaf. The files and the rules for using them are in [`docs/brand/`](../docs/brand/README.md). On a light background the logo is `brand-deep`. On `brand-deep` it is white.
+
+The app doesn't use the logo yet. The header shows the name as `wordmark` text, and `public/` has the earlier icons.
+
 ## Timetable rows
 
 Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacist monitoring board use one row layout.
