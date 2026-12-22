@@ -9,7 +9,7 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 | Token | Light mode value | Use |
 |---|---|---|
 | `welcome` | `#fcfdfb` | Public page and header, with ink or brand text |
-| `sun` | `#f8b754` | Sun behind the waves and the guided tour outline |
+| `sun` | `#f8b754` | Guided tour outline |
 | `sky` | `#e6f2f7` | Suhoor with simulated-ink |
 | `dawn` | `#fff3d9` | Iftar with amber-ink |
 | `evening` | `#eeeaf9` | Night with dusk |
@@ -42,7 +42,9 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 
 The Reflow logo is an R made of a stem, a circle and a leaf. The files and the rules for using them are in [`docs/brand/`](../docs/brand/README.md). On a light background the logo is `brand-deep`. On `brand-deep` it is white.
 
-The app doesn't use the logo yet. The header shows the name as `wordmark` text, and `public/` has the earlier icons.
+- `Logo` in `components/shell/logo.tsx` draws the logo in the current text color. The header shows it 32 px tall beside the name. Patient screens on a phone hide the name and keep the logo.
+- Don't mirror the logo in Arabic.
+- The app icons in `public/` are the white logo on `brand-deep`. After you change an icon, raise the number in `iconCache` in `public/sw.js`. Without that, installed apps keep the old icon.
 
 ## Timetable rows
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Bell, Globe2, LifeBuoy, UserRound, Waves } from 'lucide-react';
+import { Bell, Globe2, LifeBuoy, UserRound } from 'lucide-react';
 import { accountCopy } from '../../lib/accounts/copy';
 import { signInHref } from '../../lib/accounts/roles';
 import { monitorMarkup } from '../../lib/monitoring/copy';
@@ -12,6 +12,7 @@ import { cn } from '../../lib/utils';
 import { RouteMotion } from '../ui/motion';
 import { SiteFooter } from './footer';
 import { ConsoleNavigation, type ConsolePage, type ConsoleViewer } from './console-navigation';
+import { Logo } from './logo';
 import { PatientNavigation } from './patient-navigation';
 
 type FrameProps = {
@@ -49,12 +50,9 @@ export function ShellFrame({
           <Link
             href={screenHref(isConsole ? 'console' : 'home', lang)}
             aria-label={copy.brand}
-            className="flex min-h-tap min-w-tap items-center gap-1 rounded-control font-bold sm:gap-2"
+            className="flex min-h-tap min-w-tap items-center gap-2 rounded-control font-bold sm:gap-3"
           >
-            <span className="relative flex h-11 w-10 shrink-0 items-end justify-center text-brand">
-              <span aria-hidden="true" className="absolute top-1 size-5 rounded-pill bg-sun" />
-              <Waves size={36} strokeWidth={2.4} aria-hidden="true" className="relative h-8" />
-            </span>
+            <Logo className="h-8 shrink-0 text-brand-deep" />
             <span className={cn('wordmark text-section font-bold sm:text-wordmark text-brand-deep',
               !isConsole && !isProfile && !welcome && !helpPage && 'hidden sm:inline')}>
               {copy.brand}
