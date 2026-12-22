@@ -3,6 +3,9 @@ import { BandPatient } from '../../../components/band/patient';
 import { ShellFrame } from '../../../components/shell/frame';
 import { requireRole } from '../../../lib/accounts/server';
 import { isShellLanguage } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/devices');
 
 export default async function DevicesPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

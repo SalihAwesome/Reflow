@@ -9,6 +9,9 @@ import { requireRole } from '../../../../lib/accounts/server';
 import { Message } from '../../../../lib/messages';
 import { loadRamadanReports } from '../../../../lib/ramadan/server';
 import { isShellLanguage, reportsHref } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console/reports');
 
 export default async function ReportsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

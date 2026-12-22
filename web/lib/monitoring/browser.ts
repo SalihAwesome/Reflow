@@ -4,7 +4,7 @@ export const sessionStartedEvent = 'reflow-session-started';
 
 export async function alertClient(signal?: AbortSignal) {
   const response = await fetch('/api/monitor', { cache: 'no-store', signal });
-  if (response.status === 401) return null;
+  if (response.status === 204) return null;
   if (!response.ok) throw new Error('Alerts could not load');
   return alertClientSchema.parse(await response.json());
 }

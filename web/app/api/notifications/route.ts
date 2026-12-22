@@ -8,7 +8,7 @@ const headers = { 'Cache-Control': 'private, no-store' };
 export async function GET() {
   const state = await loadPatientPlan();
   if (state.kind !== 'ready') {
-    return new Response(null, { status: state.kind === 'unavailable' ? 503 : 401, headers });
+    return new Response(null, { status: state.kind === 'unavailable' ? 503 : 204, headers });
   }
   return Response.json({ plan: notificationPlan(state.plan), publicKey: vapidPublicKey() }, { headers });
 }

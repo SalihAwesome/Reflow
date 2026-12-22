@@ -8,6 +8,9 @@ import { reviewHref } from '../../../lib/console-review/routes';
 import { loadConsole } from '../../../lib/console-review/server';
 import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console');
 
 export default async function ConsolePage({ params, searchParams }: {
   params: Promise<{ lang: string }>; searchParams?: Promise<{ case?: string | string[] }>;

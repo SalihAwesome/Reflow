@@ -6,6 +6,9 @@ import { requireRole } from '../../../lib/accounts/server';
 import { loadHealth } from '../../../lib/intake/server';
 import { Message } from '../../../lib/messages';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/health');
 
 export default async function HealthPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

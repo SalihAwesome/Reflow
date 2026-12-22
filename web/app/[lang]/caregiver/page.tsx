@@ -20,6 +20,9 @@ import { loadCaregiver } from '../../../lib/caregiver/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/caregiver');
 
 const panel = 'space-y-3 rounded-panel border border-line bg-surface p-5';
 

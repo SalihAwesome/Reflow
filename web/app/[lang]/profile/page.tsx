@@ -16,6 +16,9 @@ import { canScan, hasScanProfile } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
 import { loadPharmacy } from '../../../lib/patient-plan/pharmacy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/profile');
 
 export default async function ProfilePage({ params, searchParams }: {
   params: Promise<{ lang: string }>; searchParams?: Promise<{ step?: string | string[] }>;

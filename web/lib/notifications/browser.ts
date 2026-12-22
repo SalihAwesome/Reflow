@@ -6,7 +6,7 @@ const endpoint = '/api/notifications';
 
 export async function notificationClient(signal?: AbortSignal) {
   const response = await fetch(endpoint, { cache: 'no-store', signal });
-  if (response.status === 401) return null;
+  if (response.status === 204) return null;
   if (!response.ok) throw new Error('Notification preferences could not load');
   return notificationClientSchema.parse(await response.json());
 }

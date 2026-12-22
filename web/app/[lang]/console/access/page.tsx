@@ -9,6 +9,9 @@ import { accountCopy } from '../../../../lib/accounts/copy';
 import { destinationHref } from '../../../../lib/accounts/roles';
 import { requireRole } from '../../../../lib/accounts/server';
 import { isShellLanguage } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console/access');
 
 export default async function AccessPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

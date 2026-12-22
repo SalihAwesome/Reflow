@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ClipboardCheck, HeartPulse, ScanLine } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, HeartPulse, ScanLine, UserCheck, Users } from 'lucide-react';
 import { signInHref, signUpHref } from '../../lib/accounts/roles';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { siteCopy } from '../../lib/shell/site-copy';
 import { startCopy } from '../../lib/shell/start-copy';
 import { DemoAccess } from '../accounts/demo-access';
 import { FastingHelpRow } from '../daily-use/guide';
@@ -17,6 +18,7 @@ const exampleTimes = ['2027-02-10T01:15:00Z', '2027-02-10T14:30:00Z', '2027-02-1
 
 export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnabled: boolean }) {
   const copy = startCopy[lang];
+  const roles = siteCopy[lang].roles;
   const [lead, month, tail] = copy.title;
   return <>
     <section aria-labelledby="start-heading"
@@ -86,7 +88,25 @@ export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnab
         </section>
       </div>
     </div>
-    <div className="shell-gutter mx-auto max-w-welcome py-7 max-lg:max-w-patient">
+    <div className="shell-gutter mx-auto max-w-welcome space-y-8 py-10 max-lg:max-w-patient lg:py-14">
+      <section aria-labelledby="roles-heading">
+        <h2 id="roles-heading" className="text-title font-bold text-brand-deep">{roles.title}</h2>
+        <ul className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
+          {([['caregiver', Users], ['pharmacist', UserCheck]] as const).map(([role, Icon]) => <li key={role} className="flex items-start gap-4">
+            <span className="grid size-13 shrink-0 place-items-center rounded-pill bg-brand-soft text-brand">
+              <Icon size={23} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-body font-bold">{roles[role].title}</h3>
+              <p className="text-body text-muted-ink">{roles[role].text}</p>
+              <Link href={signUpHref(lang, undefined, role)} prefetch={false}
+                className="inline-flex min-h-tap items-center gap-2 text-body font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+                {roles[role].action}<ArrowRight className="directional-icon shrink-0" size={19} aria-hidden="true" />
+              </Link>
+            </div>
+          </li>)}
+        </ul>
+      </section>
       <FastingHelpRow lang={lang} />
     </div>
   </>;

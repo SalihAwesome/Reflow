@@ -7,6 +7,9 @@ import { accountCopy } from '../../../lib/accounts/copy';
 import { signInHref } from '../../../lib/accounts/roles';
 import { passwordResetOrigin } from '../../../lib/accounts/server';
 import { isShellLanguage, publicHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/forgot-password');
 
 export default async function ForgotPasswordPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

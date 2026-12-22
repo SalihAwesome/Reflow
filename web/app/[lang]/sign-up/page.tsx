@@ -7,6 +7,9 @@ import { accountCopy } from '../../../lib/accounts/copy';
 import { landingHref, parseDestination, parseSignUpRole, signInHref, signUpHref } from '../../../lib/accounts/roles';
 import { readAccount } from '../../../lib/accounts/server';
 import { isShellLanguage } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/sign-up');
 
 export default async function SignUpPage({ params, searchParams }: {
   params: Promise<{ lang: string }>; searchParams?: Promise<{ next?: string | string[]; as?: string | string[] }>;

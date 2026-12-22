@@ -257,7 +257,7 @@ test('the demo clock asks for sign-in and stays hidden from everyone but an admi
   const props = { params: Promise.resolve({ lang: 'en' }) };
   expect(await sentTo(DemoClockPage(props))).toBe('/sign-in?next=demo');
   signedIn('pharmacist');
-  await expect(DemoClockPage(props)).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+  expect(await sentTo(DemoClockPage(props))).toBe('/console');
 });
 
 test('the old sign-up address leads to the new page', async () => {
@@ -339,7 +339,7 @@ test.each([
   signedIn('pharmacist');
   for (const response of responses) fetchMock.mockResolvedValueOnce(Response.json(response));
   render(await page({ params: Promise.resolve({ lang: 'en' }) }));
-  expect(within(screen.getByRole('navigation')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  expect(within(screen.getByRole('navigation', { name: /Console navigation|لوحة التحكم/ })).getByRole('button', { name: 'Sign out' })).toBeTruthy();
 });
 
 const newPatient = (value = password) => form({ name: ' New Patient ', email, password: value, role: 'patient' });
@@ -575,7 +575,7 @@ test('an admin approves or rejects a pharmacist and sets the pharmacy phone', as
   answers[`${adminPath}/${requestId}`] = () => Response.json({});
   render(await AccessPage({ params: Promise.resolve({ lang: 'en' }) }));
   for (const text of ['Sara', 'Clinic', 'QA-1', email]) expect(screen.getByText(text)).toBeTruthy();
-  const menu = within(screen.getByRole('navigation'));
+  const menu = within(screen.getByRole('navigation', { name: 'Console navigation' }));
   expect(menu.getAllByRole('link').map(({ textContent }) => textContent)).toEqual(['Pharmacist access', 'Demo clock', 'Account']);
   fetchMock.mockClear();
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }));

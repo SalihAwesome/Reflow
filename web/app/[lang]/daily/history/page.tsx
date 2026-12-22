@@ -15,6 +15,9 @@ import { loadPatientRecord } from '../../../../lib/daily-use/record';
 import { loadPharmacy } from '../../../../lib/patient-plan/pharmacy';
 import { loadPatientPlan } from '../../../../lib/patient-plan/server';
 import { historyHref, isShellLanguage, screenHref } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/daily/history');
 
 const days = 30;
 

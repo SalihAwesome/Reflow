@@ -12,6 +12,9 @@ import { alertsHref } from '../../../lib/monitoring/routes';
 import { loadMonitorViewer } from '../../../lib/monitoring/server';
 import { loadPharmacy } from '../../../lib/patient-plan/pharmacy';
 import { isShellLanguage } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/alerts');
 
 export default async function AlertsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

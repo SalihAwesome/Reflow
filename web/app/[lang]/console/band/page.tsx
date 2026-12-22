@@ -3,6 +3,9 @@ import { BandRecorder } from '../../../../components/band/recorder';
 import { ShellFrame } from '../../../../components/shell/frame';
 import { readAccount, requireRole } from '../../../../lib/accounts/server';
 import { bandRecorderHref, isShellLanguage } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console/band');
 
 export default async function BandRecordingPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

@@ -30,3 +30,17 @@ test('switches the language of a console page that has no patient screen', async
   const response = await proxy(new NextRequest(origin + '/ar/console/reports?language=en'));
   expect(response.headers.get('location')).toBe(origin + '/console/reports');
 });
+
+test.each([
+  ['/nope', '', '/en/nope'], ['/nope', 'ar', '/ar/nope'], ['/ar/nope/deep', '', '/ar/nope/deep'], ['/english', '', '/en/english'], ['/en/nope', 'ar', '/en/nope'],
+])('%s has no page, so it answers 404 in the right language (saved language "%s")', async (path, saved, target) => {
+  const response = await proxy(new NextRequest(origin + path, { headers: { cookie: 'reflow-language=' + saved } }));
+  expect(response.status).toBe(404);
+  expect(response.headers.get('x-middleware-rewrite')).toBe(origin + target);
+});
+
+test.each(['/', '/en', '/ar', '/help', '/ar/console/record', '/api/clock', '/api/none'])('%s is left to its own page', async (path) => {
+  const response = await proxy(new NextRequest(origin + path));
+  expect(response.status).toBe(200);
+  expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+});

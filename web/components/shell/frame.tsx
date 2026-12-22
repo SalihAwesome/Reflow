@@ -10,6 +10,7 @@ import { shellCopy } from '../../lib/shell/copy';
 import { breakFastHref, screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { RouteMotion } from '../ui/motion';
+import { SiteFooter } from './footer';
 import { ConsoleNavigation, type ConsolePage, type ConsoleViewer } from './console-navigation';
 import { PatientNavigation } from './patient-navigation';
 
@@ -36,7 +37,7 @@ export function ShellFrame({
   const width = isConsole ? 'max-w-console' : 'max-w-welcome';
 
   return (
-    <div className={cn('flex min-h-dvh flex-col', welcome && 'bg-welcome', isProfile && 'patient-nav')}>
+    <div className={cn('flex min-h-dvh flex-col', welcome && 'bg-welcome')}>
       <a
         href="#content"
         className="sr-only rounded-control bg-surface px-4 py-2 focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20"
@@ -118,6 +119,7 @@ export function ShellFrame({
           {!welcome && !isProfile && <PatientNavigation lang={lang} screen={screen} inbox={inbox} />}
         </>
       )}
+      {(isConsole || isProfile || welcome) && <SiteFooter lang={lang} width={isProfile ? 'max-w-patient' : width} />}
     </div>
   );
 }

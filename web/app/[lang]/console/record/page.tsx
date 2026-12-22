@@ -13,6 +13,9 @@ import { loadPatientRecord } from '../../../../lib/daily-use/record';
 import { monitorHref } from '../../../../lib/monitoring/routes';
 import { loadMonitorViewer } from '../../../../lib/monitoring/server';
 import { isShellLanguage, recordHref } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console/record');
 
 const days = 7;
 const panel = 'rounded-panel border border-line bg-surface p-4 text-body text-muted-ink';

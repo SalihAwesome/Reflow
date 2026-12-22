@@ -17,7 +17,7 @@ const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 beforeEach(() => {
   route.pathname = '/profile';
   vi.useFakeTimers();
-  fetchMock.mockReset().mockImplementation(async () => new Response(null, { status: 401 }));
+  fetchMock.mockReset().mockImplementation(async () => new Response(null, { status: 204 }));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('Notification', { permission: 'default' });
   Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => undefined } });
@@ -60,7 +60,7 @@ test.each([
 });
 
 test('keeps the monitoring fallback for a signed-in caregiver without a patient notification plan', async () => {
-  fetchMock.mockImplementation(async (url) => url === '/api/notifications' ? new Response(null, { status: 401 }) : Response.json({
+  fetchMock.mockImplementation(async (url) => url === '/api/notifications' ? new Response(null, { status: 204 }) : Response.json({
     viewer: { id: 'd0000000-0000-4000-8000-000000000003', role: 'caregiver', alerts: [] }, publicKey: null,
   }));
   render(<PatientNotificationRuntime lang="en" />);

@@ -80,24 +80,24 @@ export function PatientCountdown({ active, city, lang, fake }: {
     <section data-tour="next-dose" className="overflow-hidden rounded-panel bg-surface shadow-panel" aria-labelledby="next-dose">
       <div className="space-y-4 bg-brand-deep p-4 text-paper compact:p-5 sm:p-6">
         <div data-tour-detail className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="next-dose" className="text-section font-semibold">
-              <Message id="patient-plan.next" lang={lang} params={{}} />
-            </h2>
-            {next?.slot && <SlotName slot={next.slot} lang={lang} className="text-body font-semibold text-amber-surface" />}
-          </div>
+          <h2 id="next-dose" className="text-section font-semibold">
+            <Message id="patient-plan.next" lang={lang} params={{}} />
+          </h2>
           {next && <RemainingTime minutes={next.minutes} lang={lang} />}
         </div>
         {next ? <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-brand px-4 py-3">
-            <ul className="min-w-0 grow basis-36 divide-y divide-brand-on-dark/25 text-body">
+          <div className="rounded-control bg-brand px-4 py-1">
+            <p className="flex flex-wrap items-center justify-between gap-x-3 border-b border-brand-on-dark/25 py-2 text-amber-surface">
+              <SlotName slot={next.slot} lang={lang} className="text-body font-semibold" />
+              <DoseClock time={next.time} lang={lang} />
+            </p>
+            <ul className="divide-y divide-brand-on-dark/25 text-body">
               {next.lines.map((line, index) => <StaggeredItem key={line.id} index={index}
-                className="py-2 first:pt-0 last:pb-0">
+                className="py-2">
                 <span className="block wrap-anywhere font-bold"><bdi>{line.name}</bdi></span>
                 <span className="block text-brand-on-dark"><DoseQuantity line={line} lang={lang} /></span>
               </StaggeredItem>)}
             </ul>
-            <DoseClock time={next.time} lang={lang} className="ms-auto text-amber-surface" />
           </div>
           <p className="flex items-start gap-2 text-body text-pretty text-brand-on-dark">
             {!isNormal && <Info size={19} aria-hidden="true" className="mt-1.5 shrink-0" />}

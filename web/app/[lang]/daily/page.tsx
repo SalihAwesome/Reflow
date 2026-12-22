@@ -17,6 +17,9 @@ import { Message } from '../../../lib/messages';
 import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { historyHref, isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/daily');
 
 export default async function DailyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

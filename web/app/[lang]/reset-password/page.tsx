@@ -5,6 +5,9 @@ import { PageHeader } from '../../../components/shell/page-header';
 import { accountCopy } from '../../../lib/accounts/copy';
 import { passwordResetOrigin } from '../../../lib/accounts/server';
 import { isShellLanguage, publicHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/reset-password');
 
 export default async function ResetPasswordPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

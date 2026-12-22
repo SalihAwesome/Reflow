@@ -11,6 +11,9 @@ import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/plan');
 
 export default async function PlanPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

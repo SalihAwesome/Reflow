@@ -13,6 +13,9 @@ import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { Message } from '../../../lib/messages';
 import { productName } from '../../../lib/reading/scan-copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/draft');
 
 export default async function DraftPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

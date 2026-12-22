@@ -21,6 +21,22 @@ async function renewSession(request: NextRequest) {
   }
 }
 
+// The page's address without its language.
+function entryPath(path: string) {
+  return path.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/';
+}
+
+// The loading screen starts the answer before the page can say "not found", so the status has to come from here.
+function missingPage(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith('/api/') || entryPaths.has(entryPath(pathname))) return null;
+  const target = request.nextUrl.clone();
+  if (!/^\/(?:en|ar)\//.test(pathname)) {
+    target.pathname = (request.cookies.get(languageCookie)?.value === 'ar' ? '/ar' : '/en') + pathname;
+  }
+  return NextResponse.rewrite(target, { status: 404 });
+}
+
 function languageRedirect(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const arabic = path === '/ar' || path.startsWith('/ar/');
@@ -41,6 +57,8 @@ function languageRedirect(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  const missing = missingPage(request);
+  if (missing) return missing;
   const session = await renewSession(request);
   if (!session) return languageRedirect(request) ?? NextResponse.next();
 

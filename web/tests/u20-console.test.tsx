@@ -68,7 +68,7 @@ test.each([
 
   loadConsole.mockResolvedValueOnce({ kind: 'ready', staff, queue, detail: null });
   view.rerender(await ConsolePage(route));
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: /Console navigation|لوحة التحكم/ });
   const button = within(nav).getByRole('button', { name: label });
   expect(button).toHaveProperty('type', 'submit');
   expect(button.closest('form')).toBe(nav.lastElementChild);

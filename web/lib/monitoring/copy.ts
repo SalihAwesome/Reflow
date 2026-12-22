@@ -1,3 +1,4 @@
+import { wallTime } from '../clock';
 import { renderTemplate } from '../messages';
 import type { ShellLanguage } from '../shell/routes';
 import type { MonitorAlert } from './model';
@@ -53,12 +54,18 @@ export const monitorMarkup = {
   },
 } as const;
 
-export function alertTime(value: string, lang: ShellLanguage) {
+const qatarDay = (ms: number) => Date.parse(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Qatar' }).format(ms)) / 86_400_000;
+
+export function alertTime(value: string, lang: ShellLanguage, now = wallTime()) {
   const options = { timeZone: 'Asia/Qatar', numberingSystem: lang === 'ar' ? 'arab' : 'latn' } as const;
   const date = new Date(value);
+  const daysAgo = qatarDay(now) - qatarDay(date.getTime());
+  const relative = () => new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-daysAgo, 'day');
   return {
     time: new Intl.DateTimeFormat(lang, { ...options, timeStyle: 'short' }).format(date),
-    day: new Intl.DateTimeFormat(lang, { ...options, dateStyle: 'medium' }).format(date),
+    day: daysAgo === 0 || daysAgo === 1
+      ? relative().replace(/^./, (letter) => letter.toUpperCase())
+      : new Intl.DateTimeFormat(lang, { ...options, dateStyle: 'medium' }).format(date),
   };
 }
 

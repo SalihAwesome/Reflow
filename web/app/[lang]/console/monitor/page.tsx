@@ -7,6 +7,9 @@ import { monitorMarkup } from '../../../../lib/monitoring/copy';
 import { monitorHref } from '../../../../lib/monitoring/routes';
 import { loadMonitorBoard } from '../../../../lib/monitoring/server';
 import { isShellLanguage } from '../../../../lib/shell/routes';
+import { pageMetadata } from '../../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/console/monitor');
 
 export default async function MonitorPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

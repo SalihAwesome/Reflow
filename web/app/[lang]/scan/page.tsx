@@ -12,6 +12,9 @@ import { canScan } from '../../../lib/onboarding/model';
 import { loadOnboarding } from '../../../lib/onboarding/server';
 import { shellCopy } from '../../../lib/shell/copy';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { pageMetadata } from '../../../lib/shell/page-metadata';
+
+export const generateMetadata = pageMetadata('/scan');
 
 export default async function ScanPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
