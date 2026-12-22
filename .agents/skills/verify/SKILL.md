@@ -5,7 +5,7 @@ description: Runs the Reflow web app (patient app, pharmacist console, caregiver
 
 # Verify Reflow
 
-Reflow is one Next.js app in `web/` with a Supabase database. Patients use `/`, pharmacists use `/console`, and caregivers use `/caregiver`. This skill starts that app against an empty database, loads the fictional demo, and drives it with the Playwright MCP browser tools.
+Reflow is one Next.js app in `web/` with a Supabase database. Everyone signs in on `/sign-in`. Patients then use `/`, pharmacists use `/console`, caregivers use `/caregiver`, and an administrator uses `/console/access`. This skill starts that app against an empty database, loads the fictional demo, and drives it with the Playwright MCP browser tools.
 
 The firmware in `firmware/` is not covered. Use `pio test -e native` there.
 
@@ -72,7 +72,7 @@ Start every run as a new visitor. The MCP browser keeps its cookies and local st
 
 ```js
 async (page) => {
-  for (const name of ['reflow-access-token', 'reflow-language']) await page.context().clearCookies({ name });
+  for (const name of ['reflow-access-token', 'reflow-refresh-token', 'reflow-language']) await page.context().clearCookies({ name });
   await page.goto('http://localhost:3210/');
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
@@ -81,16 +81,26 @@ async (page) => {
 
 Accounts. The password of each one is `reflow-verify`.
 
-| Email | Who | How a user signs in |
-|---|---|---|
-| `patient@reflow.test` | Abu Khalid, active plan | "Try the demo" on `/` or `/profile` |
-| `review@reflow.test` | Umm Yousef, waits for review | The form on `/profile` |
-| `pharmacist@reflow.test` | Demo Pharmacist | "Try the demo" on `/console` |
-| `caregiver@reflow.test` | Demo Caregiver | "Try the demo" on `/caregiver` |
+| Email | Who | How a user signs in | Opens |
+|---|---|---|---|
+| `patient@reflow.test` | Abu Khalid, active plan | "Patient" under "Try the demo" on `/` or `/sign-in` | `/` |
+| `review@reflow.test` | Umm Yousef, waits for review | The form on `/sign-in` | `/` |
+| `pharmacist@reflow.test` | Demo Pharmacist | "Pharmacist" under "Try the demo" | `/console` |
+| `caregiver@reflow.test` | Demo Caregiver | "Caregiver" under "Try the demo" | `/caregiver` |
 
-One browser holds one session. To change person, click "Sign out" on `/profile` or in the console sidebar. It ends only this session and goes to the start page, `/en` or `/ar`. `/caregiver` has no "Sign out" button, so there run `await page.context().clearCookies({ name: 'reflow-access-token' })`.
+Sign in with the form like this. "Show password" also matches the label "Password", so `exact` is necessary:
 
-After you sign in with the form on `/profile`, wait for `main.getByRole('button', { name: 'Sign out' })` before you leave the page. "Manage caregiver access" also shows when signed out, so waiting for it proves nothing.
+```js
+await page.goto('http://localhost:3210/sign-in');
+await main.getByLabel('Email').fill('review@reflow.test');
+await main.getByLabel('Password', { exact: true }).fill('reflow-verify');
+await main.getByRole('button', { name: 'Sign in', exact: true }).click();
+await page.waitForURL((url) => !url.pathname.endsWith('/sign-in'));
+```
+
+One browser holds one session. To change person, click "Sign out" on `/profile`, on `/caregiver`, or in the console menu. It ends only this session and goes to the start page, `/en` or `/ar`. If you clear cookies instead, clear `reflow-refresh-token` too. With that cookie, the app signs the same person in again.
+
+The demo has no administrator, and no screen creates one. For `/console/access` and `/console/demo`, [create a local administrator](./features/accounts.md) first.
 
 Use a viewport of 412 by 915 for patient and caregiver screens and 1440 by 900 for the console. Arabic has the same paths under `/ar`. Check it for every screen you changed.
 
@@ -137,5 +147,6 @@ Leave Docker Desktop running unless you started it.
 
 - A box photo with a barcode works, because the browser reads the code. Reading a box without a barcode needs `FIREWORKS_API_KEY`, which `up` leaves empty unless your shell sets it.
 - Push notifications need VAPID keys, so the "Enable" buttons cannot finish.
-- `/console/demo` needs an admin account, and the demo has none. `restore_demo()` is the function behind its reset button.
+- The demo has no administrator. [Accounts](./features/accounts.md) shows how to create a local one. `restore_demo()` is the function behind the reset button on `/console/demo`.
+- `up` starts without a mail server and without `REFLOW_PASSWORD_RESET_ORIGIN`, so "Forgot your password?" does not appear. Set `REFLOW_PASSWORD_RESET_ORIGIN=http://localhost:3210` in your shell before `up` to see the page. No mail arrives.
 - The band page needs Web Bluetooth and a band.

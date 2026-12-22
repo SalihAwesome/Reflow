@@ -1,4 +1,4 @@
-# Demo data and box photo storage
+# Database setup, demo data and box photos
 
 The demo is fictional. Visitors share its accounts and change its data, so the database restores it every night at 03:00 in Doha.
 
@@ -10,6 +10,36 @@ The demo is fictional. Visitors share its accounts and change its data, so the d
 | `review@reflow.test`, Umm Yousef | The case that waits for the pharmacist. No button signs in to it. |
 
 [`seed/demo-accounts.json`](seed/demo-accounts.json) lists the accounts. [`seed/demo.json`](seed/demo.json) holds every row they own.
+
+## Set up accounts
+
+Patients and caregivers create their own account on `/sign-up`. Pharmacists send a request there, and an administrator approves it on `/console/access`.
+
+### Create the first administrator
+
+No screen creates an administrator.
+
+1. Create a caregiver account on `/sign-up` with the address that the administrator will use.
+2. Run this in the SQL editor of the Supabase project:
+
+   ```sql
+   update public.app_users set role = 'admin'
+   where id = (select id from auth.users where email = '<address>');
+   ```
+
+3. Sign in with that address. `/console/access` opens.
+
+### Set the pharmacy phone
+
+Enter the number under "Pharmacies" on `/console/access`. Until you do, patients see no "Call the pharmacy" button.
+
+### Turn on password reset
+
+"Forgot your password?" does not appear on `/sign-in` until you finish these steps.
+
+1. Connect an email provider in the Supabase project under Authentication. The built-in sender is only for tests.
+2. Add `<origin>/reset-password` and `<origin>/ar/reset-password` to the allowed redirect URLs.
+3. Set `REFLOW_PASSWORD_RESET_ORIGIN` in the web server environment to the public address of the app, for example `https://reflow.example`.
 
 ## Load the demo
 

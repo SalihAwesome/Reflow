@@ -22,7 +22,7 @@ await page.evaluate(() => ['welcome', 'patient', 'console'].forEach((id) => loca
 - Every recipe is the body of the `browser_run_code_unsafe` function in `SKILL.md`, so `page` and `main` exist.
 - Prefer roles and visible names. The names here are the English ones. For Arabic, use ids such as `#new-plan-heading` and `#review-progress`.
 - After a click that saves, wait for the text that proves the save. Do not use a fixed delay.
-- The recipes sign in with "Try the demo" when the role has that button.
+- The recipes sign in with the buttons under "Try the demo" when the role has one.
 
 ## Proof and skip reporting
 
@@ -32,7 +32,7 @@ await page.evaluate(() => ['welcome', 'patient', 'console'].forEach((id) => loca
 
 ## Known noise
 
-- While signed out, the console logs 401 for `/api/monitor` and `/api/notifications`.
+- An address with no page answers 404, and the browser console logs that one request.
 - A hydration error about `caret-color: transparent` on the inputs comes from a screenshot without `caret: 'initial'` that ran before React was ready. Playwright sets that style, not the app. Its "1 Issue" toast blocks clicks at the bottom left. Load the page again without a screenshot to confirm it and to clear the toast.
 - Any other console error is a finding.
 - The round "Rendering" or "N" badge at the bottom left is the Next.js dev badge.
@@ -40,10 +40,12 @@ await page.evaluate(() => ['welcome', 'patient', 'console'].forEach((id) => loca
 ## Features
 
 - [Demo sign-in and home](./demo-home.md) covers the start page, the tours, the next dose, and signing out.
-- [Daily log](./daily-log.md) covers recording doses, check-ins, and red alerts.
+- [Accounts](./accounts.md) covers sign-in for every role, sign-up for caregivers and pharmacists, account settings, password reset, and the administrator's pages.
+- [Public pages](./public-pages.md) covers Help, Privacy, About, the footer, page titles, and wrong addresses.
+- [Daily log](./daily-log.md) covers recording doses, undo, check-ins, red alerts, and the 30-day history.
 - [Send a case](./send-a-case.md) covers sign-up, profile, medicines, and health questions.
 - [Review and accept a plan](./plan-review.md) covers the pharmacist's review and the patient's acceptance.
 - [Caregiver](./caregiver.md) covers shared plans, alerts, and invitations.
-- [Patient monitoring](./monitoring.md) covers the pharmacist's board and closing alerts.
+- [Patient monitoring](./monitoring.md) covers the pharmacist's board, closing alerts, and a patient's dose record.
 
-Not mapped yet: AI reading of boxes without a barcode, band pairing on `/devices`, push notifications, Ramadan reports, `/console/demo`, and "Revise plan".
+Not mapped yet: AI reading of boxes without a barcode, band pairing on `/devices`, push notifications, Ramadan reports, `/console/demo`, and the "Revise plan" button on the monitoring board.

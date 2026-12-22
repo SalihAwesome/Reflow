@@ -43,9 +43,9 @@ Use the named Tailwind tokens in `app/globals.css`. Apply text and icons togethe
 Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacist monitoring board use one row layout.
 
 - Each row puts the medicine or alert at the inline start and its clock time at the inline end. Use `DoseClock` in `components/patient-plan/day-view.tsx` for dose times so every screen sets them at the same size and weight.
-- The next dose is the only lit row in a list. It is `brand-deep` with `paper` text, `brand-on-dark` secondary text, and the time in `amber-surface`. On Home the lit row sits inside the next-dose panel on `brand`.
+- The next dose is the only lit row in a list. It is `brand-deep` with `paper` text, `brand-on-dark` secondary text, and the time in `amber-surface`. On Home the lit rows sit inside the next-dose panel on `brand`. One header row shows the name of the slot and its time, and the medicines of that slot follow below it.
 - Past rows use `muted-ink`. Later rows use `ink`.
-- Alert rows show the clock time above its date at the inline end.
+- Alert rows show the clock time above its day at the inline end. The day reads "Today" or "Yesterday", and older alerts show the date.
 - Arabic shows every number and clock time in Arabic-Indic digits. `renderTemplate` formats both.
 
 ## Patient screens
@@ -61,7 +61,20 @@ Home, Plan, the daily log, the caregiver view, the alert inbox and the pharmacis
 
 - The signed-out page pairs the account actions with a photograph of medicines beside dates and water at iftar. At 1024 px and wider, use two columns in the 1216 px `welcome` container. On smaller screens, show the full 16:9 photo below the account actions.
 - The landing header links directly to fasting help, the language switch and, on larger displays, sign-in. The patient tabs belong to the app. Use the shared demo sign-in only when enabled, with the demo label and account disclosure visible. Keep the warning about real information above editable demo profile and consent fields.
+- Everyone signs in on `/sign-in`, and the role decides which page opens. Below "How it works", the start page has one entry for caregivers and one for pharmacists, each with its own sign-up link.
 - The bundled Noto Sans Arabic family covers both scripts throughout the product. The English welcome headline alone uses `editorial`, a local Georgia and Times serif stack, with the name of the month in teal italics. The Arabic headline uses the bundled family with no italics or tracking.
+
+## Pages for every visitor
+
+- `SiteFooter` links to help, privacy and about, and says that Reflow does not replace a doctor or pharmacist. On Home, Plan, Daily log and Band, the tab bar takes its place. Print leaves it out.
+- An unknown address answers with status 404 and shows `NotFoundScreen`: one sentence, a button to the home page and a link to help.
+- Each page sets its browser tab title in `lib/shell/page-metadata.ts`.
+
+## Console
+
+- `ConsoleNavigation` is the only way between console pages. A pharmacist sees the review queue, monitoring, reports and account. An administrator sees pharmacist access, the demo clock and account.
+- Below 768 px the menu is one row that scrolls sideways, without icons. From 768 px it is a column that stays in view.
+- `FilterList` gives the queue and the monitoring board the same search box and filter buttons. Each button shows its count.
 
 ## Type and spacing
 
