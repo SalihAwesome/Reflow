@@ -33,7 +33,9 @@ The battery connects to the XIAO's BAT+ and BAT− pads through the slide switch
 | EDA op-amp output | 7 | D8 |
 | Sensor power | None | 3V3 and GND |
 
-Build and flash from `firmware/` with `pio run -e band_xiao -t upload`. This environment adds `-D ARDUINO_USB_CDC_ON_BOOT=1`, because the XIAO's only USB port is its native one. Nobody has compiled it yet, and CI builds only `band` and `rig`.
+Build and flash from `firmware/` with `pio run -e band_xiao -t upload`. This environment adds `-D ARDUINO_USB_CDC_ON_BOOT=1`, because the XIAO's only USB port is its native one. CI compiles it with `band` and `rig`. Nobody has flashed it to a XIAO yet.
+
+Keep `board = esp32-s3-devkitc-1` for this build. The Seeed XIAO profile sets `SDA` and `SCL` to GPIO5 and GPIO6, so `Wire.begin(SDA, SCL)` would look for the sensors on the wrong pins.
 
 ## Planned wiring on the GOOUUU board
 
