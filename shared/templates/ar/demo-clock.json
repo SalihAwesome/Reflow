@@ -5,12 +5,6 @@
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
-  "demoClock.signInError": {
-    "text": "تعذّر تسجيل الدخول. تحقّق من البريد الإلكتروني وكلمة المرور وحاول مرة أخرى.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Template review is pending."
-  },
   "demoClock.invalidMinutes": {
     "text": "أدخل عددًا صحيحًا من الدقائق، صفرًا أو أكثر.",
     "params": {},

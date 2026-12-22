@@ -23,18 +23,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "patient-plan.signin": {
-    "text": "Sign in from your profile to see your plan.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
-  "patient-plan.profile": {
-    "text": "Open profile",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "patient-plan.empty": {
     "text": "You have no plan yet. Follow the steps on Home to get one.",
     "params": {},

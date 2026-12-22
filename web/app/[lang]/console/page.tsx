@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ReviewConsole } from '../../../components/console-review/console';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
-import { demoSignInEnabled } from '../../../lib/clock/demo-account';
+import { requireRole } from '../../../lib/accounts/server';
 import { Message } from '../../../lib/messages';
 import { reviewHref } from '../../../lib/console-review/routes';
 import { loadConsole } from '../../../lib/console-review/server';
@@ -20,6 +20,7 @@ export default async function ConsolePage({ params, searchParams }: {
   const parsed = z.uuid().safeParse(requested);
   const caseId = parsed.success ? parsed.data : undefined;
   const state = await loadConsole(caseId);
+  if (state.kind !== 'ready') await requireRole(lang, 'console');
   const subpage = caseId ? { alternateHref: reviewHref(lang === 'en' ? 'ar' : 'en', caseId) } : undefined;
   return <ShellFrame lang={lang} screen="console" consoleSubpage={subpage}
     consoleTour={state.kind === 'ready'} consoleSignOut={state.kind === 'ready'}>
@@ -31,6 +32,6 @@ export default async function ConsolePage({ params, searchParams }: {
         <Message id="ramadan.reports" lang={lang} params={{}} />
       </Link>}
     </header>
-    <ReviewConsole lang={lang} state={state} caseRequested={requested !== undefined} demoEnabled={demoSignInEnabled()} />
+    <ReviewConsole lang={lang} state={state} caseRequested={requested !== undefined} />
   </ShellFrame>;
 }

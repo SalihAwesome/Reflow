@@ -1,8 +1,40 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { z } from 'zod';
 
 export const supabaseSessionCookie = 'reflow-access-token';
+export const supabaseRefreshCookie = 'reflow-refresh-token';
+
+const cookieOptions = {
+  httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/',
+} as const;
+const renewalDays = 30;
+
+export const sessionSchema = z.object({
+  access_token: z.string().min(1), refresh_token: z.string().min(1), expires_in: z.int().positive(),
+});
+type Session = z.infer<typeof sessionSchema>;
+type CookieStore = {
+  set: (name: string, value: string, options: typeof cookieOptions & { maxAge: number }) => unknown;
+  delete: (cookie: { name: string; path: string }) => unknown;
+};
+
+export function writeSession(store: CookieStore, session: Session, keep: boolean) {
+  // The browser drops the token a minute before Supabase refuses it. A missing token is what makes proxy.ts renew it.
+  store.set(supabaseSessionCookie, session.access_token, { ...cookieOptions, maxAge: Math.max(session.expires_in - 60, 1) });
+  if (keep) store.set(supabaseRefreshCookie, session.refresh_token, { ...cookieOptions, maxAge: renewalDays * 24 * 60 * 60 });
+  else store.delete({ name: supabaseRefreshCookie, path: '/' });
+}
+
+export function clearSession(store: Pick<CookieStore, 'delete'>) {
+  for (const name of [supabaseSessionCookie, supabaseRefreshCookie]) store.delete({ name, path: '/' });
+}
+
+// Demo accounts are shared, so this ends only the one session. The cookies go even when Supabase cannot be reached.
+export async function revokeSession(accessToken: string) {
+  await requestSupabase('/auth/v1/logout?scope=local', {}, accessToken).catch(() => null);
+}
 
 export async function readSupabaseAccessToken() {
   return (await cookies()).get(supabaseSessionCookie)?.value;

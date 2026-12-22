@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Bell, ClipboardList, Globe2, LifeBuoy, Stethoscope, UserRound, Waves } from 'lucide-react';
+import { Bell, ClipboardList, Globe2, LifeBuoy, UserRound, Waves } from 'lucide-react';
+import { accountCopy } from '../../lib/accounts/copy';
+import { signInHref } from '../../lib/accounts/roles';
 import { monitorMarkup } from '../../lib/monitoring/copy';
 import { alertsHref, monitorHref } from '../../lib/monitoring/routes';
 import { startCopy } from '../../lib/shell/start-copy';
 import { shellCopy } from '../../lib/shell/copy';
 import { breakFastHref, screenHref, type ScreenId, type ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
-import { demoCopy } from '../demo-clock/copy';
 import { TourLaunch } from '../tour/launch';
 import { RouteMotion } from '../ui/motion';
 import { PatientNavigation } from './patient-navigation';
@@ -46,7 +47,7 @@ export function ShellFrame({
       <header className={cn('shell-header border-b border-line', welcome ? 'bg-welcome' : 'bg-surface')}>
         <div className={cn('shell-gutter mx-auto flex min-h-18 flex-wrap items-center justify-between gap-2 md:min-h-20', width)}>
           <Link
-            href={screenHref('home', lang)}
+            href={screenHref(isConsole ? 'console' : 'home', lang)}
             aria-label={copy.brand}
             className="flex min-h-tap min-w-tap items-center gap-1 rounded-control font-bold sm:gap-2"
           >
@@ -67,7 +68,7 @@ export function ShellFrame({
               <Link data-tour="fasting-help" href={breakFastHref(lang)} aria-label={copy.fastingHelp}
                 className="flex min-h-tap min-w-tap items-center justify-center gap-1 rounded-control px-1 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft sm:gap-2 sm:px-2">
                 <LifeBuoy size={21} aria-hidden="true" className="shrink-0" />
-                <span className={cn('hidden', screen === 'daily' ? 'sm:inline' : 'compact:inline')}>{copy.fastingHelp}</span>
+                <span className={cn('hidden', screen === 'daily' || welcome ? 'sm:inline' : 'compact:inline')}>{copy.fastingHelp}</span>
               </Link>
             )}
             <Link
@@ -77,7 +78,7 @@ export function ShellFrame({
               lang={otherLanguage}
               className="flex min-h-tap items-center gap-2 rounded-pill px-2 text-ui font-semibold text-brand-deep hover:bg-brand-soft active:bg-brand-soft md:px-4"
             >
-              <Globe2 size={18} aria-hidden="true" />
+              <Globe2 size={18} aria-hidden="true" className={cn('shrink-0', welcome && 'hidden sm:block')} />
               {copy.switchLanguage}
             </Link>
             {screen === 'daily' && !consoleSubpage?.inbox && (
@@ -86,9 +87,9 @@ export function ShellFrame({
                 <Bell size={21} aria-hidden="true" />
               </Link>
             )}
-            {welcome && <Link href={screenHref('profile', lang)} prefetch={false}
-              className="press-feedback hidden min-h-tap items-center gap-2 rounded-pill border border-brand px-5 text-ui font-semibold text-brand hover:bg-brand-soft sm:flex">
-              <UserRound size={19} aria-hidden="true" />{demoCopy[lang].signIn}
+            {welcome && <Link href={signInHref(lang)} prefetch={false}
+              className="press-feedback flex min-h-tap items-center gap-2 rounded-pill border border-brand px-3 text-ui font-semibold text-brand hover:bg-brand-soft sm:px-5">
+              <UserRound size={19} aria-hidden="true" className="hidden sm:block" />{accountCopy[lang].headerSignIn}
             </Link>}
             {!welcome && !isConsole && !isProfile && (
               <Link
@@ -126,16 +127,6 @@ export function ShellFrame({
                 consoleSubpage?.monitoring ? 'bg-brand-deep font-semibold text-paper hover:bg-brand active:bg-brand' : 'text-muted-ink')}>
               <Bell size={20} aria-hidden="true" className="shrink-0" />
               {monitorMarkup[lang].board}
-            </Link>
-            <Link
-              href={screenHref('home', lang)}
-              className={cn(
-                'flex min-h-tap items-center gap-3 rounded-control px-3 text-ui text-muted-ink hover:bg-brand-soft active:bg-brand-soft',
-                !consoleSubpage && 'mt-1',
-              )}
-            >
-              <Stethoscope size={20} aria-hidden="true" className="shrink-0" />
-              {copy.patientApp}
             </Link>
             {consoleTour && <TourLaunch id="console" lang={lang} replay />}
             {consoleSignOut && <SignOutForm lang={lang} sidebar />}

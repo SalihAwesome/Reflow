@@ -1,11 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ClipboardCheck, HeartPulse, ScanLine } from 'lucide-react';
-import { signInDemoPatient } from '../../lib/onboarding/actions';
-import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
+import { signInHref, signUpHref } from '../../lib/accounts/roles';
+import type { ShellLanguage } from '../../lib/shell/routes';
 import { startCopy } from '../../lib/shell/start-copy';
+import { DemoAccess } from '../accounts/demo-access';
 import { FastingHelpRow } from '../daily-use/guide';
-import { DemoAccess } from '../demo-clock/demo-access';
 import { DoseClock } from '../patient-plan/day-view';
 import { patientSlots } from '../patient-plan/slots';
 import { TourLaunch } from '../tour/launch';
@@ -17,7 +17,6 @@ const exampleTimes = ['2027-02-10T01:15:00Z', '2027-02-10T14:30:00Z', '2027-02-1
 
 export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnabled: boolean }) {
   const copy = startCopy[lang];
-  const profile = screenHref('profile', lang);
   const [lead, month, tail] = copy.title;
   return <>
     <section aria-labelledby="start-heading"
@@ -28,13 +27,13 @@ export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnab
         </h1>
         <p className="mt-5 max-w-lg text-body text-muted-ink">{copy.intro}</p>
         <div data-tour="patient-access" className="mt-6 flex flex-wrap gap-x-3 gap-y-2 sm:mt-8">
-          <Link href={profile + '?step=sign-up'} prefetch={false} data-tour-detail
+          <Link href={signUpHref(lang)} prefetch={false} data-tour-detail
             className={buttonVariants({ className: 'min-h-14 flex-auto gap-3 rounded-pill px-5 text-body sm:flex-none sm:px-7' })}>
             {copy.start}<ArrowRight className="directional-icon shrink-0" size={21} aria-hidden="true" />
           </Link>
           <TourLaunch id="welcome" lang={lang} invitation />
           <div className="w-full">
-            <Link href={profile} prefetch={false}
+            <Link href={signInHref(lang)} prefetch={false}
               className="inline-flex min-h-tap items-center rounded-control text-body font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
               {copy.signIn}
             </Link>
@@ -46,7 +45,7 @@ export function StartPage({ lang, demoEnabled }: { lang: ShellLanguage; demoEnab
         className="mx-auto w-full max-w-patient rounded-panel object-cover max-lg:aspect-video lg:h-full" />
     </section>
     {demoEnabled && <div className="shell-gutter mx-auto max-w-welcome pb-8 max-lg:max-w-patient lg:pb-12">
-      <DemoAccess lang={lang} signInAction={signInDemoPatient.bind(null, lang)} />
+      <DemoAccess lang={lang} />
     </div>}
     <div className="border-y border-line bg-canvas">
       <div className="shell-gutter mx-auto grid max-w-welcome items-start gap-10 py-10 max-lg:max-w-patient lg:grid-cols-2 lg:gap-12 lg:py-14">

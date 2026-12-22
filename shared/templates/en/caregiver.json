@@ -17,12 +17,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review."
   },
-  "caregiver.switchAccount": {
-    "text": "Sign in with another account",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English caregiver text."
-  },
   "caregiver.title": {
     "text": "Caregiver access",
     "params": {},
@@ -157,20 +151,8 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
-  "caregiver.wrongRole": {
-    "text": "Use a patient account to invite someone or a caregiver account to follow a plan.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
   "caregiver.caregiverRequired": {
     "text": "Sign in with a caregiver account to accept this invitation.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
-  "caregiver.signIn": {
-    "text": "Sign in to continue",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."

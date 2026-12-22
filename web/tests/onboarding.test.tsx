@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { accountCopy } from '../lib/accounts/copy';
 import { onboardingCopy } from '../lib/onboarding/copy';
 import ProfilePage from '../app/[lang]/profile/page';
 import ScanPage from '../app/[lang]/scan/page';
@@ -11,7 +12,6 @@ vi.mock('../lib/supabase/session', () => ({
   readSupabaseAccessToken: async () => 'test-access-token',
   requestSupabase: request,
 }));
-vi.mock('../lib/clock/server', () => ({ signInToDemo: vi.fn() }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ set: setCookie }) }));
 
 const pharmacyId = 'e25b28d7-419f-4779-81da-320e06bcc121';
@@ -131,8 +131,8 @@ test.each(['en', 'ar'] as const)('demo disclosure stays visible on profile and c
     patient: { ...profile, ageYears: 62, weightKg: 71.5, sex: 'female', pharmacyId } }));
   const copy = onboardingCopy[lang];
   render(await ProfilePage({ params: Promise.resolve({ lang }) }));
-  expect(screen.getByText(copy.demoWarning)).toBeTruthy();
+  expect(screen.getByText(accountCopy[lang].demoWarning)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: copy.next }));
   expect(await screen.findByRole('heading', { name: copy.consentTitle })).toBeTruthy();
-  expect(screen.getByText(copy.demoWarning)).toBeTruthy();
+  expect(screen.getByText(accountCopy[lang].demoWarning)).toBeTruthy();
 });

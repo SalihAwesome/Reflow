@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { HealthForm } from '../../../components/intake/health-form';
 import { IntakeRouteState } from '../../../components/intake/route-state';
 import { ShellFrame } from '../../../components/shell/frame';
+import { requireRole } from '../../../lib/accounts/server';
 import { loadHealth } from '../../../lib/intake/server';
 import { Message } from '../../../lib/messages';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
@@ -10,7 +11,10 @@ export default async function HealthPage({ params }: { params: Promise<{ lang: s
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadHealth();
-  if (state.kind !== 'ready') return <IntakeRouteState lang={lang} screen="health" state={state.kind} />;
+  if (state.kind !== 'ready') {
+    await requireRole(lang, 'health');
+    return <IntakeRouteState lang={lang} screen="health" state={state.kind} />;
+  }
   if (state.intake.submitted) redirect(screenHref('draft', lang));
 
   return (

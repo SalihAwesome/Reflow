@@ -187,12 +187,6 @@
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
   },
-  "daily-use.signin": {
-    "text": "Sign in to log your readings, symptoms and doses.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "No reviewer has signed this template."
-  },
   "daily-use.loading": {
     "text": "Loading daily log…",
     "params": {},

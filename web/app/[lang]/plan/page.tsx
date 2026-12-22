@@ -5,6 +5,7 @@ import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { PatientPlanNotice, ReviewHoldNotice } from '../../../components/patient-plan/state';
 import { ShellFrame } from '../../../components/shell/frame';
 import { PageHeader } from '../../../components/shell/page-header';
+import { requireRole } from '../../../lib/accounts/server';
 import { loadWaitingCase } from '../../../lib/intake/server';
 import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
@@ -15,10 +16,11 @@ export default async function PlanPage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadPatientPlan();
+  if (state.kind !== 'ready') await requireRole(lang, 'plan');
   const plan = state.kind === 'ready' ? state.plan : null;
   const waiting = plan && !plan.active && !plan.approved ? await loadWaitingCase() : null;
-  const notice = state.kind !== 'ready' ? state.kind
-    : waiting?.kind === 'ready' ? 'waiting' : waiting?.kind === 'unavailable' ? 'unavailable' : 'empty';
+  const unavailable = state.kind === 'unavailable' || state.kind === 'sign-in' || waiting?.kind === 'unavailable';
+  const notice = unavailable ? 'unavailable' : waiting?.kind === 'ready' ? 'waiting' : 'empty';
 
   return <ShellFrame lang={lang} screen="plan">
     {plan && <PlanUpdates plan={notificationPlan(plan)} />}

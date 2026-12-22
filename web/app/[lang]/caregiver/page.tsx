@@ -1,19 +1,19 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 import { Bell, LockKeyhole, Users } from 'lucide-react';
+import { DemoAccess } from '../../../components/accounts/demo-access';
+import { SignInForm } from '../../../components/accounts/sign-in';
 import { CreateInvitation, ReceiveInvitation, RemoveCaregiver, SharedDoses } from '../../../components/caregiver/actions';
-import { DemoSignIn } from '../../../components/demo-clock/sign-in';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
 import { Pharmacist } from '../../../components/patient-plan/day-view';
 import { ShellFrame } from '../../../components/shell/frame';
 import { SessionStarted } from '../../../components/shell/session-started';
+import { SignOutForm } from '../../../components/shell/sign-out-form';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
+import { demoSignInEnabled, requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { loadCaregiver } from '../../../lib/caregiver/server';
-import { demoSignInEnabled, signInWithDemoAccount } from '../../../lib/clock/demo-account';
-import { signInToDemo } from '../../../lib/clock/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
 import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
@@ -23,22 +23,9 @@ const panel = 'space-y-3 rounded-panel border border-line bg-surface p-5';
 export default async function CaregiverPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
-  const language = lang;
   const state = await loadCaregiver();
+  if (state.kind === 'wrong-role') await requireRole(lang, 'caregiver');
   const data = state.kind === 'ready' ? state.data : null;
-  async function signIn(demo: boolean, _state: string | null, form: FormData) {
-    'use server';
-    try {
-      const role = demo ? await signInWithDemoAccount('caregiver') : await signInToDemo(form);
-      if (!role) return 'demoClock.signInError' as const;
-      revalidatePath(caregiverHref(language));
-      return null;
-    } catch {
-      return 'demoClock.unavailable' as const;
-    }
-  }
-  const signInAction = signIn.bind(null, false);
-  const demoAction = demoSignInEnabled() ? signIn.bind(null, true) : undefined;
   return <ShellFrame lang={lang} screen="profile" consoleSubpage={{ alternateHref: caregiverHref(lang === 'en' ? 'ar' : 'en') }}>
     <div className="space-y-5">
       <header className="space-y-3">
@@ -48,24 +35,15 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
         </p>}
       </header>
       <ReceiveInvitation lang={lang} role={data?.role ?? null} accountName={data?.name ?? null} accountId={data?.id ?? null} />
-      {state.kind === 'sign-in' && <section className="space-y-3">
-        <h2 className="text-section font-bold"><Message id="caregiver.signIn" lang={lang} params={{}} /></h2>
-        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
-      </section>}
+      {state.kind === 'sign-in' && <>
+        <SignInForm lang={lang} next="caregiver" />
+        {demoSignInEnabled() && <DemoAccess lang={lang} next="caregiver" roles={['caregiver']} />}
+      </>}
       {(state.kind === 'wrong-role' || state.kind === 'unavailable') && <section className={panel}>
-        <p role="alert" className="text-body text-muted-ink">
-          <Message id={state.kind === 'wrong-role' ? 'caregiver.wrongRole' : 'caregiver.loadError'} lang={lang} params={{}} />
-        </p>
+        <p role="alert" className="text-body text-muted-ink"><Message id="caregiver.loadError" lang={lang} params={{}} /></p>
         <Link href={caregiverHref(lang)} className={buttonVariants()}><Message id="caregiver.refresh" lang={lang} params={{}} /></Link>
-        {state.kind === 'wrong-role' && <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />}
       </section>}
       {data && <><SessionStarted key={data.id} /><MonitorRefresh /></>}
-      {data && <details>
-        <summary className="w-fit min-h-tap cursor-pointer py-3 text-body font-semibold text-brand-deep">
-          <Message id="caregiver.switchAccount" lang={lang} params={{}} />
-        </summary>
-        <DemoSignIn lang={lang} signIn={signInAction} demoAction={demoAction} />
-      </details>}
       {data?.role === 'patient' && <>
         <CreateInvitation lang={lang} />
         <section className={panel}>
@@ -106,6 +84,7 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </p>}
         </section>)}
       </>}
+      {data && <SignOutForm lang={lang} />}
     </div>
   </ShellFrame>;
 }

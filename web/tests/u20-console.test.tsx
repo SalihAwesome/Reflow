@@ -7,11 +7,12 @@ import { parseUtcTime } from '../lib/contracts';
 import type { MedicineReview, ReviewDetail, ReviewedLine } from '../lib/console-review/model';
 
 const { loadConsole, editReview } = vi.hoisted(() => ({ loadConsole: vi.fn(), editReview: vi.fn() }));
-vi.mock('../lib/clock/demo-account', () => ({ demoSignInEnabled: () => false }));
-vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn() }));
+vi.mock('server-only', () => ({}));
+vi.mock('../lib/accounts/server', () => ({ requireRole: vi.fn() }));
+vi.mock('../lib/supabase/actions', () => ({ signOut: vi.fn(), switchCaregiverAccount: vi.fn() }));
 vi.mock('../lib/console-review/server', () => ({ loadConsole }));
 vi.mock('../lib/console-review/actions', () => ({
-  editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(), signInPharmacist: vi.fn(), signInDemoPharmacist: vi.fn(),
+  editReview, approveReview: vi.fn(), reviewRedFlags: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -61,7 +62,7 @@ test.each([
   { lang: 'ar', label: 'تسجيل الخروج' },
 ])('offers sign-out in the signed-in pharmacist navigation in $lang', async ({ lang, label }) => {
   const route = { params: Promise.resolve({ lang }) };
-  loadConsole.mockResolvedValueOnce({ kind: 'sign-in' });
+  loadConsole.mockResolvedValueOnce({ kind: 'unavailable' });
   const view = render(await ConsolePage(route));
   expect(screen.queryByRole('button', { name: label })).toBeNull();
 

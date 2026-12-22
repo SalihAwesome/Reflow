@@ -23,18 +23,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "patient-plan.signin": {
-    "text": "سجّل الدخول من ملفك الشخصي لعرض خطتك.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
-  "patient-plan.profile": {
-    "text": "فتح الملف الشخصي",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "patient-plan.empty": {
     "text": "ليست لديك خطة بعد. اتبع الخطوات في الصفحة الرئيسية لإعدادها.",
     "params": {},

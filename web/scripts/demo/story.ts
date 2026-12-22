@@ -3,8 +3,8 @@ import { expect, test, vi } from 'vitest';
 import accounts from '../../../supabase/seed/demo-accounts.json';
 import riskSeed from '../../../supabase/seed/fake-risk-answers.json';
 import { loadDemo } from '../../../tools/load-demo.mjs';
+import { signInWithPassword } from '../../lib/accounts/server';
 import { wallTime } from '../../lib/clock';
-import { signInToDemo } from '../../lib/clock/server';
 import { commitApproval, loadConsole, saveReview } from '../../lib/console-review/server';
 import type { EditInput, MedicineReview } from '../../lib/console-review/model';
 import { topics } from '../../lib/contracts';
@@ -25,6 +25,7 @@ const jar = vi.hoisted(() => new Map<string, string>());
 vi.mock('next/headers', () => ({ cookies: async () => ({
   get: (name: string) => jar.has(name) ? { value: jar.get(name) } : undefined,
   set: (name: string, value: string) => void jar.set(name, value),
+  delete: ({ name }: { name: string }) => void jar.delete(name),
 }) }));
 
 const password = process.env.REFLOW_DEMO_PASSWORD ?? '';
@@ -32,10 +33,7 @@ const account = (email: string) => accounts.find((entry) => entry.email === emai
 
 async function signIn(email: string) {
   jar.clear();
-  const form = new FormData();
-  form.set('email', email);
-  form.set('password', password);
-  expect(await signInToDemo(form), 'sign-in of ' + email).toBeTruthy();
+  expect(await signInWithPassword(email, password, false), 'sign-in of ' + email).toMatchObject({ kind: 'signed-in' });
 }
 
 async function rpc(name: string, body: object, asService = false) {

@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { ClipboardCheck, ClipboardList, Clock, RefreshCw, UserRound } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Clock, RefreshCw } from 'lucide-react';
 import { Message } from '../../lib/messages';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Notice } from '../shell/notice';
 import { buttonVariants } from '../ui/button';
 
 const notices = {
-  'sign-in': { Icon: UserRound, message: 'patient-plan.signin', action: 'patient-plan.profile', screen: 'profile' },
   empty: { Icon: ClipboardList, message: 'patient-plan.empty', action: 'patient-plan.home', screen: 'home' },
   unavailable: { Icon: RefreshCw, message: 'patient-plan.error', action: 'patient-plan.retry', screen: null },
   waiting: { Icon: Clock, message: 'countdown.waiting-for-pharmacist', action: 'patient-plan.draft', screen: 'draft' },

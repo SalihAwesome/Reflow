@@ -30,21 +30,17 @@ function AlertTime({ value, lang, large = false }: { value: string; lang: ShellL
 }
 
 export function MonitorState({ lang, kind, href, console = false }: {
-  lang: ShellLanguage; kind: 'sign-in' | 'unavailable' | 'loading' | 'empty'; href: string; console?: boolean;
+  lang: ShellLanguage; kind: 'unavailable' | 'loading' | 'empty'; href: string; console?: boolean;
 }) {
   const copy = monitorMarkup[lang];
   const label = {
-    'sign-in': copy.signIn, unavailable: renderTemplate('monitor.load-error', {}, lang), loading: copy.loading,
+    unavailable: renderTemplate('monitor.load-error', {}, lang), loading: copy.loading,
     empty: console ? copy.emptyBoard : copy.emptyInbox,
   }[kind];
 
   return <section className={panel} aria-busy={kind === 'loading' || undefined}>
     <p role={kind === 'unavailable' ? 'alert' : 'status'} className="text-body text-muted-ink">{label}</p>
-    {(kind === 'sign-in' || kind === 'unavailable') && (
-      <Link href={href} prefetch={false} className={cn(action, 'mt-3')}>
-        {kind === 'sign-in' ? copy.signInLink : copy.retry}
-      </Link>
-    )}
+    {kind === 'unavailable' && <Link href={href} prefetch={false} className={cn(action, 'mt-3')}>{copy.retry}</Link>}
   </section>;
 }
 

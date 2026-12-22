@@ -9,14 +9,14 @@ import { PageHeader } from '../shell/page-header';
 import { buttonVariants } from '../ui/button';
 
 const icons = {
-  loading: Clock, unavailable: RefreshCw, profile: UserRound, scan: ScanLine, empty: ScanLine, 'sign-in': UserRound,
+  loading: Clock, unavailable: RefreshCw, profile: UserRound, scan: ScanLine, empty: ScanLine,
 };
 const actionClass = buttonVariants({ className: 'text-body' });
 
 export function IntakeRouteState({ lang, screen, state }: {
   lang: ShellLanguage;
   screen: 'health' | 'draft';
-  state: 'loading' | 'unavailable' | 'profile' | 'scan' | 'empty' | 'sign-in';
+  state: 'loading' | 'unavailable' | 'profile' | 'scan' | 'empty';
 }) {
   const copy = {
     loading: ['loading', screen, 'retry'],
@@ -24,7 +24,6 @@ export function IntakeRouteState({ lang, screen, state }: {
     profile: ['profileRequired', 'profile', 'profile'],
     scan: ['scanRequired', 'scan', 'scan'],
     empty: ['noCase', 'scan', 'scan'],
-    'sign-in': ['profileRequired', 'profile', 'profile'],
   } as const;
   const [message, destination, action] = copy[state];
   const label = <Message id={`intake.${action}`} lang={lang} params={{}} />;

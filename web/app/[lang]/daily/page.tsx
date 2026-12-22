@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ListChecks, RefreshCw, UserRound } from 'lucide-react';
+import { ListChecks, RefreshCw } from 'lucide-react';
 import { DailyCheckIn } from '../../../components/daily-use/check-in';
 import { DailyDoses } from '../../../components/daily-use/doses';
 import { FastingHelpRow, ReligiousGuidance } from '../../../components/daily-use/guide';
@@ -9,6 +9,7 @@ import { ShellFrame } from '../../../components/shell/frame';
 import { Notice } from '../../../components/shell/notice';
 import { PageHeader } from '../../../components/shell/page-header';
 import { buttonVariants } from '../../../components/ui/button';
+import { requireRole } from '../../../lib/accounts/server';
 import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
 import { Message } from '../../../lib/messages';
@@ -20,17 +21,16 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadPatientPlan();
+  if (state.kind !== 'ready') await requireRole(lang, 'daily');
   const plan = state.kind === 'ready' ? state.plan : null;
   const active = plan?.active;
   const details = plan && active && await readDailyDetails(active, plan).catch(() => null);
   const openAlert = details?.openAlert ?? null;
-  const unavailable = state.kind === 'unavailable' || (active && !details);
+  const unavailable = state.kind === 'unavailable' || state.kind === 'sign-in' || (active && !details);
 
-  const noPlan = state.kind === 'sign-in'
-    ? { Icon: UserRound, message: 'daily-use.signin', screen: 'profile', action: 'patient-plan.profile' } as const
-    : unavailable ? { Icon: RefreshCw, message: 'daily-use.error', screen: 'daily', action: 'patient-plan.retry' } as const
-      : plan?.approved ? { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'plan', action: 'patient-plan.review-new' } as const
-        : { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'home', action: 'patient-plan.home' } as const;
+  const noPlan = unavailable ? { Icon: RefreshCw, message: 'daily-use.error', screen: 'daily', action: 'patient-plan.retry' } as const
+    : plan?.approved ? { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'plan', action: 'patient-plan.review-new' } as const
+      : { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'home', action: 'patient-plan.home' } as const;
   const doses = details ? <DailyDoses lang={lang} doses={details.doses} />
     : <Notice Icon={noPlan.Icon} alert={!!unavailable} action={
       <Link href={screenHref(noPlan.screen, lang)} className={buttonVariants({ className: 'text-body' })} prefetch={false}>

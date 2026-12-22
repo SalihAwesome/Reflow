@@ -16,6 +16,7 @@ import { cn } from '../../lib/utils';
 import { ApprovedPreview, clockTone, DoseClock, DoseQuantity, doseState } from '../patient-plan/day-view';
 import { patientSlots } from '../patient-plan/slots';
 import { usePlanClock } from '../patient-plan/runtime';
+import { SwitchAccountForm } from '../shell/sign-out-form';
 import { Button } from '../ui/button';
 
 const panel = 'grid gap-3 rounded-panel border border-line bg-surface p-5';
@@ -158,6 +159,7 @@ export function ReceiveInvitation({ lang, role, accountName, accountId }: {
     {role === 'caregiver' ? <Button onClick={accept} disabled={!patientName || state === 'saving' || state === 'invalid'} className="justify-self-start">
       <Message id={state === 'saving' ? 'caregiver.busy' : 'caregiver.accept'} lang={lang} params={{}} />
     </Button> : <p className="text-body text-muted-ink"><Message id="caregiver.caregiverRequired" lang={lang} params={{}} /></p>}
+    {role === 'patient' && <SwitchAccountForm lang={lang} />}
     {(state === 'error' || state === 'invalid') && <p role="alert" className="text-body text-red-ink">
       <Message id={state === 'invalid' ? 'caregiver.invalid' : 'caregiver.error'} lang={lang} params={{}} />
     </p>}

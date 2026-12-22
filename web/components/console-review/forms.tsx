@@ -1,12 +1,11 @@
 'use client';
 
 import { startTransition, useActionState, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { ArrowRight, CircleAlert, Plus, Stethoscope } from 'lucide-react';
+import { CircleAlert, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
-import { AccessField } from '../ui/access-field';
 import { Message } from '../../lib/messages';
-import { approveReview, editReview, reviewRedFlags, signInPharmacist } from '../../lib/console-review/actions';
+import { approveReview, editReview, reviewRedFlags } from '../../lib/console-review/actions';
 import type { ApprovalInput, EditInput, MedicineReview, ReviewDetail, ReviewedLine, ReviewResult, StartDraftInput } from '../../lib/console-review/model';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
@@ -21,25 +20,6 @@ const errors = {
 
 export function ReviewMessage({ id, lang }: { id: string; lang: ShellLanguage }) {
   return <p role="alert" className="rounded-control border border-line bg-surface p-3 text-ui text-ink"><Message id={id} lang={lang} params={{}} /></p>;
-}
-
-export function ReviewSignIn({ lang }: { lang: ShellLanguage }) {
-  const copy = reviewCopy[lang];
-  const [message, action, pending] = useActionState(signInPharmacist.bind(null, lang), null);
-  return (
-    <form action={action} aria-busy={pending} className="grid min-w-0 max-w-patient gap-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
-      <h2 className="flex items-center gap-3 text-section font-bold text-brand-deep">
-        <Stethoscope size={24} className="shrink-0 text-brand" aria-hidden="true" />{copy.signIn}
-      </h2>
-      <AccessField label={copy.email} compact name="email" type="email" dir="ltr" autoComplete="username" required />
-      <AccessField label={copy.password} compact name="password" type="password" autoComplete="current-password" required />
-      {message && <ReviewMessage id={message} lang={lang} />}
-      <Button type="submit" disabled={pending} className="rounded-pill py-3">
-        {pending ? copy.pending : copy.enter}
-        <ArrowRight size={20} className="directional-icon shrink-0" aria-hidden="true" />
-      </Button>
-    </form>
-  );
 }
 
 // The patient's header stays at the top of the page, where a toast would cover it.

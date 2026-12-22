@@ -35,12 +35,6 @@
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."
   },
-  "onboarding.signInError": {
-    "text": "تعذر تسجيل الدخول. تحقق من بريد حساب المريض وكلمة المرور وحاول مرة أخرى.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending."
-  },
   "onboarding.sessionExpired": {
     "text": "انتهت جلسة تسجيل الدخول. أعد تحميل الصفحة وسجّل الدخول مجددًا.",
     "params": {},
@@ -49,12 +43,6 @@
   },
   "onboarding.consentConflict": {
     "text": "تغيّر اختيارك بشأن الصور في جلسة أخرى. أعد تحميل الصفحة لمراجعة اختيارك قبل الحفظ.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Native Arabic review is pending."
-  },
-  "onboarding.wrongAccount": {
-    "text": "أنت مسجّل الدخول بحساب آخر. استخدم حساب المريض للمتابعة.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Native Arabic review is pending."

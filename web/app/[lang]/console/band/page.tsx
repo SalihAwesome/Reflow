@@ -1,13 +1,15 @@
 import { notFound } from 'next/navigation';
 import { BandRecorder } from '../../../../components/band/recorder';
 import { ShellFrame } from '../../../../components/shell/frame';
-import { isShellLanguage } from '../../../../lib/shell/routes';
+import { requireRole } from '../../../../lib/accounts/server';
+import { bandRecorderHref, isShellLanguage } from '../../../../lib/shell/routes';
 
 export default async function BandRecordingPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
+  await requireRole(lang, 'band');
   return (
-    <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: lang === 'ar' ? '/en/console/band' : '/ar/console/band' }}>
+    <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: bandRecorderHref(lang === 'ar' ? 'en' : 'ar') }}>
       <BandRecorder lang={lang} />
     </ShellFrame>
   );

@@ -35,12 +35,6 @@
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
   },
-  "onboarding.signInError": {
-    "text": "Sign-in failed. Check your patient email and password and try again.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Template review is pending."
-  },
   "onboarding.sessionExpired": {
     "text": "Your session expired. Reload this page and sign in again.",
     "params": {},
@@ -49,12 +43,6 @@
   },
   "onboarding.consentConflict": {
     "text": "Your photo choice changed in another session. Reload the page to review your choice before saving.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Template review is pending."
-  },
-  "onboarding.wrongAccount": {
-    "text": "You’re signed in with a different account. Use your patient account to continue.",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."

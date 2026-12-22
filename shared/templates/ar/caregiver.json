@@ -17,12 +17,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review."
   },
-  "caregiver.switchAccount": {
-    "text": "تسجيل الدخول بحساب آخر",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the Arabic caregiver text."
-  },
   "caregiver.title": {
     "text": "وصول مقدم الرعاية",
     "params": {},
@@ -157,20 +151,8 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
   },
-  "caregiver.wrongRole": {
-    "text": "استخدم حساب مريض لإرسال الدعوات أو حساب مقدم رعاية لمتابعة خطة.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
   "caregiver.caregiverRequired": {
     "text": "سجّل الدخول بحساب مقدم رعاية لقبول هذه الدعوة.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human review of the English and Arabic caregiver text."
-  },
-  "caregiver.signIn": {
-    "text": "سجّل الدخول للمتابعة",
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human review of the English and Arabic caregiver text."

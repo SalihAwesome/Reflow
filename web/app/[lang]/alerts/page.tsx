@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { Message } from '../../../lib/messages';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
@@ -8,12 +9,13 @@ import { ShellFrame } from '../../../components/shell/frame';
 import { monitorMarkup } from '../../../lib/monitoring/copy';
 import { alertsHref } from '../../../lib/monitoring/routes';
 import { loadMonitorViewer } from '../../../lib/monitoring/server';
-import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { isShellLanguage } from '../../../lib/shell/routes';
 
 export default async function AlertsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadMonitorViewer();
+  if (state.kind !== 'ready' || state.viewer.role === 'pharmacist') await requireRole(lang, 'alerts');
   const caregiver = state.kind === 'ready' && state.viewer.role === 'caregiver';
   return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -26,6 +28,6 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
     {state.kind === 'ready' ? <>
       <MonitorRefresh />
       <AlertInbox lang={lang} viewer={state.viewer} />
-    </> : <MonitorState lang={lang} kind={state.kind} href={state.kind === 'sign-in' ? screenHref('plan', lang) : alertsHref(lang)} />}
+    </> : <MonitorState lang={lang} kind="unavailable" href={alertsHref(lang)} />}
   </ShellFrame>;
 }

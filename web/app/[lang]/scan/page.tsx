@@ -4,6 +4,7 @@ import demoMedicines from '../../../generated/seed/fake-abu-khalid-medicines.jso
 import { ScanScreen } from '../../../components/scan/scan-screen';
 import { ShellFrame } from '../../../components/shell/frame';
 import { Button, buttonVariants } from '../../../components/ui/button';
+import { requireRole } from '../../../lib/accounts/server';
 import { Message } from '../../../lib/messages';
 import { onboardingCopy } from '../../../lib/onboarding/copy';
 import { canScan } from '../../../lib/onboarding/model';
@@ -26,7 +27,8 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
     );
   }
 
-  const unavailable = state.kind === 'unavailable';
+  if (state.kind !== 'ready') await requireRole(lang, 'scan');
+  const unavailable = state.kind !== 'ready';
   const copy = onboardingCopy[lang];
   return (
     <ShellFrame lang={lang} screen="scan">

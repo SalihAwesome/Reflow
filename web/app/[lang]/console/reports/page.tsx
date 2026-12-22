@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ConsoleForbidden } from '../../../../components/console-review/forbidden';
 import { NormalScheduleForm } from '../../../../components/ramadan/switch-back';
 import { PharmacyFigures, ReportPeriod, SummaryFigures } from '../../../../components/ramadan/reports';
 import { ShellFrame } from '../../../../components/shell/frame';
 import { StatusTag } from '../../../../components/shell/status-tag';
 import { buttonVariants } from '../../../../components/ui/button';
+import { requireRole } from '../../../../lib/accounts/server';
 import { Message } from '../../../../lib/messages';
 import { loadRamadanReports } from '../../../../lib/ramadan/server';
 import { isShellLanguage, reportsHref, screenHref } from '../../../../lib/shell/routes';
@@ -14,6 +14,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadRamadanReports();
+  if (state.kind !== 'ready') await requireRole(lang, 'reports');
   const other = lang === 'en' ? 'ar' : 'en';
   return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSignOut={state.kind === 'ready'}
     consoleSubpage={{ alternateHref: reportsHref(other) }}>
@@ -23,15 +24,9 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
       </Link>
       <h1 className="text-title font-bold"><Message id="ramadan.reports" lang={lang} params={{}} /></h1>
     </header>
-    {state.kind === 'forbidden' ? <ConsoleForbidden lang={lang} />
-      : state.kind !== 'ready' ? <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
-      <p role={state.kind === 'error' ? 'alert' : undefined} className="text-ui text-muted-ink">
-        <Message id={state.kind === 'error' ? 'ramadan.report-error' : 'ramadan.sign-in'} lang={lang} params={{}} />
-      </p>
-      <Link href={state.kind === 'error' ? reportsHref(lang) : screenHref('console', lang)}
-        className={buttonVariants()}>
-        <Message id={state.kind === 'error' ? 'ramadan.retry' : 'ramadan.review-queue'} lang={lang} params={{}} />
-      </Link>
+    {state.kind !== 'ready' ? <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+      <p role="alert" className="text-ui text-muted-ink"><Message id="ramadan.report-error" lang={lang} params={{}} /></p>
+      <Link href={reportsHref(lang)} className={buttonVariants()}><Message id="ramadan.retry" lang={lang} params={{}} /></Link>
     </section> : <div className="space-y-6">
       <PharmacyFigures lang={lang} metrics={state.metrics} />
       <section aria-labelledby="patient-summaries" className="space-y-3">

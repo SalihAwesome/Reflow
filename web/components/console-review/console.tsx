@@ -7,14 +7,11 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { idfDar } from '../../lib/engine/risk';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
-import { signInDemoPharmacist } from '../../lib/console-review/actions';
-import { DemoAccess } from '../demo-clock/demo-access';
 import { StaggeredItem } from '../ui/motion';
 import { CaseReview } from './case';
 import { arabicFactorName, reviewCopy } from './copy';
 import { doseText, formatMoment, formatNumber, RiskBadge, tag, timingText } from './display';
-import { ConsoleForbidden } from './forbidden';
-import { ReviewMessage, ReviewSignIn } from './forms';
+import { ReviewMessage } from './forms';
 
 function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['queue'] }) {
   const copy = reviewCopy[lang];
@@ -124,16 +121,10 @@ function History({ lang, detail }: { lang: ShellLanguage; detail: ReviewDetail }
   </Collapsed>;
 }
 
-export function ReviewConsole({ lang, state, caseRequested, demoEnabled }: {
-  lang: ShellLanguage; state: ConsoleState; caseRequested: boolean; demoEnabled: boolean;
+export function ReviewConsole({ lang, state, caseRequested }: {
+  lang: ShellLanguage; state: ConsoleState; caseRequested: boolean;
 }) {
-  if (state.kind === 'unavailable') return <ReviewMessage id="review.unavailable" lang={lang} />;
-  if (state.kind === 'forbidden' || state.kind === 'sign-in') return <div className="grid max-w-patient gap-5">
-    {state.kind === 'forbidden' && <ConsoleForbidden lang={lang} />}
-    <ReviewSignIn lang={lang} />
-    {demoEnabled && <DemoAccess lang={lang} signInAction={signInDemoPharmacist.bind(null, lang)} />}
-  </div>;
-  if (state.kind !== 'ready') return null;
+  if (state.kind !== 'ready') return <ReviewMessage id="review.unavailable" lang={lang} />;
   if (state.detail) return <CaseReview key={state.detail.id} lang={lang} detail={state.detail} staff={state.staff}
     risk={<Risk lang={lang} detail={state.detail} />} history={<History lang={lang} detail={state.detail} />} />;
   return <div className="grid gap-3">

@@ -67,12 +67,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "ramadan.sign-in": {
-    "text": "سجّل الدخول بصفتك صيدليًا لعرض التقارير.",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "ramadan.retry": {
     "text": "حاول مرة أخرى",
     "params": {},
