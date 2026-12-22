@@ -60,7 +60,7 @@ The GPIO numbers are the same as on the four-pod band, so the firmware code does
 | Motor transistor, through 1 k | 4 | D3 |
 | Sweat circuit output | 7 | D8 |
 
-`pio run -e band_xiao -t upload` builds and flashes the firmware. Nobody has compiled the `band_xiao` environment yet, and CI doesn't build it. The sweat input stays off until that environment sets `REFLOW_EDA_PIN` and a calibrated `REFLOW_EDA_RESPONSE_RISE_MV`.
+`pio run -e band_xiao -t upload` builds and flashes the firmware. CI compiles the `band_xiao` environment when the firmware changes. Nobody has flashed it to a XIAO yet. The sweat input stays off until that environment sets `REFLOW_EDA_PIN` and a calibrated `REFLOW_EDA_RESPONSE_RISE_MV`.
 
 ## Sweat circuit
 
@@ -111,6 +111,8 @@ The build also uses small amounts of heat-shrink tube, polyimide tape, 0.2 mm do
 ## Still unproven
 
 - The circuit, on real parts.
+- The firmware, on a real XIAO.
+- SOS while the motor runs. The motor now shares the watch pod with the motion sensor. In the four-pod band they were in different pods. Run a dose buzz and a long buzz, and check that neither one counts as taps.
 - The fit of the printed pods around the real parts.
 - The heart-rate signal through the clear window film.
 - The strength of a real printed lid.

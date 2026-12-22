@@ -11,4 +11,4 @@ The logo is an R made of three shapes: a stem with one round shoulder, a circle 
 - The files are vector drawings, so they stay sharp at any size.
 - Keep the three shapes together in one flat colour. Don't stretch, outline or rearrange them.
 - On the band, the logo is three black PETG pieces glued into the light lid. See [Two-pod band](../band-two-pod.md#lid-and-logo).
-- The app doesn't use this logo yet. Its header shows the name as text, and `web/public/` still has the earlier icons.
+- The app draws the logo with `web/components/shell/logo.tsx`. The app icons and the share pictures in `web/public/` also have it.
