@@ -17,8 +17,8 @@ export type ScreenId = keyof typeof screenPaths;
 
 // Every page, without its language prefix. The English rewrites and the language redirect both read this list.
 export const publicPaths = [
-  ...Object.values(screenPaths), '/daily/break-fast', '/daily/history', '/sign-in', '/sign-up', '/alerts', '/caregiver',
-  '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
+  ...Object.values(screenPaths), '/daily/break-fast', '/daily/history', '/sign-in', '/sign-up', '/forgot-password',
+  '/reset-password', '/account', '/alerts', '/caregiver', '/console/access', '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
 ] as const;
 
 export type PublicPath = (typeof publicPaths)[number];

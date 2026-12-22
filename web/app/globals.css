@@ -133,6 +133,10 @@
     padding-inline: max(calc(var(--spacing) * 5), env(safe-area-inset-left), env(safe-area-inset-right));
   }
 
+  .console-nav {
+    scrollbar-width: none;
+  }
+
   .patient-nav {
     padding-block-end: env(safe-area-inset-bottom);
   }

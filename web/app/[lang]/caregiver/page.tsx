@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Bell, LockKeyhole, Users } from 'lucide-react';
+import { Bell, LockKeyhole, Settings, Users } from 'lucide-react';
 import { DemoAccess } from '../../../components/accounts/demo-access';
 import { SignInForm } from '../../../components/accounts/sign-in';
 import { CreateInvitation, ReceiveInvitation, RemoveCaregiver, SharedDoses } from '../../../components/caregiver/actions';
@@ -11,7 +11,9 @@ import { SessionStarted } from '../../../components/shell/session-started';
 import { SignOutForm } from '../../../components/shell/sign-out-form';
 import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
-import { demoSignInEnabled, requireRole } from '../../../lib/accounts/server';
+import { accountCopy } from '../../../lib/accounts/copy';
+import { destinationHref, signUpHref } from '../../../lib/accounts/roles';
+import { demoSignInEnabled, passwordResetOrigin, requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { sharedPatients } from '../../../lib/caregiver/shared';
 import { loadCaregiver } from '../../../lib/caregiver/server';
@@ -28,7 +30,7 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
   if (state.kind === 'wrong-role') await requireRole(lang, 'caregiver');
   const data = state.kind === 'ready' ? state.data : null;
   const patients = data?.role === 'caregiver' ? await sharedPatients(data.patients) : [];
-  return <ShellFrame lang={lang} screen="profile" consoleSubpage={{ alternateHref: caregiverHref(lang === 'en' ? 'ar' : 'en') }}>
+  return <ShellFrame lang={lang} screen="profile" alternateHref={caregiverHref(lang === 'en' ? 'ar' : 'en')}>
     <div className="space-y-5">
       <header className="space-y-3">
         <h1 className="text-title font-bold"><Message id="caregiver.title" lang={lang} params={{}} /></h1>
@@ -38,7 +40,11 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
       </header>
       <ReceiveInvitation lang={lang} role={data?.role ?? null} accountName={data?.name ?? null} accountId={data?.id ?? null} />
       {state.kind === 'sign-in' && <>
-        <SignInForm lang={lang} next="caregiver" />
+        <SignInForm lang={lang} next="caregiver" canReset={passwordResetOrigin() !== null} />
+        <Link href={signUpHref(lang, 'caregiver', 'caregiver')} prefetch={false}
+          className="inline-flex min-h-tap items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Message id="caregiver.signUp" lang={lang} params={{}} />
+        </Link>
         {demoSignInEnabled() && <DemoAccess lang={lang} next="caregiver" roles={['caregiver']} />}
       </>}
       {(state.kind === 'wrong-role' || state.kind === 'unavailable') && <section className={panel}>
@@ -87,6 +93,10 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </p>}
         </section>)}
       </>}
+      {data?.role === 'caregiver' && <Link href={destinationHref('account', lang)}
+        className="inline-flex min-h-tap items-center gap-2 text-body font-semibold text-brand-deep underline underline-offset-4">
+        <Settings size={20} aria-hidden="true" className="shrink-0" />{accountCopy[lang].settings}
+      </Link>}
       {data && <SignOutForm lang={lang} />}
     </div>
   </ShellFrame>;

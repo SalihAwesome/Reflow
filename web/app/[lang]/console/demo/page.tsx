@@ -17,7 +17,8 @@ export default async function DemoClockPage({ params }: { params: Promise<{ lang
   if (context.kind === 'sign-in') await requireRole(lang, 'demo');
 
   return (
-    <ShellFrame lang={lang} screen="console" consoleSubpage={{ alternateHref: demoClockHref(lang === 'ar' ? 'en' : 'ar') }}>
+    <ShellFrame lang={lang} screen="console" alternateHref={demoClockHref(lang === 'ar' ? 'en' : 'ar')}
+      consolePage="demo" consoleViewer="admin">
       <h1 className="text-title font-bold">{copy.title}</h1>
       {context.kind === 'ready' && <p className="mt-1 text-ui text-muted-ink">{copy.description}</p>}
       <div className="mt-5">

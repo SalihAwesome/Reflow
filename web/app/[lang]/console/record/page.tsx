@@ -30,8 +30,8 @@ export default async function RecordPage({ params, searchParams }: {
   const copy = historyCopy[lang];
   const ready = loaded?.kind === 'ready' ? loaded : null;
 
-  return <ShellFrame lang={lang} screen="console" consoleTour={pharmacist} consoleSignOut={pharmacist}
-    consoleSubpage={{ alternateHref: recordHref(lang === 'en' ? 'ar' : 'en', patient), monitoring: true }}>
+  return <ShellFrame lang={lang} screen="console" alternateHref={recordHref(lang === 'en' ? 'ar' : 'en', patient)}
+    consolePage="monitor" consoleViewer={pharmacist ? 'pharmacist' : undefined}>
     <div className="space-y-6">
       <header className="space-y-1">
         <Link href={monitorHref(lang)} className="inline-flex min-h-tap items-center gap-2 text-ui font-semibold text-brand underline underline-offset-4">

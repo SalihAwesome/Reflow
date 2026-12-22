@@ -73,12 +73,6 @@
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
   },
-  "ramadan.review-queue": {
-    "text": "العودة إلى قائمة المراجعة",
-    "params": {},
-    "reviewedBy": null,
-    "reviewReason": "Awaiting human template review."
-  },
   "ramadan.summary": {
     "text": "ملخص رمضان",
     "params": {},

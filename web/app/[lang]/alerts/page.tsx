@@ -20,7 +20,7 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
   if (state.kind !== 'ready' || state.viewer.role === 'pharmacist') await requireRole(lang, 'alerts');
   const caregiver = state.kind === 'ready' && state.viewer.role === 'caregiver';
   const pharmacy = state.kind === 'ready' && state.viewer.role === 'patient' ? await loadPharmacy() : null;
-  return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
+  return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} alternateHref={alertsHref(lang === 'en' ? 'ar' : 'en')} inbox>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 id="monitor-inbox-heading" tabIndex={-1} className="text-title font-bold">{monitorMarkup[lang].inbox}</h1>
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}

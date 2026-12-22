@@ -14,7 +14,7 @@ const renewalDays = 30;
 export const sessionSchema = z.object({
   access_token: z.string().min(1), refresh_token: z.string().min(1), expires_in: z.int().positive(),
 });
-type Session = z.infer<typeof sessionSchema>;
+export type Session = z.infer<typeof sessionSchema>;
 type CookieStore = {
   set: (name: string, value: string, options: typeof cookieOptions & { maxAge: number }) => unknown;
   delete: (cookie: { name: string; path: string }) => unknown;
@@ -49,11 +49,11 @@ export function supabaseConfiguration() {
   return { endpoint, publicKey };
 }
 
-export async function requestSupabase(path: string, body: object, accessToken?: string) {
+export async function requestSupabase(path: string, body: object, accessToken?: string, method: 'POST' | 'PUT' = 'POST') {
   const { endpoint, publicKey } = supabaseConfiguration();
   const headers = new Headers({ apikey: publicKey, 'Content-Type': 'application/json' });
   if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
-  return sendSupabase(endpoint, path, headers, { method: 'POST', body: JSON.stringify(body) });
+  return sendSupabase(endpoint, path, headers, { method, body: JSON.stringify(body) });
 }
 
 export async function requestSupabaseAsService(path: string, body: object | null, method: 'POST' | 'DELETE' = 'POST') {

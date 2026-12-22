@@ -2,27 +2,32 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { isShellLanguage, screenHref } from '../shell/routes';
-import { requestSupabaseAsService } from '../supabase/session';
-import { landingHref, parseDestination } from './roles';
-import { isDemoRole, signInWithDemoAccount, signInWithPassword, type SignInFailure } from './server';
+import { isShellLanguage, publicHref } from '../shell/routes';
+import { requestSupabase, requestSupabaseAsService, revokeSession } from '../supabase/session';
+import { landingHref, parseDestination, signInHref, signUpRoles } from './roles';
+import {
+  accountDetails, isDemoRole, passwordResetOrigin, signInWithDemoAccount, signInWithPassword, type SignInFailure,
+} from './server';
+import { accountPassword, authErrorCode, setPassword } from './password';
 
-const signUpFields = z.object({
-  name: z.string().trim().min(1).max(120),
-  email: z.string().trim().max(254).pipe(z.email()),
-  password: z.string().min(8),
-});
+const emailField = z.string().trim().max(254).pipe(z.email());
+const shortText = z.string().trim().min(1).max(120);
+const login = { name: shortText, email: emailField, password: accountPassword };
+const signUpSchema = z.discriminatedUnion('role', [
+  z.object({ role: z.enum(['patient', 'caregiver']), ...login }),
+  z.object({ role: z.literal('pharmacist'), ...login, workplace: shortText, licence: shortText }),
+]);
+const signUpFields = ['name', 'email', 'workplace', 'licence', 'password'] as const;
+export type SignUpField = (typeof signUpFields)[number];
 const authUser = z.object({ id: z.uuid() });
-const authError = z.object({
-  error_code: z.string().optional(), code: z.union([z.string(), z.number()]).optional(),
-  msg: z.string().optional(), message: z.string().optional(),
-});
 
 // A new object for every attempt, so that a repeated failure still moves focus to the message.
 export type SignInResult = { kind: SignInFailure };
 export type SignUpResult =
-  | { kind: 'invalid'; fields: (keyof z.infer<typeof signUpFields>)[]; weakPassword?: true }
-  | { kind: 'email-exists' | 'unavailable' | 'sign-in' };
+  | { kind: 'invalid'; fields: SignUpField[]; weakPassword?: true }
+  | { kind: 'email-exists' | 'unavailable' | 'sign-in' | 'requested' };
+export type ResetRequestResult = { kind: 'sent' | 'invalid' | 'too-many-attempts' | 'unavailable' };
+export type ResetResult = { kind: 'short' | 'weak-password' | 'same-password' | 'expired' | 'demo' | 'unavailable' };
 
 export async function signIn(lang: string, next: string | undefined, _previous: SignInResult | null, form: FormData): Promise<SignInResult> {
   if (!isShellLanguage(lang)) return { kind: 'unavailable' };
@@ -39,49 +44,82 @@ export async function signInDemo(lang: string, next: string | undefined, _previo
   redirect(landingHref(result.role, parseDestination(next), lang));
 }
 
-export async function signUpPatient(lang: string, _previous: SignUpResult | null, form: FormData): Promise<SignUpResult> {
-  if (!isShellLanguage(lang)) return { kind: 'unavailable' };
-  const parsed = signUpFields.safeParse({ name: form.get('name'), email: form.get('email'), password: form.get('password') });
-  if (!parsed.success) {
-    const fields = z.flattenError(parsed.error).fieldErrors;
-    return { kind: 'invalid', fields: signUpFields.keyof().options.filter((field) => fields[field]) };
-  }
-  const { name, email, password } = parsed.data;
-
-  let id: string;
+async function createLogin(email: string, password: string): Promise<SignUpResult | { kind: 'created'; id: string }> {
   try {
     const response = await requestSupabaseAsService('/auth/v1/admin/users', {
       email, password, email_confirm: true, app_metadata: { fake: true }, user_metadata: { fake: true },
     });
-    if (!response.ok) {
-      const error = authError.safeParse(await response.json().catch(() => null));
-      if (error.success) {
-        const code = error.data.error_code ?? error.data.code;
-        const message = error.data.msg ?? error.data.message ?? '';
-        if (code === 'email_exists' || code === 'user_already_exists' || /already (?:been registered|exists)/i.test(message)) {
-          return { kind: 'email-exists' };
-        }
-        if (code === 'weak_password') return { kind: 'invalid', fields: ['password'], weakPassword: true };
-      }
-      return { kind: 'unavailable' };
-    }
-    ({ id } = authUser.parse(await response.json()));
+    if (response.ok) return { kind: 'created', id: authUser.parse(await response.json()).id };
+    const code = await authErrorCode(response);
+    if (code === 'email_exists') return { kind: 'email-exists' };
+    return code === 'weak_password' ? { kind: 'invalid', fields: ['password'], weakPassword: true } : { kind: 'unavailable' };
   } catch {
     return { kind: 'unavailable' };
   }
+}
+
+// The role comes from a fixed list. A pharmacist gets a request that an admin approves, and no role.
+export async function signUp(lang: string, next: string | undefined, _previous: SignUpResult | null, form: FormData): Promise<SignUpResult> {
+  const role = form.get('role');
+  if (!isShellLanguage(lang) || !signUpRoles.some((allowed) => allowed === role)) return { kind: 'unavailable' };
+  const parsed = signUpSchema.safeParse({ role, ...Object.fromEntries(signUpFields.map((field) => [field, form.get(field)])) });
+  if (!parsed.success) {
+    const wrong = new Set(parsed.error.issues.map(({ path }) => path[0]));
+    return { kind: 'invalid', fields: signUpFields.filter((field) => wrong.has(field)) };
+  }
+  const account = parsed.data;
+  const created = await createLogin(account.email, account.password);
+  if (created.kind !== 'created') return created;
 
   try {
-    const response = await requestSupabaseAsService('/rest/v1/app_users', {
-      id, role: 'patient', display_name: name, fake: true,
-    });
-    if (!response.ok) throw new Error('Patient account insert failed');
+    const response = account.role === 'pharmacist'
+      ? await requestSupabaseAsService('/rest/v1/rpc/request_pharmacist_access', {
+        account: created.id, name: account.name, workplace: account.workplace, licence: account.licence,
+      })
+      : await requestSupabaseAsService('/rest/v1/app_users', {
+        id: created.id, role: account.role, display_name: account.name, fake: true,
+      });
+    if (!response.ok) throw new Error('Account insert failed');
   } catch {
-    const rollback = await requestSupabaseAsService(`/auth/v1/admin/users/${id}`, null, 'DELETE').catch(() => null);
-    if (!rollback?.ok && rollback?.status !== 404) console.error('Patient sign-up rollback failed', id);
+    const rollback = await requestSupabaseAsService(`/auth/v1/admin/users/${created.id}`, null, 'DELETE').catch(() => null);
+    if (!rollback?.ok && rollback?.status !== 404) console.error('Sign-up rollback failed', created.id);
     return { kind: 'unavailable' };
   }
+  if (account.role === 'pharmacist') return { kind: 'requested' };
 
-  const session = await signInWithPassword(email, password, true);
+  const session = await signInWithPassword(account.email, account.password, true);
   if (session.kind !== 'signed-in') return { kind: 'sign-in' };
-  redirect(screenHref('profile', lang));
+  redirect(account.role === 'patient' ? publicHref('/profile', lang) : landingHref(session.role, parseDestination(next), lang));
+}
+
+export async function requestPasswordReset(lang: string, _previous: ResetRequestResult | null, form: FormData): Promise<ResetRequestResult> {
+  const origin = passwordResetOrigin();
+  if (!isShellLanguage(lang) || !origin) return { kind: 'unavailable' };
+  const email = emailField.safeParse(form.get('email'));
+  if (!email.success) return { kind: 'invalid' };
+  const target = new URL(publicHref('/reset-password', lang), origin);
+  try {
+    const response = await requestSupabase('/auth/v1/recover?' + new URLSearchParams({ redirect_to: target.href }), { email: email.data });
+    if (response.status === 429) return { kind: 'too-many-attempts' };
+    return { kind: response.ok ? 'sent' : 'unavailable' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+}
+
+export async function resetPassword(lang: string, token: string, _previous: ResetResult | null, form: FormData): Promise<ResetResult> {
+  if (!isShellLanguage(lang)) return { kind: 'unavailable' };
+  const password = accountPassword.safeParse(form.get('password'));
+  if (!password.success) return { kind: 'short' };
+  try {
+    const account = await accountDetails(token);
+    if (!account) return { kind: 'expired' };
+    if (account.demo) return { kind: 'demo' };
+    const result = await setPassword(token, password.data);
+    if (result !== 'changed') return { kind: result };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+  await revokeSession(token);
+  redirect(signInHref(lang, undefined, 'password-changed'));
 }

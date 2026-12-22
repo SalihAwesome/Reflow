@@ -210,5 +210,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.signUp": {
+    "text": "إنشاء حساب مقدّم رعاية",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

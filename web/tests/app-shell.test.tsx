@@ -30,7 +30,7 @@ vi.mock('../lib/monitoring/server', () => ({
 }));
 
 vi.mock('../lib/accounts/server', () => ({
-  requireRole: vi.fn(), readAccount: async () => null, demoSignInEnabled: () => false,
+  requireRole: vi.fn(), readAccount: async () => null, demoSignInEnabled: () => false, passwordResetOrigin: () => null,
 }));
 vi.mock('../lib/clock/server', () => ({
   clockHandlers: async () => ({ panel: async () => ({ kind: 'sign-in' }) }),

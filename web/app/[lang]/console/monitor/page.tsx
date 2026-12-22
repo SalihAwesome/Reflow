@@ -15,8 +15,8 @@ export default async function MonitorPage({ params }: { params: Promise<{ lang: 
   const state = await loadMonitorBoard();
   if (state.kind !== 'ready') await requireRole(lang, 'monitor');
   const patients = state.kind === 'ready' ? state.patients : [];
-  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSignOut={state.kind === 'ready'}
-    consoleSubpage={{ alternateHref: monitorHref(lang === 'en' ? 'ar' : 'en'), monitoring: true }}>
+  return <ShellFrame lang={lang} screen="console" alternateHref={monitorHref(lang === 'en' ? 'ar' : 'en')}
+    consolePage="monitor" consoleViewer={state.kind === 'ready' ? 'pharmacist' : undefined}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-title font-bold">{copy.board}</h1>
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}

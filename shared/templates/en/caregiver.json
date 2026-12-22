@@ -210,5 +210,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "caregiver.signUp": {
+    "text": "Create a caregiver account",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

@@ -7,9 +7,7 @@ import { reportsHref } from '../../../../lib/shell/routes';
 
 export default function LoadingReports() {
   const lang = useParams().lang === 'ar' ? 'ar' : 'en';
-  return <ShellFrame lang={lang} screen="console" consoleSubpage={{
-    alternateHref: reportsHref(lang === 'ar' ? 'en' : 'ar'),
-  }}>
+  return <ShellFrame lang={lang} screen="console" consolePage="reports" alternateHref={reportsHref(lang === 'ar' ? 'en' : 'ar')}>
     <h1 className="text-title font-bold"><Message id="ramadan.reports" lang={lang} params={{}} /></h1>
     <p role="status" className="mt-4 rounded-panel border border-line bg-surface p-4 text-ui text-muted-ink">
       <Message id="ramadan.loading" lang={lang} params={{}} />

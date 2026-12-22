@@ -13,7 +13,7 @@ export function PharmacyContact({ pharmacy, lang }: { pharmacy: Pharmacy | null;
   const text = copy[lang];
   return <section aria-label={text.title} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-panel border border-line bg-surface p-4 text-body">
     <Store size={24} aria-hidden="true" className="shrink-0 text-brand" />
-    <p className="min-w-0 flex-1">
+    <p className="min-w-0 flex-1 basis-1/2">
       <span className="block text-muted-ink">{text.title}</span>
       <span className="block wrap-anywhere font-semibold"><bdi>{pharmacy.name}</bdi></span>
       {!pharmacy.phone && <span className="block text-muted-ink">{text.ask}</span>}

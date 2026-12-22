@@ -1,6 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { signUpHref } from '../../../lib/accounts/roles';
+import { Settings } from 'lucide-react';
+import { accountCopy } from '../../../lib/accounts/copy';
+import { destinationHref, signUpHref } from '../../../lib/accounts/roles';
 import { requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { Message } from '../../../lib/messages';
@@ -37,6 +39,9 @@ export default async function ProfilePage({ params, searchParams }: {
         <Message id="caregiver.manage" lang={lang} params={{}} />
       </Link>
       {state.kind === 'ready' && <>
+        <Link href={destinationHref('account', lang)} className="flex min-h-tap w-fit items-center gap-2 text-body font-semibold text-brand-deep underline">
+          <Settings size={20} aria-hidden="true" className="shrink-0" />{accountCopy[lang].settings}
+        </Link>
         <div className="mt-1"><HomeTourReplay id="patient" lang={lang} /></div>
         <SignOutForm lang={lang} />
       </>}

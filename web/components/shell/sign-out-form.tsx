@@ -17,7 +17,7 @@ function unbindNotifications() {
   }
 }
 
-function clearSessionData() {
+export function clearSessionData() {
   try { sessionStorage.removeItem(invitationStorageKey); } catch { /* Storage can be disabled. */ }
   unbindNotifications();
 }

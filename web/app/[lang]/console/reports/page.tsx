@@ -8,7 +8,7 @@ import { buttonVariants } from '../../../../components/ui/button';
 import { requireRole } from '../../../../lib/accounts/server';
 import { Message } from '../../../../lib/messages';
 import { loadRamadanReports } from '../../../../lib/ramadan/server';
-import { isShellLanguage, reportsHref, screenHref } from '../../../../lib/shell/routes';
+import { isShellLanguage, reportsHref } from '../../../../lib/shell/routes';
 
 export default async function ReportsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -16,14 +16,9 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
   const state = await loadRamadanReports();
   if (state.kind !== 'ready') await requireRole(lang, 'reports');
   const other = lang === 'en' ? 'ar' : 'en';
-  return <ShellFrame lang={lang} screen="console" consoleTour={state.kind === 'ready'} consoleSignOut={state.kind === 'ready'}
-    consoleSubpage={{ alternateHref: reportsHref(other) }}>
-    <header className="mb-5 space-y-1">
-      <Link href={screenHref('console', lang)} className="inline-flex min-h-tap items-center text-ui font-semibold text-brand underline underline-offset-4 md:hidden">
-        <Message id="ramadan.review-queue" lang={lang} params={{}} />
-      </Link>
-      <h1 className="text-title font-bold"><Message id="ramadan.reports" lang={lang} params={{}} /></h1>
-    </header>
+  return <ShellFrame lang={lang} screen="console" alternateHref={reportsHref(other)}
+    consolePage="reports" consoleViewer={state.kind === 'ready' ? 'pharmacist' : undefined}>
+    <h1 className="mb-5 text-title font-bold"><Message id="ramadan.reports" lang={lang} params={{}} /></h1>
     {state.kind !== 'ready' ? <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
       <p role="alert" className="text-ui text-muted-ink"><Message id="ramadan.report-error" lang={lang} params={{}} /></p>
       <Link href={reportsHref(lang)} className={buttonVariants()}><Message id="ramadan.retry" lang={lang} params={{}} /></Link>
