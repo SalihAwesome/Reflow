@@ -49,7 +49,7 @@ const detail: ReviewDetail = {
   redFlags: [], redFlagReview: null, newerRedFlagCase: null, laterCase: null, factors: [], riskReason: null, canStartRedFlagDraft: false,
   version: { id: caseId, status: 'draft', pharmacist_name: null, licence_number: null },
   medicines: [medicine, levodopa], edits: [], blockers: [], warnings: [], approvable: false, photoCleanup: false,
-  products: [{ id: 'metformin', name: 'Metformin' }],
+  products: [{ id: 'metformin', name: 'Metformin' }], leftOut: [],
 };
 
 async function open(changes: Partial<ReviewDetail> = {}, lang = 'en') {
@@ -289,4 +289,12 @@ test('a medicine the patient rejected asks for the product, the evidence and an 
   expect(screen.getByRole('textbox', { name: 'Why is this different from the patient’s answer?' })).toHaveProperty('required', true);
   expect(screen.queryByRole('radio', { name: 'I read the box photo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Approve dose' })).toBeNull();
+});
+
+test('a plan that leaves out a current medicine needs a check before approval', async () => {
+  await open({ medicines: [{ ...medicine, blockers: [] }], approvable: true, leftOut: ['Warfarin 5 mg'] });
+  expect(screen.getByText('Warfarin 5 mg')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', true);
+  fireEvent.click(screen.getByRole('checkbox', { name: /these medicines should stop/ }));
+  expect(screen.getByRole('button', { name: 'Approve plan' })).toHaveProperty('disabled', false);
 });

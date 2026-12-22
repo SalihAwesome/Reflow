@@ -5,7 +5,7 @@ import { FastingHelpRow } from '../../components/daily-use/guide';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
-import { NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
+import { ChangeNotice, NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
 import { ScheduleDate } from '../../components/patient-plan/today';
 import { PlanTracker } from '../../components/patient-plan/tracker';
 import { RamadanHome } from '../../components/ramadan/home';
@@ -49,7 +49,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const plan = state.kind === 'ready' ? state.plan : null;
   const [onboarding, waiting] = await Promise.all([
     !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
-    !plan?.active && !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
+    !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
   ]);
   if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home" welcome>
     <StartPage lang={lang} demoEnabled={demoSignInEnabled()} />
@@ -70,6 +70,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         fake={plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)} />
       {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
       {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
+      {plan?.active && waiting?.kind === 'ready' && <ChangeNotice lang={lang} />}
       {plan?.active && <>
         <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake} />
         <LogLinks lang={lang} />

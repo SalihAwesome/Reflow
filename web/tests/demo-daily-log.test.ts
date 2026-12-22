@@ -32,10 +32,11 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 const today = async (fake: boolean) => (await readDailyDetails(active, { city: 'Doha', fake })).doses;
-const markTaken = (dose: { lineId: string; versionId: string; scheduledAt: string }, fake: boolean) => {
+const mark = (dose: { lineId: string; versionId: string; scheduledAt: string }, fake: boolean, status: 'taken' | 'cleared') => {
   vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake, active, approved: null } });
-  return saveDose({ versionId: dose.versionId, lineId: dose.lineId, scheduledAt: dose.scheduledAt, status: 'taken' });
+  return saveDose({ versionId: dose.versionId, lineId: dose.lineId, scheduledAt: dose.scheduledAt, status });
 };
+const markTaken = (dose: Parameters<typeof mark>[0], fake: boolean) => mark(dose, fake, 'taken');
 
 test('a demo patient can record a dose outside the Ramadan timetable', async () => {
   vi.setSystemTime('2026-12-11T16:00:00Z');
@@ -51,6 +52,18 @@ test('a demo patient can record a dose outside the Ramadan timetable', async () 
   const [next] = (await today(true))!;
   expect(next.id).not.toBe(dose.id);
   expect(await markTaken(dose, true)).toBe(false);
+});
+
+test('a dose can be undone until its window closes', async () => {
+  vi.setSystemTime('2026-12-11T15:00:00Z');
+  const [dose] = (await today(true))!;
+  expect(Date.parse(dose.closesAt) - Date.parse(dose.scheduledAt)).toBe(2 * 3_600_000);
+  expect(await mark(dose, true, 'cleared')).toBe(true);
+  expect(saved).toEqual([{ owner_id: patientId, version_id: active.id, occurrence_id: dose.id }]);
+
+  vi.setSystemTime(dose.closesAt);
+  expect(await mark(dose, true, 'cleared')).toBe(false);
+  expect(saved).toHaveLength(1);
 });
 
 test('the demo log changes day at midnight in Doha', async () => {

@@ -5,6 +5,7 @@ import { ScanScreen } from '../../../components/scan/scan-screen';
 import { ShellFrame } from '../../../components/shell/frame';
 import { Button, buttonVariants } from '../../../components/ui/button';
 import { requireRole } from '../../../lib/accounts/server';
+import { loadCurrentMedicines } from '../../../lib/intake/server';
 import { Message } from '../../../lib/messages';
 import { onboardingCopy } from '../../../lib/onboarding/copy';
 import { canScan } from '../../../lib/onboarding/model';
@@ -16,19 +17,20 @@ export default async function ScanPage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isShellLanguage(lang)) notFound();
   const state = await loadOnboarding();
-  if (state.kind === 'ready' && state.patient && canScan(state)) {
+  const current = state.kind === 'ready' && state.patient && canScan(state) ? await loadCurrentMedicines() : null;
+  if (state.kind === 'ready' && state.patient && current) {
     const cachedProductIds = state.fake && demoMedicines.fake
       ? demoMedicines.medicines.map(({ productId }) => productId)
       : [];
     return (
       <ShellFrame lang={lang} screen="scan">
-        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} fake={state.fake} />
+        <ScanScreen lang={lang} cachedProductIds={cachedProductIds} patientId={state.patient.id} fake={state.fake} current={current} />
       </ShellFrame>
     );
   }
 
   if (state.kind !== 'ready') await requireRole(lang, 'scan');
-  const unavailable = state.kind !== 'ready';
+  const unavailable = state.kind !== 'ready' || canScan(state);
   const copy = onboardingCopy[lang];
   return (
     <ShellFrame lang={lang} screen="scan">

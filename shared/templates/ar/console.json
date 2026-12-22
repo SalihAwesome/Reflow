@@ -86,5 +86,17 @@
     "reviewReason": "Native Arabic review and pharmacist review are pending.",
     "status": "clinical-draft",
     "source": "docs/project-brief.md, Fasting rules engine and risk scoring, Step 3, row \"Warfarin\""
+  },
+  "console.left-out": {
+    "text": "يستخدم هذا المريض هذه الأدوية الآن، لكنها غير موجودة في هذا الطلب. الاعتماد يستبدل الخطة الحالية، فتتوقف هذه الأدوية.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "console.left-out-checked": {
+    "text": "تأكدت من المريض أو طبيبه أن هذه الأدوية يجب أن تتوقف.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

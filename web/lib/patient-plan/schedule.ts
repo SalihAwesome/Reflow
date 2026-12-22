@@ -1,5 +1,6 @@
 import { demoDay } from '../clock/handlers';
 import { dohaTimetable, fastingWindow, fixedTimeInWindow, timetableTimeZone, zonedTime } from '../engine/fasting-window';
+import { topics } from '../contracts';
 import { slotTimes } from '../engine/plan-check';
 import type { PatientLine, PatientPlan } from './model';
 
@@ -7,6 +8,11 @@ export type { PatientPlan } from './model';
 export type ScheduledLine = Extract<PatientLine, { kind: 'scheduled' }>;
 export type ScheduledDose = { line: ScheduledLine; time: number; fajr: number | null };
 const minuteMs = 60_000;
+
+// After this the pharmacy counts the dose as missed. A suhoor dose ends at fajr.
+export function doseCloses({ line, time, fajr }: ScheduledDose) {
+  return line.slot === 'suhoor' && fajr !== null ? fajr : time + topics.slots.ordinaryDueMinutes.value * minuteMs;
+}
 
 function localDate(time: Date, timeZone: string) {
   return new Intl.DateTimeFormat('sv-SE', {

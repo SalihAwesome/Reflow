@@ -176,7 +176,8 @@ export function GuidedTour({ id, lang, onClose }: { id: TourId; lang: ShellLangu
     else if (step) onClose();
   }
 
-  useEffect(() => {
+  // A layout effect, so a key pressed right after a step appears acts on that step.
+  useLayoutEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();

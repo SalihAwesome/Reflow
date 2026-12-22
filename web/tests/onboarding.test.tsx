@@ -111,7 +111,7 @@ test('opens the scan step after the patient row and consent have been saved', as
   request.mockResolvedValueOnce(Response.json({
     ...account, patient: { ...profile, ageYears: 62, weightKg: 71.5, pharmacyId },
     consent: true, keepPhotos: false, photoConsentId: 'a5666581-75de-40db-acf6-b8914f9385cb',
-  }));
+  })).mockResolvedValueOnce(Response.json([]));
   render(await ScanPage({ params: Promise.resolve({ lang: 'en' }) }));
   expect(screen.getByRole('button', { name: 'Take a photo' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Continue to health questions' })).toBeNull();

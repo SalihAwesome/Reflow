@@ -4,7 +4,7 @@ export const doseUpdateSchema = z.strictObject({
   versionId: z.uuid(),
   lineId: z.uuid(),
   scheduledAt: z.iso.datetime(),
-  status: z.enum(['taken', 'not-taken']),
+  status: z.enum(['taken', 'not-taken', 'cleared']),
 });
 
 export const doseLogSchema = z.array(z.object({

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, CircleCheck, ShieldAlert } from 'lucide-react';
+import { ArrowDown, ArrowLeft, CircleCheck, ShieldAlert, TriangleAlert } from 'lucide-react';
 import type { ApprovalInput, Finding, ReviewDetail, Staff } from '../../lib/console-review/model';
 import { reviewHref } from '../../lib/console-review/routes';
 import type { ShellLanguage } from '../../lib/shell/routes';
@@ -16,6 +16,7 @@ import { Findings, MedicineCard, medicineCardId } from './medicine';
 
 const panel = 'rounded-panel border border-line bg-surface p-4 sm:p-5';
 const caseFindingsId = 'review-first';
+const leftOutId = 'review-left-out';
 
 function CaseFindings({ lang, detail, target, caseTarget }: {
   lang: ShellLanguage; detail: ReviewDetail; target: ApprovalInput | null; caseTarget: Omit<ApprovalInput, 'versionId'>;
@@ -50,18 +51,20 @@ export function CaseReview({ lang, detail, staff, risk, history }: {
   const target = draft ? versioned : null;
   const caseFirst = detail.blockers.length > 0;
   const unresolved = detail.medicines.filter(({ blockers }) => blockers.length > 0);
-  const left = unresolved.length + Number(caseFirst);
+  const [stopsChecked, setStopsChecked] = useState(false);
+  const stopsUnchecked = detail.leftOut.length > 0 && !stopsChecked;
+  const left = unresolved.length + Number(caseFirst) + Number(stopsUnchecked);
   // The first medicine that needs work is open until the pharmacist picks another one.
   const [start] = useState(() => caseFirst ? undefined : unresolved[0]?.id);
   const shown = chosen === undefined ? start : chosen;
 
   function goToNext() {
-    const next = caseFirst ? undefined : unresolved.find(({ id }) => id !== shown) ?? unresolved[0];
+    const next = caseFirst || stopsUnchecked ? undefined : unresolved.find(({ id }) => id !== shown) ?? unresolved[0];
     if (next) setChosen(next.id);
     requestAnimationFrame(() => {
-      const element = document.getElementById(next ? medicineCardId(next.id) : caseFindingsId);
+      const element = document.getElementById(next ? medicineCardId(next.id) : caseFirst ? caseFindingsId : leftOutId);
       element?.scrollIntoView({ block: 'start' });
-      element?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
+      element?.querySelector<HTMLElement>('button, a, input')?.focus({ preventScroll: true });
     });
   }
 
@@ -97,7 +100,7 @@ export function CaseReview({ lang, detail, staff, risk, history }: {
           {left === 0 ? <span className="flex items-center gap-1 text-green-ink"><CircleCheck size={19} aria-hidden="true" />{copy.allClear}</span>
             : copy.left + ': ' + formatNumber(left, lang)}
         </p>
-        {detail.approvable ? <ApprovePlan lang={lang} target={target} /> : <>
+        {detail.approvable && !stopsUnchecked ? <ApprovePlan lang={lang} target={target} /> : <>
           <Button className={cn(secondary, 'gap-2')} onClick={goToNext}>{copy.next}<ArrowDown size={18} aria-hidden="true" /></Button>
           <Button disabled aria-describedby="review-progress">{copy.approve}</Button>
         </>}
@@ -115,6 +118,18 @@ export function CaseReview({ lang, detail, staff, risk, history }: {
       {detail.photoCleanup && <><ReviewMessage id="review.cleanupPending" lang={lang} /><ApprovePlan lang={lang} target={versioned} cleanup /></>}
     </section>}
     {caseFirst && <CaseFindings lang={lang} detail={detail} target={target} caseTarget={caseTarget} />}
+    {detail.leftOut.length > 0 && <section id={leftOutId} aria-labelledby="current-medicines-heading"
+      className="grid scroll-mt-32 gap-3 rounded-panel bg-amber-surface p-4 text-amber-ink sm:p-5">
+      <h2 id="current-medicines-heading" className="flex items-center gap-2 text-section font-semibold">
+        <TriangleAlert size={21} aria-hidden="true" className="shrink-0" />{copy.leftOut}
+      </h2>
+      <p className="text-ui"><Message id="console.left-out" lang={lang} params={{}} /></p>
+      <ul className="ms-5 list-disc text-ui font-semibold">{detail.leftOut.map((name) => <li key={name}><bdi>{name}</bdi></li>)}</ul>
+      <label className="flex min-h-tap items-center gap-3 text-ui">
+        <input type="checkbox" checked={stopsChecked} onChange={(event) => setStopsChecked(event.target.checked)} className="size-5 shrink-0 accent-brand" />
+        <Message id="console.left-out-checked" lang={lang} params={{}} />
+      </label>
+    </section>}
     <section aria-labelledby="review-medicines-heading" className="grid gap-3">
       <h2 id="review-medicines-heading" className="text-section font-semibold">{copy.medicines}</h2>
       {detail.medicines.length === 0 ? <p className="text-ui text-muted-ink">{copy.noMedicines}</p> : <ul className="grid gap-3">

@@ -40,5 +40,17 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Template review is pending."
+  },
+  "scan.current-list": {
+    "text": "These medicines are in your plan now. Remove any that you no longer take, and add any new ones.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "scan.your-medicines": {
+    "text": "Your medicines",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

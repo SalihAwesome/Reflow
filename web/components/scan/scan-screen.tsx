@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, Camera, Check, FlaskConical, Search, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import type { CurrentMedicine } from '../../lib/console-review/model';
 import { drugCatalog, type Drug } from '../../lib/contracts/drugs';
 import { Message } from '../../lib/messages';
 import { readBox } from '../../lib/reading';
@@ -28,12 +29,27 @@ function searchTerms(text: string) {
 
 const unanswered = { value: null, reason: 'Patient did not supply this field' } as const;
 
-export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
-  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string; fake: boolean;
+// A patient with a plan changes the list they have. Starting empty would drop every medicine they do not scan again.
+function answersFor(current: readonly CurrentMedicine[], fake: boolean): PatientAnswer[] {
+  return current.flatMap(({ productId, strength, timesPerDay }) => {
+    const product = drugCatalog.drugs.find(({ id }) => id === productId);
+    if (!product) return [];
+    const cached = fake && product.demo;
+    return [{
+      product, cached, source: cached ? 'cache' : 'manual', answer: 'yes', matched: matchesDemoSelection(product, fake), evidence: null,
+      enteredStrength: strength ? typedField(strength, unanswered.reason) : unanswered,
+      enteredFrequency: timesPerDay ? typedField(String(timesPerDay), unanswered.reason) : unanswered,
+    } satisfies PatientAnswer];
+  });
+}
+
+export function ScanScreen({ lang, cachedProductIds, patientId, fake, current = [] }: {
+  lang: ShellLanguage; cachedProductIds: readonly string[]; patientId: string; fake: boolean; current?: readonly CurrentMedicine[];
 }) {
-  const [state, setState] = useState<ScanState>({ kind: 'capture' });
+  const [start] = useState(() => answersFor(current, fake));
+  const [state, setState] = useState<ScanState>({ kind: start.length > 0 ? 'confirmed' : 'capture' });
   const [query, setQuery] = useState('');
-  const [answers, setAnswers] = useState<PatientAnswer[]>([]);
+  const [answers, setAnswers] = useState<PatientAnswer[]>(start);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [reviewStrength, setReviewStrength] = useState('');
@@ -171,7 +187,8 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
 
   return (
     <div className="space-y-5">
-      {state.kind !== 'confirm' && <h1 className="text-title font-bold">{shellCopy[lang].screens.scan}</h1>}
+      {state.kind !== 'confirm' && <h1 className="text-title font-bold">{start.length > 0
+        ? <Message id="patient-plan.change-medicines" lang={lang} params={{}} /> : shellCopy[lang].screens.scan}</h1>}
       <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={copy.takePhoto}
         hidden onChange={capturePhoto} />
 
@@ -281,8 +298,9 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
       {state.kind === 'confirmed' && (
         <section className="space-y-4">
           <h2 ref={heading} tabIndex={-1} className="text-section font-bold">
-            <Message id="scan.savedMedicines" lang={lang} params={{}} />
+            <Message id={start.length > 0 ? 'scan.your-medicines' : 'scan.savedMedicines'} lang={lang} params={{}} />
           </h2>
+          {start.length > 0 && <p className="text-body text-muted-ink"><Message id="scan.current-list" lang={lang} params={{}} /></p>}
           <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
             {answers.map(({ product, cached, answer, matched, enteredStrength, enteredFrequency }, index) => (
               <li key={index} className="flex flex-wrap items-start gap-3 p-4">
@@ -297,9 +315,9 @@ export function ScanScreen({ lang, cachedProductIds, patientId, fake }: {
                     <Message id="scan.unconfirmed" lang={lang} params={{}} />
                   </p>}
                   {cached && <p className="text-ui text-fake-ink">{copy.cached}</p>}
-                  {[enteredStrength, enteredFrequency].map((field, fieldIndex) => field.value !== null && (
-                    <p key={fieldIndex} className="wrap-anywhere text-body">
-                      <bdi>{field.value}</bdi> <span className="text-ui text-muted-ink">{copy.patientEntered}</span>
+                  {([[copy.strengthLabel, enteredStrength], [copy.frequencyLabel, enteredFrequency]] as const).map(([label, field]) => field.value !== null && (
+                    <p key={label} className="wrap-anywhere text-body">
+                      <span className="text-muted-ink">{label}:</span> <bdi>{field.value}</bdi>
                     </p>
                   ))}
                 </div>

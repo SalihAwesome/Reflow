@@ -189,5 +189,53 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
+  },
+  "patient-plan.change-medicines": {
+    "text": "My medicines changed",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-help": {
+    "text": "Send your pharmacist an updated list. Your current plan stays active until you accept a new one.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-waiting": {
+    "text": "Your pharmacist is reviewing a change to your plan. Keep following this plan until you accept a new one.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.changes": {
+    "text": "What changes",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-added": {
+    "text": "New in this plan",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-moved": {
+    "text": "New time or amount",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-none": {
+    "text": "Your medicines, times and amounts stay the same.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "patient-plan.change-removed": {
+    "text": "Not in the new plan. If you still take this medicine, ask your pharmacist before you accept.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

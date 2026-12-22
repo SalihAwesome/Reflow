@@ -54,5 +54,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
+  },
+  "monitor.still-open": {
+    "text": "You’ve seen this alert. It stays here until your pharmacist closes it.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

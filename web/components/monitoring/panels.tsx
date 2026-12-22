@@ -74,8 +74,9 @@ export function AlertInbox({ viewer, lang }: { viewer: MonitorViewer; lang: Shel
             {renderTemplate('safety.break-fast.title', {}, lang)}
           </Link>
         )}
-        {alert.acknowledged && <p className="mt-2 text-caption text-muted-ink">{copy.patientAcknowledged}</p>}
-        {viewer.role === 'patient' && <AlertAction id={alert.id} lang={lang} />}
+        {alert.acknowledged ? <p className="mt-2 text-body text-muted-ink">
+          {viewer.role === 'patient' ? renderTemplate('monitor.still-open', {}, lang) : copy.patientAcknowledged}
+        </p> : viewer.role === 'patient' && <AlertAction id={alert.id} lang={lang} />}
       </li>;
     })}
   </ul>;

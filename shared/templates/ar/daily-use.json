@@ -278,5 +278,43 @@
     },
     "reviewedBy": null,
     "reviewReason": "A native Arabic speaker has not reviewed this template."
+  },
+  "daily-use.early": {
+    "text": "أخذتها مبكرًا",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-question": {
+    "text": "هذه الجرعة مقررة عند {{time}}. هل أخذتها بالفعل؟",
+    "params": {
+      "time": "time"
+    },
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-yes": {
+    "text": "نعم، أخذتها",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.early-no": {
+    "text": "لا، رجوع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.undo": {
+    "text": "تراجع",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "daily-use.change": {
+    "text": "تغيير",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

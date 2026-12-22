@@ -66,11 +66,13 @@ function demoCase(): DbCase {
 }
 
 let current: DbCase;
+let taking: { productId: string; name: string; strength: null; timesPerDay: null }[];
 beforeEach(() => {
   current = demoCase();
+  taking = [];
   cleanup.mockReset().mockResolvedValue(undefined);
   request.mockReset().mockImplementation(async (path: string) => Response.json(path.endsWith('console_review_case')
-    ? current : { staff, queue: [] }));
+    ? current : path.endsWith('console_current_medicines') ? taking : { staff, queue: [] }));
   service.mockReset().mockImplementation(async (path: string, body: {
     line_id: string; changes: Partial<DbLine> & { note?: string }; pharmacist_name: string; licence_number: string;
     fast_anyway_safety?: FastAnywaySafety;
@@ -96,6 +98,19 @@ beforeEach(() => {
     }
     return Response.json(versionId);
   });
+});
+
+test('names the current medicines that a new plan leaves out', async () => {
+  const sent = current.medicines[0].product_id!;
+  taking = [sent, 'not-in-this-request'].map((productId) => ({ productId, name: 'Now ' + productId, strength: null, timesPerDay: null }));
+  const state = await loadConsole(caseId);
+  expect(state.kind === 'ready' && state.detail?.leftOut).toEqual(['Now not-in-this-request']);
+});
+
+test('a case stays closed when the current medicines cannot be read', async () => {
+  const answer = request.getMockImplementation()!;
+  request.mockImplementation(async (path: string) => path.endsWith('console_current_medicines') ? new Response(null, { status: 404 }) : answer(path));
+  expect(await loadConsole(caseId)).toEqual({ kind: 'unavailable' });
 });
 
 test('an unresolved prescriber line starts with no selected time', async () => {

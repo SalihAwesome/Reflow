@@ -54,5 +54,11 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "Awaiting human template review."
+  },
+  "monitor.still-open": {
+    "text": "اطّلعت على هذا التنبيه. يبقى هنا حتى يغلقه صيدليك.",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

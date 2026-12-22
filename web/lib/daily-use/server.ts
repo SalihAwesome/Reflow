@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { wallTime } from '../clock';
 import { clockAccountSchema } from '../clock/types';
 import { drugCatalog } from '../contracts/drugs';
-import { buildPatientDay, patientScheduleTime } from '../patient-plan/schedule';
+import { buildPatientDay, doseCloses, patientScheduleTime } from '../patient-plan/schedule';
 import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
@@ -19,24 +19,29 @@ export async function dailyNow(token: string) {
 
 type Account = Pick<PatientPlanState, 'city' | 'fake'>;
 
-// Demo doses come from the demo day and move back to today, so each real day has its own records.
-function dosesToday({ city, fake }: Account, active: PatientPlan, at: Date) {
-  const planned = patientScheduleTime(city, active, at, fake);
+// The doses of the calendar day that holds `at`. Demo doses come from the demo day and move to that day,
+// so each real day has its own records.
+export function dosesOn({ city, fake }: Account, plan: PatientPlan, at: Date) {
+  const planned = patientScheduleTime(city, plan, at, fake);
   const shift = at.getTime() - planned.getTime();
-  return buildPatientDay(city, [active], planned)?.today.map(({ line, time }) => ({ line, time: time + shift })) ?? null;
+  return buildPatientDay(city, [plan], planned)?.today.map((dose) => ({
+    line: dose.line, time: dose.time + shift, closes: doseCloses(dose) + shift,
+  })) ?? null;
 }
 
 export async function readDailyDetails(active: PatientPlan, account: Account) {
   const token = await readSupabaseAccessToken();
   if (!token) throw new Error('Patient session missing');
   const at = await dailyNow(token);
-  const today = dosesToday(account, active, at);
-  const occurrences = today && await Promise.all(today.map(async ({ line, time }) => ({
+  const today = dosesOn(account, active, at);
+  const occurrences = today && await Promise.all(today.map(async ({ line, time, closes }) => ({
     id: await doseOccurrenceId(line.id, time),
     lineId: line.id,
     name: line.name,
     versionId: active.id,
+    slot: line.slot,
     scheduledAt: new Date(time).toISOString(),
+    closesAt: new Date(closes).toISOString(),
   })));
   const details = await requestSupabase('/rest/v1/rpc/patient_daily_details', {
     version_id: active.id, occurrence_ids: occurrences?.map(({ id }) => id) ?? [],
@@ -67,12 +72,21 @@ export async function writeDailyDose(
 ) {
   if (active.id !== update.versionId) return false;
   const scheduledAt = Date.parse(update.scheduledAt);
-  const dose = dosesToday(account, active, at)?.find(({ line, time }) =>
+  const dose = dosesOn(account, active, at)?.find(({ line, time }) =>
     line.id === update.lineId && time === scheduledAt);
   if (!dose) return false;
+  const occurrence = await doseOccurrenceId(dose.line.id, scheduledAt);
+  if (update.status === 'cleared') {
+    // Once the time has passed, "not recorded" would raise a missed dose, so the patient corrects the answer instead.
+    if (at.getTime() >= dose.closes) return false;
+    const cleared = await requestSupabaseAsService('/rest/v1/rpc/clear_daily_dose', {
+      owner_id: account.patientId, version_id: active.id, occurrence_id: occurrence,
+    });
+    return cleared.ok && await cleared.json() === true;
+  }
   const response = await requestSupabaseAsService('/rest/v1/rpc/record_daily_dose', {
     owner_id: account.patientId, version_id: active.id, line_id: dose.line.id,
-    occurrence_id: await doseOccurrenceId(dose.line.id, scheduledAt), recorded_at: at.toISOString(), new_status: update.status,
+    occurrence_id: occurrence, recorded_at: at.toISOString(), new_status: update.status,
   });
   return response.ok && await response.json() === true;
 }
