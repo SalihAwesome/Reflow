@@ -5,12 +5,15 @@ import type { MonitorAlert } from './model';
 type Event = Pick<MonitorAlert, 'type' | 'slot'>;
 const slotEvents = new Set(['missedDose', 'lateDose']);
 
-export function alertCopy({ type, slot }: Event, lang: ShellLanguage) {
+// These titles speak to the patient, so a caregiver or a pharmacist reads another one.
+const addressesPatient = new Set(['glucoseOutOfRange', 'breakFastOutOfRange', 'heartRateTooLow', 'wearingOff', 'breakFastNoReading']);
+
+export function alertCopy({ type, slot }: Event, lang: ShellLanguage, reader: 'patient' | 'other' = 'patient') {
   const key = type.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
   const title = 'alerts.' + key + '.title';
   const needsSlot = slotEvents.has(type);
   return {
-    title: needsSlot && !slot || type === 'alarmingSymptom'
+    title: reader === 'other' && addressesPatient.has(type) ? renderTemplate('monitor.about.' + key, {}, lang) : needsSlot && !slot || type === 'alarmingSymptom'
       ? renderTemplate('monitor.' + key, {}, lang)
       : renderTemplate(title, needsSlot && slot ? { slot } : {}, lang),
     next: renderTemplate(type === 'alarmingSymptom' ? 'monitor.alarming-symptom.next' : 'alerts.' + key + '.next', {}, lang),
@@ -23,7 +26,7 @@ export const monitorMarkup = {
     amber: 'Check in', green: 'On track', open: 'Open', closed: 'Closed', patient: 'Patient',
     fake: 'Demo data', simulated: 'Simulated', call: 'Call', message: 'Message', plan: 'Revise plan',
     forPatient: 'Next step for the patient', patientAcknowledged: 'Patient acknowledged',
-    noContact: 'Contact details unavailable', noPlan: 'Plan unavailable', noEvents: 'No open alerts',
+    noContact: 'Contact details unavailable', planless: 'No active plan', noEvents: 'No open alerts',
     history: 'Closed alerts', dailyLog: 'Open daily log',
     emptyBoard: 'No patients to monitor', emptyInbox: 'You’re all caught up',
     loading: 'Loading alerts…',
@@ -38,7 +41,7 @@ export const monitorMarkup = {
     amber: 'تابع الحالة', green: 'على المسار', open: 'مفتوح', closed: 'مغلق', patient: 'المريض',
     fake: 'بيانات تجريبية', simulated: 'محاكاة', call: 'اتصال', message: 'رسالة', plan: 'تعديل الخطة',
     forPatient: 'الخطوة التالية للمريض', patientAcknowledged: 'أكّد المريض الاطّلاع',
-    noContact: 'بيانات التواصل غير متاحة', noPlan: 'الخطة غير متاحة', noEvents: 'لا توجد تنبيهات مفتوحة',
+    noContact: 'بيانات التواصل غير متاحة', planless: 'لا توجد خطة نشطة', noEvents: 'لا توجد تنبيهات مفتوحة',
     history: 'التنبيهات المغلقة', dailyLog: 'فتح السجل اليومي',
     emptyBoard: 'لا يوجد مرضى للمتابعة', emptyInbox: 'لا توجد تنبيهات تنتظر المتابعة',
     loading: 'جارٍ تحميل التنبيهات…',

@@ -80,7 +80,24 @@ test('shows the submitted patient case in the pharmacist review queue', async ()
   const link = screen.getByRole('link', { name: /Abu Khalid/ });
   expect(link.getAttribute('href')).toBe('/console?case=' + caseId);
   expect(link.textContent).toContain('Medicines: 2');
-  expect(screen.getByText('High risk')).toBeTruthy();
+  expect(within(link).getByText('High risk')).toBeTruthy();
+});
+
+test('the review queue can be searched by name and filtered', async () => {
+  const other = { ...queue[0], id: '20000000-0000-4000-8000-0000000000ff', name: 'أمّ يوسف', category: 'low', redFlags: [], unconfirmed: false };
+  loadConsole.mockResolvedValue({ kind: 'ready', staff, queue: [queue[0], other], detail: null });
+  render(await ConsolePage({ params, searchParams: Promise.resolve({}) }));
+  const patients = () => screen.queryAllByRole('link', { name: /Abu Khalid|يوسف/ }).map(({ textContent }) => textContent!.includes('Abu Khalid') ? 'Abu Khalid' : 'Umm Yousef');
+  const search = screen.getByRole('searchbox', { name: 'Find a patient' });
+  fireEvent.change(search, { target: { value: 'ام يوسف' } });
+  expect(patients()).toEqual(['Umm Yousef']);
+  fireEvent.change(search, { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: /^High risk/ }));
+  expect(patients()).toEqual(['Abu Khalid']);
+  fireEvent.change(search, { target: { value: 'nobody' } });
+  expect(screen.getByRole('status').textContent).toBe('No patient matches.');
+  fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+  expect(patients()).toHaveLength(2);
 });
 
 test('holds approval, says how much is left and opens the first medicine that needs work', async () => {

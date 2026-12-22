@@ -3,7 +3,7 @@ import guide from '../../generated/shared/clinical/break-fast.json';
 import guidance from '../../generated/shared/clinical/daily-guidance.json';
 
 export const breakFast = guide;
-const symptomSchema = z.enum(['shaking', 'sweating', 'confusion', 'fainting']);
+export const symptomSchema = z.enum(['shaking', 'sweating', 'confusion', 'fainting']);
 export const symptoms = z.array(symptomSchema).parse(guide.symptoms);
 export const units = ['mg/dL', 'mmol/L'] as const;
 export const checkInSchema = z.strictObject({

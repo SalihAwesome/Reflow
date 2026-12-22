@@ -2,7 +2,7 @@ import { caregiverHref } from '../caregiver/routes';
 import type { ClockAccount } from '../clock/types';
 import { alertsHref, monitorHref } from '../monitoring/routes';
 import {
-  bandRecorderHref, demoClockHref, publicHref, reportsHref, screenHref, type ScreenId, type ShellLanguage,
+  bandRecorderHref, demoClockHref, historyHref, publicHref, recordHref, reportsHref, screenHref, type ScreenId, type ShellLanguage,
 } from '../shell/routes';
 
 export type Role = NonNullable<ClockAccount>['role'];
@@ -20,11 +20,13 @@ const destinations = {
   plan: patientScreen('plan'),
   daily: patientScreen('daily'),
   devices: patientScreen('devices'),
+  history: { href: historyHref, roles: ['patient'] },
   alerts: { href: alertsHref, roles: ['patient', 'caregiver'] },
   caregiver: { href: caregiverHref, roles: ['patient', 'caregiver'] },
   console: { href: (lang) => screenHref('console', lang), roles: ['pharmacist'] },
   monitor: { href: monitorHref, roles: ['pharmacist'] },
   reports: { href: reportsHref, roles: ['pharmacist'] },
+  record: { href: recordHref, roles: ['pharmacist'] },
   band: { href: bandRecorderHref, roles: ['pharmacist', 'admin'] },
   demo: { href: demoClockHref, roles: ['admin'] },
 } as const satisfies Record<string, Destination>;

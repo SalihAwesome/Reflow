@@ -12,7 +12,7 @@ import {
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { alertClient, sessionStartedEvent, updateMonitor } from '../../lib/monitoring/browser';
 import { alertCopy, monitorMarkup } from '../../lib/monitoring/copy';
-import type { MonitorAlert } from '../../lib/monitoring/model';
+import type { MonitorViewer } from '../../lib/monitoring/model';
 import { alertsHref } from '../../lib/monitoring/routes';
 import { Button } from '../ui/button';
 
@@ -146,7 +146,7 @@ export function MonitorRefresh() {
 
 export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
   const pathname = usePathname();
-  const [pending, setPending] = useState<MonitorAlert[]>([]);
+  const [pending, setPending] = useState<MonitorViewer['alerts']>([]);
   const show = Boolean(pathname) && pathname !== alertsHref(lang) && !pathname?.split('/').includes('console');
   useEffect(() => {
     if (!show) return;
@@ -190,10 +190,10 @@ export function PendingAlerts({ lang }: { lang: ShellLanguage }) {
   if (!show || !first) return null;
   const copy = monitorMarkup[lang];
   const more = pending.length - 1;
-  return <div className={'border-b ' + (first.level === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink')}>
+  return <div className={'border-b print:hidden ' + (first.level === 'red' ? 'border-red-ink bg-red-surface text-red-ink' : 'border-amber-ink bg-amber-surface text-amber-ink')}>
     <Link href={alertsHref(lang)} className="shell-gutter mx-auto flex min-h-tap max-w-patient items-center gap-3 py-2 text-body font-semibold">
       <Bell size={22} aria-hidden="true" className="shrink-0" />
-      <span className="min-w-0 flex-1">{alertCopy(first, lang).title}
+      <span className="min-w-0 flex-1">{alertCopy(first, lang, first.patientName ? 'other' : 'patient').title}
         {more > 0 && <span className="font-normal"> {copy.more.replace('{count}', new Intl.NumberFormat(lang, { numberingSystem: lang === 'ar' ? 'arab' : 'latn' }).format(more))}</span>}
       </span>
       <span className="shrink-0 underline underline-offset-4">{copy.view}</span>

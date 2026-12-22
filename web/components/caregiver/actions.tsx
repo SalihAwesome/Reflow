@@ -8,11 +8,14 @@ import settings from '../../generated/shared/caregiver.json';
 import { inviteTokenSchema } from '../../lib/caregiver/model';
 import { caregiverHref } from '../../lib/caregiver/routes';
 import { invitationStorageKey as storageKey } from '../../lib/caregiver/storage';
+import type { SharedToday } from '../../lib/caregiver/shared';
+import { doseStatus, localDay } from '../../lib/daily-use/history';
 import { Message } from '../../lib/messages';
 import type { PatientPlan } from '../../lib/patient-plan/model';
 import { buildPatientDay, nextPatientDose, patientScheduleTime, type ScheduledLine } from '../../lib/patient-plan/schedule';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
+import { DoseStatusLabel } from '../daily-use/dose-status';
 import { ApprovedPreview, clockTone, DoseClock, DoseQuantity, doseState } from '../patient-plan/day-view';
 import { patientSlots } from '../patient-plan/slots';
 import { usePlanClock } from '../patient-plan/runtime';
@@ -203,8 +206,11 @@ function group(entries: { line: ScheduledLine; time?: number }[]) {
   return [...groups.values()];
 }
 
-export function SharedDoses({ plan, city, fake, lang }: { plan: PatientPlan; city: string; fake: boolean; lang: ShellLanguage }) {
+export function SharedDoses({ plan, city, fake, today, lang }: {
+  plan: PatientPlan; city: string; fake: boolean; today: SharedToday | null; lang: ShellLanguage;
+}) {
   const { time, clockUnavailable } = usePlanClock();
+  const recorded = time && today?.date === localDay(time, city) ? today.doses : [];
   const at = time && patientScheduleTime(city, plan, time, fake);
   const day = at && buildPatientDay(city, [plan], at);
   if (clockUnavailable || (at && !day?.today.length)) return <ApprovedPreview plan={plan} lang={lang} />;
@@ -230,6 +236,9 @@ export function SharedDoses({ plan, city, fake, lang }: { plan: PatientPlan; cit
             {row.lines.map((line) => <li key={line.id} className="flex flex-wrap items-baseline gap-x-2">
               <bdi className={cn('wrap-anywhere font-semibold', lit ? 'text-paper' : state !== 'past' && 'text-ink')}>{line.name}</bdi>
               <DoseQuantity line={line} lang={lang} />
+              {recorded.filter((dose) => dose.line.id === line.id).map((dose) => ({ ...dose, status: doseStatus(dose, time!.getTime()) }))
+                .map(({ id, status, log }) => status !== 'later'
+                  && <DoseStatusLabel key={id} lang={lang} onDark={lit} status={status} takenAt={log?.taken_at} />)}
             </li>)}
           </ul>
         </div>

@@ -3,7 +3,7 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 
 export const reviewCopy = {
   en: {
-    queue: 'Patients waiting for review', queueHint: 'Patients with red flags or an unconfirmed medicine come first.',
+    queue: 'Patients waiting for review', queueHint: 'Patients with red flags or an unconfirmed medicine come first.', queueFilter: 'Filter the queue',
     sentAt: 'Sent', case: 'Patient being reviewed',
     olderCase: 'Older request', photoPending: 'Photo removal pending', demo: 'Demo patient', back: 'All patients',
     category: { high: 'High risk', incomplete: 'Risk not complete', moderate: 'Moderate risk', low: 'Low risk' },
@@ -46,7 +46,7 @@ export const reviewCopy = {
     audit: 'Changes made', before: 'Before', after: 'After', noChanges: 'No changes yet.',
   },
   ar: {
-    queue: 'مرضى ينتظرون المراجعة', queueHint: 'يظهر أولًا المرضى الذين لديهم علامات خطر أو دواء غير مؤكّد.',
+    queue: 'مرضى ينتظرون المراجعة', queueHint: 'يظهر أولًا المرضى الذين لديهم علامات خطر أو دواء غير مؤكّد.', queueFilter: 'تصفية القائمة',
     sentAt: 'أُرسل', case: 'المريض قيد المراجعة',
     olderCase: 'طلب أقدم', photoPending: 'بانتظار حذف الصورة', demo: 'مريض تجريبي', back: 'كل المرضى',
     category: { high: 'مخاطر عالية', incomplete: 'تقييم غير مكتمل', moderate: 'مخاطر متوسطة', low: 'مخاطر منخفضة' },

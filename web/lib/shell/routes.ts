@@ -17,8 +17,8 @@ export type ScreenId = keyof typeof screenPaths;
 
 // Every page, without its language prefix. The English rewrites and the language redirect both read this list.
 export const publicPaths = [
-  ...Object.values(screenPaths), '/daily/break-fast', '/sign-in', '/sign-up', '/alerts', '/caregiver',
-  '/console/monitor', '/console/reports', '/console/band', '/console/demo',
+  ...Object.values(screenPaths), '/daily/break-fast', '/daily/history', '/sign-in', '/sign-up', '/alerts', '/caregiver',
+  '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
 ] as const;
 
 export type PublicPath = (typeof publicPaths)[number];
@@ -46,6 +46,14 @@ export function demoClockHref(lang: ShellLanguage) {
 
 export function breakFastHref(lang: ShellLanguage) {
   return publicHref('/daily/break-fast', lang);
+}
+
+export function historyHref(lang: ShellLanguage) {
+  return publicHref('/daily/history', lang);
+}
+
+export function recordHref(lang: ShellLanguage, patient?: string) {
+  return publicHref('/console/record', lang) + (patient ? '?' + new URLSearchParams({ patient }) : '');
 }
 
 export function reportsHref(lang: ShellLanguage) {

@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { wallTime } from '../clock';
 import { clockAccountSchema } from '../clock/types';
 import { drugCatalog } from '../contracts/drugs';
-import { buildPatientDay, doseCloses, patientScheduleTime } from '../patient-plan/schedule';
 import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
+import { dosesOn } from './history';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
 import { checkInAlert, type CheckIn } from './safety';
 
@@ -18,16 +18,6 @@ export async function dailyNow(token: string) {
 }
 
 type Account = Pick<PatientPlanState, 'city' | 'fake'>;
-
-// The doses of the calendar day that holds `at`. Demo doses come from the demo day and move to that day,
-// so each real day has its own records.
-export function dosesOn({ city, fake }: Account, plan: PatientPlan, at: Date) {
-  const planned = patientScheduleTime(city, plan, at, fake);
-  const shift = at.getTime() - planned.getTime();
-  return buildPatientDay(city, [plan], planned)?.today.map((dose) => ({
-    line: dose.line, time: dose.time + shift, closes: doseCloses(dose) + shift,
-  })) ?? null;
-}
 
 export async function readDailyDetails(active: PatientPlan, account: Account) {
   const token = await readSupabaseAccessToken();

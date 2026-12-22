@@ -18,6 +18,8 @@ export const viewerSchema = z.object({
 export const boardSchema = z.array(z.object({
   id: z.uuid(), name: z.string(), fake: z.boolean(), phone: z.string().regex(/^\+?[0-9]{6,15}$/).nullable(),
   email: z.string().nullable(), caseId: z.uuid().nullable(),
+  // Older databases omit it.
+  hasPlan: z.boolean().default(true),
   alerts: z.array(alert.extend({ note: z.string().nullable() })),
 }));
 export const alertClientSchema = z.object({ viewer: viewerSchema, publicKey: z.string().nullable() });

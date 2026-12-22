@@ -20,7 +20,7 @@ export const onboardingCopy = {
     save: 'Save and continue', saving: 'Saving your profile…',
     saved: 'Profile saved', scan: 'Scan medicines', complete: 'Complete profile and consent',
     timetableCheck: 'Not checked against the official timetable.',
-    retry: 'Reload page',
+    retry: 'Reload page', edit: 'Edit details', missing: 'Not added',
   },
   ar: {
     loading: 'جارٍ تحميل ملفك الشخصي…',
@@ -43,6 +43,6 @@ export const onboardingCopy = {
     save: 'حفظ ومتابعة', saving: 'جارٍ حفظ ملفك الشخصي…',
     saved: 'تم حفظ ملفك الشخصي', scan: 'مسح الأدوية', complete: 'أكمل الملف الشخصي والموافقة',
     timetableCheck: 'لم تُطابق الأوقات مع التقويم الرسمي.',
-    retry: 'إعادة تحميل الصفحة',
+    retry: 'إعادة تحميل الصفحة', edit: 'تعديل البيانات', missing: 'غير مضاف',
   },
 } as const;

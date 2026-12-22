@@ -60,5 +60,35 @@
     "params": {},
     "reviewedBy": null,
     "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.glucose-out-of-range": {
+    "text": "The glucose reading is outside the safe range for fasting",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.break-fast-out-of-range": {
+    "text": "The patient broke the fast with a glucose reading outside the safe range",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.heart-rate-too-low": {
+    "text": "The patient's band recorded a low heart rate",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.wearing-off": {
+    "text": "The patient's band shows the medicine may be wearing off early",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
+  },
+  "monitor.about.break-fast-no-reading": {
+    "text": "The patient broke the fast",
+    "params": {},
+    "reviewedBy": null,
+    "reviewReason": "No reviewer has signed this template."
   }
 }

@@ -32,6 +32,33 @@ as $$
     and viewer.role in ('patient','caregiver','pharmacist')
 $$;
 
+-- The board says whether a plan is active, so a patient without one does not show as on track.
+create or replace function public.monitor_board() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', account.display_name, 'fake', p.fake,
+    'phone', case when identity.phone_confirmed_at is not null and identity.phone ~ '^\+?[0-9]{6,15}$' then identity.phone end,
+    'email', case when identity.email_confirmed_at is not null then identity.email end,
+    'caseId', (select assessment.id from public.risk_assessments as assessment
+      join public.plan_versions as version on version.id = assessment.plan_version_id and version.status = 'active'
+      where assessment.patient_id = p.id and assessment.case_intake is not null
+      order by assessment.assessed_at desc, assessment.id limit 1),
+    'hasPlan', exists (select from public.plans as plan join public.plan_versions as version on version.plan_id = plan.id
+      where plan.patient_id = p.id and version.status = 'active'),
+    'alerts', coalesce((select jsonb_agg(jsonb_build_object('id', entry.id, 'occurredAt', entry.occurred_at, 'type', entry.type,
+      'level', entry.level, 'slot', entry.monitor_slot, 'simulated', entry.monitor_simulated, 'status', entry.status,
+      'note', (select note.note from reflow_private.monitor_close_notes as note where note.alert_id = entry.id))
+      order by entry.occurred_at desc, entry.id) from (
+        select * from public.alerts as alert where alert.patient_id = p.id and alert.status = 'open'
+        union all
+        (select * from public.alerts as alert where alert.patient_id = p.id and alert.status = 'closed'
+          order by alert.occurred_at desc limit 10)
+      ) as entry), '[]'::jsonb)
+  ) order by account.display_name, p.id), '[]'::jsonb)
+  from public.patients as p join public.app_users as account on account.id = p.id
+  left join auth.users as identity on identity.id = p.id
+  where reflow_private.at_pharmacy(p.pharmacy_id)
+$$;
+
 -- Undo removes the row. A row with the status 'pending' would stop monitor_closed_dose from reporting a missed dose.
 create function public.clear_daily_dose(owner_id uuid, version_id uuid, occurrence_id uuid) returns boolean
 language plpgsql security definer set search_path = ''

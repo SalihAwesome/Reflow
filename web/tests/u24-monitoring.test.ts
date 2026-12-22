@@ -74,4 +74,7 @@ test('pharmacist pushes identify the patient and direct staff to the board', asy
 test('red symptom alerts direct the patient to the safety screen', async () => {
   const { alertCopy } = await import('../lib/monitoring/copy');
   expect(alertCopy({ type: 'alarmingSymptom', slot: null }, 'en').next).toContain('Break your fast');
+  for (const type of types) {
+    expect(alertCopy({ type, slot: 'iftar' }, 'en', 'other').title, type).not.toMatch(/\byou/i);
+  }
 });

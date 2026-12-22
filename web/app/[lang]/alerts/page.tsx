@@ -5,10 +5,12 @@ import { caregiverHref } from '../../../lib/caregiver/routes';
 import { Message } from '../../../lib/messages';
 import { MonitorOptIn, MonitorRefresh } from '../../../components/monitoring/actions';
 import { AlertInbox, MonitorState } from '../../../components/monitoring/panels';
+import { PharmacyContact } from '../../../components/patient-plan/pharmacy-contact';
 import { ShellFrame } from '../../../components/shell/frame';
 import { monitorMarkup } from '../../../lib/monitoring/copy';
 import { alertsHref } from '../../../lib/monitoring/routes';
 import { loadMonitorViewer } from '../../../lib/monitoring/server';
+import { loadPharmacy } from '../../../lib/patient-plan/pharmacy';
 import { isShellLanguage } from '../../../lib/shell/routes';
 
 export default async function AlertsPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -17,6 +19,7 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
   const state = await loadMonitorViewer();
   if (state.kind !== 'ready' || state.viewer.role === 'pharmacist') await requireRole(lang, 'alerts');
   const caregiver = state.kind === 'ready' && state.viewer.role === 'caregiver';
+  const pharmacy = state.kind === 'ready' && state.viewer.role === 'patient' ? await loadPharmacy() : null;
   return <ShellFrame lang={lang} screen={caregiver ? 'profile' : 'daily'} consoleSubpage={{ alternateHref: alertsHref(lang === 'en' ? 'ar' : 'en'), inbox: true }}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 id="monitor-inbox-heading" tabIndex={-1} className="text-title font-bold">{monitorMarkup[lang].inbox}</h1>
@@ -28,6 +31,7 @@ export default async function AlertsPage({ params }: { params: Promise<{ lang: s
     {state.kind === 'ready' ? <>
       <MonitorRefresh />
       <AlertInbox lang={lang} viewer={state.viewer} />
+      {pharmacy && <div className="mt-5"><PharmacyContact pharmacy={pharmacy} lang={lang} /></div>}
     </> : <MonitorState lang={lang} kind="unavailable" href={alertsHref(lang)} />}
   </ShellFrame>;
 }

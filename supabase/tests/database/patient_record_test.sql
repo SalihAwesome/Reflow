@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(30);
+select plan(32);
 
 -- 01 patient, 02 pharmacist, 03 caregiver, 04 stranger, 05 admin, 06 demo patient, 07 demo pharmacist
 insert into auth.users (id) select ('33000000-0000-4000-8000-00000000000' || n)::uuid from generate_series(1, 7) as n;
@@ -115,6 +115,20 @@ where id = '33000000-0000-4000-8000-000000000070';
 set local role authenticated;
 select is((select count(*) from jsonb_array_elements(public.monitor_viewer() -> 'alerts') as entry where entry ->> 'type' = 'alarmingSymptom'),
   0::bigint, 'it goes when the pharmacy closes it');
+
+-- The monitoring board
+reset role;
+insert into auth.users (id, email) values ('33000000-0000-4000-8000-000000000009', 'no-plan@reflow.test');
+insert into public.app_users (id, role, display_name, fake) values ('33000000-0000-4000-8000-000000000009', 'patient', 'No plan', true);
+insert into public.patients (id, pharmacy_id, language, city, fake) values
+  ('33000000-0000-4000-8000-000000000009', '33000000-0000-4000-8000-000000000010', 'en', 'Doha', true);
+set local role authenticated;
+set local request.jwt.claim.sub = '33000000-0000-4000-8000-000000000002';
+select results_eq($$select (entry ->> 'hasPlan')::boolean from jsonb_array_elements(public.monitor_board()) as entry
+  where entry ->> 'id' = '33000000-0000-4000-8000-000000000001'$$, array[true], 'the board marks a patient with an active plan');
+select results_eq($$select (entry ->> 'hasPlan')::boolean from jsonb_array_elements(public.monitor_board()) as entry
+  where entry ->> 'id' = '33000000-0000-4000-8000-000000000009'$$, array[false], 'the board marks a patient without a plan');
+set local request.jwt.claim.sub = '33000000-0000-4000-8000-000000000001';
 
 -- Pharmacy phone
 select throws_ok($$select public.set_pharmacy_phone('33000000-0000-4000-8000-000000000010', '+97440000000')$$, '42501', null, 'a patient cannot set the phone');

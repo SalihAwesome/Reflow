@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ListChecks, RefreshCw } from 'lucide-react';
+import { ChevronRight, History, ListChecks, RefreshCw } from 'lucide-react';
 import { DailyCheckIn } from '../../../components/daily-use/check-in';
 import { DailyDoses } from '../../../components/daily-use/doses';
 import { FastingHelpRow, ReligiousGuidance } from '../../../components/daily-use/guide';
@@ -11,11 +11,12 @@ import { PageHeader } from '../../../components/shell/page-header';
 import { buttonVariants } from '../../../components/ui/button';
 import { requireRole } from '../../../lib/accounts/server';
 import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
+import { historyCopy } from '../../../lib/daily-use/history-copy';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
 import { Message } from '../../../lib/messages';
 import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
-import { isShellLanguage, screenHref } from '../../../lib/shell/routes';
+import { historyHref, isShellLanguage, screenHref } from '../../../lib/shell/routes';
 
 export default async function DailyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -54,6 +55,15 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
         </section>}
       </>}
       {openAlert ? doses : <FastingHelpRow lang={lang} />}
+      {plan && <Link href={historyHref(lang)} prefetch={false}
+        className="press-feedback flex min-h-tap items-center gap-3 rounded-panel border border-line bg-surface px-4 py-3 text-body hover:bg-brand-soft active:bg-brand-soft">
+        <History size={24} aria-hidden="true" className="shrink-0 text-brand" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{historyCopy[lang].link}</span>
+          <span className="block text-muted-ink">{historyCopy[lang].linkHelp}</span>
+        </span>
+        <ChevronRight size={20} aria-hidden="true" className="directional-icon shrink-0 text-brand" />
+      </Link>}
       <ReligiousGuidance lang={lang} />
     </div>
   </ShellFrame>;

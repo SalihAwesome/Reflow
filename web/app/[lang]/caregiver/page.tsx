@@ -13,6 +13,7 @@ import { StatusTag } from '../../../components/shell/status-tag';
 import { buttonVariants } from '../../../components/ui/button';
 import { demoSignInEnabled, requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
+import { sharedPatients } from '../../../lib/caregiver/shared';
 import { loadCaregiver } from '../../../lib/caregiver/server';
 import { Message } from '../../../lib/messages';
 import { alertsHref } from '../../../lib/monitoring/routes';
@@ -26,6 +27,7 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
   const state = await loadCaregiver();
   if (state.kind === 'wrong-role') await requireRole(lang, 'caregiver');
   const data = state.kind === 'ready' ? state.data : null;
+  const patients = data?.role === 'caregiver' ? await sharedPatients(data.patients) : [];
   return <ShellFrame lang={lang} screen="profile" consoleSubpage={{ alternateHref: caregiverHref(lang === 'en' ? 'ar' : 'en') }}>
     <div className="space-y-5">
       <header className="space-y-3">
@@ -67,8 +69,8 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </Link>
           <MonitorOptIn lang={lang} />
         </div>
-        {data.patients.length === 0 && <p className={panel + ' text-body text-muted-ink'}><Message id="caregiver.emptyPatients" lang={lang} params={{}} /></p>}
-        {data.patients.map((patient) => <section key={patient.id} className="space-y-3" aria-label={patient.name}>
+        {patients.length === 0 && <p className={panel + ' text-body text-muted-ink'}><Message id="caregiver.emptyPatients" lang={lang} params={{}} /></p>}
+        {patients.map((patient) => <section key={patient.id} className="space-y-3" aria-label={patient.name}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-section font-bold wrap-anywhere"><bdi>{patient.name}</bdi></h2>
             {patient.fake && <StatusTag lang={lang} kind="fake" />}
@@ -78,7 +80,8 @@ export default async function CaregiverPage({ params }: { params: Promise<{ lang
           </p>
           {patient.active && patient.active.lines.length ? <>
             <Pharmacist plan={patient.active} lang={lang} />
-            <SharedDoses plan={patient.active} city={patient.city} fake={patient.fake} lang={lang} />
+            {!patient.today && <p role="status" className="text-body text-muted-ink"><Message id="caregiver.noRecord" lang={lang} params={{}} /></p>}
+            <SharedDoses plan={patient.active} city={patient.city} fake={patient.fake} today={patient.today} lang={lang} />
           </> : <p className={panel + ' text-body text-muted-ink'}>
             <Message id={patient.active ? 'caregiver.emptyPlan' : 'caregiver.noPlan'} lang={lang} params={{}} />
           </p>}

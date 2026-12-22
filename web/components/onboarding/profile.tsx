@@ -6,12 +6,13 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type 
 import { Message } from '../../lib/messages';
 import { savePatientProfile } from '../../lib/onboarding/actions';
 import { onboardingCopy } from '../../lib/onboarding/copy';
-import { parseProfileFields, type OnboardingState, type WindowPreview } from '../../lib/onboarding/model';
+import { canScan, parseProfileFields, type OnboardingState, type WindowPreview } from '../../lib/onboarding/model';
 import { shellCopy } from '../../lib/shell/copy';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { DemoWarning } from '../accounts/demo-warning';
 import { Button, buttonVariants } from '../ui/button';
 import { CheckPop, SlideIn } from '../ui/motion';
+import { ProfileSummary } from './summary';
 
 const inputClass = 'min-h-tap w-full min-w-0 rounded-control border border-muted-ink/70 bg-paper px-3 py-2 text-body font-normal text-ink tabular-nums focus:border-brand aria-invalid:border-red-ink';
 const labelClass = 'grid min-w-0 gap-1.5 text-body font-semibold';
@@ -71,8 +72,8 @@ function MealTimes({ window, demo, lang }: { window: WindowPreview; demo: boolea
   );
 }
 
-function Wizard({ lang, account, startAtConsent }: {
-  lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }>; startAtConsent: boolean;
+function Wizard({ lang, account, startAtConsent, onSaved }: {
+  lang: ShellLanguage; account: Extract<OnboardingState, { kind: 'ready' }>; startAtConsent: boolean; onSaved?: () => void;
 }) {
   const copy = onboardingCopy[lang];
   const numbers = new Intl.NumberFormat(lang === 'ar' ? 'ar-QA-u-nu-arab' : 'en', {
@@ -134,7 +135,7 @@ function Wizard({ lang, account, startAtConsent }: {
           ...profile.data, city: 'Doha', language: lang, consent, keepPhotos,
           photoConsentId: account.photoConsentId, accountId: account.accountId,
         });
-        if (result.kind === 'saved') go('saved');
+        if (result.kind === 'saved') (onSaved ?? (() => go('saved')))();
         else if (result.kind === 'sign-in') setError('onboarding.sessionExpired');
         else if (result.kind === 'conflict') setError('onboarding.consentConflict');
         else if (result.kind === 'invalid') setError('onboarding.invalidProfile');
@@ -288,7 +289,12 @@ function Wizard({ lang, account, startAtConsent }: {
 export function PatientProfile({ lang, state, startAtConsent = false }: {
   lang: ShellLanguage; state: OnboardingState; startAtConsent?: boolean;
 }) {
-  if (state.kind === 'ready' && state.pharmacies.length) return <Wizard lang={lang} account={state} startAtConsent={startAtConsent} />;
+  // Saving refreshes the page data, so the first set-up keeps its own last step instead of turning into the summary.
+  const [view, setView] = useState<'set-up' | 'summary' | 'edit' | 'updated'>(startAtConsent || !canScan(state) ? 'set-up' : 'summary');
+  if (state.kind === 'ready' && state.pharmacies.length) return view === 'summary' || view === 'updated'
+    ? <ProfileSummary lang={lang} account={state} saved={view === 'updated'} onEdit={() => setView('edit')} />
+    : <Wizard lang={lang} account={state} startAtConsent={startAtConsent}
+        onSaved={view === 'edit' ? () => setView('updated') : undefined} />;
   const noPharmacies = state.kind === 'ready';
   return (
     <>

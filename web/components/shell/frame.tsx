@@ -44,7 +44,7 @@ export function ShellFrame({
       >
         {copy.skipToContent}
       </a>
-      <header className={cn('shell-header border-b border-line', welcome ? 'bg-welcome' : 'bg-surface')}>
+      <header className={cn('shell-header border-b border-line print:hidden', welcome ? 'bg-welcome' : 'bg-surface')}>
         <div className={cn('shell-gutter mx-auto flex min-h-18 flex-wrap items-center justify-between gap-2 md:min-h-20', width)}>
           <Link
             href={screenHref(isConsole ? 'console' : 'home', lang)}

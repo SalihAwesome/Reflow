@@ -7,6 +7,7 @@ import type { ShellLanguage } from '../../lib/shell/routes';
 import { idfDar } from '../../lib/engine/risk';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
+import { FilterList } from '../shell/filter-list';
 import { StaggeredItem } from '../ui/motion';
 import { CaseReview } from './case';
 import { arabicFactorName, reviewCopy } from './copy';
@@ -28,13 +29,16 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
           {queue.length === 0 ? <Message id="review.empty" lang={lang} params={{}} /> : copy.queueHint}
         </p>
       </header>
-      {queue.length > 0 && <ul className="divide-y divide-line border-t border-line px-2 py-1 sm:px-3">
-        {queue.map((item, index) => {
+      {queue.length > 0 && <FilterList lang={lang} label={copy.queueFilter} barClass="px-4 pb-4 sm:px-6"
+        listClass="divide-y divide-line border-t border-line px-2 py-1 sm:px-3"
+        filters={[{ id: 'high', label: copy.category.high }, { id: 'flags', label: copy.flags }, { id: 'unconfirmed', label: copy.unconfirmed }]}
+        items={queue.map((item, index) => {
           const facts = [
             item.submittedAt && copy.sentAt + ' ' + formatMoment(item.submittedAt, lang),
             item.medicineCount && copy.medicines + ': ' + formatNumber(item.medicineCount, lang),
           ].filter(Boolean).join(' · ');
-          return <StaggeredItem key={item.id} index={index} className="py-1">
+          const tags = [item.category === 'high' && 'high', item.redFlags.length > 0 && 'flags', item.unconfirmed && 'unconfirmed'].filter((tag) => tag !== false);
+          const row = <StaggeredItem key={item.id} index={index} className="py-1">
             <Link href={reviewHref(lang, item.id)} data-tour={index === 0 ? 'case-review' : undefined} prefetch={false}
               className="flex min-h-tap items-center gap-3 rounded-control px-2 py-3 hover:bg-brand-soft focus-visible:bg-brand-soft active:bg-brand-soft sm:px-3">
               <span className="grid min-w-0 flex-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-4">
@@ -59,8 +63,8 @@ function Queue({ lang, queue }: { lang: ShellLanguage; queue: QueueResponse['que
               <ChevronRight size={20} className="directional-icon shrink-0 text-brand" aria-hidden="true" />
             </Link>
           </StaggeredItem>;
-        })}
-      </ul>}
+          return { id: item.id, name: item.name, tags, row };
+        })} />}
     </section>
   );
 }
