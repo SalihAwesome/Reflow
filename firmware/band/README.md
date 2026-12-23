@@ -1,6 +1,6 @@
 # Reflow Band firmware
 
-The band has two builds. `band_xiao` is for the XIAO ESP32-S3 Plus in the [two-pod band](../../docs/band-two-pod.md), the team's current design. `band` is for the team's GOOUUU ESP32-S3 dev board. Both use the `esp32-s3-devkitc-1` profile, the same source and the same GPIO numbers. The GY-521 MPU-6050 and MAX30102 share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
+The band has two builds. `band_xiao` is for the XIAO ESP32-S3 Plus in the two-pod band, the team's current design. `band` is for the team's GOOUUU ESP32-S3 dev board. Both use the `esp32-s3-devkitc-1` profile, the same source and the same GPIO numbers. The GY-521 MPU-6050 and MAX30102 share the board's SDA and SCL I²C pins. The driver build flags are in `firmware/platformio.ini`. Both sensors supply 50 FIFO frames per second to the DSP. The MAX30102 uses two-sample hardware averaging and keeps the red and infrared channels available for recordings. The firmware derives heart rate from the infrared channel. It does not calculate oxygen saturation.
 
 The GOOUUU board has an ESP32-S3-N16R8 module (team decision, 29 Nov). The analog wiring still needs confirmation.
 
@@ -39,7 +39,7 @@ Keep `board = esp32-s3-devkitc-1` for this build. The Seeed XIAO profile sets `S
 
 ## Planned wiring on the GOOUUU board
 
-This wiring belongs to the older four-pod band. Its power chain and pod layout are in `docs/band-pods.md`. The board is powered at 5 V through V5IN.
+This wiring belongs to the older four-pod band. The board is powered at 5 V through V5IN.
 
 | Signal | Board pin | Note |
 |---|---|---|

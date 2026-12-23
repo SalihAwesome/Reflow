@@ -15,12 +15,15 @@ web/next-env.d.ts
 # The team keeps these files on its own computers. The app, the tests and the build don't need them.
 .agents/
 .claude/
+Hardware/
 PRODUCT.md
+docs/band-pods.md
+docs/band-two-pod.md
 docs/brief-review.md
+docs/images/band-inside.png
+docs/images/band-printed-parts.png
 docs/software-plan.md
 docs/sources/*.pdf
-Hardware/*.jpeg
-Hardware/*.png
 
 # Vercel CLI project link.
 web/.vercel/
