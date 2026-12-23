@@ -48,5 +48,5 @@ The picture is a 3D model. The team hasn't built this version yet. The design, t
 - `web/` is the patient app and the pharmacist console.
 - `firmware/` is the code for the Reflow Band.
 - `supabase/` is the database and demo data.
-- `Hardware/` has the print files for the band, its sewing pattern and photos of the parts.
+- `Hardware/` has the print files for the band and its sewing pattern.
 - `docs/` holds the project brief, the band design, the logo and the medical sources.

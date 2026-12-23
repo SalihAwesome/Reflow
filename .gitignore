@@ -10,8 +10,17 @@ firmware/**/secrets.h
 web/*.tsbuildinfo
 web/next-env.d.ts
 
-# Local copies of source documents. The tracked copy lives in docs/sources/.
 /*.pdf
+
+# The team keeps these files on its own computers. The app, the tests and the build don't need them.
+.agents/
+.claude/
+PRODUCT.md
+docs/brief-review.md
+docs/software-plan.md
+docs/sources/*.pdf
+Hardware/*.jpeg
+Hardware/*.png
 
 # Vercel CLI project link.
 web/.vercel/
