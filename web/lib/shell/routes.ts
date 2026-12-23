@@ -18,10 +18,13 @@ export type ScreenId = keyof typeof screenPaths;
 // Every page, without its language prefix. The English rewrites and the language redirect both read this list.
 export const publicPaths = [
   ...Object.values(screenPaths), '/daily/break-fast', '/daily/history', '/sign-in', '/sign-up', '/forgot-password',
-  '/reset-password', '/help', '/privacy', '/about', '/account', '/alerts', '/caregiver', '/console/access', '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
+  '/reset-password', '/offline', '/help', '/privacy', '/about', '/account', '/alerts', '/caregiver', '/console/access', '/console/monitor', '/console/reports', '/console/record', '/console/band', '/console/demo',
 ] as const;
 
 export type PublicPath = (typeof publicPaths)[number];
+
+// The page's address without its language.
+export const entryPath = (path: string) => path.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/';
 
 export function isShellLanguage(value: string): value is ShellLanguage {
   return languages.some((language) => language === value);

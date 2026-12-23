@@ -1,19 +1,36 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
-import { DailyDoses, type DailyDose } from '../components/daily-use/doses';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DailyDoses as DoseList } from '../components/daily-use/doses';
 import { parseUtcTime } from '../lib/contracts';
+import type { DailyDose } from '../lib/daily-use/history';
+import type { UnsentDose } from '../lib/offline/client';
 import { planChanges } from '../lib/patient-plan/changes';
 import type { PatientPlan } from '../lib/patient-plan/model';
 
-const { saveDose, refresh, clock } = vi.hoisted(() => ({
-  saveDose: vi.fn(), refresh: vi.fn(), clock: { now: '2027-02-10T14:00:00Z' },
+const { recordDose, unsent, refresh, clock } = vi.hoisted(() => ({
+  recordDose: vi.fn(), unsent: [] as unknown[], refresh: vi.fn(), clock: { now: '2027-02-10T14:00:00Z' },
 }));
-vi.mock('../lib/daily-use/actions', () => ({ saveDose }));
+vi.mock('../lib/offline/client', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../lib/offline/client')>(),
+  recordDose, readUnsentDoses: async () => [...unsent], forgetUnsentDose: async () => true,
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('../components/patient-plan/runtime', () => ({ usePlanClock: () => ({ time: new Date(clock.now), clockUnavailable: false }) }));
 
-afterEach(() => { cleanup(); saveDose.mockReset(); refresh.mockReset(); });
+beforeEach(() => {
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: new EventTarget() });
+});
+afterEach(() => {
+  cleanup();
+  recordDose.mockReset();
+  refresh.mockReset();
+  unsent.length = 0;
+  Reflect.deleteProperty(navigator, 'serviceWorker');
+});
+
+const patientId = '74000000-0000-4000-8000-000000000009';
+const DailyDoses = (props: { lang: 'en' | 'ar'; doses: DailyDose[] }) => <DoseList patientId={patientId} {...props} />;
 
 const dose = (changes: Partial<DailyDose> = {}): DailyDose => ({
   id: '74000000-0000-4000-8000-000000000001', versionId: '74000000-0000-4000-8000-000000000002',
@@ -24,28 +41,28 @@ const taken = { dose_id: dose().id, status: 'taken', taken_at: parseUtcTime('202
 
 test('an early dose is recorded only after the patient confirms it', async () => {
   clock.now = '2027-02-10T13:00:00Z';
-  saveDose.mockResolvedValue(true);
+  recordDose.mockResolvedValue('saved');
   render(<DailyDoses lang="en" doses={[dose()]} />);
   expect(screen.queryByRole('button', { name: 'Taken' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /I took this early/ }));
   expect(screen.getByText(/This dose is planned for 5:30/)).toBeTruthy();
-  expect(saveDose).not.toHaveBeenCalled();
+  expect(recordDose).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'No, go back' }));
   expect(screen.getByRole('button', { name: /I took this early/ })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: /I took this early/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Yes, I took it' }));
   await waitFor(() => expect(refresh).toHaveBeenCalled());
-  expect(saveDose).toHaveBeenCalledWith(expect.objectContaining({ status: 'taken' }));
+  expect(recordDose).toHaveBeenCalledWith(patientId, expect.objectContaining({ id: dose().id }), 'taken');
 });
 
 test('a recorded dose can be undone while it is open', async () => {
   clock.now = '2027-02-10T15:00:00Z';
-  saveDose.mockResolvedValue(true);
+  recordDose.mockResolvedValue('saved');
   render(<DailyDoses lang="en" doses={[dose({ log: taken })]} />);
   expect(screen.queryByRole('button', { name: 'Taken' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /^Undo/ }));
   await waitFor(() => expect(refresh).toHaveBeenCalled());
-  expect(saveDose).toHaveBeenCalledWith(expect.objectContaining({ status: 'cleared' }));
+  expect(recordDose).toHaveBeenCalledWith(patientId, expect.objectContaining({ id: dose().id }), 'cleared');
 });
 
 test('after its window a recorded dose can be corrected but not cleared', () => {
@@ -54,12 +71,33 @@ test('after its window a recorded dose can be corrected but not cleared', () => 
   expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /^Change/ }));
   expect(screen.getByRole('button', { name: 'Not taken' })).toHaveProperty('disabled', false);
-  expect(saveDose).not.toHaveBeenCalled();
+  expect(recordDose).not.toHaveBeenCalled();
 });
 
-test('a failed save is reported beside the dose', async () => {
+test('a dose recorded without internet shows as taken and says that it still has to be sent', async () => {
   clock.now = '2027-02-10T15:00:00Z';
-  saveDose.mockRejectedValue(new Error('offline'));
+  recordDose.mockImplementation(async () => {
+    const { id, versionId, lineId, scheduledAt } = dose();
+    unsent.push({ id, patientId, versionId, lineId, scheduledAt, status: 'taken', tappedAt: 1, recordedAt: '2027-02-10T15:00:00.000Z' } satisfies UnsentDose);
+    return 'waiting';
+  });
+  render(<DailyDoses lang="en" doses={[dose()]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Taken' }));
+  expect(await screen.findByText(/Saved on this phone/)).toBeTruthy();
+  expect(screen.getByText(/Taken at 6:00/)).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
+  // Without internet a refresh would replace this page.
+  expect(refresh).not.toHaveBeenCalled();
+
+  unsent.length = 0;
+  navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { kind: 'doses-sent' } }));
+  await waitFor(() => expect(screen.queryByText(/Saved on this phone/)).toBeNull());
+  expect(refresh).toHaveBeenCalledOnce();
+});
+
+test.each(['failed', 'refused'])('a %s save is reported beside the dose', async (outcome) => {
+  clock.now = '2027-02-10T15:00:00Z';
+  recordDose.mockResolvedValue(outcome);
   render(<DailyDoses lang="en" doses={[dose()]} />);
   fireEvent.click(screen.getByRole('button', { name: 'Taken' }));
   expect(await screen.findByRole('alert')).toBeTruthy();

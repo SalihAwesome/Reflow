@@ -103,7 +103,7 @@ function TimelineRow({ alert, lang }: { alert: MonitorPatient['alerts'][number];
           )}
           {alert.simulated && <span className={cn(pill, 'bg-simulated-surface text-simulated-ink')}>{copy.simulated}</span>}
         </div>
-        {alert.note && <p className="text-ui text-muted-ink wrap-anywhere"><bdi>{alert.note}</bdi></p>}
+        {alert.note && <p className="text-ui text-muted-ink wrap-anywhere"><bdi>{alert.note === 'sent-late' ? copy.sentLate : alert.note}</bdi></p>}
       </div>
       <AlertTime value={alert.occurredAt} lang={lang} />
     </div>

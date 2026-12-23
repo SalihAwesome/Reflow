@@ -3,9 +3,8 @@
 import { z } from 'zod';
 import { loadPatientPlan } from '../patient-plan/server';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
-import { doseUpdateSchema } from './occurrence';
 import { checkInSchema } from './safety';
-import { dailyNow, writeDailyCheckIn, writeDailyDose } from './server';
+import { dailyNow, writeDailyCheckIn } from './server';
 
 async function activePatient() {
   const [token, state] = await Promise.all([readSupabaseAccessToken(), loadPatientPlan()]);
@@ -20,15 +19,6 @@ export async function saveCheckIn(input: unknown) {
   if (!patient) return false;
   const at = await dailyNow(patient.token);
   return writeDailyCheckIn(patient.plan.patientId, patient.active.id, checkIn.data, at);
-}
-
-export async function saveDose(input: unknown) {
-  const update = doseUpdateSchema.safeParse(input);
-  if (!update.success) return false;
-  const patient = await activePatient();
-  if (!patient) return false;
-  const at = await dailyNow(patient.token);
-  return writeDailyDose(patient.plan, patient.active, update.data, at);
 }
 
 export async function acknowledgeCheckIn(input: unknown) {

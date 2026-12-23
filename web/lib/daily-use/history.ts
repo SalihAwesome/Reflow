@@ -35,6 +35,28 @@ export function dosesOn({ city, fake }: Account, plan: PatientPlan, at: Date) {
   })) ?? null;
 }
 
+// The doses of that day with the IDs the server stores their records under.
+export async function dailyDoses(account: Account, plan: PatientPlan, at: Date) {
+  const doses = dosesOn(account, plan, at);
+  return doses && Promise.all(doses.map(async ({ line, time, closes }) => ({
+    id: await doseOccurrenceId(line.id, time),
+    lineId: line.id,
+    name: line.name,
+    versionId: plan.id,
+    slot: line.slot,
+    scheduledAt: new Date(time).toISOString(),
+    closesAt: new Date(closes).toISOString(),
+  })));
+}
+
+export type PlannedDose = NonNullable<Awaited<ReturnType<typeof dailyDoses>>>[number];
+export type DailyDose = PlannedDose & { log: DoseLogEntry | undefined };
+
+export function withLogs(doses: readonly PlannedDose[], logs: readonly DoseLogEntry[]): DailyDose[] {
+  const byId = new Map(logs.map((log) => [log.dose_id, log]));
+  return doses.map((dose) => ({ ...dose, log: byId.get(dose.id) }));
+}
+
 export function localDay(at: Date, city: string) {
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone: timetableTimeZone(city), year: 'numeric', month: '2-digit', day: '2-digit',

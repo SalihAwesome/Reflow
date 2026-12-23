@@ -232,8 +232,8 @@ test('a page rendered for another account does not take over this device’s not
   stubEvents();
   const signedIn = 'd0000000-0000-4000-8000-000000000005';
   const bound: unknown[] = [];
-  const active = { postMessage: (message: { patientId: string }, [port]: MessagePort[]) => {
-    bound.push(message.patientId);
+  const active = { postMessage: (message: { kind: string; patientId: string }, [port]: MessagePort[]) => {
+    if (message.kind === 'bind-notifications') bound.push(message.patientId);
     port.postMessage(true);
   } };
   Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => ({ active }) } });
@@ -245,4 +245,20 @@ test('a page rendered for another account does not take over this device’s not
   </PatientNotificationRuntime>);
   await advance(100);
   expect(bound).toEqual([signedIn]);
+});
+
+test('reminders continue after the connection is lost', async () => {
+  const events = stubEvents();
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  dueDoses.mockReset().mockResolvedValue([]);
+  const active = { id: patientId, version: 1, pharmacist: 'Demo', lines: [] };
+  const plan = { patientId, city: 'Doha', fake: false, active } as unknown as NotificationPlan;
+  fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+  render(<PatientNotificationRuntime lang="en"><PlanUpdates plan={plan} /></PatientNotificationRuntime>);
+  events.dispatchEvent(new Event('error'));
+  await advance(60_000);
+  dueDoses.mockClear();
+  await advance(2_000);
+  expect(dueDoses).toHaveBeenCalled();
 });

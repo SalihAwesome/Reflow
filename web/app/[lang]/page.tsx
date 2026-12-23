@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, Droplet, ListChecks } from 'lucide-react';
 import { FastingHelpRow } from '../../components/daily-use/guide';
+import { RefusedDoses } from '../../components/offline/unsent-doses';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
@@ -68,6 +69,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <PageHeader lang={lang} tour="home-title" title={plan?.active ? copy.today : copy.gettingReady}
         intro={plan?.active && <ScheduleDate plan={plan.active} city={plan.city} fake={plan.fake} lang={lang} />}
         fake={plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)} />
+      {plan && <RefusedDoses lang={lang} patientId={plan.patientId} />}
       {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
       {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
       {plan?.active && waiting?.kind === 'ready' && <ChangeNotice lang={lang} />}

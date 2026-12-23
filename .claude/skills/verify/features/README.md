@@ -43,6 +43,7 @@ await page.evaluate(() => ['welcome', 'patient', 'console'].forEach((id) => loca
 - [Accounts](./accounts.md) covers sign-in for every role, sign-up for caregivers and pharmacists, account settings, password reset, and the administrator's pages.
 - [Public pages](./public-pages.md) covers Help, Privacy, About, the footer, page titles, and wrong addresses.
 - [Daily log](./daily-log.md) covers recording doses, undo, check-ins, red alerts, and the 30-day history.
+- [Without internet](./offline.md) covers the saved plan, doses that are sent later, and reminders while offline.
 - [Send a case](./send-a-case.md) covers sign-up, profile, medicines, and health questions.
 - [Review and accept a plan](./plan-review.md) covers the pharmacist's review and the patient's acceptance.
 - [Caregiver](./caregiver.md) covers shared plans, alerts, and invitations.

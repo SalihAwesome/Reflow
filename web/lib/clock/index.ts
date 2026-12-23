@@ -13,6 +13,11 @@ export function createClock(clock = system) {
       if (!anchor) return new Date(clock.wallTime());
       return new Date(anchor.wallMs + (clock.monotonicTime() - anchor.monotonicMs) + anchor.offsetMs);
     },
+    // How far the phone's own clock is off. A start without internet restores it, because it cannot ask the server.
+    correction: () => anchor && Math.round(anchor.wallMs + anchor.offsetMs + clock.monotonicTime() - anchor.monotonicMs - clock.wallTime()),
+    restore(correctionMs: number) {
+      anchor ??= { monotonicMs: clock.monotonicTime(), wallMs: clock.wallTime() + correctionMs, offsetMs: 0 };
+    },
     async sync(sample: () => Promise<unknown>) {
       const sequence = ++latestSync;
       const phoneWallMs = clock.wallTime();

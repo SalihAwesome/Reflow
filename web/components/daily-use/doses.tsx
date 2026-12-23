@@ -3,21 +3,18 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarClock, Check, CircleCheck, CircleX, Clock3, Undo2 } from 'lucide-react';
-import { saveDose } from '../../lib/daily-use/actions';
-import type { DoseLogEntry, DoseUpdate } from '../../lib/daily-use/occurrence';
 import { parseUtcTime } from '../../lib/contracts';
+import type { DailyDose } from '../../lib/daily-use/history';
+import type { DoseUpdate } from '../../lib/daily-use/occurrence';
 import { Message } from '../../lib/messages';
-import type { ScheduledLine } from '../../lib/patient-plan/schedule';
+import { forgetUnsentDose, recordDose, withUnsent } from '../../lib/offline/client';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
+import { useUnsentDoses, WaitingDose } from '../offline/unsent-doses';
 import { clockTone, DoseClock, type RowState } from '../patient-plan/day-view';
 import { usePlanClock } from '../patient-plan/runtime';
 import { patientSlots } from '../patient-plan/slots';
 import { Button } from '../ui/button';
-
-export type DailyDose = Omit<DoseUpdate, 'status'> & {
-  id: string; name: string; slot: ScheduledLine['slot']; closesAt: string; log: DoseLogEntry | undefined;
-};
 
 const recorded = (dose: DailyDose) => dose.log?.status === 'taken' || dose.log?.status === 'not-taken';
 
@@ -33,7 +30,10 @@ function dueDose(doses: readonly DailyDose[], at: number) {
 
 const quiet = 'border border-line text-body';
 
-function DoseRow({ lang, dose, state, now }: { lang: ShellLanguage; dose: DailyDose; state: RowState; now: number | undefined }) {
+function DoseRow({ lang, patientId, dose, state, now, onWaiting }: {
+  lang: ShellLanguage; patientId: string; dose: DailyDose & { waiting: boolean }; state: RowState; now: number | undefined;
+  onWaiting: () => Promise<void>;
+}) {
   const lit = state === 'next';
   const router = useRouter();
   const [saving, startSaving] = useTransition();
@@ -43,13 +43,16 @@ function DoseRow({ lang, dose, state, now }: { lang: ShellLanguage; dose: DailyD
   const undoable = now !== undefined && now < Date.parse(dose.closesAt);
 
   function mark(status: DoseUpdate['status']) {
-    const { versionId, lineId, scheduledAt } = dose;
     startSaving(async () => {
-      const saved = await saveDose({ versionId, lineId, scheduledAt, status }).catch(() => false);
-      setFailed(!saved);
-      if (!saved) return;
+      const outcome = await recordDose(patientId, dose, status);
+      const failure = outcome === 'refused' || outcome === 'failed';
+      setFailed(failure);
+      // The message beside the dose tells the patient now, so the list of refused doses does not repeat it.
+      if (outcome === 'refused') await forgetUnsentDose(dose.id);
+      if (failure) return;
       setAsking(null);
-      router.refresh();
+      if (outcome === 'waiting') await onWaiting();
+      else router.refresh();
     });
   }
 
@@ -93,6 +96,7 @@ function DoseRow({ lang, dose, state, now }: { lang: ShellLanguage; dose: DailyD
         </Button>}
       </div>
     </>}
+    {dose.waiting && <WaitingDose lang={lang} />}
     {saving && <p role="status" className="sr-only"><Message id="daily-use.saving" lang={lang} params={{}} /></p>}
     {failed && <p role="alert"><Message id="daily-use.save-error" lang={lang} params={{}} /></p>}
   </li>;
@@ -103,8 +107,12 @@ const groups = [
   { slot: null, Icon: CalendarClock, tone: 'bg-brand-soft text-brand-deep', label: 'patient-plan.fixed' },
 ];
 
-export function DailyDoses({ lang, doses }: { lang: ShellLanguage; doses: DailyDose[] | null }) {
+export function DailyDoses({ lang, patientId, doses: recordedDoses }: {
+  lang: ShellLanguage; patientId: string; doses: DailyDose[] | null;
+}) {
   const { time } = usePlanClock();
+  const { unsent, reload } = useUnsentDoses(patientId);
+  const doses = recordedDoses && withUnsent(recordedDoses, unsent);
   const now = time?.getTime();
   const due = doses && now !== undefined ? dueDose(doses, now) : undefined;
   const stateOf = (dose: DailyDose): RowState => dose.id === due ? 'next' : recorded(dose) ? 'past' : 'later';
@@ -121,7 +129,8 @@ export function DailyDoses({ lang, doses }: { lang: ShellLanguage; doses: DailyD
             <Icon size={22} aria-hidden="true" /><Message id={label} lang={lang} params={{}} />
           </h3>
           <ul className="divide-y divide-line">
-            {rows.map((dose) => <DoseRow key={dose.id} lang={lang} dose={dose} state={stateOf(dose)} now={now} />)}
+            {rows.map((dose) => <DoseRow key={dose.id} lang={lang} patientId={patientId} dose={dose}
+              state={stateOf(dose)} now={now} onWaiting={reload} />)}
           </ul>
         </section>;
       })}

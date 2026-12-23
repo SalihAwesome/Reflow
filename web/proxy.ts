@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { languageCookie, languageCookieOptions } from './lib/shell/language-preference';
-import { isShellLanguage, publicPaths } from './lib/shell/routes';
+import { entryPath, isShellLanguage, publicPaths } from './lib/shell/routes';
 import {
   clearSession, requestSupabase, sessionSchema, supabaseRefreshCookie, supabaseSessionCookie, writeSession,
 } from './lib/supabase/session';
@@ -19,11 +19,6 @@ async function renewSession(request: NextRequest) {
   } catch {
     return null;
   }
-}
-
-// The page's address without its language.
-function entryPath(path: string) {
-  return path.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/';
 }
 
 // The loading screen starts the answer before the page can say "not found", so the status has to come from here.

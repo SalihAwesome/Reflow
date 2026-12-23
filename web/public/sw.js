@@ -16,14 +16,206 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin || !icons.includes(url.pathname)) {
-    return;
-  }
-  event.respondWith((async () => {
-    const cache = await caches.open(iconCache);
-    return (await cache.match(event.request)) ?? fetch(event.request);
-  })());
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (event.request.mode === 'navigate') event.respondWith(openPage(event, url));
+  else if (icons.includes(url.pathname)) event.respondWith(cacheFirst(iconCache, event.request));
+  else if (url.pathname.startsWith('/_next/static/')) event.respondWith(cacheFirst(screenCache, event.request));
 });
+
+async function cacheFirst(name, request) {
+  return (await (await caches.open(name)).match(request, { ignoreVary: true })) ?? fetch(request);
+}
+
+// Storage changes run one after another, so a new tap cannot be lost between a read and a write.
+let storageWork = Promise.resolve();
+function inOrder(change) {
+  const work = storageWork.then(change);
+  storageWork = work.catch(() => undefined);
+  return work;
+}
+
+// The patient's plan on this phone, and the screen that shows it without internet.
+const planCache = 'reflow-offline-plan';
+const planKey = '/offline/plan';
+const screenCache = 'reflow-offline-screen';
+const screens = ['/en/offline', '/ar/offline'];
+const slowPageMs = 8_000;
+
+async function readPlan() {
+  return (await (await caches.open(planCache)).match(planKey))?.json();
+}
+
+async function writePlan(saved) {
+  await (await caches.open(planCache)).put(planKey, Response.json(saved));
+}
+
+// Only the daily log knows today's records. The other pages leave them out, and the saved ones stay.
+function savePlan({ plan, lang, savedAt, logs }) {
+  return inOrder(async () => {
+    const before = await readPlan();
+    const kept = before?.plan.patientId === plan.patientId ? before.logs : [];
+    await writePlan({ plan, lang, savedAt, logs: logs ?? kept });
+    return true;
+  });
+}
+
+// The saved screens hold nothing about the patient, so they stay. Fasting help still opens without internet.
+const forgetPlan = () => inOrder(() => caches.delete(planCache));
+
+// Next.js puts a hash in the name of each file, so a saved file never goes out of date. The pages are saved after
+// their files, and only then do the files of the last release go.
+async function saveScreens() {
+  const cache = await caches.open(screenCache);
+  const wanted = new Set(screens);
+  const pages = await Promise.all(screens.map(async (path) => {
+    const page = await fetch(path, { cache: 'no-cache', credentials: 'omit' });
+    if (!page.ok || page.redirected) throw new Error('The offline screen could not load');
+    for (const [file] of (await page.clone().text()).matchAll(/\/_next\/static\/[^"'\\\s<>)]+/g)) wanted.add(file);
+    return [path, page];
+  }));
+  await Promise.all([...wanted].filter((path) => !screens.includes(path)).map(async (file) => {
+    if (!await cache.match(file)) await cache.add(file);
+  }));
+  await Promise.all(pages.map(([path, page]) => cache.put(path, page)));
+  for (const request of await cache.keys()) {
+    const { pathname, search } = new URL(request.url);
+    if (!wanted.has(pathname + search)) await cache.delete(request);
+  }
+  return true;
+}
+
+async function openPage(event, url) {
+  // The request continues after the time limit. Its answer can renew the session cookies.
+  const page = fetch(event.request);
+  event.waitUntil(page.catch(() => undefined));
+  const late = new Promise((resolve) => { setTimeout(resolve, slowPageMs); });
+  const answer = await Promise.race([page, late]).catch(() => undefined);
+  return answer ?? await offlinePage(url).catch(() => undefined) ?? page;
+}
+
+async function offlinePage(url) {
+  const saved = await readPlan();
+  const prefix = /^\/(en|ar)(?=\/|$)/;
+  const choice = url.searchParams.get('language');
+  const chosen = choice === 'en' || choice === 'ar' ? choice : undefined;
+  const lang = chosen ?? prefix.exec(url.pathname)?.[1] ?? saved?.lang ?? 'en';
+  const screen = await (await caches.open(screenCache)).match('/' + lang + '/offline', { ignoreVary: true });
+  if (!screen) return undefined;
+  // The server cannot redirect to the patient's language now, so this does.
+  if (chosen && saved && chosen !== saved.lang) await inOrder(async () => writePlan({ ...await readPlan(), lang }));
+  const path = url.pathname.replace(prefix, '');
+  const address = (lang === 'ar' ? '/ar' + path.replace(/^\/$/, '') : path) || '/';
+  return address === url.pathname && !chosen ? screen : Response.redirect(new URL(address, self.location.origin).href, 302);
+}
+
+// Doses the patient recorded that the server does not have yet, one entry for each dose. An entry holds IDs and times,
+// never a medicine name. It stays until the server answers, also through a sign-out.
+const doseCache = 'reflow-unsent-doses';
+// The page stamps each tap with the phone's own clock, and only the difference is used.
+// eslint-disable-next-line no-restricted-properties
+const sinceTap = ({ tappedAt }) => Math.max(0, Date.now() - tappedAt);
+const doseKey = (id) => '/offline/doses/' + id;
+const sendLimitMs = 6_000;
+const keepDoseMs = 7 * 24 * 60 * 60 * 1_000;
+
+async function readDoses() {
+  const cache = await caches.open(doseCache);
+  const doses = await Promise.all((await cache.keys()).map(async (request) => (await cache.match(request))?.json()));
+  return doses.filter(Boolean).sort((left, right) => left.tappedAt - right.tappedAt);
+}
+
+async function sendDose(dose) {
+  const { patientId, versionId, lineId, scheduledAt, status } = dose;
+  const { status: answer } = await fetch('/api/daily-doses', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(sendLimitMs),
+    // The age of the tap stays right when the phone's clock is wrong.
+    body: JSON.stringify({ patientId, versionId, lineId, scheduledAt, status, agoMs: sinceTap(dose) }),
+  });
+  if (answer === 204) return 'saved';
+  if (answer === 400 || answer === 409) return 'refused';
+  if (answer === 401 || answer === 403) return 'signed-out';
+  throw new Error('The dose could not be sent');
+}
+
+function settleDose(sent, outcome) {
+  return inOrder(async () => {
+    const cache = await caches.open(doseCache);
+    const latest = await (await cache.match(doseKey(sent.id)))?.json();
+    // The patient changed the answer while this one was on its way.
+    if (latest?.tappedAt !== sent.tappedAt) return;
+    // The patient has to hear about a refused record, but not about a refused undo.
+    if (outcome === 'refused' && sent.status !== 'cleared') return cache.put(doseKey(sent.id), Response.json({ ...sent, refused: true }));
+    if (outcome === 'signed-out') return sinceTap(sent) > keepDoseMs ? cache.delete(doseKey(sent.id)) : undefined;
+    await cache.delete(doseKey(sent.id));
+    if (outcome !== 'saved') return;
+    const saved = await readPlan();
+    if (saved?.plan.patientId !== sent.patientId) return;
+    const logs = saved.logs.filter((log) => log.dose_id !== sent.id);
+    if (sent.status !== 'cleared') logs.push({
+      dose_id: sent.id, status: sent.status, taken_at: sent.status === 'taken' ? sent.recordedAt : null,
+    });
+    await writePlan({ ...saved, logs });
+  });
+}
+
+let sending = null;
+let sendAgain = false;
+// Resolves with the answer for each dose. "complete" is false when the server could not be reached.
+function sendDoses() {
+  if (sending) {
+    sendAgain = true;
+    return sending;
+  }
+  sending = (async () => {
+    const outcomes = new Map();
+    let complete;
+    do {
+      sendAgain = false;
+      complete = true;
+      for (const dose of await readDoses()) {
+        if (dose.refused) continue;
+        try {
+          const outcome = await sendDose(dose);
+          await settleDose(dose, outcome);
+          outcomes.set(dose.id, outcome);
+        } catch {
+          complete = false;
+          break;
+        }
+      }
+    } while (sendAgain);
+    if (!complete) await self.registration.sync?.register('reflow-doses').catch(() => undefined);
+    if (outcomes.size) {
+      for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ kind: 'doses-sent' });
+    }
+    return { outcomes, complete };
+  })().finally(() => { sending = null; });
+  return sending;
+}
+
+async function recordDose(dose) {
+  await inOrder(async () => (await caches.open(doseCache)).put(doseKey(dose.id), Response.json(dose)));
+  const late = new Promise((resolve) => { setTimeout(resolve, sendLimitMs); });
+  return (await Promise.race([sendDoses(), late]))?.outcomes.get(dose.id) ?? 'waiting';
+}
+
+self.addEventListener('sync', (event) => {
+  if (event.tag !== 'reflow-doses') return;
+  // A failed sync makes the browser try again later.
+  event.waitUntil(sendDoses().then(({ complete }) => { if (!complete) throw new Error('Doses still wait'); }));
+});
+
+const offlineRequests = {
+  'save-plan': savePlan,
+  'save-screens': saveScreens,
+  'read-plan': async () => await readPlan() ?? null,
+  'forget-plan': forgetPlan,
+  'record-dose': ({ dose }) => recordDose(dose),
+  'read-doses': readDoses,
+  'send-doses': async () => (await sendDoses()).complete,
+  'forget-dose': ({ id }) => inOrder(async () => (await caches.open(doseCache)).delete(doseKey(id))),
+  'forget-doses': () => inOrder(() => caches.delete(doseCache)),
+};
 
 const displaying = new Map();
 const bindingCache = 'reflow-notification-binding';
@@ -41,6 +233,8 @@ function bindNotifications(patientId) {
     for (const notice of previous) {
       if (notice.data?.patientId && notice.data.patientId !== patientId) notice.close();
     }
+    // Another account uses this phone now. A session that only ended keeps its plan for the same patient.
+    if (patientId && ![undefined, patientId].includes((await readPlan())?.plan.patientId)) await forgetPlan();
     return true;
   });
   bindingWrite = write.catch(() => undefined);
@@ -87,10 +281,11 @@ self.addEventListener('message', (event) => {
   const process = message?.kind === 'show-dose'
     ? presentNotification(message.payload, timing).then((result) => timing ? result : result.shown)
     : message?.kind === 'bind-notifications' && (message.patientId === null || typeof message.patientId === 'string')
-      ? bindNotifications(message.patientId) : null;
+      ? bindNotifications(message.patientId)
+      : Object.hasOwn(offlineRequests, message?.kind) ? offlineRequests[message.kind](message) : null;
   if (!process) return;
   event.waitUntil(process.then(
-    (shown) => event.ports[0].postMessage(shown),
+    (answer) => event.ports[0].postMessage(answer),
     () => event.ports[0].postMessage(timing ? { shown: false } : false),
   ));
 });
