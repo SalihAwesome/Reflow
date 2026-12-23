@@ -27,7 +27,7 @@ The band is soft fabric with two 3D-printed pods.
 - The sensor pod sits on the inside of the wrist. It reads heart rate and sweat.
 - Two short buzzes mean a dose is due. One long buzz means "check the app". Three taps on the logo send an SOS to the caregiver.
 
-The picture is a 3D model. The team hasn't built this version yet. The design, the parts list and what is still unproven are in [Two-pod band](docs/band-two-pod.md).
+The picture is a 3D model. The team hasn't built this version yet.
 
 ## Who it's for
 
@@ -48,5 +48,4 @@ The picture is a 3D model. The team hasn't built this version yet. The design, t
 - `web/` is the patient app and the pharmacist console.
 - `firmware/` is the code for the Reflow Band.
 - `supabase/` is the database and demo data.
-- `Hardware/` has the print files for the band and its sewing pattern.
-- `docs/` holds the project brief, the band design, the logo and the medical sources.
+- `docs/` holds the project brief, the band's data protocol, the logo and the medical sources.
