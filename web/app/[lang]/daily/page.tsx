@@ -15,6 +15,7 @@ import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
 import { historyCopy } from '../../../lib/daily-use/history-copy';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
 import { Message } from '../../../lib/messages';
+import { recordedLogs } from '../../../lib/daily-use/history';
 import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { historyHref, isShellLanguage, screenHref } from '../../../lib/shell/routes';
@@ -44,7 +45,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
     }><Message id={noPlan.message} lang={lang} params={{}} /></Notice>;
 
   return <ShellFrame lang={lang} screen="daily">
-    {plan && <PlanUpdates plan={notificationPlan(plan)} logs={details?.doses?.flatMap(({ log }) => log ?? [])} />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} logs={recordedLogs(details)} />}
     <div className="space-y-6">
       <PageHeader lang={lang} title={<Message id="daily-use.title" lang={lang} params={{}} />} fake={plan?.fake} />
       {plan && <RefusedDoses lang={lang} patientId={plan.patientId} />}

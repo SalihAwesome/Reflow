@@ -36,7 +36,11 @@ export function PlanUpdates({ plan, logs }: { plan: NotificationPlan; logs?: rea
     return () => publish(null);
   }, [plan, publish]);
   const lang = useShellLanguage();
-  useEffect(() => { void savePlan(plan, lang, logs).catch(() => undefined); }, [plan, lang, logs]);
+  useEffect(() => {
+    const page = new AbortController();
+    void savePlan(plan, lang, logs, page.signal).catch(() => undefined);
+    return () => page.abort();
+  }, [plan, lang, logs]);
   const router = useRouter();
   useEffect(() => {
     const refresh = () => router.refresh();

@@ -57,6 +57,9 @@ export function withLogs(doses: readonly PlannedDose[], logs: readonly DoseLogEn
   return doses.map((dose) => ({ ...dose, log: byId.get(dose.id) }));
 }
 
+export const recordedLogs = (details: { doses: DailyDose[] | null } | null | undefined) =>
+  details ? (details.doses ?? []).flatMap(({ log }) => log ?? []) : undefined;
+
 export function localDay(at: Date, city: string) {
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone: timetableTimeZone(city), year: 'numeric', month: '2-digit', day: '2-digit',

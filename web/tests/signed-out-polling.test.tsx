@@ -20,7 +20,7 @@ beforeEach(() => {
   fetchMock.mockReset().mockImplementation(async () => new Response(null, { status: 204 }));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('Notification', { permission: 'default' });
-  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => undefined } });
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { addEventListener: () => undefined, getRegistration: async () => undefined } });
 });
 
 afterEach(() => {
@@ -177,7 +177,7 @@ test.each([
     port.postMessage(true);
   } };
   let slow = false;
-  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => {
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { addEventListener: () => undefined, getRegistration: async () => {
     if (slow) await new Promise((resolve) => setTimeout(resolve, 200));
     return { active: worker };
   } } });
@@ -214,7 +214,7 @@ test('a plan event between two reminders never sends the first one again', async
     }
     port.postMessage(true);
   } };
-  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => ({ active: worker }) } });
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { addEventListener: () => undefined, getRegistration: async () => ({ active: worker }) } });
   const plan = { patientId, city: 'Doha', fake: false, active: { id: patientId, version: 1, pharmacist: 'Demo', lines: [] } } as unknown as NotificationPlan;
   fetchMock.mockImplementation(async (url) => Response.json(url === '/api/monitor'
     ? { viewer: { id: patientId, role: 'patient', alerts: [] }, publicKey: null } : { plan, publicKey: null }));
@@ -236,7 +236,7 @@ test('a page rendered for another account does not take over this device’s not
     if (message.kind === 'bind-notifications') bound.push(message.patientId);
     port.postMessage(true);
   } };
-  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => ({ active }) } });
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { addEventListener: () => undefined, getRegistration: async () => ({ active }) } });
   fetchMock.mockImplementation(async (url) => Response.json(url === '/api/monitor'
     ? { viewer: { id: signedIn, role: 'patient', alerts: [] }, publicKey: null }
     : { plan: { patientId: signedIn, city: 'Doha', fake: false, active: null }, publicKey: null }));

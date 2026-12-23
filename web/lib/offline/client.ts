@@ -9,6 +9,7 @@ import { askWorker } from '../shell/worker';
 // The service worker (public/sw.js) stores and sends everything here. A page only asks it.
 const savedPlanSchema = z.object({
   plan: notificationClientSchema.shape.plan, lang: z.enum(languages), savedAt: z.iso.datetime(), logs: doseLogSchema,
+  logsAt: z.iso.datetime().nullable(),
 });
 export type SavedPlan = z.infer<typeof savedPlanSchema>;
 
@@ -28,10 +29,19 @@ async function ask(message: object, limitMs?: number) {
 
 let screensSaved = false;
 
-export async function savePlan(plan: NotificationPlan, lang: ShellLanguage, logs?: readonly DoseLogEntry[]) {
+export async function savePlan(plan: NotificationPlan, lang: ShellLanguage, logs: readonly DoseLogEntry[] | undefined, signal: AbortSignal) {
   if (!('serviceWorker' in navigator)) return;
+  const replaced = new Promise((resolve) => {
+    navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true, signal });
+  });
   await navigator.serviceWorker.ready;
-  const saved = await ask({ kind: 'save-plan', plan, lang, logs, savedAt: now().toISOString() });
+  const save = () => ask({ kind: 'save-plan', plan, lang, logs, savedAt: now().toISOString() }, 10_000);
+  let saved = await Promise.race([save(), replaced]);
+  if (saved !== true) {
+    // After an update, the first page can still reach the worker of the last release, which does not know this message.
+    await replaced;
+    saved = await save();
+  }
   // The files of "next dev" keep their names when they change, so only a production build can be saved.
   if (saved !== true || screensSaved || process.env.NODE_ENV !== 'production') return;
   screensSaved = await ask({ kind: 'save-screens' }, 60_000) === true;
@@ -42,8 +52,9 @@ export async function readSavedPlan(): Promise<SavedPlan | null> {
   return saved.success ? saved.data : null;
 }
 
-export async function forgetSavedPlan() {
-  await ask({ kind: 'forget-plan' });
+// For signing out, and for signing in, which can bring another person to this phone.
+export function forgetSavedPlan() {
+  void ask({ kind: 'forget-plan' }).catch(() => undefined);
 }
 
 export async function readUnsentDoses(patientId: string): Promise<UnsentDose[]> {

@@ -150,6 +150,27 @@ const dose = (status: string, tappedAt: number) => ({
   recordedAt: '2027-02-10T14:35:00.000Z',
 });
 
+test('an address with two slashes never leads to another site', async () => {
+  const phone = await savedPhone('ar');
+  for (const path of ['//evil.test', '/en//evil.test?language=ar', '//evil.test/plan?language=en']) {
+    const answer = await phone.open(path);
+    expect(new URL(answer.headers.get('location')!).origin).toBe(origin);
+  }
+});
+
+test('the phone remembers whether it knows the records of the day', async () => {
+  const phone = await savedPhone();
+  expect(await phone.ask({ kind: 'read-plan' })).toMatchObject({ logs: [], logsAt: null });
+  const log = { dose_id: 'dose', status: 'taken', taken_at: '2027-02-10T10:30:00.000Z' };
+  await phone.ask({ kind: 'save-plan', plan, lang: 'en', savedAt: '2027-02-10T11:00:00.000Z', logs: [log] });
+  await phone.ask({ kind: 'save-plan', plan, lang: 'en', savedAt: '2027-02-10T12:00:00.000Z' });
+  expect(await phone.ask({ kind: 'read-plan' })).toMatchObject({
+    savedAt: '2027-02-10T12:00:00.000Z', logs: [log], logsAt: '2027-02-10T11:00:00.000Z',
+  });
+  await phone.ask({ kind: 'save-plan', plan: { ...plan, patientId: other }, lang: 'en', savedAt: '2027-02-10T13:00:00.000Z' });
+  expect(await phone.ask({ kind: 'read-plan' })).toMatchObject({ logs: [], logsAt: null });
+});
+
 test('a dose recorded without internet is sent later with the age of the tap', async () => {
   const phone = await savedPhone();
   expect(await phone.ask({ kind: 'record-dose', dose: dose('not-taken', 900_000) })).toBe('waiting');

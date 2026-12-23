@@ -12,7 +12,7 @@ import { signOut, switchCaregiverAccount } from '../../lib/supabase/actions';
 import { Button } from '../ui/button';
 
 function unbindPhone() {
-  void forgetSavedPlan().catch(() => undefined);
+  forgetSavedPlan();
   if ('serviceWorker' in navigator) {
     void workerRegistration().then(({ active }) => {
       if (active) return sendToNotificationWorker(active, { kind: 'bind-notifications', patientId: null });

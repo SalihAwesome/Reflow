@@ -17,7 +17,7 @@ vi.mock('../lib/offline/client', async (importOriginal) => ({
 
 const id = (n: number) => '76000000-0000-4000-8000-00000000000' + n;
 const saved: SavedPlan = {
-  lang: 'en', savedAt: '2027-02-10T10:00:00.000Z', logs: [],
+  lang: 'en', savedAt: '2027-02-10T10:00:00.000Z', logs: [], logsAt: '2027-02-10T10:00:00.000Z',
   plan: { patientId: id(1), city: 'Doha', fake: false, active: { id: id(2), version: 1, pharmacist: 'Dr Fixture', scheduleKind: 'ramadan', lines: [{
     id: id(3), medicineId: id(4), kind: 'scheduled', slot: 'iftar', timing: null, name: 'Metformin', quantity: 1, unit: 'tablet', photo: false,
   }] } },
@@ -46,6 +46,14 @@ test('the daily log lets the patient record today\'s doses from the saved plan',
   expect(await screen.findByText(/This is the plan saved on this phone on 10 February/)).toBeTruthy();
   expect(await screen.findByRole('button', { name: /I took this early/ }, { timeout: 3_000 })).toBeTruthy();
   expect(screen.getAllByText('Metformin').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/has not received today’s records/)).toBeNull();
+});
+
+test.each([null, '2027-02-09T19:00:00.000Z'])('the daily log warns when the last records are from %s', async (logsAt) => {
+  client.saved = { ...saved, logsAt };
+  openAt('/daily');
+  expect(await screen.findByText(/has not received today’s records/, undefined, { timeout: 3_000 })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: /I took this early/ })).toBeTruthy();
 });
 
 test('the tabs work without a page load', async () => {

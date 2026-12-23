@@ -3,9 +3,9 @@
 import { useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, ListChecks, WifiOff } from 'lucide-react';
+import { ClipboardList, ListChecks, TriangleAlert, WifiOff } from 'lucide-react';
 import { restoreClockCorrection } from '../../lib/clock/saved';
-import { dailyDoses, withLogs, type DailyDose } from '../../lib/daily-use/history';
+import { dailyDoses, localDay, withLogs, type DailyDose } from '../../lib/daily-use/history';
 import { Message } from '../../lib/messages';
 import { readSavedPlan, sendUnsentDoses, type SavedPlan } from '../../lib/offline/client';
 import { offlineCopy } from '../../lib/offline/copy';
@@ -60,7 +60,8 @@ function useOfflineLinks() {
 
 const checkMs = 15_000;
 
-// Opens the real page as soon as the server answers. Doses go first, so that page already has them.
+// Opens the real page when the server answers. Doses go first, so that page already has them. The first check waits,
+// because this screen also replaces a page that was too slow.
 function useReturnOnline(lang: ShellLanguage) {
   useEffect(() => {
     let checking = false;
@@ -76,7 +77,6 @@ function useReturnOnline(lang: ShellLanguage) {
       }
       checking = false;
     }
-    void check();
     const timer = window.setInterval(check, checkMs);
     window.addEventListener('online', check);
     document.addEventListener('visibilitychange', check);
@@ -100,7 +100,15 @@ function OfflineDoses({ lang, saved, active }: { lang: ShellLanguage; saved: Sav
     });
     return () => { current = false; };
   }, [active, day, saved]);
-  return doses === undefined ? <PlanSkeleton lang={lang} /> : <DailyDoses lang={lang} patientId={saved.plan.patientId} doses={doses} />;
+  if (!day || doses === undefined) return <PlanSkeleton lang={lang} />;
+  const { city, patientId } = saved.plan;
+  const known = saved.logsAt && localDay(new Date(saved.logsAt), city) === localDay(new Date(day), city);
+  return <>
+    {!known && <p role="status" className="flex items-start gap-3 rounded-panel border border-amber-ink bg-amber-surface p-4 text-body text-amber-ink">
+      <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0" />{offlineCopy[lang].unknown}
+    </p>}
+    <DailyDoses lang={lang} patientId={patientId} doses={doses} />
+  </>;
 }
 
 function SavedNotice({ lang, saved, screen }: { lang: ShellLanguage; saved: SavedPlan; screen?: ScreenId }) {

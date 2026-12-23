@@ -23,8 +23,8 @@ export const publicPaths = [
 
 export type PublicPath = (typeof publicPaths)[number];
 
-// The page's address without its language.
-export const entryPath = (path: string) => path.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/';
+// The page's address without its language. A link to an address that starts with two slashes would open another site.
+export const entryPath = (path: string) => path.replace(/^\/(?:en|ar)(?=\/|$)/, '').replace(/^\/*/, '/');
 
 export function isShellLanguage(value: string): value is ShellLanguage {
   return languages.some((language) => language === value);

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(12);
+select plan(16);
 
 insert into auth.users (id) select ('34000000-0000-4000-8000-00000000000' || n)::uuid from generate_series(1, 2) as n;
 insert into public.pharmacies (id, name, fake) values ('34000000-0000-4000-8000-000000000010', 'Offline fixture', true);
@@ -61,7 +61,28 @@ select is(public.record_daily_dose('34000000-0000-4000-8000-000000000001', '3400
   true, 'the same record can arrive twice');
 select is(public.monitor_closed_dose('34000000-0000-4000-8000-000000000021', '34000000-0000-8000-8000-000000000041',
   'iftar', now() - interval '3 hours'), false, 'the job does not report the dose again');
+
+select public.record_daily_dose('34000000-0000-4000-8000-000000000001', '34000000-0000-4000-8000-000000000021',
+  '34000000-0000-4000-8000-000000000031', '34000000-0000-8000-8000-000000000041', now(), 'not-taken');
 reset role;
+select is((select status::text from public.alerts where monitor_dose_id = '34000000-0000-8000-8000-000000000041'), 'open',
+  'the alert opens again when the patient says the dose was not taken');
+select is((select count(*) from public.alerts as alert where alert.monitor_dose_id = '34000000-0000-8000-8000-000000000041'
+  and (exists (select from reflow_private.monitor_close_notes as note where note.alert_id = alert.id)
+    or exists (select from reflow_private.monitor_acknowledgements as seen where seen.alert_id = alert.id))), 0::bigint,
+  'and the patient and the pharmacist see it as new');
+set local role service_role;
+select public.record_daily_dose('34000000-0000-4000-8000-000000000001', '34000000-0000-4000-8000-000000000021',
+  '34000000-0000-4000-8000-000000000031', '34000000-0000-8000-8000-000000000041', now() - interval '4 hours', 'taken');
+reset role;
+select is((select status::text from public.alerts where monitor_dose_id = '34000000-0000-8000-8000-000000000041'), 'closed',
+  'a corrected record closes it again');
+set local role service_role;
+select public.clear_daily_dose('34000000-0000-4000-8000-000000000001', '34000000-0000-4000-8000-000000000021',
+  '34000000-0000-8000-8000-000000000041');
+reset role;
+select is((select status::text from public.alerts where monitor_dose_id = '34000000-0000-8000-8000-000000000041'), 'open',
+  'an undone record opens it again');
 
 select * from finish();
 rollback;

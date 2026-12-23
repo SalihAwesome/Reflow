@@ -49,12 +49,13 @@ async function writePlan(saved) {
   await (await caches.open(planCache)).put(planKey, Response.json(saved));
 }
 
-// Only the daily log knows today's records. The other pages leave them out, and the saved ones stay.
+// Not every page knows today's records. One that does not leaves them out, and the saved ones stay. logsAt says when the
+// phone last had them from the server.
 function savePlan({ plan, lang, savedAt, logs }) {
   return inOrder(async () => {
     const before = await readPlan();
-    const kept = before?.plan.patientId === plan.patientId ? before.logs : [];
-    await writePlan({ plan, lang, savedAt, logs: logs ?? kept });
+    const kept = before?.plan.patientId === plan.patientId ? before : { logs: [], logsAt: null };
+    await writePlan({ plan, lang, savedAt, ...logs ? { logs, logsAt: savedAt } : { logs: kept.logs, logsAt: kept.logsAt } });
     return true;
   });
 }
@@ -103,7 +104,8 @@ async function offlinePage(url) {
   if (!screen) return undefined;
   // The server cannot redirect to the patient's language now, so this does.
   if (chosen && saved && chosen !== saved.lang) await inOrder(async () => writePlan({ ...await readPlan(), lang }));
-  const path = url.pathname.replace(prefix, '');
+  // Two slashes at the start would name another site.
+  const path = url.pathname.replace(prefix, '').replace(/^\/+/, '/');
   const address = (lang === 'ar' ? '/ar' + path.replace(/^\/$/, '') : path) || '/';
   return address === url.pathname && !chosen ? screen : Response.redirect(new URL(address, self.location.origin).href, 302);
 }

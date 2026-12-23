@@ -10,7 +10,7 @@ A patient who opened Reflow once with internet can open it without. `public/sw.j
 - A closed app cannot ring. The server push needs a connection, and a push that waits longer than 10 minutes is dropped. Browsers have no way to schedule a notification on the phone.
 - A recorded dose waits in the service worker and goes to `POST /api/daily-doses` when the connection is back. The worker sends how long ago the tap was, and the server subtracts that from its own clock. In Chrome, Background Sync sends the dose also when the app is closed.
 - The server refuses a dose of a replaced plan and a dose older than 7 days. The patient sees which records their pharmacy did not get.
-- The minute job can report a dose as missed before the phone is back online. `record_daily_dose` closes that alert when the dose was taken on time, and the board shows why. A caregiver can still get the push of the first alert.
+- The minute job can report a dose as missed before the phone is back online. `record_daily_dose` closes that alert when the dose was taken on time, and the board shows why. The alert opens again if the patient changes that record to not taken or undoes it. A caregiver can still get the push of the first alert.
 
 The saved pages come only from a production build, because file names in `next dev` do not change with their content.
 
