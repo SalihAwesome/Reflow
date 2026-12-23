@@ -44,7 +44,7 @@ The Reflow logo is an R made of a stem, a circle and a leaf. The files and the r
 
 - `Logo` in `components/shell/logo.tsx` draws the logo in the current text color. The header shows it 32 px tall beside the name. Patient screens on a phone hide the name and keep the logo.
 - Don't mirror the logo in Arabic.
-- The app icons in `public/` are the white logo on `brand-deep`. After you change an icon, raise the number in `iconCache` in `public/sw.js`. Without that, installed apps keep the old icon.
+- The app icons in `public/` are the white logo on `brand-deep`. Browsers and installed apps keep an icon for as long as its address stays the same, so a changed picture needs a new file name. Put the first 8 digits of the file's SHA-256 in the name and update `lib/shell/icons.ts` and `public/sw.js`. `tests/app-icons.test.ts` fails if a name does not match.
 
 ## Timetable rows
 

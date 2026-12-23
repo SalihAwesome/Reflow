@@ -1,5 +1,6 @@
-const iconCache = 'reflow-icons-v3';
-const icons = ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
+// The same files as lib/shell/icons.ts. A new picture has a new name, so the cache changes with this list.
+const icons = ['/icon-192.e09099dd.png', '/icon-512.bb8ed6a9.png', '/icon-maskable-512.0693c493.png'];
+const iconCache = 'reflow-icons-' + icons.join();
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(iconCache).then((cache) => cache.addAll(icons)).then(() => self.skipWaiting()));
