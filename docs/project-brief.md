@@ -1,8 +1,8 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. On 2026-12-22 the band became two printed pods on a Seeed Studio XIAO ESP32-S3 Plus, which charges the battery itself, and the lid got the new Reflow logo. The parts, power, layout and shopping list changed to match, and the four-pod power chain moved to docs/band-pods.md. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. On 2026-12-22 the band became two printed pods on a Seeed Studio XIAO ESP32-S3 Plus, which charges the battery itself, and the lid got the new Reflow logo. The parts, power, layout and shopping list changed to match, and the four-pod power chain moved to docs/band-pods.md. On 2026-12-23 the event details and the list of outputs for the organizers were removed. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
-Nov 20, 2026 · @Us · Final version for the QU HealthTech Hackathon 2026 (Launchpad track, 26–28 Nov)
+Nov 20, 2026 · @Us · Final version
 
 ## Summary
 
@@ -78,7 +78,7 @@ The patient photographs the front of each medicine box. The system identifies it
 
 - Barcode or QR code first, if visible. If the photo shows a barcode or QR code, the app reads it directly in the browser (Chrome's built-in barcode reader, with the ZXing library as a fallback). This gives the exact product instantly.
 - The AI reads the box. The backend sends the photo to a vision-language model (for example Gemini, GPT-4o or Claude). It returns the brand name, active ingredient, strength and dosage form as strict JSON, with a confidence value for each field. "Unreadable" is an allowed answer.
-- Cross-check and match. When both a barcode and an AI reading exist, they must agree; if they don't, the medicine goes to the pharmacist marked "unconfirmed". The result is then matched to a local drug database: active ingredient, ATC class, release type (immediate or extended), usual frequency and storage. Fuzzy matching handles spelling differences between brands. For the hackathon, the database holds the demo boxes; a full version would use Qatar's registered drug list, RxNorm and the WHO ATC index.
+- Cross-check and match. When both a barcode and an AI reading exist, they must agree; if they don't, the medicine goes to the pharmacist marked "unconfirmed". The result is then matched to a local drug database: active ingredient, ATC class, release type (immediate or extended), usual frequency and storage. Fuzzy matching handles spelling differences between brands. For the demo, the database holds the demo boxes; a full version would use Qatar's registered drug list, RxNorm and the WHO ATC index.
 - The patient confirms. The app shows the matched product with its picture and asks "Is this your medicine?" If confidence is low, the medicine goes to the pharmacist marked "unconfirmed" and never enters an automatic plan.
 
 ### Rules for this module
@@ -327,7 +327,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 | Barcode / QR | Chrome's built-in barcode reader, ZXing as fallback | Fast path when a code is visible on the box |
 | Prayer times | Qatar's official timetable, or a calculation library set to match it | Check the calculation method against the official times |
 | Notifications | Firebase Cloud Messaging (web push) | Countdown alerts, suhoor deadline, caregiver alerts |
-| Hosting | HTTPS deployment (e.g. Vercel) for the hackathon; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
+| Hosting | HTTPS deployment (e.g. Vercel) for the demo; a Qatar cloud region for real use | The camera and Web Bluetooth only work over HTTPS |
 | Band firmware | Arduino or ESP-IDF with FreeRTOS + esp-dsp | The `band` build targets the GOOUUU ESP32-S3-N16R8 dev board, and the `band_xiao` build targets the XIAO ESP32-S3 Plus in the two-pod band |
 
 ### Core data model
@@ -492,7 +492,7 @@ Show the extra screens after the main flow or in Q&A: caregiver mode, the "break
 
 ## Team, risks and build plan
 
-The team is 5 people, all able to work on hardware (the hackathon allows teams of 2–6). Work areas, to assign however suits the team:
+The team is 5 people, all able to work on hardware. Work areas, to assign however suits the team:
 
 | Work area | Owns |
 |---|---|
@@ -513,7 +513,7 @@ The team is 5 people, all able to work on hardware (the hackathon allows teams o
 | Live demo fails | A weak pitch | Own hotspot, HTTPS deployment, demo clock and reset button, recorded backup video, spare band |
 | Too much scope for 5 days | Half-finished parts | Build in the order below; each day must work end to end |
 
-### Build plan: 5 days before the hackathon
+### Build plan: 5 days
 
 | Day | Done when |
 |---|---|
@@ -522,9 +522,8 @@ The team is 5 people, all able to work on hardware (the hackathon allows teams o
 | Day 3 (Mon 23 Nov) | Band sending heart rate and tremor to the app; alerts reaching the console |
 | Day 4 (Tue 24 Nov) | Polish, Arabic, all band modes, the evidence numbers |
 | Day 5 (Wed 25 Nov) | Pitch deck, full rehearsals, backup video recorded |
-| Hackathon (26–28 Nov) | Fixes and polish only; no new features |
 
-### Roadmap (after the hackathon)
+### Roadmap
 
 - More languages (Urdu, Hindi, Bengali and others).
 - Links to certified glucose meters and CGMs, so the band's warnings are confirmed with a real reading.
@@ -566,14 +565,3 @@ The parts for one band are in `docs/band-two-pod.md`, under "Parts for one band"
 - USB cables and a multi-port USB charger for the demo table
 - A way to measure the rig's true speed: a hall sensor with a small magnet, a tachometer, or a phone accelerometer app. The team chooses one for U37.
 - 5 real medicine boxes for Abu Khalid's medicines
-
-## Required outputs for the organizers
-
-From the registration conditions, the team must submit by the organizers' deadlines:
-
-- A prototype or demo link
-- A pitch deck
-- A team profile
-- A market rationale
-- An implementation plan
-- A business case, presented in the pitch (Launchpad track)

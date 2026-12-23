@@ -9,8 +9,6 @@ Reflow helps people who take daily medicine fast safely during Ramadan.
 
 Fasting moves every dose to a new time. Reflow builds a new schedule around the fast, a pharmacist approves it, and the app and a wristband help the patient follow it every day.
 
-Built for the QU HealthTech Hackathon 2026, Launchpad track.
-
 ## How it works
 
 1. **Plan.** The patient photographs their medicine boxes. Reflow reads them and drafts a fasting schedule from fixed medical rules. A pharmacist reviews and approves it.
