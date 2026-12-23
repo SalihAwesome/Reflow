@@ -6,7 +6,7 @@
       "evidence": false,
       "briefName": {
         "value": "Insulin glargine (basal)",
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62"
       },
       "activeIngredient": {
         "status": "verified",
@@ -81,7 +81,7 @@
       "evidence": false,
       "briefName": {
         "value": "Gliclazide MR",
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62"
       },
       "activeIngredient": {
         "status": "verified",
@@ -159,7 +159,7 @@
       "evidence": false,
       "briefName": {
         "value": "Metformin 500 mg, 3 times daily",
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62"
       },
       "activeIngredient": {
         "status": "verified",
@@ -193,7 +193,7 @@
         "value": {
           "timesPerDay": 3
         },
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62, row \"Metformin 500 mg, 3 times daily\"",
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62, row \"Metformin 500 mg, 3 times daily\"",
         "reviewer": null,
         "reason": "Taken from the brief's demo table. No pharmacist has confirmed it."
       },
@@ -238,7 +238,7 @@
       "evidence": false,
       "briefName": {
         "value": "Bisoprolol",
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62"
       },
       "activeIngredient": {
         "status": "verified",
@@ -312,7 +312,7 @@
       "evidence": false,
       "briefName": {
         "value": "Levodopa, 4 times daily",
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62"
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62"
       },
       "activeIngredient": {
         "status": "verified",
@@ -347,7 +347,7 @@
         "value": {
           "timesPerDay": 4
         },
-        "source": "docs/project-brief.md, Demo script and pitch, The demo patient: Abu Khalid, 62, row \"Levodopa, 4 times daily\"",
+        "source": "docs/project-brief.md, Demo, The demo patient: Abu Khalid, 62, row \"Levodopa, 4 times daily\"",
         "reviewer": null,
         "reason": "Taken from the brief's demo table. No pharmacist has confirmed it."
       },
