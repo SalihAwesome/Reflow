@@ -1,4 +1,4 @@
-<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. On 2026-12-22 the band became two printed pods on a Seeed Studio XIAO ESP32-S3 Plus, which charges the battery itself, and the lid got the new Reflow logo. The parts, power, layout and shopping list changed to match, and the four-pod power chain moved to docs/band-pods.md. On 2026-12-23 the event details and the list of outputs for the organizers were removed. Edit this file, not the docx. -->
+<!-- Converted from "Sa'im (صائم) — Full Software & Hardware Plan.docx" on 2026-11-20. The team's words are unchanged, except for these updates. On 2026-11-20 the hardware parts, the battery target, and the shopping list changed to match the team's decisions in docs/brief-review.md. On 2026-11-21 the product name changed from Sa'im to Reflow, and the diabetes risk score changed from IDF-DAR 2021 to IDF-DAR 2026. On 2026-11-24 the team dropped the Reflow Tags, and every part of this file that described them changed or went. On 2026-11-29 the band changed from one XIAO pod on a silicone strap to a sweatband with three printed pods on the team's GOOUUU ESP32-S3-N16R8 board, and its power parts and shopping list changed to match. Later on 2026-11-29 the terry sweatband changed to a two-layer band of stretch sports fabric and air mesh, the pods changed to PETG with no TPU, and the layout and shopping list changed to match. Later on 2026-11-29 the pods became four, sized from the team's part measurements in docs/band-pods.md, and the snaps became stainless screw electrodes. On 2026-12-22 the band became two printed pods on a Seeed Studio XIAO ESP32-S3 Plus, which charges the battery itself, and the lid got the new Reflow logo. The parts, power, layout and shopping list changed to match, and the four-pod power chain moved to docs/band-pods.md. On 2026-12-23 the event and presentation material was removed. Edit this file, not the docx. -->
 
 # Reflow — Full Software & Hardware Plan
 
@@ -92,11 +92,11 @@ The patient photographs the front of each medicine box. The system identifies it
 - Keep the AI API key on the server, never in the browser code.
 - Shrink each photo to about 1000 px wide before uploading, so it reads quickly on a phone hotspot.
 - Ask patients to photograph the front of the box, not the pharmacy sticker, which often carries their name.
-- For the demo, rehearse with the exact boxes, in good light on a plain background, and keep a cached result and a manual search box as a fallback.
+- For the demo, test with the exact boxes, in good light on a plain background, and keep a cached result and a manual search box as a fallback.
 
 ## Fasting rules engine and risk scoring
 
-The engine is deterministic: every plan line traces back to a written rule with a source, so a pharmacist can see why each dose moved. This is the part judges will test hardest.
+The engine is deterministic: every plan line traces back to a written rule with a source, so a pharmacist can see why each dose moved.
 
 ### Step 1: Score the patient's risk
 
@@ -293,7 +293,7 @@ The band never tells a patient to skip or stop a medicine. It prompts a check, c
 
 ### From rules to machine learning (roadmap)
 
-Version 1 uses explainable rules and a 2–3 day personal baseline, so judges and pharmacists can follow the logic. Every confirmed event is saved as a labelled example. With enough data, a small on-band model (TensorFlow Lite Micro or Edge Impulse) can be trained and compared with the rules.
+Version 1 uses explainable rules and a 2–3 day personal baseline, so pharmacists can follow the logic. Every confirmed event is saved as a labelled example. With enough data, a small on-band model (TensorFlow Lite Micro or Edge Impulse) can be trained and compared with the rules.
 
 ### Bluetooth interface (custom GATT service)
 
@@ -302,7 +302,7 @@ Version 1 uses explainable rules and a 2–3 day personal baseline, so judges an
 - Config (write): active modes, dose times, thresholds and time sync from the phone.
 - Raw stream (notify, off by default): for recordings and validation only.
 
-### How to say it in the pitch
+### How to describe it
 
 Wrist tremor and heart rate are well established. Detecting low blood sugar from wrist signals is still research, so it is presented as an early warning that prompts a glucose check: "Reflow Band doesn't measure glucose. It notices the body's warning signs of a low (sweating, a racing heart, a shaky hand) and tells the patient to check before it becomes dangerous."
 
@@ -356,7 +356,7 @@ Use standard, well-known tools so the team can build quickly with AI coding help
 - The band is an early warning, not a diagnosis. It never claims to measure glucose.
 - Safety is always free: nothing safety-related sits behind a payment.
 
-## Evidence for the pitch (if time allows)
+## Evidence
 
 Small, real numbers beat big promises. These three can be done during the build week:
 
@@ -366,15 +366,9 @@ Small, real numbers beat big promises. These three can be done during the build 
 
 Larger studies (a blind comparison with several pharmacists, and a Ramadan pilot with partner pharmacies) belong in the implementation plan as next steps.
 
-### Questions judges will ask, and what answers them
-
-- "Is it safe?" → the plan check, the four labels, and a pharmacist approving every plan.
-- "Does the box reading work?" → the 30-box accuracy figure, plus the barcode cross-check.
-- "Is the band's live data real?" → band vs. oximeter, live on stage.
-
 ## Competition and business model
 
-Reflow is the only product found so far that re-plans a patient's full medicine list for fasting, has a pharmacist approve it, helps the patient take it, and checks live that it is working. In the pitch, competitors are described by category, not by name.
+Reflow is the only product found so far that re-plans a patient's full medicine list for fasting, has a pharmacist approve it, helps the patient take it, and checks live that it is working. Competitors are described by category, not by name.
 
 | Category | What they do | Gap Reflow fills |
 |---|---|---|
@@ -385,11 +379,6 @@ Reflow is the only product found so far that re-plans a patient's full medicine 
 | Seizure wearables | Detect convulsive seizures | Not linked to medicine timing or fasting |
 
 Search the app stores for any newer product before finalising this table.
-
-### Q&A preparation only: do not present unless asked
-
-- "How is this different from PillPal?" → "PillPal helps you follow a schedule. Reflow rebuilds the schedule when fasting changes it, has a pharmacist approve it, and checks live that it's working."
-- "Why wouldn't an existing app just add a Ramadan mode?" → A Ramadan mode is a screen. Reflow is a pharmacist-validated rules library for fasting across all drug classes, a pharmacy workflow, a band that checks the body, and a dataset of plans, pharmacist edits and band signals collected every Ramadan.
 
 ### How Reflow makes money
 
@@ -405,7 +394,7 @@ Patients never pay for safety. Families pay for peace of mind, and pharmacies pa
 
 - Steady income all year comes from pharmacies, because they use the console beyond Ramadan (shift workers, travel, voluntary fasts).
 - The person who pays for premium is usually the adult son or daughter looking after a parent.
-- Prices: ask a few pharmacies and families what they would pay and put the real answers on the slide; otherwise label prices clearly as assumptions.
+- Prices: ask a few pharmacies and families what they would pay and use the real answers; otherwise label prices clearly as assumptions.
 
 ## Using it all year
 
@@ -418,15 +407,9 @@ Patients never pay for safety. Families pay for peace of mind, and pharmacies pa
 
 Before and after Ramadan, the preparation mode and the switch back to normal timing also run on the same engine.
 
-### Pitch lines
+Growth path: Qatar first, then the other GCC countries, then large Muslim populations (Malaysia, Indonesia, Pakistan, Egypt) and pharmacies serving Muslim communities in the UK and Europe.
 
-- Slide title: "Ramadan is our launch, not our limit."
-- "Fasting is the hardest test for a medication schedule. If Reflow can handle Ramadan, it can handle a night shift."
-- 20-second version: "We built Reflow for Ramadan first, because it's when the most patients change their medicine times at once, and the hardest test of any schedule. But the problem isn't only Ramadan. A nurse on night shifts, a pilgrim at Umrah, a patient fasting on Mondays and Thursdays: their day flips too. Same engine, same pharmacist approval. Ramadan is our launch, not our limit."
-
-Place it right after the demo, or as the first point on the business slide. Growth path: Qatar first, then the other GCC countries, then large Muslim populations (Malaysia, Indonesia, Pakistan, Egypt) and pharmacies serving Muslim communities in the UK and Europe.
-
-## Demo script and pitch
+## Demo
 
 ### The demo patient: Abu Khalid, 62
 
@@ -440,56 +423,6 @@ Type 2 diabetes for 15 years, a bad low-sugar episode last Ramadan, mild kidney 
 | Bisoprolol | Move: to iftar | Heart rate too low |
 | Levodopa, 4 times daily | Prescriber | Parkinson's wearing-off (vibration rig) |
 
-### On the table
-
-- An Android phone with the installed web app, mirrored to the projector (scrcpy over USB).
-- The pharmacist console on a PC, side by side with the phone.
-- The band on a teammate's wrist, with a finger pulse oximeter on the other hand.
-- 5 real medicine boxes, and the vibration rig.
-- Your own mobile hotspot for the phone and PC; never the venue Wi-Fi.
-- A hidden "demo clock" to jump to "5 min before iftar", and a hidden "reset demo" button.
-
-### Live demo (about 2–2.5 minutes)
-
-- Scan: photograph Abu Khalid's boxes. The AI reads each one, the barcode cross-checks it, and he confirms.
-- Risk: answer the questions. The IDF-DAR score shows high risk: "Fasting not advised. Pharmacist decides." He chooses to fast, so a safer plan is drafted.
-- Pharmacist: on the console, the insulin line is "Adjust" and levodopa is "Prescriber". The pharmacist reduces the insulin dose and approves with their name and licence number.
-- Plan lands: the phone shows the approved day view and the countdown in Arabic.
-- Iftar: jump the demo clock to 5 min before iftar. The countdown hits zero, the notification fires, and the band buzzes twice.
-- Taken: tap "taken" on the iftar doses; the app and console show "Taken 18:05".
-- Live data: the screen shows "Band: 78 · Oximeter: 77".
-- Check: run the vibration rig at a tremor frequency. The spectrum spikes, the app links it to "3 h after the suhoor levodopa dose", and the console turns Abu Khalid amber: "Plan may not be holding: review timing."
-- Close: "Your Ramadan plan was written from last month's tests. Reflow checks it every minute."
-
-Show the extra screens after the main flow or in Q&A: caregiver mode, the "break your fast" screen, the monitoring board, fall and SOS alerts, the low heart-rate alert, and the shift-worker example. Keep a recorded video of the whole demo in case the live one fails.
-
-### Pitch structure
-
-| Slide | Content |
-|---|---|
-| 1. Problem | 78.7% of people with type 2 diabetes fasted in the EPIDIAR study, few get their doses adjusted, and the hardest cases go beyond diabetes |
-| 2. Who suffers | Abu Khalid's story: five medicines, high risk, fasting anyway |
-| 3. Solution | Plan → Take → Check: app and pharmacist, countdown and reminders, band |
-| 4. Live demo | As above |
-| 5. How it's safe | Fixed rules, the four labels, pharmacist sign-off, templates, no religious rulings of our own, alerts that never say "skip it" |
-| 6. Evidence | Plan check, box-reading accuracy, band vs. oximeter and rig results |
-| 7. All year | "Ramadan is our launch, not our limit": shift workers, voluntary fasts, travel |
-| 8. Competition | The category table, no competitor names |
-| 9. Business | Free for patients, family premium, hardware, pharmacy subscription |
-| 10. Implementation plan | What is built; next steps: partner pharmacies, a Ramadan 2027 pilot, the roadmap |
-| 11. Team and ask | Who built what, and what you need (pilot partners, funding, mentoring) |
-
-### Prepare answers for these questions
-
-- What happens if the AI misreads a medicine?
-- Who is responsible for the plan? (The approving pharmacist; Reflow is decision support.)
-- How is this different from the DaR Alliance tools?
-- Can the band measure glucose? (No: it notices the warning signs and prompts a check.)
-- Is the band's live data real? (Band vs. oximeter on stage.)
-- Who pays, and how much?
-- Isn't it only useful one month a year?
-- How is it different from PillPal? (Only if asked; see Q&A preparation.)
-
 ## Team, risks and build plan
 
 The team is 5 people, all able to work on hardware. Work areas, to assign however suits the team:
@@ -499,21 +432,19 @@ The team is 5 people, all able to work on hardware. Work areas, to assign howeve
 | Patient app + console | Web app screens, countdown and notifications, pharmacist console, live sync, Arabic/English |
 | Rules engine + data | Demo drug database, IDF-DAR score, rules for the demo drug classes, plan labels, message templates |
 | Reflow Band | Electronics, case, firmware, signal processing, detection modes, Web Bluetooth link, vibration rig |
-| Integration, demo and pitch | Connecting everything, demo clock and reset, rehearsals, backup video, deck, business numbers |
+| Integration and demo | Connecting everything, demo clock and reset, business numbers |
 
 ### Main risks and how to handle them
 
 | Risk | Effect | How to handle it |
 |---|---|---|
-| A rule gives an unsafe plan | Patient harm; you lose the judges' trust | Pharmacist approval on every plan, the plan check, conservative escalation when unsure |
+| A rule gives an unsafe plan | Patient harm | Pharmacist approval on every plan, the plan check, conservative escalation when unsure |
 | A medicine is misread from a photo | Wrong plan | Barcode cross-check, patient confirmation, low-confidence cases sent to the pharmacist |
 | Band false alarms | Patients stop trusting alerts | Personal baselines, rest-only detection, amber alerts reviewed before they escalate |
-| Overclaiming glucose detection | Credibility with clinical judges | Always say the band notices warning signs and prompts a check; it doesn't measure glucose |
-| Seen as just a reminder app or device | Lower originality score | Plan → Take → Check: the re-planned schedule, pharmacist approval, and the live band |
-| Live demo fails | A weak pitch | Own hotspot, HTTPS deployment, demo clock and reset button, recorded backup video, spare band |
+| Overclaiming glucose detection | Credibility with clinicians | Always say the band notices warning signs and prompts a check; it doesn't measure glucose |
 | Too much scope for 5 days | Half-finished parts | Build in the order below; each day must work end to end |
 
-### Build plan: 5 days
+### Build plan
 
 | Day | Done when |
 |---|---|
@@ -521,7 +452,6 @@ The team is 5 people, all able to work on hardware. Work areas, to assign howeve
 | Day 2 (Sun 22 Nov) | Real rules engine for the demo drugs, real app and console screens, countdown |
 | Day 3 (Mon 23 Nov) | Band sending heart rate and tremor to the app; alerts reaching the console |
 | Day 4 (Tue 24 Nov) | Polish, Arabic, all band modes, the evidence numbers |
-| Day 5 (Wed 25 Nov) | Pitch deck, full rehearsals, backup video recorded |
 
 ### Roadmap
 
