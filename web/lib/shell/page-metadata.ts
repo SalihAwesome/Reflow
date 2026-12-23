@@ -22,6 +22,7 @@ export const pageTitles: Record<Exclude<PublicPath, ''>, Record<ShellLanguage, s
   '/forgot-password': { en: 'Forgot your password?', ar: 'نسيت كلمة المرور؟' },
   '/health': { en: 'Health questions', ar: 'أسئلة صحية' },
   '/help': { en: 'Questions and answers', ar: 'أسئلة وأجوبة' },
+  '/offline': { en: 'No internet', ar: 'لا يوجد اتصال بالإنترنت' },
   '/plan': { en: 'My plan', ar: 'خطتي' },
   '/privacy': { en: 'Privacy', ar: 'الخصوصية' },
   '/profile': { en: 'Your profile', ar: 'ملفك الشخصي' },

@@ -70,6 +70,12 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
     async function refresh(seed?: NotificationPlan) {
       if (refresher === undefined) return;
       const request = ++generation;
+      if (seed) {
+        // The page's plan rings at once, also when the checks below cannot reach the server. The worker shows a reminder
+        // only for the account that it is bound to.
+        if (active?.plan.active?.id !== seed.active?.id) previous = undefined;
+        active = { plan: seed };
+      }
       try {
         const state = seed ? { plan: seed } : checkPlan ? await notificationClient(cancellation.signal) : null;
         if (cancellation.signal.aborted || request !== generation) return;
@@ -100,11 +106,8 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
         active = state;
         void keepScreenOn();
       } catch {
-        if (request === generation) {
-          active = null;
-          previous = undefined;
-          void keepScreenOn();
-        }
+        // Without an answer nothing says that the plan changed, so its reminders continue.
+        void keepScreenOn();
       }
     }
 

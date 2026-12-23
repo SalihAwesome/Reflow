@@ -1,4 +1,5 @@
 import { now } from '../clock';
+import { askWorker } from '../shell/worker';
 import { notificationClientSchema, notificationFiringSchema } from './model';
 import type { notificationPayload } from './payload';
 
@@ -25,22 +26,8 @@ type WorkerMessage = {
   timing?: { id: string; clockOffsetMs: number };
 } | { kind: 'bind-notifications'; patientId: string | null };
 
-function requestNotificationWorker(worker: ServiceWorker, message: WorkerMessage) {
-  return new Promise<unknown>((resolve) => {
-    const channel = new MessageChannel();
-    const timeout = setTimeout(() => finish(false), 2_000);
-    function finish(shown: unknown) {
-      clearTimeout(timeout);
-      channel.port1.close();
-      resolve(shown);
-    }
-    channel.port1.onmessage = (event) => finish(event.data);
-    worker.postMessage(message, [channel.port2]);
-  });
-}
-
 export async function sendToNotificationWorker(worker: ServiceWorker, message: WorkerMessage) {
-  return await requestNotificationWorker(worker, message) === true;
+  return await askWorker(worker, message) === true;
 }
 
 export async function showTimedDose(worker: ServiceWorker, payload: ReturnType<typeof notificationPayload>) {
@@ -48,7 +35,7 @@ export async function showTimedDose(worker: ServiceWorker, payload: ReturnType<t
     id: crypto.randomUUID(),
     clockOffsetMs: now().getTime() - (performance.timeOrigin + performance.now()),
   };
-  const reply = await requestNotificationWorker(worker, { kind: 'show-dose', payload, timing });
+  const reply = await askWorker(worker, { kind: 'show-dose', payload, timing } satisfies WorkerMessage);
   if (reply === true) return { shown: true };
   if (!reply || typeof reply !== 'object' || !('shown' in reply) || reply.shown !== true) return { shown: false };
   const firing = notificationFiringSchema.safeParse('timing' in reply ? reply.timing : undefined);

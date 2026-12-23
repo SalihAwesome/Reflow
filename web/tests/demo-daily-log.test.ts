@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { saveDose } from '../lib/daily-use/actions';
+import { POST } from '../app/api/daily-doses/route';
 import { readDailyDetails } from '../lib/daily-use/server';
 import { loadPatientPlan } from '../lib/patient-plan/server';
 import type { PatientPlan } from '../lib/patient-plan/schedule';
@@ -15,6 +15,7 @@ const active: PatientPlan = {
     name: 'Metformin', quantity: 2, unit: 'tablet', photo: false }],
 };
 const saved: Record<string, unknown>[] = [];
+const origin = 'https://reflow.test';
 
 beforeEach(() => {
   saved.length = 0;
@@ -34,15 +35,26 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals();
 const today = async (fake: boolean) => (await readDailyDetails(active, { city: 'Doha', fake })).doses;
 const mark = (dose: { lineId: string; versionId: string; scheduledAt: string }, fake: boolean, status: 'taken' | 'cleared') => {
   vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake, active, approved: null } });
-  return saveDose({ versionId: dose.versionId, lineId: dose.lineId, scheduledAt: dose.scheduledAt, status });
+  return send(dose, status);
 };
+async function send(
+  { versionId, lineId, scheduledAt }: Parameters<typeof mark>[0], status: 'taken' | 'cleared', agoMs = 0, owner = patientId, from = origin,
+) {
+  const response = await POST(new Request(origin + '/api/daily-doses', {
+    method: 'POST', headers: { origin: from },
+    body: JSON.stringify({ patientId: owner, versionId, lineId, scheduledAt, status, agoMs }),
+  }));
+  return response.status;
+}
 const markTaken = (dose: Parameters<typeof mark>[0], fake: boolean) => mark(dose, fake, 'taken');
+const accepted = 204;
+const refused = 409;
 
 test('a demo patient can record a dose outside the Ramadan timetable', async () => {
   vi.setSystemTime('2026-12-11T16:00:00Z');
   const [dose] = (await today(true))!;
   expect(dose.scheduledAt).toMatch(/^2026-12-11T14:/);
-  expect(await markTaken(dose, true)).toBe(true);
+  expect(await markTaken(dose, true)).toBe(accepted);
   expect(saved).toEqual([expect.objectContaining({
     line_id: dose.lineId, occurrence_id: dose.id, recorded_at: '2026-12-11T16:00:00.000Z', new_status: 'taken',
   })]);
@@ -51,18 +63,18 @@ test('a demo patient can record a dose outside the Ramadan timetable', async () 
   vi.setSystemTime('2026-12-12T16:00:00Z');
   const [next] = (await today(true))!;
   expect(next.id).not.toBe(dose.id);
-  expect(await markTaken(dose, true)).toBe(false);
+  expect(await markTaken(dose, true)).toBe(refused);
 });
 
 test('a dose can be undone until its window closes', async () => {
   vi.setSystemTime('2026-12-11T15:00:00Z');
   const [dose] = (await today(true))!;
   expect(Date.parse(dose.closesAt) - Date.parse(dose.scheduledAt)).toBe(2 * 3_600_000);
-  expect(await mark(dose, true, 'cleared')).toBe(true);
+  expect(await mark(dose, true, 'cleared')).toBe(accepted);
   expect(saved).toEqual([{ owner_id: patientId, version_id: active.id, occurrence_id: dose.id }]);
 
   vi.setSystemTime(dose.closesAt);
-  expect(await mark(dose, true, 'cleared')).toBe(false);
+  expect(await mark(dose, true, 'cleared')).toBe(refused);
   expect(saved).toHaveLength(1);
 });
 
@@ -87,12 +99,47 @@ test('the demo log changes day at midnight in Doha', async () => {
   }
   // A page left open since yesterday cannot record on the new day.
   vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake: true, active: withSuhoor, approved: null } });
-  expect(await saveDose({ versionId: suhoor.versionId, lineId: suhoor.lineId, scheduledAt: suhoor.scheduledAt, status: 'taken' })).toBe(false);
+  expect(await send(suhoor, 'taken')).toBe(refused);
 });
 
 test('a real patient still has no doses outside the timetable', async () => {
   vi.setSystemTime('2026-12-11T16:00:00Z');
   expect(await today(false)).toBeNull();
-  expect(await markTaken({ versionId: active.id, lineId: active.lines[0].id, scheduledAt: '2026-12-11T14:30:00.000Z' }, false)).toBe(false);
+  expect(await markTaken({ versionId: active.id, lineId: active.lines[0].id, scheduledAt: '2026-12-11T14:30:00.000Z' }, false)).toBe(refused);
   expect(saved).toEqual([]);
+});
+
+test('a dose that waited on the phone is saved with the time of the tap', async () => {
+  vi.setSystemTime('2026-12-11T15:00:00Z');
+  const [dose] = (await today(true))!;
+  await markTaken(dose, true);
+  // The next evening the phone has internet again. The dose is from yesterday, and its window has ended.
+  vi.setSystemTime('2026-12-12T18:00:00Z');
+  const day = 24 * 3_600_000;
+  expect(await send(dose, 'taken', day + 3 * 3_600_000)).toBe(accepted);
+  expect(await send(dose, 'cleared', day + 3 * 3_600_000)).toBe(accepted);
+  expect(saved.slice(1)).toEqual([
+    expect.objectContaining({ occurrence_id: dose.id, recorded_at: '2026-12-11T15:00:00.000Z', new_status: 'taken' }),
+    { owner_id: patientId, version_id: active.id, occurrence_id: dose.id },
+  ]);
+  vi.setSystemTime('2026-12-19T15:00:01Z');
+  expect(await send(dose, 'taken', 8 * day)).toBe(refused);
+  expect(saved).toHaveLength(3);
+});
+
+test('the phone keeps a dose unless the server gives a final answer', async () => {
+  vi.setSystemTime('2026-12-11T15:00:00Z');
+  const [dose] = (await today(true))!;
+  await markTaken(dose, true);
+  expect(await send(dose, 'taken', 0, active.id)).toBe(403);
+  expect(await send(dose, 'taken', 0, patientId, 'https://elsewhere.test')).toBe(403);
+  expect(await send(dose, 'taken', -1)).toBe(400);
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'sign-in' });
+  expect(await send(dose, 'taken')).toBe(401);
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'unavailable' });
+  expect(await send(dose, 'taken')).toBe(503);
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake: true, active, approved: null } });
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 500 })));
+  expect(await send(dose, 'taken')).toBe(503);
+  expect(saved).toHaveLength(1);
 });

@@ -3,8 +3,11 @@
 import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
+import type { DoseLogEntry } from '../../lib/daily-use/occurrence';
 import type { NotificationPlan } from '../../lib/notifications/model';
+import { savePlan } from '../../lib/offline/client';
 import { subscribePatientPlanUpdates } from '../../lib/patient-plan/update-events';
+import { useShellLanguage } from '../shell/runtime';
 import { PageNotificationPlan } from './notifications';
 
 export function usePlanClock() {
@@ -26,12 +29,18 @@ export function usePlanClock() {
   return { time, clockUnavailable: !time && !waiting };
 }
 
-export function PlanUpdates({ plan }: { plan: NotificationPlan }) {
+export function PlanUpdates({ plan, logs }: { plan: NotificationPlan; logs?: readonly DoseLogEntry[] }) {
   const publish = useContext(PageNotificationPlan);
   useLayoutEffect(() => {
     publish(plan);
     return () => publish(null);
   }, [plan, publish]);
+  const lang = useShellLanguage();
+  useEffect(() => {
+    const page = new AbortController();
+    void savePlan(plan, lang, logs, page.signal).catch(() => undefined);
+    return () => page.abort();
+  }, [plan, lang, logs]);
   const router = useRouter();
   useEffect(() => {
     const refresh = () => router.refresh();

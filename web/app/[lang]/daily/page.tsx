@@ -4,6 +4,7 @@ import { ChevronRight, History, ListChecks, RefreshCw } from 'lucide-react';
 import { DailyCheckIn } from '../../../components/daily-use/check-in';
 import { DailyDoses } from '../../../components/daily-use/doses';
 import { FastingHelpRow, ReligiousGuidance } from '../../../components/daily-use/guide';
+import { RefusedDoses } from '../../../components/offline/unsent-doses';
 import { PlanUpdates } from '../../../components/patient-plan/runtime';
 import { ShellFrame } from '../../../components/shell/frame';
 import { Notice } from '../../../components/shell/notice';
@@ -14,6 +15,7 @@ import { glucoseCheckpoints } from '../../../lib/daily-use/safety';
 import { historyCopy } from '../../../lib/daily-use/history-copy';
 import { needsGlucoseChecks, readDailyDetails } from '../../../lib/daily-use/server';
 import { Message } from '../../../lib/messages';
+import { recordedLogs } from '../../../lib/daily-use/history';
 import { notificationPlan } from '../../../lib/notifications/model';
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { historyHref, isShellLanguage, screenHref } from '../../../lib/shell/routes';
@@ -35,7 +37,7 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
   const noPlan = unavailable ? { Icon: RefreshCw, message: 'daily-use.error', screen: 'daily', action: 'patient-plan.retry' } as const
     : plan?.approved ? { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'plan', action: 'patient-plan.review-new' } as const
       : { Icon: ListChecks, message: 'daily-use.no-active-plan', screen: 'home', action: 'patient-plan.home' } as const;
-  const doses = details ? <DailyDoses lang={lang} doses={details.doses} />
+  const doses = details ? <DailyDoses lang={lang} patientId={plan!.patientId} doses={details.doses} />
     : <Notice Icon={noPlan.Icon} alert={!!unavailable} action={
       <Link href={screenHref(noPlan.screen, lang)} className={buttonVariants({ className: 'text-body' })} prefetch={false}>
         <Message id={noPlan.action} lang={lang} params={{}} />
@@ -43,9 +45,10 @@ export default async function DailyPage({ params }: { params: Promise<{ lang: st
     }><Message id={noPlan.message} lang={lang} params={{}} /></Notice>;
 
   return <ShellFrame lang={lang} screen="daily">
-    {plan && <PlanUpdates plan={notificationPlan(plan)} />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} logs={recordedLogs(details)} />}
     <div className="space-y-6">
       <PageHeader lang={lang} title={<Message id="daily-use.title" lang={lang} params={{}} />} fake={plan?.fake} />
+      {plan && <RefusedDoses lang={lang} patientId={plan.patientId} />}
       {!openAlert && doses}
       {active && <>
         <DailyCheckIn key={openAlert ?? 'check-in'} lang={lang} openAlert={openAlert} />

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { appClock } from '../../lib/clock';
+import { restoreClockCorrection, saveClockCorrection } from '../../lib/clock/saved';
 import { watchDemoClock } from '../../lib/clock/realtime';
 import { clockResponseSchema, type RealtimeClock } from '../../lib/clock/types';
 
@@ -57,7 +58,10 @@ export function ClockRuntime() {
         const reading = clockResponseSchema.parse(await response.json());
         if (active) connect(reading.realtime);
         return reading;
-      }).catch(retryRefresh).finally(() => {
+      }).then(saveClockCorrection, () => {
+        restoreClockCorrection();
+        retryRefresh();
+      }).finally(() => {
         refreshRunning = false;
         if (active && refreshQueued) {
           refreshQueued = false;

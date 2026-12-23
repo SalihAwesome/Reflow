@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { signUp, type SignUpField } from '../../lib/accounts/actions';
 import { accountCopy } from '../../lib/accounts/copy';
 import { signInHref, signUpRoles, type DestinationId, type SignUpRole } from '../../lib/accounts/roles';
+import { forgetSavedPlan } from '../../lib/offline/client';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { AccessField } from '../ui/access-field';
@@ -50,7 +51,7 @@ export function SignUpForm({ lang, next, role: initialRole = 'patient' }: { lang
     && <p id={`sign-up-${field}-error`} role="alert" className="text-body text-red-ink">{message}</p>;
 
   return (
-    <form ref={form} action={action} onSubmit={keepFields(action)} noValidate aria-busy={pending} className={accountPanel + ' space-y-4'}>
+    <form ref={form} action={action} onSubmitCapture={forgetSavedPlan} onSubmit={keepFields(action)} noValidate aria-busy={pending} className={accountPanel + ' space-y-4'}>
       <DemoWarning lang={lang} />
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-body font-semibold">{copy.roleQuestion}</legend>

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { signInDemo } from '../../lib/accounts/actions';
+import { forgetSavedPlan } from '../../lib/offline/client';
 import { accountCopy } from '../../lib/accounts/copy';
 import type { DestinationId } from '../../lib/accounts/roles';
 import type { DemoRole } from '../../lib/accounts/server';
@@ -17,7 +18,7 @@ export function DemoAccess({ lang, next, roles = everyRole }: {
   const copy = accountCopy[lang];
   const [result, action, pending] = useActionState(signInDemo.bind(null, lang, next), null);
   return (
-    <form action={action} aria-busy={pending} aria-labelledby="demo-access-heading"
+    <form action={action} onSubmitCapture={forgetSavedPlan} aria-busy={pending} aria-labelledby="demo-access-heading"
       className="@container grid gap-3 rounded-panel bg-brand-soft p-5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 id="demo-access-heading" className="text-section font-bold text-brand-deep">{copy.demoTitle}</h2>

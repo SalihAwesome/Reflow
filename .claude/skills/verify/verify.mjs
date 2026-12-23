@@ -93,9 +93,9 @@ async function doctor() {
     }
   }
   await check('web process', () => {
-    if (!state.webPid || !alive(state.webPid)) throw new Error('the dev server is not running, see .verify/run/web.log');
-    if (devServer()?.port !== ports.web) throw new Error('this checkout has another dev server, see web/.next/dev/lock');
-    return `pid ${state.webPid} at ${url}`;
+    if (!state.webPid || !alive(state.webPid)) throw new Error('the web server is not running, see .verify/run/web.log');
+    if (!state.built && devServer()?.port !== ports.web) throw new Error('this checkout has another dev server, see web/.next/dev/lock');
+    return `pid ${state.webPid} at ${url}, ${state.built ? 'the production build' : 'next dev'}`;
   });
   await check('migrations', () => {
     const applied = sql('select version from supabase_migrations.schema_migrations', ['-At']).split('\n');
@@ -118,6 +118,46 @@ async function doctor() {
   });
   console.log(`Code: ${git('rev-parse', '--short', 'HEAD')}${git('status', '--porcelain') ? ' with uncommitted changes' : ''}`);
   return healthy;
+}
+
+async function startWeb(state) {
+  const log = openSync(webLog, 'w');
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', state.built ? 'start' : 'dev', '-H', 'localhost', '-p', String(ports.web)], {
+    cwd: web, env: appEnv(state.keys), detached: true, windowsHide: true, stdio: ['ignore', log, log],
+  });
+  server.unref();
+  state.webPid = server.pid;
+  writeState(state);
+  const ready = async () => state.built ? !await portFree(ports.web) : devServer()?.port === ports.web;
+  for (let tries = 0; !await ready(); tries++) {
+    if (tries > 120 || !alive(server.pid)) throw new Error('The web server did not start:\n' + readFileSync(webLog, 'utf8'));
+    await new Promise((done) => setTimeout(done, 500));
+  }
+}
+
+async function stopWeb(state) {
+  if (!state.webPid || !alive(state.webPid) || await portFree(ports.web)) return;
+  if (windows) spawnSync('taskkill', ['/PID', String(state.webPid), '/T', '/F']);
+  else process.kill(-state.webPid);
+}
+
+// "stop" and "start" take the website away and bring it back while the database runs. A phone without internet sees the same.
+async function webServer(action) {
+  const state = readState();
+  if (!state?.keys) throw new Error('Nothing is running from this checkout. Run: node .claude/skills/verify/verify.mjs up');
+  if (!['build', 'start', 'stop'].includes(action)) throw new Error('Usage: verify.mjs web build | start | stop');
+  await stopWeb(state);
+  if (action === 'stop') return console.log('Stopped the web server');
+  for (let tries = 0; !await portFree(ports.web); tries++) {
+    if (tries > 20) throw new Error(`Port ${ports.web} is still in use`);
+    await new Promise((done) => setTimeout(done, 250));
+  }
+  if (action === 'build') {
+    execFileSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], { cwd: web, env: appEnv(state.keys), stdio: 'inherit' });
+    state.built = true;
+  }
+  await startWeb(state);
+  console.log(`READY ${url}, ${state.built ? 'the production build' : 'next dev'}`);
 }
 
 async function up() {
@@ -150,17 +190,7 @@ async function up() {
   execFileSync(process.execPath, ['tools/load-demo.mjs'], { cwd: root, env, stdio: 'inherit' });
 
   execFileSync(process.execPath, ['scripts/compile-reflow-data.mjs'], { cwd: web, env, stdio: 'inherit' });
-  const log = openSync(webLog, 'w');
-  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', 'localhost', '-p', String(ports.web)], {
-    cwd: web, env, detached: true, windowsHide: true, stdio: ['ignore', log, log],
-  });
-  server.unref();
-  state.webPid = server.pid;
-  writeState(state);
-  for (let tries = 0; devServer()?.port !== ports.web; tries++) {
-    if (tries > 120 || !alive(server.pid)) throw new Error('The dev server did not start:\n' + readFileSync(webLog, 'utf8'));
-    await new Promise((done) => setTimeout(done, 500));
-  }
+  await startWeb(state);
   const healthy = await doctor();
   if (healthy) console.log(`READY ${url}`);
   return healthy;
@@ -169,14 +199,11 @@ async function up() {
 async function down() {
   const state = readState();
   if (!state) return console.log('Nothing to remove from this checkout');
-  if (state.webPid && alive(state.webPid) && !await portFree(ports.web)) {
-    if (windows) spawnSync('taskkill', ['/PID', String(state.webPid), '/T', '/F']);
-    else process.kill(-state.webPid);
-  }
+  await stopWeb(state);
   // This project holds only demo data that up created, so its volumes go too.
   if (containers().length) supabase('stop --no-backup');
   rmSync(run, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-  console.log('Removed the dev server, the database and .verify/run. Evidence stays in .verify/evidence');
+  console.log('Removed the web server, the database and .verify/run. Evidence stays in .verify/evidence');
 }
 
 function evidence(name) {
@@ -188,9 +215,9 @@ function evidence(name) {
 }
 
 const [command, argument] = process.argv.slice(2);
-const commands = { up, doctor, down, evidence: () => evidence(argument), sql: () => console.log(sql(argument)) };
+const commands = { up, doctor, down, web: () => webServer(argument), evidence: () => evidence(argument), sql: () => console.log(sql(argument)) };
 try {
-  if (!commands[command] || (command === 'sql' && !argument)) throw new Error('Usage: verify.mjs up | doctor | sql "<query>" | evidence <name> | down');
+  if (!commands[command] || (command === 'sql' && !argument)) throw new Error('Usage: verify.mjs up | doctor | web build|start|stop | sql "<query>" | evidence <name> | down');
   if (await commands[command]() === false) process.exitCode = 1;
 } catch (error) {
   console.error(error.message);

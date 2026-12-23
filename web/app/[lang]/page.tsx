@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, Droplet, ListChecks } from 'lucide-react';
 import { FastingHelpRow } from '../../components/daily-use/guide';
+import { RefusedDoses } from '../../components/offline/unsent-doses';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
@@ -15,6 +16,8 @@ import { SessionStarted } from '../../components/shell/session-started';
 import { StartPage } from '../../components/shell/start';
 import { TourLaunch } from '../../components/tour/launch';
 import { demoSignInEnabled, requireRole } from '../../lib/accounts/server';
+import { recordedLogs } from '../../lib/daily-use/history';
+import { readDailyDetails } from '../../lib/daily-use/server';
 import { loadScanIntake, loadWaitingCase } from '../../lib/intake/server';
 import { notificationPlan } from '../../lib/notifications/model';
 import { vapidPublicKey } from '../../lib/notifications/server';
@@ -47,9 +50,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isShellLanguage(lang)) notFound();
   const state = await loadPatientPlan();
   const plan = state.kind === 'ready' ? state.plan : null;
-  const [onboarding, waiting] = await Promise.all([
+  const [onboarding, waiting, details] = await Promise.all([
     !plan?.active && state.kind !== 'sign-in' ? loadOnboarding() : null,
     !plan?.approved && state.kind !== 'sign-in' ? loadWaitingCase() : null,
+    // Home does not show today's records. The phone saves them, so the daily log is right without internet.
+    plan?.active ? readDailyDetails(plan.active, plan).catch(() => null) : null,
   ]);
   if (state.kind === 'sign-in' || onboarding?.kind === 'sign-in') return <ShellFrame lang={lang} screen="home" welcome>
     <StartPage lang={lang} demoEnabled={demoSignInEnabled()} />
@@ -62,12 +67,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const copy = shellCopy[lang];
 
   return <ShellFrame lang={lang} screen="home">
-    {plan && <PlanUpdates plan={notificationPlan(plan)} />}
+    {plan && <PlanUpdates plan={notificationPlan(plan)} logs={recordedLogs(details)} />}
     {signedIn && <><SessionStarted /><TourLaunch key="patient" id="patient" lang={lang} /></>}
     <div className="space-y-5">
       <PageHeader lang={lang} tour="home-title" title={plan?.active ? copy.today : copy.gettingReady}
         intro={plan?.active && <ScheduleDate plan={plan.active} city={plan.city} fake={plan.fake} lang={lang} />}
         fake={plan?.fake || (onboarding?.kind === 'ready' && onboarding.fake)} />
+      {plan && <RefusedDoses lang={lang} patientId={plan.patientId} />}
       {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
       {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
       {plan?.active && waiting?.kind === 'ready' && <ChangeNotice lang={lang} />}

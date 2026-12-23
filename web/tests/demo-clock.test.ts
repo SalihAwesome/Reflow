@@ -82,3 +82,23 @@ test('a non-demo account and an anonymous page get real server time with zero of
     expect(await response.json()).toEqual({ serverTimeMs, offsetMs: 0, realtime: null });
   }
 });
+
+test('a clock restored without internet keeps the last correction until the server answers', async () => {
+  let phone = 1_000;
+  const online = createClock({ wallTime: () => phone, monotonicTime: () => phone });
+  await online.sync(async () => ({ serverTimeMs: 61_000, offsetMs: 5_000 }));
+  phone = 2_000;
+  const correction = online.correction()!;
+  expect(correction).toBe(65_000);
+
+  // The next start has a new monotonic clock.
+  let uptime = 0;
+  const offline = createClock({ wallTime: () => 10_000 + uptime, monotonicTime: () => uptime });
+  expect(offline.isSynced()).toBe(false);
+  offline.restore(correction);
+  uptime = 500;
+  expect(offline.now().getTime()).toBe(75_500);
+  await offline.sync(async () => ({ serverTimeMs: 100_000, offsetMs: 0 }));
+  offline.restore(correction);
+  expect(offline.now().getTime()).toBe(100_000);
+});

@@ -6,7 +6,7 @@ import { clockAccountSchema } from '../clock/types';
 import { drugCatalog } from '../contracts/drugs';
 import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
-import { dosesOn } from './history';
+import { dailyDoses, dosesOn, withLogs } from './history';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
 import { checkInAlert, type CheckIn } from './safety';
 
@@ -23,23 +23,13 @@ export async function readDailyDetails(active: PatientPlan, account: Account) {
   const token = await readSupabaseAccessToken();
   if (!token) throw new Error('Patient session missing');
   const at = await dailyNow(token);
-  const today = dosesOn(account, active, at);
-  const occurrences = today && await Promise.all(today.map(async ({ line, time, closes }) => ({
-    id: await doseOccurrenceId(line.id, time),
-    lineId: line.id,
-    name: line.name,
-    versionId: active.id,
-    slot: line.slot,
-    scheduledAt: new Date(time).toISOString(),
-    closesAt: new Date(closes).toISOString(),
-  })));
+  const doses = await dailyDoses(account, active, at);
   const details = await requestSupabase('/rest/v1/rpc/patient_daily_details', {
-    version_id: active.id, occurrence_ids: occurrences?.map(({ id }) => id) ?? [],
+    version_id: active.id, occurrence_ids: doses?.map(({ id }) => id) ?? [],
   }, token);
   if (!details.ok) throw new Error('Daily log unavailable');
   const { logs, openAlert } = z.object({ logs: doseLogSchema, openAlert: z.uuid().nullable() }).parse(await details.json());
-  const byId = new Map(logs.map((log) => [log.dose_id, log]));
-  return { openAlert, doses: occurrences?.map((dose) => ({ ...dose, log: byId.get(dose.id) })) ?? null };
+  return { openAlert, doses: doses && withLogs(doses, logs) };
 }
 
 export function needsGlucoseChecks(productIds: readonly (string | null | undefined)[]) {
@@ -56,6 +46,7 @@ export async function writeDailyCheckIn(patientId: string, versionId: string, ch
   return response.ok && await response.json() === true;
 }
 
+// "at" is the time of the patient's tap. False means the server will never accept this record. An outage throws.
 export async function writeDailyDose(
   account: Account & Pick<PatientPlanState, 'patientId'>, active: PatientPlan,
   update: DoseUpdate, at: Date,
@@ -66,17 +57,16 @@ export async function writeDailyDose(
     line.id === update.lineId && time === scheduledAt);
   if (!dose) return false;
   const occurrence = await doseOccurrenceId(dose.line.id, scheduledAt);
-  if (update.status === 'cleared') {
-    // Once the time has passed, "not recorded" would raise a missed dose, so the patient corrects the answer instead.
-    if (at.getTime() >= dose.closes) return false;
-    const cleared = await requestSupabaseAsService('/rest/v1/rpc/clear_daily_dose', {
+  // Once the time has passed, "not recorded" would raise a missed dose, so the patient corrects the answer instead.
+  if (update.status === 'cleared' && at.getTime() >= dose.closes) return false;
+  const response = update.status === 'cleared'
+    ? await requestSupabaseAsService('/rest/v1/rpc/clear_daily_dose', {
       owner_id: account.patientId, version_id: active.id, occurrence_id: occurrence,
+    })
+    : await requestSupabaseAsService('/rest/v1/rpc/record_daily_dose', {
+      owner_id: account.patientId, version_id: active.id, line_id: dose.line.id,
+      occurrence_id: occurrence, recorded_at: at.toISOString(), new_status: update.status,
     });
-    return cleared.ok && await cleared.json() === true;
-  }
-  const response = await requestSupabaseAsService('/rest/v1/rpc/record_daily_dose', {
-    owner_id: account.patientId, version_id: active.id, line_id: dose.line.id,
-    occurrence_id: occurrence, recorded_at: at.toISOString(), new_status: update.status,
-  });
-  return response.ok && await response.json() === true;
+  if (!response.ok) throw new Error('The dose could not be saved');
+  return await response.json() === true;
 }

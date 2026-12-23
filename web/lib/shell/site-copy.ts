@@ -30,6 +30,7 @@ const english = {
         ['I marked a dose by mistake. Can I fix it?', 'Yes. Open Daily log and choose “Undo” or “Change” next to the dose.'],
         ['Can I show my doctor what I recorded?', 'Yes. Open Daily log, then the history. You can print the last 30 days or save them as a PDF.'],
         ['How do reminders work?', 'Choose “Enable dose notifications” on Home. Reminders work in Chrome on Android phones and on computers. They don’t work on iPhone.'],
+        ['Does Reflow work without internet?', 'Yes, after you open it once with internet. It shows your plan and lets you record doses, and sends them to your pharmacy when the internet is back. Without internet, reminders ring only while Reflow is open on your screen.'],
         ['How do I delete my account?', 'Open your profile, then Account settings, then “Delete account”. This also deletes your records and box photos.'],
       ]],
       ['For families', [
@@ -67,6 +68,10 @@ const english = {
       ]],
       ['Cookies', [
         'Reflow uses cookies to keep you signed in and to remember your language. Your browser also remembers which guided tours you finished.',
+      ]],
+      ['On your phone', [
+        'Your browser keeps a copy of your plan and today’s doses, so that Reflow works without internet. Reflow deletes the copy when you sign out or when another account uses the browser.',
+        'A dose you record without internet stays on the phone until Reflow sends it, also after you sign out. It holds identification codes and times, not medicine names. Deleting your account removes it.',
       ]],
       ['How long it stays', [
         'Your records stay until you delete your account.',
@@ -118,6 +123,7 @@ export const siteCopy = {
           ['سجّلت جرعة بالخطأ. هل يمكنني تصحيحها؟', 'نعم. افتح السجل اليومي واختر «تراجع» أو «تغيير» بجانب الجرعة.'],
           ['هل يمكنني أن أعرض ما سجّلته على طبيبي؟', 'نعم. افتح السجل اليومي ثم سجل الجرعات. يمكنك طباعة آخر ٣٠ يومًا أو حفظها بصيغة PDF.'],
           ['كيف تعمل التنبيهات؟', 'اختر «تفعيل تنبيهات الجرعات» في الصفحة الرئيسية. تعمل التنبيهات في متصفح Chrome على هواتف أندرويد وعلى أجهزة الكمبيوتر، ولا تعمل على آيفون.'],
+          ['هل يعمل ريفلو من دون إنترنت؟', 'نعم، بعد أن تفتحه مرة واحدة مع اتصال بالإنترنت. يعرض خطتك ويتيح لك تسجيل الجرعات، ثم يرسلها إلى صيدليتك عند عودة الإنترنت. ومن دون إنترنت، تعمل التذكيرات فقط ما دام ريفلو مفتوحًا على شاشتك.'],
           ['كيف أحذف حسابي؟', 'افتح ملفك الشخصي ثم إعدادات الحساب ثم «حذف الحساب». يُحذف معه سجلك وصور العلب.'],
         ]],
         ['للعائلات', [
@@ -155,6 +161,10 @@ export const siteCopy = {
         ]],
         ['ملفات تعريف الارتباط', [
           'يستخدم ريفلو ملفات تعريف الارتباط لإبقائك مسجّل الدخول ولتذكّر لغتك. ويتذكر متصفحك أيضًا الجولات الإرشادية التي أكملتها.',
+        ]],
+        ['على هاتفك', [
+          'يحتفظ متصفحك بنسخة من خطتك وجرعات اليوم ليعمل ريفلو من دون إنترنت. يحذف ريفلو هذه النسخة عندما تسجّل الخروج أو عندما يستخدم المتصفح حساب آخر.',
+          'تبقى الجرعة التي تسجّلها من دون إنترنت على الهاتف حتى يرسلها ريفلو، حتى بعد تسجيل الخروج. وتحتوي على رموز تعريف وأوقات فقط، دون أسماء الأدوية. ويزيلها حذف حسابك.',
         ]],
         ['مدة الاحتفاظ', [
           'يبقى سجلك محفوظًا حتى تحذف حسابك.',

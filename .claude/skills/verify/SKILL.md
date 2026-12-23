@@ -36,6 +36,14 @@ The app is ready when the last line is `READY http://localhost:3210`. Ready mean
 
 `next dev` picks up edits in `web/` without a restart. After a change in `supabase/`, `rules/`, or `shared/`, run `down` and then `up`.
 
+Doses, plans and reminders without internet need the production build, because the service worker saves pages only from one. This builds `web/` with the local keys and serves it on the same port:
+
+```bash
+node .claude/skills/verify/verify.mjs web build
+```
+
+After an edit in `web/`, run it again. `web stop` takes the website away and leaves the database running, which is what a phone without internet sees. `web start` brings it back. The rule about `next build` above applies here too.
+
 Only one run can exist per machine, because the ports and the project name are fixed. If `up` says that a run exists, do not drive it unless you started it. If it says that another checkout owns the database, it names that checkout. A run whose dev server is gone still holds its stopped containers until someone runs `down` in that checkout, so ask the user before you do.
 
 ## Doctor
@@ -46,7 +54,7 @@ node .claude/skills/verify/verify.mjs doctor
 
 Run it before the first drive and after anything surprising. It exits with code 1 if a check fails. It checks the following:
 
-- The dev server is ours and is on port 3210.
+- The web server is ours and is on port 3210. The line says whether it is `next dev` or the production build.
 - The database has every migration in the repo.
 - The demo rows exist.
 - The app reads the local database. It signs in to the local database and opens `/daily` with that token. The hosted project would refuse the token.
@@ -131,7 +139,7 @@ A proof has all of these:
 - The state after a page reload, so that it comes from the server.
 - The real path. Click what a user clicks. Use `sql` to read and to call `restore_demo()`, never to create the result that you are proving.
 
-Report a step that you could not reach as not verified, with the reason. Nothing here proves a production build. For that, CI runs `npm run build` and `npm run test:bundle`.
+Report a step that you could not reach as not verified, with the reason. A drive on `next dev` does not prove a production build. Use `web build` for that.
 
 ## Cleanup
 
@@ -139,7 +147,7 @@ Report a step that you could not reach as not verified, with the reason. Nothing
 node .claude/skills/verify/verify.mjs down
 ```
 
-Close the browser with `browser_close`, then run this, also after a failed `up`. It stops the dev server that `up` started, deletes the `ReflowVerify` containers and volumes, and deletes `.verify/run`. It keeps `.verify/evidence`. Check that your evidence folder is still there.
+Close the browser with `browser_close`, then run this, also after a failed `up`. It stops the web server that `up` started, deletes the `ReflowVerify` containers and volumes, and deletes `.verify/run`. It keeps `.verify/evidence`. Check that your evidence folder is still there.
 
 Leave Docker Desktop running unless you started it.
 

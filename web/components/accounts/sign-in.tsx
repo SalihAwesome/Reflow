@@ -6,6 +6,7 @@ import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { signIn } from '../../lib/accounts/actions';
 import { accountCopy } from '../../lib/accounts/copy';
 import type { DestinationId } from '../../lib/accounts/roles';
+import { forgetSavedPlan } from '../../lib/offline/client';
 import { publicHref, type ShellLanguage } from '../../lib/shell/routes';
 import { AccessField } from '../ui/access-field';
 import { Button } from '../ui/button';
@@ -25,7 +26,7 @@ export function SignInForm({ lang, next, canReset = false }: { lang: ShellLangua
   }[result.kind];
 
   return (
-    <form action={action} onSubmit={keepFields(action)} aria-busy={pending} className="space-y-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
+    <form action={action} onSubmitCapture={forgetSavedPlan} onSubmit={keepFields(action)} aria-busy={pending} className="space-y-4 rounded-panel border border-line bg-surface p-4 sm:p-6">
       {message && <p ref={error} role="alert" tabIndex={-1} className="flex items-start gap-2 rounded-control bg-red-surface p-3 text-body text-red-ink">
         <CircleAlert size={20} aria-hidden="true" className="mt-1 shrink-0" />{message}
       </p>}

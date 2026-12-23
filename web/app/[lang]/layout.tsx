@@ -7,6 +7,7 @@ import { PatientNotificationRuntime } from '../../components/patient-plan/notifi
 import { ShellRuntime } from '../../components/shell/runtime';
 import { direction, isShellLanguage, languages } from '../../lib/shell/routes';
 import { shellCopy } from '../../lib/shell/copy';
+import { appIcons } from '../../lib/shell/icons';
 import { siteCopy } from '../../lib/shell/site-copy';
 import '../globals.css';
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     description,
     applicationName: brand,
     manifest: '/manifest.webmanifest',
-    icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
+    icons: { icon: appIcons.small, apple: appIcons.small },
     openGraph: {
       type: 'website', siteName: brand, title, description, locale: lang === 'ar' ? 'ar_QA' : 'en_GB',
       images: [{ url: '/share-' + lang + '.jpg', width: 1200, height: 630, alt: title }],
