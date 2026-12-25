@@ -52,12 +52,18 @@ const english = {
       ['What Reflow stores', [
         'Your name, your email address and your password, in a form that nobody can read.',
         'For patients: your age, weight, sex, city and pharmacy, your medicines and box photos, and your health answers.',
+        'A phone number, if a patient chooses to add one.',
+        'The messages between a patient and their pharmacist, when they were sent and how far each of the two has read.',
+        'If you count your medicines: how many units you had, how many you take each time and when you counted.',
         'What you record: doses, glucose readings, symptoms and, if you connect a band, its movement and heart rate summaries.',
         'Your plans, your alerts and, if you turn on notifications, the address of your browser for sending them.',
         'For pharmacists who ask for access: the pharmacy where you work and your licence number.',
       ]],
       ['Who can see it', [
         'The pharmacists of the pharmacy you choose see your case, your plans, what you record and your alerts.',
+        'In Reflow, only you and your own pharmacist, the one who approved your newest plan, can read your chat. If your pharmacist changes, the former one can no longer open it, and you still can.',
+        'Only your own pharmacist sees your phone number, so they can call you. Only you see your medicine counts.',
+        'Everyone who uses a demo account can read its chat.',
         'Caregivers you invite see your accepted plan, the doses you record and your alerts. They don’t see your glucose readings or box photos.',
         'Administrators approve pharmacists and run the database, so they can reach everything that Reflow stores.',
       ]],
@@ -75,6 +81,7 @@ const english = {
       ]],
       ['How long it stays', [
         'Your records stay until you delete your account.',
+        'Deleting your account also deletes your chat messages, your phone number and your medicine counts.',
         'Reflow deletes box photos after a pharmacist approves your plan, unless you chose to keep them.',
         'To delete everything, open Account settings and choose “Delete account”. A list of past actions stays. It holds identification codes and times, not names or health details.',
       ]],
@@ -151,6 +158,9 @@ export const siteCopy = {
         ]],
         ['من يمكنه رؤيته', [
           'يرى صيادلة الصيدلية التي تختارها حالتك وخططك وما تسجّله وتنبيهاتك.',
+          'في ريفلو، لا يقرأ محادثتك إلا أنت وصيدليك، وهو من اعتمد أحدث خطة لك. إذا تغيّر صيدليك فلن يستطيع السابق فتحها، وتبقى أنت قادرًا على قراءتها.',
+          'لا يرى رقم هاتفك إلا صيدليك، ليتصل بك. ولا يرى عدد أدويتك غيرك.',
+          'كل من يستخدم حسابًا تجريبيًا يمكنه قراءة محادثته.',
           'يرى مقدمو الرعاية الذين تدعوهم خطتك المقبولة والجرعات التي تسجّلها وتنبيهاتك، ولا يرون قراءات السكر أو صور العلب.',
           'يوافق المسؤولون على طلبات الصيادلة ويديرون قاعدة البيانات، لذلك يمكنهم الوصول إلى كل ما يحفظه ريفلو.',
         ]],
@@ -168,6 +178,7 @@ export const siteCopy = {
         ]],
         ['مدة الاحتفاظ', [
           'يبقى سجلك محفوظًا حتى تحذف حسابك.',
+          'يؤدي حذف حسابك أيضًا إلى حذف رسائل محادثتك ورقم هاتفك وعدد أدويتك.',
           'يحذف ريفلو صور العلب بعد أن يعتمد الصيدلي خطتك، إلا إذا اخترت الاحتفاظ بها.',
           'لحذف كل شيء، افتح إعدادات الحساب واختر «حذف الحساب». تبقى قائمة بالإجراءات السابقة تحتوي على رموز تعريف وأوقات فقط، دون أسماء أو تفاصيل صحية.',
         ]],

@@ -1,18 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
 import { z } from 'zod';
 import { RecordHistory } from '../../../../components/daily-use/history';
 import { ShellFrame } from '../../../../components/shell/frame';
 import { StatusTag } from '../../../../components/shell/status-tag';
 import { buttonVariants } from '../../../../components/ui/button';
 import { requireRole } from '../../../../lib/accounts/server';
+import { chatCopy } from '../../../../lib/chat/copy';
+import { loadChatPatients } from '../../../../lib/chat/server';
 import { dayStart } from '../../../../lib/daily-use/history';
 import { historyCopy } from '../../../../lib/daily-use/history-copy';
 import { loadPatientRecord } from '../../../../lib/daily-use/record';
 import { monitorHref } from '../../../../lib/monitoring/routes';
 import { loadMonitorViewer } from '../../../../lib/monitoring/server';
-import { isShellLanguage, recordHref } from '../../../../lib/shell/routes';
+import { consoleChatHref, isShellLanguage, recordHref } from '../../../../lib/shell/routes';
 import { pageMetadata } from '../../../../lib/shell/page-metadata';
 
 export const generateMetadata = pageMetadata('/console/record');
@@ -32,6 +34,7 @@ export default async function RecordPage({ params, searchParams }: {
   const loaded = pharmacist && patient ? await loadPatientRecord(patient, days) : null;
   const copy = historyCopy[lang];
   const ready = loaded?.kind === 'ready' ? loaded : null;
+  const chats = ready && patient ? await loadChatPatients() : null;
 
   return <ShellFrame lang={lang} screen="console" alternateHref={recordHref(lang === 'en' ? 'ar' : 'en', patient)}
     consolePage="monitor" consoleViewer={pharmacist ? 'pharmacist' : undefined}>
@@ -45,6 +48,9 @@ export default async function RecordPage({ params, searchParams }: {
           {ready?.record.fake && <StatusTag lang={lang} kind="fake" />}
         </div>
         <p className="text-body text-muted-ink">{copy.recordIntro}</p>
+        {patient && chats?.has(patient) && <Link href={consoleChatHref(lang, patient)} prefetch={false} className={buttonVariants()}>
+          <MessageSquare size={18} aria-hidden="true" className="shrink-0" />{chatCopy[lang].open}
+        </Link>}
       </header>
       {ready ? ready.days.length > 0
         ? <RecordHistory loaded={ready} from={Date.parse(dayStart(new Date(ready.at), ready.record.city, days - 1))} lang={lang} />

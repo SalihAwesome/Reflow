@@ -68,6 +68,14 @@ const english = {
   emailExists: 'An account with this email already exists. Sign in to continue.',
   signUpUnavailable: 'We couldn’t create your account. Try again.',
   accountCreated: 'Your account is ready. Sign in to set up your profile.',
+  myPhone: {
+    label: 'Phone number (optional)',
+    why: 'Only your own pharmacist sees it, the one who approved your plan, so they can call you about your medicines.',
+    save: 'Save number', remove: 'Remove number', saved: 'Your number is saved.', removed: 'Your number is removed.',
+    invalid: 'Enter a phone number with 6 to 15 digits. It can start with +.',
+    demo: 'The demo accounts are shared, so they can’t store a phone number.',
+    unavailable: 'We couldn’t save your number. Check your connection and try again.',
+  },
   demoWarning: 'This is a demo. Don’t enter real health information. Other demo users can see it.',
 };
 
@@ -143,6 +151,14 @@ export const accountCopy = {
     emailExists: 'يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول للمتابعة.',
     signUpUnavailable: 'تعذّر إنشاء حسابك. حاول مرة أخرى.',
     accountCreated: 'حسابك جاهز. سجّل الدخول لإعداد ملفك الشخصي.',
+    myPhone: {
+      label: 'رقم الهاتف (اختياري)',
+      why: 'لا يراه إلا صيدليك، وهو من اعتمد خطتك، ليتصل بك بخصوص أدويتك.',
+      save: 'حفظ الرقم', remove: 'حذف الرقم', saved: 'حُفظ رقمك.', removed: 'حُذف رقمك.',
+      invalid: 'أدخل رقم هاتف من ٦ إلى ١٥ رقمًا. ويمكن أن يبدأ بعلامة +.',
+      demo: 'الحسابات التجريبية مشتركة، لذلك لا يمكنها حفظ رقم هاتف.',
+      unavailable: 'تعذّر حفظ رقمك. تحقق من اتصالك وحاول مرة أخرى.',
+    },
     demoWarning: 'هذا عرض تجريبي. لا تُدخل معلومات صحية حقيقية، فمستخدمو العرض الآخرون يمكنهم رؤيتها.',
   } satisfies typeof english,
 };

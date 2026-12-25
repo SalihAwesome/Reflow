@@ -74,6 +74,8 @@ const routes = [
   ['about', 'About Reflow', 'عن ريفلو'],
   ['console/reports', 'Ramadan reports', 'تقارير رمضان'],
   ['console/band', 'Band recordings', 'تسجيلات السوار'],
+  ['chat', 'Messages', 'الرسائل'],
+  ['console/chat', 'Patient messages', 'رسائل المرضى'],
 ] as const;
 
 afterEach(cleanup);

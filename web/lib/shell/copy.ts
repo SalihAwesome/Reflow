@@ -8,7 +8,7 @@ const english = {
   consoleNavigation: 'Console navigation',
   signOut: 'Sign out',
   consolePages: {
-    console: 'Review queue', monitor: 'Monitoring', reports: 'Reports', access: 'Pharmacist access', demo: 'Demo clock', account: 'Account',
+    console: 'Review queue', monitor: 'Monitoring', reports: 'Reports', messages: 'Messages', access: 'Pharmacist access', demo: 'Demo clock', account: 'Account',
   },
   home: 'Home',
   plan: 'Plan',
@@ -51,7 +51,7 @@ export const shellCopy = {
     consoleNavigation: 'التنقل في لوحة التحكم',
     signOut: 'تسجيل الخروج',
     consolePages: {
-      console: 'قائمة المراجعة', monitor: 'المتابعة', reports: 'التقارير', access: 'وصول الصيادلة', demo: 'ساعة العرض', account: 'الحساب',
+      console: 'قائمة المراجعة', monitor: 'المتابعة', reports: 'التقارير', messages: 'الرسائل', access: 'وصول الصيادلة', demo: 'ساعة العرض', account: 'الحساب',
     },
     home: 'الرئيسية',
     plan: 'الخطة',
