@@ -1,4 +1,4 @@
-import { chromePushEndpoint } from '../../../lib/notifications/model';
+import { pushServiceEndpoint } from '../../../lib/notifications/model';
 import { vapidPublicKey } from '../../../lib/notifications/server';
 import { monitorCommandSchema } from '../../../lib/monitoring/model';
 import { loadMonitorViewer } from '../../../lib/monitoring/server';
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     switch (data.kind) {
       case 'subscribe': {
         const { endpoint, keys } = data.subscription;
-        if (!chromePushEndpoint(endpoint)) return new Response(null, { status: 400, headers });
+        if (!pushServiceEndpoint(endpoint)) return new Response(null, { status: 400, headers });
         response = await requestSupabase(rpc + 'subscribe_monitor_account', {
           device_endpoint: endpoint, device_p256dh: keys.p256dh, device_auth: keys.auth, device_language: data.language,
         }, token);

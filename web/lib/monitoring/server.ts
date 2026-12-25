@@ -6,7 +6,9 @@ import { sendNotification, WebPushError } from 'web-push';
 import { z } from 'zod';
 import { wallTime } from '../clock';
 import { slotIdSchema, topics } from '../contracts';
-import { chromePushEndpoint, subscriptionSchema } from '../notifications/model';
+import { firebaseAccount } from '../notifications/firebase';
+import { pushServiceEndpoint, subscriptionSchema } from '../notifications/model';
+import { deliverNotices } from '../notifications/notices';
 import { configuredVapid, serviceRpc } from '../notifications/server';
 import { patientPlanSchema } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase } from '../supabase/session';
@@ -58,9 +60,20 @@ export async function loadMonitorBoard() {
   }
 }
 
+// Web push for alerts and summaries, next to the notices for the app and for chat. Each keeps going if the other fails.
 export async function dispatchMonitoring() {
   const vapidDetails = configuredVapid();
-  if (!vapidDetails) return { sent: 0, failed: 0 };
+  const results = await Promise.allSettled([
+    vapidDetails ? deliverMonitorPushes(vapidDetails) : { sent: 0, failed: 0 },
+    deliverNotices({ vapidDetails, firebase: firebaseAccount() }),
+  ]);
+  return results.reduce((total, result) => {
+    const { sent, failed } = result.status === 'fulfilled' ? result.value : { sent: 0, failed: 1 };
+    return { sent: total.sent + sent, failed: total.failed + failed };
+  }, { sent: 0, failed: 0 });
+}
+
+async function deliverMonitorPushes(vapidDetails: NonNullable<ReturnType<typeof configuredVapid>>) {
   const attempt = randomUUID();
   const { ttlSeconds, urgency } = topics.notifications.delivery.value;
   const started = performance.now();
@@ -75,7 +88,7 @@ export async function dispatchMonitoring() {
       const { subscription } = job;
       let complete = true;
       const eligible = job.type ? alertRouting(job.type).immediate.includes(job.role) : Boolean(job.eventCount);
-      if (subscription && eligible && chromePushEndpoint(subscription.endpoint)) {
+      if (subscription && eligible && pushServiceEndpoint(subscription.endpoint)) {
         const lang = subscription.language;
         const copy = monitorMarkup[lang];
         const content = job.type ? monitorPushContent({ type: job.type, slot: job.slot, role: job.role, patientName: job.patientName }, lang) : {

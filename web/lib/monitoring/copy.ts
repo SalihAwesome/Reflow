@@ -37,6 +37,9 @@ export const monitorMarkup = {
     enable: 'Enable push alerts', summary: 'Daily monitoring summary', summaryBody: 'Amber and green alerts',
     filter: 'Patient status', all: 'All patients', timeline: 'Alert history', pushUnavailable: 'Push alerts are unavailable on this device.',
     summaryDelivery: 'Amber and green alerts are sent in the daily summary.',
+    newMessage: 'You have a new message in Reflow',
+    homeScreen: 'To get notifications on this iPhone:',
+    homeScreenSteps: ['Tap Share in Safari.', 'Choose “Add to Home Screen”.', 'Open Reflow from your Home Screen.'],
   },
   ar: {
     board: 'متابعة المرضى', inbox: 'التنبيهات', review: 'قائمة المراجعة', red: 'تواصل اليوم',
@@ -53,6 +56,9 @@ export const monitorMarkup = {
     enable: 'تفعيل إشعارات التنبيه', summary: 'ملخّص المتابعة اليومي', summaryBody: 'التنبيهات الصفراء والخضراء',
     filter: 'حالة المريض', all: 'جميع المرضى', timeline: 'سجل التنبيهات', pushUnavailable: 'إشعارات التنبيه غير متاحة على هذا الجهاز.',
     summaryDelivery: 'تُرسل التنبيهات الصفراء والخضراء في الملخّص اليومي.',
+    newMessage: 'لديك رسالة جديدة في Reflow',
+    homeScreen: 'للحصول على الإشعارات على هذا الآيفون:',
+    homeScreenSteps: ['اضغط «مشاركة» في Safari.', 'اختر «إضافة إلى الشاشة الرئيسية».', 'افتح Reflow من الشاشة الرئيسية.'],
   },
 } as const;
 
