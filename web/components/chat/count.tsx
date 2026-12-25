@@ -1,12 +1,14 @@
 'use client';
 
+'use client';
+
 import { useEffect, useState } from 'react';
 import { chatUnread } from '../../lib/chat/actions';
 import { chatCopy } from '../../lib/chat/copy';
 import { useWhileVisible } from '../../lib/chat/visible';
 import type { ShellLanguage } from '../../lib/shell/routes';
 
-export const numberFor = (value: number, lang: ShellLanguage) =>
+const numberFor = (value: number, lang: ShellLanguage) =>
   new Intl.NumberFormat(lang === 'ar' ? 'ar-QA-u-nu-arab' : 'en-QA').format(value);
 
 export function UnreadBadge({ count, lang }: { count: number; lang: ShellLanguage }) {

@@ -13,7 +13,7 @@ import { EmergencyLine } from './notices';
 type Outgoing = { id: string; text: string; problem?: Exclude<SendAnswer, 'sent'> };
 
 const problems = { unavailable: 'notSent', 'too-many': 'tooMany', closed: 'closed', invalid: 'invalid' } as const;
-const bubble = 'max-w-[85%] rounded-panel border px-3 py-2 text-body whitespace-pre-wrap wrap-anywhere';
+const bubble = 'max-w-5/6 rounded-panel border px-3 py-2 text-body whitespace-pre-wrap wrap-anywhere';
 
 export function Conversation({ lang, other, name, canSend, initial }: {
   lang: ShellLanguage; other: string; name: string; canSend: boolean; initial: Thread;
@@ -96,7 +96,7 @@ export function Conversation({ lang, other, name, canSend, initial }: {
       {failure === 'gone' ? copy.gone : copy.loadError}
     </p>}
     {failure !== 'gone' && <div ref={list} tabIndex={0} role="group" aria-label={copy.conversationWith({ name })}
-      className="max-h-[60dvh] space-y-3 overflow-y-auto rounded-panel border border-line bg-surface p-3">
+      className="max-h-120 space-y-3 overflow-y-auto rounded-panel border border-line bg-surface p-3">
       {more && <Button variant="inverse" onClick={() => void showEarlier()} className="w-full border border-line">{copy.earlier}</Button>}
       {!failure && !messages.length && !waiting.length && <p className="text-body text-muted-ink">{copy.empty}</p>}
       <ol className="space-y-3">
