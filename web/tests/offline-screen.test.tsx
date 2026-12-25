@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { OfflineScreen } from '../components/offline/offline-screen';
 import { appClock } from '../lib/clock';
@@ -9,10 +9,10 @@ import type { SavedPlan } from '../lib/offline/client';
 vi.mock('server-only', () => ({}));
 const route = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => window.location.pathname, useRouter: () => route }));
-const client = vi.hoisted(() => ({ saved: null as unknown }));
+const client = vi.hoisted(() => ({ saved: null as unknown, recordDose: vi.fn(async () => 'waiting') }));
 vi.mock('../lib/offline/client', async (importOriginal) => ({
   ...await importOriginal<typeof import('../lib/offline/client')>(),
-  readSavedPlan: async () => client.saved, readUnsentDoses: async () => [], sendUnsentDoses: async () => true,
+  readSavedPlan: async () => client.saved, recordDose: client.recordDose, readUnsentDoses: async () => [], sendUnsentDoses: async () => true,
 }));
 
 const id = (n: number) => '76000000-0000-4000-8000-00000000000' + n;
@@ -44,7 +44,7 @@ const openAt = (path: string, lang: 'en' | 'ar' = 'en') => {
 test('the daily log lets the patient record today\'s doses from the saved plan', async () => {
   openAt('/daily');
   expect(await screen.findByText(/This is the plan saved on this phone on 10 February/)).toBeTruthy();
-  expect(await screen.findByRole('button', { name: /I took this early/ }, { timeout: 3_000 })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: /^I already took it/ }, { timeout: 3_000 })).toBeTruthy();
   expect(screen.getAllByText('Metformin').length).toBeGreaterThan(0);
   expect(screen.queryByText(/has not received today’s records/)).toBeNull();
 });
@@ -53,7 +53,7 @@ test.each([null, '2027-02-09T19:00:00.000Z'])('the daily log warns when the last
   client.saved = { ...saved, logsAt };
   openAt('/daily');
   expect(await screen.findByText(/has not received today’s records/, undefined, { timeout: 3_000 })).toBeTruthy();
-  expect(await screen.findByRole('button', { name: /I took this early/ })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: /^I already took it/ })).toBeTruthy();
 });
 
 test('the tabs work without a page load', async () => {
@@ -92,4 +92,19 @@ test('the clock correction is saved for a start without internet', () => {
   const restore = vi.spyOn(appClock, 'restore');
   openAt('/');
   expect(restore).toHaveBeenCalledWith(3_600_000);
+});
+
+test('a phone that cannot tell the time asks when each dose was taken', async () => {
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(false);
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  openAt('/daily');
+  await vi.waitFor(() => screen.getAllByText('Metformin'));
+  await act(() => vi.advanceTimersByTimeAsync(13_000));
+  const field = screen.getByLabelText('When did you take it?');
+  vi.useRealTimers();
+  expect(screen.queryByRole('button', { name: 'Taken' })).toBeNull();
+  fireEvent.change(field, { target: { value: '00:00' } });
+  fireEvent.click(screen.getByRole('button', { name: /^I already took it/ }));
+  await waitFor(() => expect(client.recordDose).toHaveBeenCalledWith(
+    id(1), expect.objectContaining({ medicineId: id(4) }), 'taken', expect.any(Number)));
 });
