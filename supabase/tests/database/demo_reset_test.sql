@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(27);
 
 -- A table that blocks a delete must be in demo_rows(), or the nightly reset fails.
 select is_empty($$
@@ -50,7 +50,14 @@ begin
   insert into reflow_private.patient_scan_intakes (patient_id, id, selections) values (owner, assessment, '[{}]');
   insert into public.alerts (id, plan_version_id, patient_id, occurred_at, type, level, monitor_slot) values (alert, version, owner, now(), 'missedDose', 'amber', 'iftar');
   insert into public.daily_check_ins (id, patient_id, plan_version_id, occurred_at, symptoms, broke_fast, alert_id) values (gen_random_uuid(), owner, version, now(), '{}', true, alert);
-  insert into public.dose_logs (plan_version_id, dose_id, occurred_at, status, source, taken_at) values (version, 'dose', now(), 'taken', 'patient', now());
+  insert into public.dose_logs (plan_version_id, dose_id, occurred_at, status, source, taken_at, medicine_id)
+  values (version, 'dose', now(), 'taken', 'patient', now(), medicine);
+  insert into reflow_private.chat_messages (id, patient_id, pharmacist_id, from_patient, body, sent_at)
+  values (gen_random_uuid(), owner, pharmacist, true, 'Hello', now());
+  insert into reflow_private.chat_reads (patient_id, pharmacist_id, reader_id, read_at) values (owner, pharmacist, owner, now());
+  insert into reflow_private.medicine_stock (patient_id, product, strength, units, per_dose, counted_at)
+  values (owner, 'metformin', '500 mg', 10, 1, now());
+  insert into reflow_private.patient_phones (patient_id, phone) values (owner, '+97450000000');
   insert into public.band_events (plan_version_id, occurred_at, type, confidence, features, simulated) values (version, now(), 'fall', 1, '{}', true);
 end;
 $$;
@@ -118,6 +125,15 @@ select is(pg_temp.rows_of('47000000-0000-4000-8000-000000000004'), (select signu
   'a person who signed up at the demo pharmacy keeps their data');
 select is((select count(*) from public.caregiver_links where patient_id = '47000000-0000-4000-8000-000000000004'), 0::bigint,
   'the shared caregiver account no longer follows that person');
+
+create function pg_temp.added_rows(owner uuid) returns bigint language sql as $$
+  select (select count(*) from reflow_private.chat_messages where patient_id = owner)
+    + (select count(*) from reflow_private.chat_reads where patient_id = owner)
+    + (select count(*) from reflow_private.medicine_stock where patient_id = owner)
+    + (select count(*) from reflow_private.patient_phones where patient_id = owner);
+$$;
+select is(pg_temp.added_rows('47000000-0000-4000-8000-000000000003'), 0::bigint, 'the reset removes chat, counts and phone of the demo');
+select is(pg_temp.added_rows('47000000-0000-4000-8000-000000000004'), 4::bigint, 'and keeps those of a person who signed up');
 
 -- Another pharmacist of the demo pharmacy, with notifications on.
 insert into auth.users (id, email) values ('47000000-0000-4000-8000-000000000009', 'other-pharmacist@example.invalid');
