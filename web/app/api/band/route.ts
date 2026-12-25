@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ackBody, bandReceiptId, emptyBandState, packetBody, stateSchema } from '../../../lib/band/contract';
+import { ackBody, bandReceiptId, packetBody, stateSchema } from '../../../lib/band/contract';
 import { readRecording, recordingFileLimit } from '../../../lib/band/source';
 import { decodeTelemetry, packetBytes } from '../../../lib/band/telemetry';
 import { refreshWearingOff } from '../../../lib/band/wearing-off-server';
@@ -10,6 +10,8 @@ const wearingOffBody = z.strictObject({ operation: z.literal('wearing-off'), day
 const unavailable = () => Response.json({ message: 'Band service unavailable' }, { status: 503 });
 const invalid = () => Response.json({ message: 'Invalid band request' }, { status: 400 });
 const forbidden = () => Response.json({ message: 'Band request forbidden' }, { status: 403 });
+// The app and the website keep what they were sending after 401. After 403 they drop it.
+const signedOut = () => Response.json({ message: 'Sign in again' }, { status: 401 });
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
 export async function GET(request: Request) {
@@ -17,9 +19,9 @@ export async function GET(request: Request) {
   if (!day.success) return invalid();
   try {
     const token = await readSupabaseAccessToken();
-    if (!token) return Response.json(emptyBandState, { headers: privateHeaders });
+    if (!token) return signedOut();
     const result = await requestSupabase('/rest/v1/rpc/band_screen_state', { for_day: day.data }, token);
-    if (!result.ok) return result.status === 401 ? forbidden() : unavailable();
+    if (!result.ok) return result.status === 401 ? signedOut() : unavailable();
     return Response.json(stateSchema.parse(await result.json()), { headers: privateHeaders });
   } catch {
     return unavailable();
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
     !request.headers.get('content-type')?.startsWith('application/json')) return forbidden();
   try {
     const token = await readSupabaseAccessToken();
-    if (!token) return forbidden();
+    if (!token) return signedOut();
     const length = Number(request.headers.get('content-length'));
     if (length > recordingFileLimit + 4_096) return invalid();
     const text = await request.text();
@@ -41,7 +43,10 @@ export async function POST(request: Request) {
     try { input = JSON.parse(text); } catch { return invalid(); }
 
     const curve = wearingOffBody.safeParse(input);
-    if (curve.success) return Response.json(await refreshWearingOff(token, curve.data.day), { headers: privateHeaders });
+    if (curve.success) {
+      const points = await refreshWearingOff(token, curve.data.day);
+      return points ? Response.json(points, { headers: privateHeaders }) : signedOut();
+    }
 
     const relay = packetBody.safeParse(input);
     if (relay.success) {
@@ -72,7 +77,7 @@ export async function POST(request: Request) {
       headers: { apikey: publicKey, Authorization: 'Bearer ' + token },
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8_000),
     });
-    if (!account.ok) return account.status === 401 || account.status === 403 ? forbidden() : unavailable();
+    if (!account.ok) return account.status === 401 || account.status === 403 ? signedOut() : unavailable();
     const { id } = z.object({ id: z.uuid() }).parse(await account.json());
     const path = 'data/recordings/' + id + '/' + save.data.id + '.json';
     const result = await fetch(new URL('/storage/v1/object/band-recordings/' + path, endpoint), {
@@ -84,7 +89,8 @@ export async function POST(request: Request) {
     if (!result.ok) {
       const error = await result.json().catch(() => null);
       if (result.status === 409 || error?.error === 'Duplicate') return Response.json({ path });
-      return result.status === 401 || result.status === 403 || error?.statusCode === '403' ? forbidden() : unavailable();
+      if (result.status === 401) return signedOut();
+      return result.status === 403 || error?.statusCode === '403' ? forbidden() : unavailable();
     }
     return Response.json({ path });
   } catch {
@@ -96,5 +102,6 @@ async function rpcError(result: Response) {
   const error = await result.json().catch(() => null);
   if (error?.code === '55000') return Response.json({ message: 'The active plan changed' }, { status: 409 });
   if (error?.code === '22023') return invalid();
-  return result.status === 401 || result.status === 403 ? forbidden() : unavailable();
+  if (result.status === 401) return signedOut();
+  return result.status === 403 ? forbidden() : unavailable();
 }
