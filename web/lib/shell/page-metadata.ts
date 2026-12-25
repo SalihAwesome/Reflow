@@ -20,6 +20,7 @@ export const pageTitles: Record<Exclude<PublicPath, ''>, Record<ShellLanguage, s
   '/devices': { en: 'Band', ar: 'السوار' },
   '/draft': { en: 'Pharmacist review', ar: 'مراجعة الصيدلي' },
   '/forgot-password': { en: 'Forgot your password?', ar: 'نسيت كلمة المرور؟' },
+  '/google': { en: 'Google sign-in', ar: 'تسجيل الدخول باستخدام Google' },
   '/health': { en: 'Health questions', ar: 'أسئلة صحية' },
   '/help': { en: 'Questions and answers', ar: 'أسئلة وأجوبة' },
   '/offline': { en: 'No internet', ar: 'لا يوجد اتصال بالإنترنت' },
