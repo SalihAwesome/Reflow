@@ -34,7 +34,9 @@ const { getCookie, setCookie, deleteCookie, redirect } = vi.hoisted(() => ({
   getCookie: vi.fn(), setCookie: vi.fn(), deleteCookie: vi.fn(), redirect: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/headers', () => ({ cookies: async () => ({ get: getCookie, set: setCookie, delete: deleteCookie }) }));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: getCookie, set: setCookie, delete: deleteCookie }), headers: async () => new Headers(),
+}));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...await importOriginal<typeof import('next/navigation')>(), redirect, useRouter: () => ({ refresh: vi.fn() }),
 }));
@@ -45,6 +47,7 @@ const password = 'fixture-password-42';
 const serviceKey = 'test-service-role-key';
 const email = 'someone@reflow.test';
 const adminPath = '/auth/v1/admin/users';
+const attemptPath = '/rest/v1/rpc/take_attempt';
 const tokenPath = '/auth/v1/token?grant_type=password';
 const accountPath = '/rest/v1/rpc/clock_account';
 const appUserPath = '/rest/v1/app_users';
@@ -90,7 +93,7 @@ beforeEach(() => {
   vi.stubEnv('REFLOW_PASSWORD_RESET_ORIGIN', undefined);
   vi.stubGlobal('fetch', fetchMock);
   vi.clearAllMocks();
-  answers = { [tokenPath]: () => Response.json(session), [logoutPath]: () => new Response(null, { status: 204 }) };
+  answers = { [attemptPath]: () => Response.json(true), [tokenPath]: () => Response.json(session), [logoutPath]: () => new Response(null, { status: 204 }) };
   fetchMock.mockReset().mockImplementation(async (url) => {
     const answer = answers[url.pathname + url.search];
     if (!answer) throw new Error('Unexpected request ' + url.pathname);
@@ -355,12 +358,13 @@ test('creates Auth and patient account rows before starting a session and redire
   answers[appUserPath] = () => new Response(null, { status: 201 });
   expect(await sentTo(signUp('ar', undefined, null, newPatient()))).toBe('/ar/profile');
   expect(requestLog()).toEqual([
+    { path: attemptPath, method: 'POST', body: { email_key: expect.any(String), address_key: expect.any(String) } },
     { path: adminPath, method: 'POST', body: { email, password, email_confirm: true, app_metadata: { fake: true }, user_metadata: { fake: true } } },
     { path: appUserPath, method: 'POST', body: { id: accountId, role: 'patient', display_name: 'New Patient', fake: true } },
     { path: tokenPath, method: 'POST', body: { email, password } },
     { path: accountPath, method: 'POST', body: {} },
   ]);
-  for (const [, init] of fetchMock.mock.calls.slice(0, 2)) {
+  for (const [, init] of fetchMock.mock.calls.slice(0, 3)) {
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer ' + serviceKey);
   }
   expect(cookiesSet()).toHaveProperty('reflow-access-token', 'session-fixture');
@@ -372,7 +376,7 @@ test.each(['failed response', 'network failure'])('rolls back Auth creation afte
   answers[`${adminPath}/${accountId}`] = () => new Response(null, { status: 204 });
   await expect(signUp('en', undefined, null, newPatient())).resolves.toEqual({ kind: 'unavailable' });
   expect(requestLog().map(({ path, method }) => [path, method])).toEqual([
-    [adminPath, 'POST'], [appUserPath, 'POST'], [`${adminPath}/${accountId}`, 'DELETE'],
+    [attemptPath, 'POST'], [adminPath, 'POST'], [appUserPath, 'POST'], [`${adminPath}/${accountId}`, 'DELETE'],
   ]);
   expect(new Headers(fetchMock.mock.lastCall?.[1].headers).get('apikey')).toBe(serviceKey);
   expect(setCookie).not.toHaveBeenCalled();
@@ -384,7 +388,7 @@ test.each([
 ])('maps a duplicate-email response to an email-exists result', async (body) => {
   answers[adminPath] = () => Response.json(body, { status: 422 });
   await expect(signUp('en', undefined, null, newPatient())).resolves.toEqual({ kind: 'email-exists' });
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(setCookie).not.toHaveBeenCalled();
 });
 
@@ -416,7 +420,7 @@ test.each([
   answers[adminPath] = () => Response.json({ id: accountId });
   answers[appUserPath] = () => new Response(null, { status: 201 });
   expect(await sentTo(signUp('ar', next, null, form({ name: 'New', email, password, role })))).toBe(landing);
-  expect(requestLog()[1].body).toMatchObject({ role });
+  expect(requestLog()[2].body).toMatchObject({ role });
 });
 
 test.each(['admin', 'constructor', ''])('sign-up refuses the role "%s" before any network request', async (role) => {
@@ -431,8 +435,8 @@ test('a pharmacist sign-up sends a request and opens no session', async () => {
   const typed = { name: 'Sara', email, password, role: 'pharmacist', workplace: ' Clinic ', licence: 'QA-1' };
   expect(await signUp('en', undefined, null, form({ ...typed, licence: ' ' }))).toEqual({ kind: 'invalid', fields: ['licence'] });
   expect(await signUp('en', undefined, null, form(typed))).toEqual({ kind: 'requested' });
-  expect(requestLog().map(({ path }) => path)).toEqual([adminPath, requestPath]);
-  expect(requestLog()[1].body).toEqual({ account: accountId, name: 'Sara', workplace: 'Clinic', licence: 'QA-1' });
+  expect(requestLog().map(({ path }) => path)).toEqual([attemptPath, adminPath, requestPath]);
+  expect(requestLog()[2].body).toEqual({ account: accountId, name: 'Sara', workplace: 'Clinic', licence: 'QA-1' });
   expect(setCookie).not.toHaveBeenCalled();
 });
 
