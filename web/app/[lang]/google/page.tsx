@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { FormMessage } from '../../../components/accounts/form';
+import { RequestSent } from '../../../components/accounts/role-fields';
 import { GoogleConfirm, GoogleFinish } from '../../../components/accounts/google-steps';
 import { ShellFrame } from '../../../components/shell/frame';
 import { PageHeader } from '../../../components/shell/page-header';
@@ -22,6 +23,8 @@ async function step(lang: ShellLanguage, asked: unknown) {
     <Link href={signInHref(lang)} prefetch={false} className={buttonVariants({ className: 'text-body' })}>{copy.backToSignIn}</Link>
   </div> });
   if (asked === 'waiting' || asked === 'failed' || asked === 'other') return stopped(problem[asked]);
+
+  if (asked === 'requested') return { title: copy.finishTitle, body: <RequestSent lang={lang} text={copy.requestedGoogle} /> };
 
   const pending = await readPending();
   if (!pending) redirect(signInHref(lang));

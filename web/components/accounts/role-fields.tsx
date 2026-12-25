@@ -56,13 +56,15 @@ export function RoleFields({ lang, role, setRole, invalid, name }: {
   </>;
 }
 
-export function RequestSent({ lang, headingRef }: { lang: ShellLanguage; headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function RequestSent({ lang, headingRef, text = accountCopy[lang].requested }: {
+  lang: ShellLanguage; headingRef?: RefObject<HTMLHeadingElement | null>; text?: string;
+}) {
   const copy = accountCopy[lang];
   return <section className={accountPanel + ' grid gap-3'}>
     <h2 ref={headingRef} tabIndex={-1} className="flex items-center gap-2 text-section font-bold text-brand-deep">
       <CircleCheck size={24} aria-hidden="true" className="shrink-0 text-green-ink" />{copy.requestedTitle}
     </h2>
-    <p className="text-body text-muted-ink">{copy.requested}</p>
+    <p className="text-body text-muted-ink">{text}</p>
     <Link href={signInHref(lang)} prefetch={false} className={buttonVariants({ className: 'justify-self-start text-body' })}>{copy.backToSignIn}</Link>
   </section>;
 }

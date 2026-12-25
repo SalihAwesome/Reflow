@@ -4,8 +4,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import type { Session } from '../supabase/session';
 import { languages, type ShellLanguage } from '../shell/routes';
-import type { DestinationId } from './roles';
-import { parseDestination } from './roles';
+import { parseDestination, type DestinationId } from './roles';
 
 // Two cookies of their own, both short-lived. No page reads them as a session.
 const flowCookie = 'reflow-google-flow';

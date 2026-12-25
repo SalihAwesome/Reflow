@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useState } from 'react';
 import { accountCopy } from '../../lib/accounts/copy';
 import {
   cancelGoogleSignIn, confirmGoogleSignIn, finishGoogleSignIn, replaceGoogleSignIn, type ConfirmResult,
@@ -11,7 +11,7 @@ import { Button } from '../ui/button';
 import { DemoWarning } from './demo-warning';
 import { accountPanel, FormMessage, keepFields } from './form';
 import { PasswordField } from './password-field';
-import { RequestSent, RoleFields } from './role-fields';
+import { RoleFields } from './role-fields';
 
 const linkButton = 'inline-flex min-h-tap items-center text-body font-semibold text-brand underline underline-offset-4';
 
@@ -25,9 +25,6 @@ export function GoogleFinish({ lang, name }: { lang: ShellLanguage; name: string
   const copy = accountCopy[lang];
   const [result, action, pending] = useActionState(finishGoogleSignIn.bind(null, lang), null);
   const [role, setRole] = useState<SignUpRole>('patient');
-  const done = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (result?.kind === 'requested') done.current?.focus(); }, [result]);
-  if (result?.kind === 'requested') return <RequestSent lang={lang} headingRef={done} />;
   const pharmacist = role === 'pharmacist';
   return <div className="space-y-3">
     <form action={action} onSubmit={keepFields(action)} noValidate aria-busy={pending} className={accountPanel + ' space-y-4'}>

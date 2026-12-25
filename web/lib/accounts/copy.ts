@@ -78,6 +78,7 @@ const english = {
   useAnother: 'Use another account',
   googleFailed: 'Google sign-in didn’t work. Try again.',
   googleOther: 'You chose a different Google account. Sign in again and choose the one for this account.',
+  requestedGoogle: 'An administrator checks your licence and approves your account. After that you can sign in with Google.',
   googleOnly: 'You sign in with Google. This account has no password.',
   googleAgain: 'To delete your account, sign in with Google again. Then delete it within 10 minutes.',
 };
@@ -164,6 +165,7 @@ export const accountCopy = {
     useAnother: 'استخدام حساب آخر',
     googleFailed: 'لم ينجح تسجيل الدخول باستخدام Google. حاول مرة أخرى.',
     googleOther: 'اخترت حساب Google مختلفًا. سجّل الدخول مرة أخرى واختر الحساب نفسه الذي تستخدمه في ريفلو.',
+    requestedGoogle: 'يتحقّق المسؤول من ترخيصك ويوافق على حسابك. بعد ذلك يمكنك تسجيل الدخول باستخدام Google.',
     googleOnly: 'أنت تسجّل الدخول باستخدام Google، ولا توجد لهذا الحساب كلمة مرور.',
     googleAgain: 'لحذف حسابك، سجّل الدخول باستخدام Google مرة أخرى، ثم احذفه خلال ١٠ دقائق.',
   } satisfies typeof english,

@@ -9,7 +9,7 @@ import { clearPending, readPending } from './google-cookies';
 import { accountFields, type AccountField } from './register';
 import { landingHref, signInHref } from './roles';
 
-export type FinishResult = { kind: 'invalid'; fields: AccountField[] } | { kind: 'requested' | 'expired' | 'unavailable' };
+export type FinishResult = { kind: 'invalid'; fields: AccountField[] } | { kind: 'expired' | 'unavailable' };
 export type ConfirmResult = { kind: 'wrong-credentials' | 'too-many-attempts' | 'invalid' | 'weak-password' | 'same-password' | 'expired' | 'unavailable' };
 
 // The normal session starts only here, once nothing is left to ask.
@@ -35,7 +35,8 @@ export async function finishGoogleSignIn(lang: string, _previous: FinishResult |
   if (result.kind === 'requested') {
     await revokeSession(pending.access_token);
     await clearPending();
-    return result;
+    // A changed cookie makes Next draw this page again, so the confirmation has an address of its own.
+    redirect(publicHref('/google', lang) + '?step=requested');
   }
   if (result.kind !== 'saved') return result;
   await renewAndOpen(pending.refresh_token, lang);

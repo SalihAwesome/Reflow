@@ -1,16 +1,25 @@
 'use client';
 
+import type { MouseEvent } from 'react';
 import { accountCopy } from '../../lib/accounts/copy';
 import type { DestinationId } from '../../lib/accounts/roles';
 import { forgetSavedPlan } from '../../lib/offline/client';
 import type { ShellLanguage } from '../../lib/shell/routes';
 
+// The link leaves the page at once, so it waits until the saved plan of the last person is gone, but not for long.
+function leave(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  const { href } = event.currentTarget;
+  void Promise.race([forgetSavedPlan(), new Promise((resolve) => setTimeout(resolve, 1_000))]).then(() => window.location.assign(href));
+}
+
 // The colours, the logo and the wording follow Google's branding rules for this button.
 export function GoogleButton({ lang, next }: { lang: ShellLanguage; next?: DestinationId }) {
   const query = new URLSearchParams(next ? { lang, next } : { lang });
   // A plain link: a prefetch would start the sign-in.
-  return <a href={'/api/auth/google/start?' + query} onClick={forgetSavedPlan}
-    className="flex min-h-tap w-full items-center justify-center gap-2.5 rounded-pill border bg-white px-3 py-2 text-body font-medium"
+  return <a href={'/api/auth/google/start?' + query} onClick={leave}
+    className="flex min-h-tap w-full items-center justify-center gap-2.5 rounded-pill border bg-paper px-3 py-2 text-body font-medium"
     style={{ borderColor: '#747775', color: '#1f1f1f', fontFamily: 'Roboto, var(--font-reflow), sans-serif' }}>
     <svg viewBox="0 0 48 48" aria-hidden="true" className="size-5 shrink-0">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
