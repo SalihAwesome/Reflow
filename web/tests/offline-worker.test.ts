@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import type { PlannedDose } from '../lib/daily-use/history';
+import { recordDose, withUnsent, type UnsentDose } from '../lib/offline/client';
 
 const origin = 'https://reflow.test';
 const patientId = '75000000-0000-4000-8000-000000000001';
@@ -191,6 +193,72 @@ test('a dose recorded without internet is sent later with the age of the tap', a
   expect(await phone.ask({ kind: 'read-plan' })).toMatchObject({
     logs: [{ dose_id: 'dose', status: 'taken', taken_at: '2027-02-10T14:35:00.000Z' }],
   });
+});
+
+// The page's own code asks the worker, as in the browser.
+function openPageFor(phone: ReturnType<typeof worker>) {
+  const active = { postMessage: (message: object, [port]: MessagePort[]) => {
+    void phone.ask(message).then((answer) => port.postMessage(answer));
+  } };
+  vi.stubGlobal('navigator', { serviceWorker: { getRegistration: async () => ({ active }) } });
+}
+
+test('a dose that waits is sent later with the time the patient named', async () => {
+  const phone = await savedPhone();
+  openPageFor(phone);
+  const tap = Date.parse('2027-02-10T17:00:00Z');
+  const named = Date.parse('2027-02-10T14:30:30Z');
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(tap);
+  phone.state.now = tap;
+  const planned = {
+    id: 'dose', versionId: 'version', lineId: 'line', medicineId: 'medicine', name: 'Metformin', slot: 'iftar',
+    scheduledAt: '2027-02-10T14:30:00.000Z', closesAt: '2027-02-10T16:30:00.000Z',
+  } satisfies PlannedDose;
+  expect(await recordDose(patientId, planned, 'taken', named)).toBe('waiting');
+
+  const unsent = await phone.ask({ kind: 'read-doses' }) as UnsentDose[];
+  expect(withUnsent([{ ...planned, log: undefined }], unsent)[0].log?.taken_at).toBe('2027-02-10T14:30:30.000Z');
+
+  const sent: { agoMs: number }[] = [];
+  phone.state.answer = ({ init }) => { sent.push(JSON.parse(String(init?.body))); return new Response(null, { status: 204 }); };
+  phone.state.now = tap + 3_600_000;
+  await phone.sync();
+  // The server takes this age from its own clock, which gives the named time again.
+  expect(phone.state.now - sent[0].agoMs).toBe(named);
+  expect(await phone.ask({ kind: 'read-plan' })).toMatchObject({
+    logs: [{ dose_id: 'dose', status: 'taken', taken_at: '2027-02-10T14:30:30.000Z' }],
+  });
+  clock.mockRestore();
+  vi.unstubAllGlobals();
+});
+
+test('without a service worker the named time still reaches the server', async () => {
+  vi.stubGlobal('navigator', {});
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-02-10T17:00:00Z'));
+  const post = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', post);
+  const planned = { id: 'dose', versionId: 'version', lineId: 'line', medicineId: 'medicine', name: 'Metformin', slot: 'iftar',
+    scheduledAt: '2027-02-10T14:30:00.000Z', closesAt: '2027-02-10T16:30:00.000Z' } satisfies PlannedDose;
+  expect(await recordDose(patientId, planned, 'taken', Date.parse('2027-02-10T16:00:00Z'))).toBe('saved');
+  expect(JSON.parse(String(post.mock.calls[0][1].body))).toMatchObject({ agoMs: 3_600_000 });
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+test.each([204, 409])('an undo that waits goes before the new time, also after an answer of %i', async (undone) => {
+  const phone = await savedPhone();
+  await phone.ask({ kind: 'record-dose', dose: dose('cleared', 900_000) });
+  await phone.ask({ kind: 'record-dose', dose: dose('not-taken', 950_000) });
+  await phone.ask({ kind: 'record-dose', dose: dose('taken', 960_000) });
+  const sent: unknown[] = [];
+  phone.state.answer = ({ init }) => {
+    const { status, agoMs } = JSON.parse(String(init?.body));
+    sent.push([status, agoMs]);
+    return new Response(null, { status: status === 'cleared' ? undone : 204 });
+  };
+  await phone.sync();
+  expect(sent).toEqual([['cleared', 100_000], ['taken', 40_000]]);
+  expect(await phone.ask({ kind: 'read-doses' })).toEqual([]);
 });
 
 test.each([

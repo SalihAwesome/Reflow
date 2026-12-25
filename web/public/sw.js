@@ -126,13 +126,23 @@ async function readDoses() {
   return doses.filter(Boolean).sort((left, right) => left.tappedAt - right.tappedAt);
 }
 
-async function sendDose(dose) {
-  const { patientId, versionId, lineId, scheduledAt, status } = dose;
+async function postDose({ patientId, versionId, lineId, scheduledAt }, status, tappedAt) {
   const { status: answer } = await fetch('/api/daily-doses', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(sendLimitMs),
     // The age of the tap stays right when the phone's clock is wrong.
-    body: JSON.stringify({ patientId, versionId, lineId, scheduledAt, status, agoMs: sinceTap(dose) }),
+    body: JSON.stringify({ patientId, versionId, lineId, scheduledAt, status, agoMs: sinceTap({ tappedAt }) }),
   });
+  return answer;
+}
+
+async function sendDose(dose) {
+  // The server keeps the old time when the status stays the same, so an undo that still waits goes first.
+  if (dose.clearedAt !== undefined) {
+    const undone = await postDose(dose, 'cleared', dose.clearedAt);
+    if (undone === 401 || undone === 403) return 'signed-out';
+    if (![204, 400, 409].includes(undone)) throw new Error('The undo could not be sent');
+  }
+  const answer = await postDose(dose, dose.status, dose.tappedAt);
   if (answer === 204) return 'saved';
   if (answer === 400 || answer === 409) return 'refused';
   if (answer === 401 || answer === 403) return 'signed-out';
@@ -196,7 +206,12 @@ function sendDoses() {
 }
 
 async function recordDose(dose) {
-  await inOrder(async () => (await caches.open(doseCache)).put(doseKey(dose.id), Response.json(dose)));
+  await inOrder(async () => {
+    const cache = await caches.open(doseCache);
+    const waiting = await (await cache.match(doseKey(dose.id)))?.json();
+    const clearedAt = waiting?.status === 'cleared' ? waiting.tappedAt : waiting?.clearedAt;
+    await cache.put(doseKey(dose.id), Response.json(dose.status === 'cleared' ? dose : { ...dose, clearedAt }));
+  });
   const late = new Promise((resolve) => { setTimeout(resolve, sendLimitMs); });
   return (await Promise.race([sendDoses(), late]))?.outcomes.get(dose.id) ?? 'waiting';
 }

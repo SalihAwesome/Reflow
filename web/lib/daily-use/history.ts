@@ -41,6 +41,7 @@ export async function dailyDoses(account: Account, plan: PatientPlan, at: Date) 
   return doses && Promise.all(doses.map(async ({ line, time, closes }) => ({
     id: await doseOccurrenceId(line.id, time),
     lineId: line.id,
+    medicineId: line.medicineId,
     name: line.name,
     versionId: plan.id,
     slot: line.slot,

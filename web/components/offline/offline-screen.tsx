@@ -4,6 +4,7 @@ import { useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore,
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ClipboardList, ListChecks, TriangleAlert, WifiOff } from 'lucide-react';
+import { appClock, now } from '../../lib/clock';
 import { restoreClockCorrection } from '../../lib/clock/saved';
 import { dailyDoses, localDay, withLogs, type DailyDose } from '../../lib/daily-use/history';
 import { Message } from '../../lib/messages';
@@ -90,7 +91,9 @@ function useReturnOnline(lang: ShellLanguage) {
 
 function OfflineDoses({ lang, saved, active }: { lang: ShellLanguage; saved: SavedPlan; active: PatientPlan }) {
   const { time } = usePlanClock();
-  const day = time && new Date(time).setSeconds(0, 0);
+  // A phone that never learned the server's time still lists the doses of its own day. The list then asks for each time.
+  const at = time ?? (appClock.isSynced() ? null : now());
+  const day = at && new Date(at).setSeconds(0, 0);
   const [doses, setDoses] = useState<DailyDose[] | null>();
   useEffect(() => {
     if (!day) return;
