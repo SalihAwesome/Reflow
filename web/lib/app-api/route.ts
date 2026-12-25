@@ -12,7 +12,7 @@ type Answer = { kind: string };
 export const answer = <T extends Answer>(body: T) => Response.json(body, { headers });
 export const refuse = (status: 400 | 401 | 403 | 503) => new Response(null, { status, headers });
 
-function sameOrigin(request: Request) {
+export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
   const site = request.headers.get('sec-fetch-site');
   return Boolean(origin) && (site ? site === 'same-origin' : origin === new URL(request.url).origin);
