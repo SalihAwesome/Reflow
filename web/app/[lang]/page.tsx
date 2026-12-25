@@ -6,7 +6,7 @@ import { RefusedDoses } from '../../components/offline/unsent-doses';
 import { PatientCountdown } from '../../components/patient-plan/countdown';
 import { NotificationOptIn } from '../../components/patient-plan/notifications';
 import { PlanUpdates } from '../../components/patient-plan/runtime';
-import { ChangeNotice, NewPlanNotice, PatientPlanNotice, ReviewHoldNotice } from '../../components/patient-plan/state';
+import { ChangeNotice, NewPlanNotice, PatientPlanNotice, ReviewHoldNotice, UnsentChangeNotice } from '../../components/patient-plan/state';
 import { ScheduleDate } from '../../components/patient-plan/today';
 import { PlanTracker } from '../../components/patient-plan/tracker';
 import { RamadanHome } from '../../components/ramadan/home';
@@ -25,6 +25,7 @@ import { canScan } from '../../lib/onboarding/model';
 import { loadOnboarding } from '../../lib/onboarding/server';
 import { planProgress } from '../../lib/patient-plan/progress';
 import { loadPatientPlan } from '../../lib/patient-plan/server';
+import { changeUnsent } from '../../lib/patient-plan/unsent';
 import { shellCopy } from '../../lib/shell/copy';
 import { isShellLanguage, screenHref, type ShellLanguage } from '../../lib/shell/routes';
 
@@ -63,6 +64,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (onboarding?.kind === 'forbidden') await requireRole(lang, 'home');
   const signedIn = state.kind === 'ready' || onboarding?.kind === 'ready';
   const scan = waiting?.kind !== 'ready' && onboarding && canScan(onboarding) ? await loadScanIntake() : null;
+  const unsent = await changeUnsent(plan, waiting);
   const progress = signedIn ? planProgress({ onboarding, scan, waiting, plan: state }) : null;
   const copy = shellCopy[lang];
 
@@ -77,6 +79,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {plan?.reviewHold && <ReviewHoldNotice lang={lang} />}
       {plan?.active && plan.approved && <NewPlanNotice lang={lang} />}
       {plan?.active && waiting?.kind === 'ready' && <ChangeNotice lang={lang} />}
+      {unsent && <UnsentChangeNotice lang={lang} />}
       {plan?.active && <>
         <PatientCountdown active={plan.active} city={plan.city} lang={lang} fake={plan.fake} />
         <LogLinks lang={lang} />
