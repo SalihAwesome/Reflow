@@ -245,6 +245,22 @@ test('without a service worker the named time still reaches the server', async (
   vi.unstubAllGlobals();
 });
 
+test.each([204, 409])('an undo that waits goes before the new time, also after an answer of %i', async (undone) => {
+  const phone = await savedPhone();
+  await phone.ask({ kind: 'record-dose', dose: dose('cleared', 900_000) });
+  await phone.ask({ kind: 'record-dose', dose: dose('not-taken', 950_000) });
+  await phone.ask({ kind: 'record-dose', dose: dose('taken', 960_000) });
+  const sent: unknown[] = [];
+  phone.state.answer = ({ init }) => {
+    const { status, agoMs } = JSON.parse(String(init?.body));
+    sent.push([status, agoMs]);
+    return new Response(null, { status: status === 'cleared' ? undone : 204 });
+  };
+  await phone.sync();
+  expect(sent).toEqual([['cleared', 100_000], ['taken', 40_000]]);
+  expect(await phone.ask({ kind: 'read-doses' })).toEqual([]);
+});
+
 test.each([
   [204, 'saved', 0], [401, 'signed-out', 1], [403, 'signed-out', 1], [409, 'refused', 1], [500, 'waiting', 1],
 ])('an answer of %i means %s', async (status, outcome, kept) => {

@@ -171,10 +171,31 @@ test('one answer stays away when a dose needs its own question', () => {
   expect(button('I took both')).toBeNull();
 });
 
-test('a failed answer for several doses is reported', async () => {
+test('a failed answer for several doses stays reported after the page loads the saved ones', async () => {
   clock.now = '2027-02-10T14:30:00Z';
-  recordDose.mockResolvedValueOnce('saved').mockResolvedValueOnce('failed');
-  show([dose(), second]);
+  recordDose.mockResolvedValueOnce('saved').mockResolvedValueOnce('refused');
+  const view = show([dose(), second]);
   press('I took both');
   expect(await screen.findByRole('alert')).toBeTruthy();
+  view.rerender(<DailyDoses lang="en" patientId={patientId} doses={[dose({ log: taken('one', '2027-02-10T14:30:00Z') }), second]} />);
+  expect(button('I took both')).toBeNull();
+  expect(screen.getByRole('alert')).toBeTruthy();
+});
+
+test('one answer leaves open a dose that would repeat at the time to record', async () => {
+  // 18:25 in Doha. The other take at 17:20 is over an hour ago, but only ten minutes before 17:30.
+  clock.now = '2027-02-10T15:25:00Z';
+  const other = dose({ id: 'morning', slot: 'suhoor', scheduledAt: '2027-02-10T02:00:00.000Z', log: taken('morning', '2027-02-10T14:20:00Z') });
+  show([other, dose(), second]);
+  press('I took both At its time');
+  await waitFor(() => expect(refresh).toHaveBeenCalled());
+  expect(recordDose.mock.calls.map(([, { id }]) => id)).toEqual(['two']);
+});
+
+test('without a clock a taken dose can be changed to not taken but not given a new time', () => {
+  clock.now = null;
+  show([dose({ log: taken('one', '2027-02-10T14:35:00Z') })]);
+  press(/^Change/);
+  expect(screen.queryByLabelText('When did you take it?')).toBeNull();
+  expect(button('Not taken')).toBeTruthy();
 });

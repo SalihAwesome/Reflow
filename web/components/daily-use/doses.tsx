@@ -157,7 +157,7 @@ function DoseRow({ lang, patientId, dose, all, state, now, clockUnavailable, onW
   } else if (now === undefined) {
     // Without the time nothing says whether this dose is due, so the patient names the time.
     body = clockUnavailable && <>
-      <TookAt lang={lang} dose={dose} now={undefined} saving={saving} onTaken={take} />
+      {dose.log?.status !== 'taken' && <TookAt lang={lang} dose={dose} now={undefined} saving={saving} onTaken={take} />}
       {change && <div className="grid grid-cols-2 gap-2">{notTaken}{back}</div>}
     </>;
   } else if (stage === 'not-yet') {
@@ -229,14 +229,18 @@ function TakeAll({ lang, patientId, open, all, now, onWaiting }: {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
-  if (open.length < 2 || open.some((dose) => takenAround(all, staged(dose), now) !== null)) return null;
+  const offered = open.length >= 2 && !open.some((dose) => takenAround(all, staged(dose), now) !== null);
+  // A failure stays on screen also when the answers that were saved leave nothing to offer.
+  if (!offered && !failed) return null;
   const label = open.length === 2 ? copy.bothTaken
     : copy.allTaken.replace('{count}', new Intl.NumberFormat(lang, { numberingSystem: lang === 'ar' ? 'arab' : 'latn' }).format(open.length));
 
   function take(atItsTime: boolean) {
     startSaving(async () => {
       const at = atItsTime ? onTime(Date.parse(open[0].scheduledAt)) : undefined;
-      const outcomes = await Promise.all(open.map((dose) => send(patientId, dose, 'taken', at)));
+      // A dose that needs its own question at the time to record stays open.
+      const clear = open.filter((dose) => takenAround(all, staged(dose), at ?? now) === null);
+      const outcomes = await Promise.all(clear.map((dose) => send(patientId, dose, 'taken', at)));
       setFailed(outcomes.includes(false));
       if (outcomes.includes('waiting')) await onWaiting();
       else router.refresh();
@@ -244,7 +248,7 @@ function TakeAll({ lang, patientId, open, all, now, onWaiting }: {
   }
 
   return <li className="space-y-3 p-4" aria-busy={saving || undefined}>
-    {doseStage(staged(open[0]), now) === 'due' ? <Button disabled={saving} className="w-full text-body" onClick={() => take(false)}>
+    {!offered ? null : doseStage(staged(open[0]), now) === 'due' ? <Button disabled={saving} className="w-full text-body" onClick={() => take(false)}>
       <ListChecks size={20} className="shrink-0" aria-hidden="true" />{label}
     </Button> : <>
       <p className="text-body font-semibold">{label}</p>
