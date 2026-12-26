@@ -32,7 +32,7 @@ const user = '/auth/v1/user';
 const logoutLocal = '/auth/v1/logout?scope=local';
 const logoutOthers = '/auth/v1/logout?scope=others';
 
-type Sent = { path: string; method: string; token: string | null; body: any };
+type Sent = { path: string; method: string; token: string | null; body: unknown };
 const sent: Sent[] = [];
 let answers: Record<string, (sent: Sent) => Response>;
 const ok = (body: unknown = null) => () => Response.json(body);

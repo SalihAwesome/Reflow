@@ -83,7 +83,7 @@ async function openStep(token: string) {
 }
 
 export async function finishGoogle(token: string, input: unknown):
-  Promise<Invalid | { kind: 'saved'; role: Role } | { kind: 'requested' | 'unavailable' } | null> {
+  Promise<Invalid | { kind: 'saved'; role: Role } | { kind: 'requested' } | { kind: 'unavailable' } | null> {
   const step = await openStep(token);
   if (!step) return null;
   const { state, login } = step;

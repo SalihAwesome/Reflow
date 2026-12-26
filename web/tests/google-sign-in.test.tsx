@@ -36,7 +36,7 @@ const login = '/rest/v1/rpc/my_login';
 const details = '/rest/v1/rpc/my_account';
 const role = '/rest/v1/rpc/clock_account';
 
-const sent: { path: string; body: any }[] = [];
+const sent: { path: string; body: unknown }[] = [];
 let answers: Record<string, (token: string | undefined) => Response>;
 const ok = (body: unknown = null) => () => Response.json(body);
 
