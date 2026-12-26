@@ -10,6 +10,7 @@ import { PatientBoard } from '../components/monitoring/panels';
 import { chatSend, chatThread } from '../lib/chat/actions';
 import { chatCopy } from '../lib/chat/copy';
 import { mergeMessages, type ChatMessage } from '../lib/chat/model';
+import { siteCopy } from '../lib/shell/site-copy';
 import { stockCopy } from '../lib/stock/copy';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
@@ -55,6 +56,11 @@ const write = (text: string) => {
 
 test('both languages have the same chat and stock texts', () => {
   for (const copy of [chatCopy, stockCopy]) expect(Object.keys(copy.ar)).toEqual(Object.keys(copy.en));
+});
+
+test('the privacy page says the same number of things in both languages', () => {
+  const entries = (lang: 'en' | 'ar') => siteCopy[lang].privacy.sections.map(([, list]) => list.length);
+  expect(entries('ar')).toEqual(entries('en'));
 });
 
 test('pages of messages join in the order of their times, each message once', () => {
@@ -105,6 +111,22 @@ test('new messages load every 10 seconds while the page is visible, are announce
   const announced = document.querySelector('[aria-live="polite"]');
   expect(announced?.textContent).toBe('New message from Demo pharmacist: Take it at iftar');
   expect(called('chat_read')).toEqual([{ other }]);
+});
+
+test('every new message is announced, also when the words repeat', async () => {
+  vi.useFakeTimers();
+  open();
+  const announced = () => document.querySelector('[aria-live="polite"]')!.firstElementChild;
+  database.chat_messages = thread(message(1, false, 'OK'), message(2, false, 'Thanks'));
+  await settle(10_000);
+  expect(announced()?.textContent).toBe('New message from Demo pharmacist: OK. New message from Demo pharmacist: Thanks');
+  database.chat_messages = thread(message(3, false, 'OK'));
+  await settle(10_000);
+  const first = announced();
+  database.chat_messages = thread(message(4, false, 'OK'));
+  await settle(10_000);
+  expect(announced()).not.toBe(first);
+  expect(announced()?.textContent).toBe('New message from Demo pharmacist: OK');
 });
 
 test('a pharmacist who is replaced loses the messages on the screen', async () => {

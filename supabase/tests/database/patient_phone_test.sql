@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(17);
+select plan(18);
 
 -- 01 patient, 02 and 03 pharmacists, 04 caregiver, 05 admin, 06 demo patient
 insert into auth.users (id, phone, phone_confirmed_at) select ('48000000-0000-4000-8000-00000000000' || n)::uuid,
@@ -57,9 +57,7 @@ select is(public.set_my_phone(''), 'saved', 'an empty text removes the number');
 select is(public.my_phone(), null, 'and it is gone');
 select public.set_my_phone('+97450000000');
 reset role;
-delete from public.plan_versions where plan_id = '48000000-0000-4000-8000-000000000020';
-delete from public.plans where patient_id = '48000000-0000-4000-8000-000000000001';
-select public.delete_account('48000000-0000-4000-8000-000000000001');
+select is(public.delete_account('48000000-0000-4000-8000-000000000001'), true, 'a patient with a number can delete the account');
 select is((select count(*) from reflow_private.patient_phones), 0::bigint, 'the number goes with the account');
 select * from finish();
 rollback;

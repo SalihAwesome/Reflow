@@ -143,9 +143,6 @@ select public.chat_send(pg_temp.who(7), pg_temp.message(60), 'Demo');
 reset role;
 
 -- Deletion
-delete from public.plan_versions where plan_id in (select id from public.plans where patient_id = pg_temp.who(1));
-delete from public.plans where patient_id = pg_temp.who(1);
-delete from public.caregiver_links where patient_id = pg_temp.who(1);
 select is(public.delete_account(pg_temp.who(1)), true, 'a patient with messages can delete the account');
 select is((select count(*) from reflow_private.chat_messages where patient_id = pg_temp.who(1))
   + (select count(*) from reflow_private.chat_reads where patient_id = pg_temp.who(1)), 0::bigint, 'and the chat goes with it');

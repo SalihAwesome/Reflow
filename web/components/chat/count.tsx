@@ -1,7 +1,5 @@
 'use client';
 
-'use client';
-
 import { useEffect, useState } from 'react';
 import { chatUnread } from '../../lib/chat/actions';
 import { chatCopy } from '../../lib/chat/copy';

@@ -24,7 +24,7 @@ export function Conversation({ lang, other, name, canSend, initial }: {
   const [failure, setFailure] = useState(initial.kind === 'ready' ? null : initial.kind);
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
   const [draft, setDraft] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState({ id: '', text: '' });
   // What the screen holds, for work that finishes after a later render.
   const held = useRef(messages);
   const list = useRef<HTMLDivElement>(null);
@@ -51,13 +51,15 @@ export function Conversation({ lang, other, name, canSend, initial }: {
     }
     if (thread.kind !== 'ready') return;
     const known = new Set(held.current.map(({ id }) => id));
-    const incoming = thread.messages.filter((message) => !message.mine && !known.has(message.id)).at(-1);
+    const incoming = thread.messages.filter((message) => !message.mine && !known.has(message.id));
     // More than a page arrived since the last look. Start again from the newest, so no hole stays in the list.
     const hole = thread.more && known.size > 0 && !thread.messages.some(({ id }) => known.has(id));
     if (hole || known.size === 0) setMore(thread.more);
     show(mergeMessages(hole ? [] : held.current, thread.messages));
     setFailure(null);
-    if (incoming) setAnnouncement(copy.newMessage({ name, text: incoming.text }));
+    if (incoming.length) setAnnouncement({
+      id: incoming.at(-1)!.id, text: incoming.map(({ text }) => copy.newMessage({ name, text })).join('. '),
+    });
     markRead(thread.messages);
   }
 
@@ -91,7 +93,8 @@ export function Conversation({ lang, other, name, canSend, initial }: {
   });
 
   return <section aria-label={copy.conversationWith({ name })} className="space-y-3">
-    <p className="sr-only" aria-live="polite">{announcement}</p>
+    {/* A new child each time, so the same words twice are read twice. */}
+    <p className="sr-only" aria-live="polite"><span key={announcement.id}>{announcement.text}</span></p>
     {failure && <p role="alert" className="rounded-panel border border-line bg-surface p-4 text-body">
       {failure === 'gone' ? copy.gone : copy.loadError}
     </p>}

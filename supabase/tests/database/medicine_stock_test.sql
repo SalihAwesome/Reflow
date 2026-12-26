@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(24);
+select plan(26);
 
 -- 01 patient, 02 pharmacist, 03 another patient
 insert into auth.users (id) select ('47000000-0000-4000-8000-00000000000' || n)::uuid from generate_series(1, 3) as n;
@@ -102,14 +102,11 @@ select pg_temp.count_units(null, 1);
 select is(pg_temp.first('left'), null, 'no units removes the count');
 
 reset role;
-delete from public.dose_logs;
-delete from public.plan_lines where patient_id = '47000000-0000-4000-8000-000000000001';
-delete from public.plan_versions where plan_id = '47000000-0000-4000-8000-000000000020';
-delete from public.plans where patient_id = '47000000-0000-4000-8000-000000000001';
-delete from public.medicines where patient_id = '47000000-0000-4000-8000-000000000001';
+select pg_temp.dose(5, 'taken', now());
 insert into reflow_private.medicine_stock (patient_id, product, units, per_dose, counted_at)
 values ('47000000-0000-4000-8000-000000000001', 'product-a', 1, 1, now());
-select public.delete_account('47000000-0000-4000-8000-000000000001');
+select ok(exists (select from public.dose_logs where medicine_id is not null), 'a dose knows its medicine before the deletion');
+select is(public.delete_account('47000000-0000-4000-8000-000000000001'), true, 'a patient with counts and doses can delete the account');
 select is((select count(*) from reflow_private.medicine_stock), 0::bigint, 'counts go with the account');
 select * from finish();
 rollback;
