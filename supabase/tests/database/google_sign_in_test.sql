@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(24);
+select plan(38);
 
 -- 01 password patient, 02 Google-only patient, 03 waiting pharmacist with a password, 04 new Google login,
 -- 05 password patient without a Google login, 06 password login without a role
@@ -34,7 +34,7 @@ select is(public.google_state(), 'confirm', 'a password account meets a new Goog
 select pg_temp.sign_in(2);
 select is(public.google_state(), 'ready', 'an account without a password is ready');
 select pg_temp.sign_in(3);
-select is(public.google_state(), 'waiting', 'a waiting request waits');
+select is(public.google_state(), 'new', 'a request with an unproven password does not hold up the owner of the email');
 select pg_temp.sign_in(4);
 select is(public.google_state(), 'new', 'a login without an account is new');
 select pg_temp.sign_in(5);
@@ -82,6 +82,58 @@ set local role service_role;
 select is(public.delete_account('45000000-0000-4000-8000-000000000001'), true, 'an account with a confirmed link can be deleted');
 reset role;
 select is((select count(*) from reflow_private.google_links), 0::bigint, 'its link goes with it');
+
+-- 03 finishes: the password and the request that came with it go, and a request without a password waits.
+set local role service_role;
+select is(public.drop_unproven_password('45000000-0000-4000-8000-000000000003'), true, 'the unproven password of a request goes');
+reset role;
+select is((select count(*) from reflow_private.pharmacist_requests where id = '45000000-0000-4000-8000-000000000003'), 0::bigint, 'the request goes with it');
+select public.request_pharmacist_access('45000000-0000-4000-8000-000000000003', 'Sara', 'Clinic', 'QA-1');
+set local role authenticated;
+select pg_temp.sign_in(3);
+select is(public.google_state(), 'waiting', 'a waiting request of the owner waits');
+reset role;
+
+-- Somebody made account 07 with this email. The owner sets a new password, and nothing of the other person stays.
+insert into auth.users (id, email, encrypted_password) values ('45000000-0000-4000-8000-000000000007', 'google-7@reflow.test', 'fixture-hash');
+insert into auth.identities (provider_id, user_id, identity_data, provider) values ('sub-7', '45000000-0000-4000-8000-000000000007', '{}', 'google');
+insert into public.app_users (id, role, display_name, fake) values ('45000000-0000-4000-8000-000000000007', 'patient', 'Fixture', true);
+insert into public.patients (id, pharmacy_id, language, city, fake)
+values ('45000000-0000-4000-8000-000000000007', '45000000-0000-4000-8000-000000000010', 'en', 'Doha', true);
+update public.app_users set role = 'caregiver' where id = '45000000-0000-4000-8000-000000000005';
+insert into public.caregiver_links (caregiver_id, patient_id) values ('45000000-0000-4000-8000-000000000005', '45000000-0000-4000-8000-000000000007');
+insert into reflow_private.app_devices (address, account_id, language) values ('phone-7', '45000000-0000-4000-8000-000000000007', 'en');
+set local role authenticated;
+select pg_temp.sign_in(7);
+select is(public.set_my_phone('+97450000000'), 'saved', 'a phone number is on the account');
+select throws_ok($$ select public.claim_google_account('45000000-0000-4000-8000-000000000007') $$, '42501', null, 'a session cannot claim an account');
+reset role;
+set local role service_role;
+select lives_ok($$ select public.claim_google_account('45000000-0000-4000-8000-000000000007') $$, 'the server claims the account');
+reset role;
+select is((select count(*) from public.caregiver_links where patient_id = '45000000-0000-4000-8000-000000000007' and revoked_at is null), 0::bigint, 'no caregiver stays');
+select is((select count(*) from reflow_private.app_devices where account_id = '45000000-0000-4000-8000-000000000007')
+  + (select count(*) from reflow_private.patient_phones where patient_id = '45000000-0000-4000-8000-000000000007'), 0::bigint, 'no phone and no number stay');
+set local role authenticated;
+select pg_temp.sign_in(7);
+select is(public.google_state(), 'ready', 'and the link counts');
+reset role;
+
+-- The other person's access token still lives for a while after their session has ended.
+insert into auth.sessions (id, user_id) values ('45000000-0000-4000-8000-000000000071', '45000000-0000-4000-8000-000000000007');
+create function pg_temp.with_session(session uuid) returns void language sql as $$
+  select set_config('request.jwt.claims', jsonb_build_object('sub', '45000000-0000-4000-8000-000000000007', 'session_id', session)::text, true)
+$$;
+set local role authenticated;
+select pg_temp.with_session('45000000-0000-4000-8000-000000000072');
+select throws_ok($$ select public.create_caregiver_invite() $$, 'PT401', null, 'an ended session invites no caregiver');
+select throws_ok($$ select public.register_app_device('phone-8', 'en') $$, 'PT401', null, 'an ended session adds no phone');
+select throws_ok($$ select public.set_my_phone('+97450000001') $$, 'PT401', null, 'an ended session adds no number');
+select throws_ok($$ select public.subscribe_monitor_account('https://fcm.googleapis.com/fcm/send/x9', repeat('a', 87), repeat('b', 22), 'en') $$,
+  'PT401', null, 'an ended session adds no browser');
+select pg_temp.with_session('45000000-0000-4000-8000-000000000071');
+select isnt(public.create_caregiver_invite(), null, 'an open session invites a caregiver');
+reset role;
 
 select * from finish();
 rollback;

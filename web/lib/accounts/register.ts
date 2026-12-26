@@ -72,7 +72,7 @@ export async function createAccount(input: Record<string, unknown>, address: str
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const account = parsed.data;
-  const attempt = await takeAttempt(account.email, address);
+  const attempt = await takeAttempt('sign-up', account.email, address);
   if (attempt !== 'allowed') return { kind: attempt };
   const created = await createLogin(account.email, account.password);
   if (created.kind !== 'login') return created;
@@ -91,13 +91,14 @@ export async function sendResetLink(lang: ShellLanguage, input: unknown, address
   if (!origin) return { kind: 'unavailable' };
   const email = emailField.safeParse(input);
   if (!email.success) return { kind: 'invalid' };
-  const attempt = await takeAttempt(email.data, address);
+  const attempt = await takeAttempt('reset', email.data, address);
   if (attempt !== 'allowed') return { kind: attempt };
   const target = new URL(publicHref('/reset-password', lang), origin);
   try {
     const response = await requestSupabase('/auth/v1/recover?' + new URLSearchParams({ redirect_to: target.href }), { email: email.data });
-    if (response.status === 429) return { kind: 'too-many-attempts' };
-    return { kind: response.ok ? 'sent' : 'unavailable' };
+    if (!response.ok) console.error('Reset mail refused', response.status);
+    // Supabase slows down only the mails to an email that has an account, and it sent one a moment ago. Saying so would tell who has one.
+    return { kind: response.ok || response.status === 429 ? 'sent' : 'unavailable' };
   } catch {
     return { kind: 'unavailable' };
   }

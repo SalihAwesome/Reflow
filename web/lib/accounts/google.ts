@@ -48,6 +48,11 @@ async function linkGoogle(id: string) {
   return (await requestSupabaseAsService('/rest/v1/rpc/confirm_google_link', { account: id })).ok;
 }
 
+// Also removes the caregivers, phones and browsers that somebody else may have added.
+async function claimAccount(id: string) {
+  return (await requestSupabaseAsService('/rest/v1/rpc/claim_google_account', { account: id })).ok;
+}
+
 async function arrive(response: Response): Promise<GoogleArrival> {
   if (!response.ok) return { kind: 'unavailable' };
   const { user, ...session } = googleSession.parse(await response.json());
@@ -97,8 +102,9 @@ export async function finishGoogle(token: string, input: unknown):
   if (login.password) {
     const dropped = await requestSupabaseAsService('/rest/v1/rpc/drop_unproven_password', { account: login.id });
     if (!dropped.ok || await dropped.json() !== true) return { kind: 'unavailable' };
-    if (!(await requestSupabase('/auth/v1/logout?scope=others', {}, token)).ok) return { kind: 'unavailable' };
   }
+  // Every time, because an earlier try can have dropped the password without reaching the sessions.
+  if (!(await requestSupabase('/auth/v1/logout?scope=others', {}, token)).ok) return { kind: 'unavailable' };
   // A second request can find the row of the first one, so the state decides after a refusal.
   if (!await addRole(login.id, account)) {
     const now = await googleState(token);
@@ -143,6 +149,6 @@ export async function replaceGooglePassword(token: string, input: string):
   if (typeof session === 'string') return { kind: 'unavailable' };
   // The link comes last: while other sessions may live, the question stays open.
   const ended = await requestSupabase('/auth/v1/logout?scope=others', {}, session.access_token);
-  if (!ended.ok || !await linkGoogle(account.id)) return { kind: 'unavailable' };
+  if (!ended.ok || !await claimAccount(account.id)) return { kind: 'unavailable' };
   return { kind: 'signed-in', session, role: account.role };
 }

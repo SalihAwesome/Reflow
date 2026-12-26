@@ -471,7 +471,7 @@ test('the forgot-password link shows only when the reset address is set', async 
   render(await SignInPage(props));
   expect(screen.getByRole('link', { name: accountCopy.ar.forgotPassword }).getAttribute('href')).toBe('/ar/forgot-password');
   const recoverPath = '/auth/v1/recover?redirect_to=' + encodeURIComponent('https://reflow.example/ar/reset-password');
-  for (const [status, kind] of [[200, 'sent'], [429, 'too-many-attempts'], [500, 'unavailable']] as const) {
+  for (const [status, kind] of [[200, 'sent'], [429, 'sent'], [500, 'unavailable']] as const) {
     answers[recoverPath] = () => Response.json({}, { status });
     expect(await requestPasswordReset('ar', null, form({ email }))).toEqual({ kind });
   }

@@ -6,6 +6,8 @@ create table reflow_private.patient_phones (
 );
 alter table reflow_private.patient_phones enable row level security;
 revoke all on reflow_private.patient_phones from public, anon, authenticated, service_role;
+create trigger require_open_session before insert on reflow_private.patient_phones
+  for each row execute function reflow_private.require_open_session();
 
 create function public.my_phone() returns text
 language sql stable security definer set search_path = ''

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(44);
+select plan(46);
 
 -- 01 patient, 02 caregiver, 03 removed caregiver, 04 pharmacist, 05 pharmacist of another pharmacy,
 -- 06 demo patient, 07 demo pharmacist, 08 demo caregiver, 09 real patient without alerts
@@ -203,5 +203,13 @@ select is((select bool_or(public.subscribe_monitor_account(endpoint, repeat('a',
     'http://web.push.apple.com/a', 'https://updates.push.services.mozilla.com/a']) as endpoint),
   false, 'every other endpoint is refused');
 reset role;
+-- One account keeps its ten newest phones.
+select pg_temp.act(9);
+set local role authenticated;
+select count(public.register_app_device('many-' || n, 'en')) from generate_series(1, 14) as n;
+reset role;
+select is((select count(*) from reflow_private.app_devices where account_id = pg_temp.id(9)), 10::bigint, 'an account keeps ten phones');
+select is((select count(*) from reflow_private.app_devices where address = 'many-14'), 1::bigint, 'the phone that just registered is one of them');
+
 select * from finish();
 rollback;

@@ -17,10 +17,11 @@ function hashed(value: string) {
 }
 
 // Counts one sign-up or reset mail. When nothing can count, nothing is allowed.
-export async function takeAttempt(email: string, address: string) {
+// Each has its own count for the email, so sign-ups with somebody's email don't keep them from a reset mail.
+export async function takeAttempt(kind: 'sign-up' | 'reset', email: string, address: string) {
   try {
     const response = await requestSupabaseAsService('/rest/v1/rpc/take_attempt', {
-      email_key: hashed('email:' + email), address_key: hashed('address:' + address),
+      email_key: hashed(kind + ':' + email), address_key: hashed('address:' + address),
     });
     const allowed: unknown = response.ok ? await response.json() : null;
     if (typeof allowed !== 'boolean') return 'unavailable';

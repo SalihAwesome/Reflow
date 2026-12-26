@@ -2,7 +2,7 @@ import 'server-only';
 
 import { decode } from 'jpeg-js';
 import { createModelClient } from '../ai/client';
-import { readBoxPhoto } from '../ai/box-reader';
+import { logExtraction, readBoxPhoto } from '../ai/box-reader';
 import { wallTime } from '../clock';
 import { parseGtin } from '../contracts/gtin';
 import { canScan } from '../onboarding/model';
@@ -34,7 +34,7 @@ export async function inspectBox(photo: Uint8Array, patientId: string, browserBa
       ai = await readBoxPhoto(photo, {
         client, now: () => new Date(wallTime()), log: (entry) => {
           if (entry.event === 'box-extraction' && entry.outcome === 'unreadable') partial = entry.fields;
-          console.info(JSON.stringify(entry));
+          logExtraction(entry);
         },
       });
     } catch {

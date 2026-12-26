@@ -25,6 +25,7 @@ const login = '/rest/v1/rpc/my_login';
 const details = '/rest/v1/rpc/my_account';
 const role = '/rest/v1/rpc/clock_account';
 const link = '/rest/v1/rpc/confirm_google_link';
+const claim = '/rest/v1/rpc/claim_google_account';
 const request = '/rest/v1/rpc/request_pharmacist_access';
 const appUsers = '/rest/v1/app_users';
 const admin = '/auth/v1/admin/users';
@@ -106,6 +107,11 @@ test('the counter gets keyed hashes of the lower-case email and of the address, 
   expect(first.email_key).toMatch(/^[0-9a-f]{64}$/);
   expect((await keys({ 'x-vercel-forwarded-for': '10.1.1.1' }, email.toLowerCase()))).toEqual(first);
   expect((await keys({})).address_key).not.toBe(first.address_key);
+  sent.length = 0;
+  await post(accounts, { kind: 'forgot', lang: 'en', email }, { 'x-real-ip': '10.1.1.1' });
+  const reset = sent[0].body as typeof first;
+  expect(reset.address_key).toBe(first.address_key);
+  expect(reset.email_key).not.toBe(first.email_key);
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'another-key');
   expect((await keys({ 'x-real-ip': '10.1.1.1' })).email_key).not.toBe(first.email_key);
 });
@@ -223,6 +229,14 @@ test('a login that has a password but no account loses that password before it g
   expect(paths()).toEqual([state, login, drop, logoutOthers, appUsers, link]);
 });
 
+test('a second try to finish still ends the other sessions before it makes the account', async () => {
+  signedIn();
+  Object.assign(answers, { [state]: ok('new'), [login]: myLogin({ password: false }), [appUsers]: ok(), [link]: ok() });
+  answers[logoutOthers] = () => new Response(null, { status: 500 });
+  expect(await reply(post(account, finish))).toEqual({ kind: 'unavailable' });
+  expect(paths()).toEqual([state, login, logoutOthers]);
+});
+
 test('confirming proves the password of the same account and then links', async () => {
   signedIn();
   Object.assign(answers, {
@@ -244,19 +258,19 @@ test.each([
   expect(paths()).not.toContain(link);
 });
 
-test('replacing changes the password, ends every other session and only then links', async () => {
+test('replacing changes the password, ends every other session and only then claims the account', async () => {
   signedIn();
   Object.assign(answers, {
-    [state]: ok('confirm'), [login]: myLogin({ password: true }), [details]: myDetails(), [user]: ok({}), [tokenPassword]: ok(fresh), [link]: ok(),
+    [state]: ok('confirm'), [login]: myLogin({ password: true }), [details]: myDetails(), [user]: ok({}), [tokenPassword]: ok(fresh), [claim]: ok(),
   });
   expect(await reply(post(account, replace))).toEqual({ kind: 'signed-in', role: 'patient', session: fresh });
-  expect(paths()).toEqual([state, login, details, user, tokenPassword, logoutOthers, link]);
+  expect(paths()).toEqual([state, login, details, user, tokenPassword, logoutOthers, claim]);
   expect(sent.find(({ path }) => path === logoutOthers)?.token).toBe(fresh.access_token);
 
   sent.length = 0;
   answers[logoutOthers] = () => new Response(null, { status: 500 });
   expect(await reply(post(account, replace))).toEqual({ kind: 'unavailable' });
-  expect(paths()).not.toContain(link);
+  expect(paths()).not.toContain(claim);
 });
 
 test.each([

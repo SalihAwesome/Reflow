@@ -59,6 +59,7 @@ beforeEach(() => {
     [tokenGoogle]: ok({ ...session, user: { email, user_metadata: { name: 'Sam Google' } } }),
     [tokenRefresh]: ok(renewed), [role]: ok({ role: 'patient', demo: null }),
     '/auth/v1/logout?scope=local': () => new Response(null, { status: 204 }),
+    '/auth/v1/logout?scope=others': () => new Response(null, { status: 204 }),
   };
   vi.stubGlobal('fetch', vi.fn(async (url: URL, init: RequestInit) => {
     const path = url.pathname + url.search;

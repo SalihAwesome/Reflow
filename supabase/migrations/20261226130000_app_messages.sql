@@ -78,6 +78,10 @@ begin
   insert into reflow_private.app_devices (address, account_id, language)
   values (device_address, (select auth.uid()), device_language)
   on conflict (address) do update set account_id = excluded.account_id, language = excluded.language, seen_at = now();
+  -- Ten phones for one account. Without a limit, one account could fill the queue that urgent alerts wait in.
+  delete from reflow_private.app_devices where account_id = (select auth.uid()) and address not in (
+    select address from reflow_private.app_devices where account_id = (select auth.uid())
+    order by address = device_address desc, seen_at desc limit 10);
   return true;
 end;
 $$;
@@ -295,3 +299,7 @@ revoke execute on function reflow_private.may_notice(uuid, uuid), reflow_private
 grant execute on function public.my_notices(), public.register_app_device(text, text), public.remove_app_device(text)
   to authenticated;
 grant execute on function public.claim_notices(uuid, text[]), public.finish_notice(uuid, uuid, text) to service_role;
+
+-- Every visitor shares the demo accounts, so a phone that tried the demo does not stay on one for longer than a day.
+select cron.schedule('reflow-demo-phones', '0 0 * * *',
+  'delete from reflow_private.app_devices where reflow_private.is_demo_account(account_id)');
