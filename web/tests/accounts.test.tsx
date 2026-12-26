@@ -413,6 +413,16 @@ test.each(languages)('sign-up warns about real health data and leads a known ema
   expect(screen.getByLabelText(copy.password, { selector: 'input' })).toHaveProperty('value', password);
 });
 
+test('sign-up says when there were too many attempts', async () => {
+  answers[attemptPath] = () => Response.json(false);
+  render(await SignUpPage({ params: Promise.resolve({ lang: 'en' }) }));
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Patient' } });
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText('Password', { selector: 'input' }), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: accountCopy.en.createAccount }));
+  expect((await screen.findByRole('alert')).textContent).toBe(accountCopy.en.tooManyAttempts);
+});
+
 test.each([
   ['caregiver', 'caregiver', '/ar/caregiver'], ['caregiver', undefined, '/ar/caregiver'], ['patient', 'caregiver', '/ar/profile'],
 ] as const)('a new %s who came from "%s" lands on %s', async (role, next, landing) => {

@@ -16,8 +16,8 @@ export async function chatSend(other: string, messageId: string, text: string): 
     ? sendChat(other, messageId, text) : 'invalid';
 }
 
-export async function chatRead(other: string) {
-  if (id.safeParse(other).success) await markChatRead(other);
+export async function chatRead(other: string, seen: string) {
+  if (id.safeParse(other).success && time.safeParse(seen).success) await markChatRead(other, seen);
 }
 
 export async function chatUnread() {

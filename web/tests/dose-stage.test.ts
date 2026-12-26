@@ -54,6 +54,16 @@ test('a named clock time is read on the day of the dose in Doha and is never ahe
     .toBe(Date.parse('2027-02-10T21:05:30Z'));
 });
 
+test('a time before midnight belongs to the dose of the next morning', () => {
+  const suhoor = Date.parse('2027-02-11T00:30:00Z');
+  const justAfterMidnight = Date.parse('2027-02-10T21:05:00Z');
+  expect(namedTime(suhoor, '23:50', justAfterMidnight)).toBe(Date.parse('2027-02-10T20:50:30Z'));
+  // Six hours before is the limit, and nothing changes for a time later today.
+  expect(namedTime(suhoor, '21:30', justAfterMidnight)).toBe(Date.parse('2027-02-10T18:30:30Z'));
+  expect(namedTime(suhoor, '21:29', justAfterMidnight)).toBeNull();
+  expect(namedTime(suhoor, '03:00', justAfterMidnight)).toBeNull();
+});
+
 test('the vectors for the app survive JSON and cover every stage', () => {
   const vectors = stageVectors();
   expect(JSON.parse(JSON.stringify(vectors))).toEqual(vectors);

@@ -9,6 +9,7 @@ import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
 import { dailyDoses, dosesOn, withLogs } from './history';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
+import { nightBeforeMs } from './stage';
 import { checkInAlert, checkInSchema, type CheckIn } from './safety';
 
 export async function dailyNow(token: string) {
@@ -77,8 +78,11 @@ export async function writeDailyDose(
 ) {
   if (active.id !== update.versionId) return false;
   const scheduledAt = Date.parse(update.scheduledAt);
-  const dose = dosesOn(account, active, at)?.find(({ line, time }) =>
-    line.id === update.lineId && time === scheduledAt);
+  const isDose = ({ line, time }: { line: { id: string }; time: number }) => line.id === update.lineId && time === scheduledAt;
+  const early = scheduledAt - at.getTime();
+  // A dose taken before midnight can be the one of the next morning.
+  const dose = dosesOn(account, active, at)?.find(isDose)
+    ?? (early > 0 && early <= nightBeforeMs ? dosesOn(account, active, new Date(scheduledAt))?.find(isDose) : undefined);
   if (!dose) return false;
   const occurrence = await doseOccurrenceId(dose.line.id, scheduledAt);
   // Once the time has passed, "not recorded" would raise a missed dose, so the patient corrects the answer instead.

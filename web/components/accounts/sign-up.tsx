@@ -58,6 +58,7 @@ export function SignUpForm({ lang, next, role: initialRole = 'patient' }: { lang
         </p>
       </div>
       {result?.kind === 'unavailable' && <FormMessage attempt={result}>{copy.signUpUnavailable}</FormMessage>}
+      {result?.kind === 'too-many-attempts' && <FormMessage attempt={result}>{copy.tooManyAttempts}</FormMessage>}
       {result?.kind === 'email-exists' && <FormMessage attempt={result}>
         {copy.emailExists}{' '}
         <Link href={signInHref(lang, next)} prefetch={false} className="font-semibold underline underline-offset-4">{copy.signIn}</Link>

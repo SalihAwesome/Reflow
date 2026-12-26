@@ -42,6 +42,6 @@ export async function sendChat(other: string, id: string, message: string): Prom
   }
 }
 
-export async function markChatRead(other: string) {
-  await call('chat_read', { other }).catch(() => null);
+export async function markChatRead(other: string, seen: string) {
+  await call('chat_read', { other, seen }).catch(() => null);
 }

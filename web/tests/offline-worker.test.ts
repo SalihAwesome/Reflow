@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test, vi } from 'vitest';
 import type { PlannedDose } from '../lib/daily-use/history';
-import { recordDose, withUnsent, type UnsentDose } from '../lib/offline/client';
+import { readUnsentDoses, recordDose, withUnsent, type UnsentDose } from '../lib/offline/client';
 
 const origin = 'https://reflow.test';
 const patientId = '75000000-0000-4000-8000-000000000001';
@@ -259,6 +259,20 @@ test.each([204, 409])('an undo that waits goes before the new time, also after a
   await phone.sync();
   expect(sent).toEqual([['cleared', 100_000], ['taken', 40_000]]);
   expect(await phone.ask({ kind: 'read-doses' })).toEqual([]);
+});
+
+test('an answer given again after an undo keeps every waiting dose on the page', async () => {
+  const phone = await savedPhone();
+  openPageFor(phone);
+  const planned = (lineId: string) => ({
+    id: lineId, versionId: '75000000-0000-4000-8000-000000000002', lineId, medicineId: 'medicine', name: 'Metformin', slot: 'iftar',
+    scheduledAt: '2027-02-10T14:30:00.000Z', closesAt: '2027-02-10T16:30:00.000Z',
+  }) satisfies PlannedDose;
+  const [first, second] = ['75000000-0000-4000-8000-000000000003', '75000000-0000-4000-8000-000000000004'].map(planned);
+  for (const status of ['taken', 'cleared', 'taken'] as const) await recordDose(patientId, first, status);
+  await recordDose(patientId, second, 'taken');
+  expect((await readUnsentDoses(patientId)).map(({ id, status }) => [id, status])).toEqual([[first.id, 'taken'], [second.id, 'taken']]);
+  vi.unstubAllGlobals();
 });
 
 test.each([

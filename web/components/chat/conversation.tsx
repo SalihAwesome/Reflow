@@ -37,8 +37,10 @@ export function Conversation({ lang, other, name, canSend, initial }: {
   }
 
   function markRead(shown: readonly ChatMessage[]) {
-    if (document.visibilityState === 'visible' && shown.some((message) => !message.mine && !message.read)) {
-      void chatRead(other).catch(() => undefined);
+    const newest = shown.at(-1);
+    if (newest && document.visibilityState === 'visible' && shown.some((message) => !message.mine && !message.read)) {
+      // Up to the newest one on screen, because another can have arrived since.
+      void chatRead(other, newest.sentAt).catch(() => undefined);
     }
   }
 
@@ -49,7 +51,8 @@ export function Conversation({ lang, other, name, canSend, initial }: {
       setFailure('gone');
       return;
     }
-    if (thread.kind !== 'ready') return;
+    // The messages stay, but the person must know that a new one can't arrive.
+    if (thread.kind !== 'ready') return setFailure('unavailable');
     const known = new Set(held.current.map(({ id }) => id));
     const incoming = thread.messages.filter((message) => !message.mine && !known.has(message.id));
     // More than a page arrived since the last look. Start again from the newest, so no hole stays in the list.

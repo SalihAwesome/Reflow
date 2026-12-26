@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(46);
+select plan(47);
 
 -- 01 patient, 02 caregiver, 03 removed caregiver, 04 pharmacist, 05 pharmacist of another pharmacy,
 -- 06 demo patient, 07 demo pharmacist, 08 demo caregiver, 09 real patient without alerts
@@ -93,6 +93,9 @@ select reflow_private.summary_due((now() at time zone 'Asia/Qatar')::date) as at
 grant select on tomorrow to public;
 select is(reflow_private.notices_of(pg_temp.id(4), (select at from tomorrow)) -> 'summary',
   jsonb_build_object('day', (now() at time zone 'Asia/Qatar')::date, 'amber', 1, 'green', 1), 'the pharmacist reads the counts');
+insert into reflow_private.monitor_close_notes (alert_id, note) select id, 'sent-late' from public.alerts where patient_id = pg_temp.id(1) and level = 'amber';
+update public.alerts set status = 'closed', closed_at = now(), closed_by = patient_id where patient_id = pg_temp.id(1) and level = 'amber';
+select is(reflow_private.notices_of(pg_temp.id(4), (select at from tomorrow)) #>> '{summary,amber}', '0', 'a dose that was only sent late is not in the summary');
 select is(reflow_private.notices_of(pg_temp.id(1), (select at from tomorrow)) -> 'summary', 'null'::jsonb, 'a patient has no summary');
 select is(reflow_private.notices_of(pg_temp.id(7), (select at from tomorrow)) -> 'summary', 'null'::jsonb,
   'the demo pharmacist counts no real patient');

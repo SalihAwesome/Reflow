@@ -135,3 +135,8 @@ $$;
 revoke execute on function reflow_private.stock_medicines(uuid), public.medicine_stock(),
   public.set_medicine_stock(uuid, numeric, numeric) from public, anon, authenticated, service_role;
 grant execute on function public.medicine_stock(), public.set_medicine_stock(uuid, numeric, numeric) to authenticated;
+
+-- An admin can move the demo clock ahead, and the nightly reset puts it back. A count of that day would then lie in the future
+-- and later doses would not lower it.
+select cron.schedule('reflow-stock-clock', '5 0 * * *',
+  'update reflow_private.medicine_stock set counted_at = clock_timestamp() where counted_at > clock_timestamp()');

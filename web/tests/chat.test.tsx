@@ -110,7 +110,19 @@ test('new messages load every 10 seconds while the page is visible, are announce
   expect(called('chat_messages')).toHaveLength(1);
   const announced = document.querySelector('[aria-live="polite"]');
   expect(announced?.textContent).toBe('New message from Demo pharmacist: Take it at iftar');
-  expect(called('chat_read')).toEqual([{ other }]);
+  expect(called('chat_read')).toEqual([{ other, seen: at(1) }]);
+});
+
+test('a lost connection is said while the messages stay, and goes when it is back', async () => {
+  vi.useFakeTimers();
+  open({ initial: initial(message(1, false, 'Take it at iftar')) });
+  database.chat_messages = () => { throw new Error('offline'); };
+  await settle(10_000);
+  expect(screen.getByRole('alert').textContent).toBe(chatCopy.en.loadError);
+  expect(screen.getByText('Take it at iftar')).toBeTruthy();
+  database.chat_messages = thread(message(1, false, 'Take it at iftar'));
+  await settle(10_000);
+  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('every new message is announced, also when the words repeat', async () => {

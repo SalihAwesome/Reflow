@@ -141,13 +141,14 @@ begin
 end;
 $$;
 
-create function public.chat_read(other uuid) returns void
+-- Up to the newest message the person has on screen, because another can have arrived since. Without it, everything counts as read.
+create function public.chat_read(other uuid, seen timestamptz default null) returns void
 language sql security definer set search_path = ''
 as $$
   insert into reflow_private.chat_reads as mark (patient_id, pharmacist_id, reader_id, read_at)
-  select pair.patient_id, pair.pharmacist_id, (select auth.uid()), greatest(clock_timestamp(), (
+  select pair.patient_id, pair.pharmacist_id, (select auth.uid()), least(chat_read.seen, greatest(clock_timestamp(), (
     select max(message.sent_at) from reflow_private.chat_messages as message
-    where message.patient_id = pair.patient_id and message.pharmacist_id = pair.pharmacist_id))
+    where message.patient_id = pair.patient_id and message.pharmacist_id = pair.pharmacist_id)))
   from reflow_private.chat_pairs(chat_read.other) as pair
   where chat_read.other is not null
   on conflict (patient_id, pharmacist_id, reader_id) do update set read_at = greatest(mark.read_at, excluded.read_at);
@@ -162,6 +163,6 @@ as $$
 $$;
 
 revoke execute on function reflow_private.chat_pairs(uuid), public.chat_list(), public.chat_messages(uuid, timestamptz),
-  public.chat_send(uuid, uuid, text), public.chat_read(uuid) from public, anon, authenticated, service_role;
+  public.chat_send(uuid, uuid, text), public.chat_read(uuid, timestamptz) from public, anon, authenticated, service_role;
 grant execute on function public.chat_list(), public.chat_messages(uuid, timestamptz), public.chat_send(uuid, uuid, text),
-  public.chat_read(uuid) to authenticated;
+  public.chat_read(uuid, timestamptz) to authenticated;

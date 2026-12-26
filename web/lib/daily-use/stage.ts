@@ -54,9 +54,14 @@ const timeZone = timetableTimeZone('Doha');
 export const clockValue = (at: number) =>
   new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
 
-// The moment of the clock time "HH:MM" on the day of the dose, or null when that time has not come yet.
+// Suhoor before midnight belongs to the dose of the next morning. Further away, the patient more likely mistyped the time.
+export const nightBeforeMs = 6 * 60 * minuteMs;
+
+// The moment of the clock time "HH:MM" on the day of the dose, or on the evening before it. null when that time has not come yet.
 export function namedTime(doseTime: number, value: string, now: number) {
   const day = new Intl.DateTimeFormat('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(doseTime);
   const start = Date.parse(zonedTime(day, value, 0, timeZone));
-  return start > now ? null : Math.min(onTime(start), now);
+  if (start <= now) return Math.min(onTime(start), now);
+  const evening = Date.parse(zonedTime(day, value, -1, timeZone));
+  return evening <= now && doseTime - evening <= nightBeforeMs ? Math.min(onTime(evening), now) : null;
 }

@@ -19,6 +19,8 @@ const unsentDoseSchema = doseUpdateSchema.extend({
   // the patient named an earlier time. recordedAt is the corrected time that the patient sees.
   tappedAt: z.number(), recordedAt: z.iso.datetime(),
   refused: z.literal(true).optional(),
+  // When an answer that was undone is given again, the worker keeps the time of the undo here.
+  clearedAt: z.number().optional(),
 });
 export type UnsentDose = z.infer<typeof unsentDoseSchema>;
 

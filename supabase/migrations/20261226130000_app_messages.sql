@@ -38,7 +38,10 @@ as $$
   where alert.level <> 'red' and alert.patient_id <> viewer
     and alert.monitor_logged_at >= day::timestamp at time zone 'Asia/Qatar'
     and alert.monitor_logged_at < (day + 1)::timestamp at time zone 'Asia/Qatar'
-    and reflow_private.may_notice(viewer, alert.patient_id);
+    and reflow_private.may_notice(viewer, alert.patient_id)
+    -- The dose was taken on time and only reached the server late, so nothing was wrong.
+    and not exists (select from reflow_private.monitor_close_notes as closing
+      where closing.alert_id = alert.id and closing.note = 'sent-late' and alert.closed_by = alert.patient_id);
 $$;
 
 create function reflow_private.notices_of(viewer_id uuid, moment timestamptz) returns jsonb

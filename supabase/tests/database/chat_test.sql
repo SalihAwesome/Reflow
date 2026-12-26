@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(53);
+select plan(54);
 
 -- 01 patient, 02 and 03 pharmacists of the pharmacy, 04 caregiver, 05 admin, 06 demo patient, 07 demo pharmacist, 08 another patient
 insert into auth.users (id) select ('46000000-0000-4000-8000-00000000000' || n)::uuid from generate_series(1, 8) as n;
@@ -63,7 +63,9 @@ select pg_temp.sign_in(2);
 select is(public.chat_list() #>> '{0,unread}', '1', 'the pharmacist has one unread message');
 select is(public.chat_list() #>> '{0,lastMine}', 'false', 'which is not theirs');
 select is(public.chat_messages(pg_temp.who(1)) #>> '{messages,0,mine}', 'false', 'the pharmacist reads it');
-select public.chat_read(pg_temp.who(1));
+select public.chat_read(pg_temp.who(1), now() - interval '1 hour');
+select is(public.chat_list() #>> '{0,unread}', '1', 'a message newer than the last one on screen stays unread');
+select public.chat_read(pg_temp.who(1), (public.chat_messages(pg_temp.who(1)) #>> '{messages,0,sentAt}')::timestamptz);
 select is(public.chat_list() #>> '{0,unread}', '0', 'reading clears the count');
 select is(public.chat_send(pg_temp.who(1), pg_temp.message(3), 'Good evening'), 'sent', 'the pharmacist answers');
 select pg_temp.sign_in(1);
