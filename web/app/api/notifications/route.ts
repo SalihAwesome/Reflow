@@ -1,6 +1,6 @@
 import { loadPatientPlan } from '../../../lib/patient-plan/server';
 import { readSupabaseAccessToken, requestSupabase } from '../../../lib/supabase/session';
-import { chromePushEndpoint, notificationPlan, notificationRequestSchema } from '../../../lib/notifications/model';
+import { pushServiceEndpoint, notificationPlan, notificationRequestSchema } from '../../../lib/notifications/model';
 import { vapidPublicKey } from '../../../lib/notifications/server';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const data = input.data;
     if (data.kind === 'subscribe') {
       const { endpoint, keys } = data.subscription;
-      if (!chromePushEndpoint(endpoint)) return new Response(null, { status: 400, headers });
+      if (!pushServiceEndpoint(endpoint)) return new Response(null, { status: 400, headers });
       const response = await requestSupabase('/rest/v1/rpc/save_reflow_push_subscription', {
         device_endpoint: endpoint, device_p256dh: keys.p256dh, device_auth: keys.auth, device_language: data.language,
       }, token);

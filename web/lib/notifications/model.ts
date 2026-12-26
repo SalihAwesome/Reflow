@@ -30,10 +30,11 @@ export const notificationRequestSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('shown'), version: z.uuid(), tag: z.uuid(), timing: notificationFiringSchema.optional() }),
 ]);
 
-// The supported demo browser uses Google's Web Push endpoint. Reject other
-// origins, custom ports, credentials and URLs with query or fragment data.
-export function chromePushEndpoint(endpoint: string) {
+// The push services of Chrome and of Safari. Reject other origins, custom ports,
+// credentials and URLs with query or fragment data.
+export function pushServiceEndpoint(endpoint: string) {
   const url = new URL(endpoint);
-  return url.protocol === 'https:' && url.hostname === 'fcm.googleapis.com' && !url.port
-    && !url.username && !url.password && !url.search && !url.hash && url.pathname.startsWith('/fcm/send/') && url.pathname.length > '/fcm/send/'.length;
+  const path = url.hostname === 'fcm.googleapis.com' ? '/fcm/send/' : url.hostname === 'web.push.apple.com' ? '/' : null;
+  return path !== null && url.protocol === 'https:' && !url.port && !url.username && !url.password && !url.search && !url.hash
+    && url.pathname.startsWith(path) && url.pathname.length > path.length;
 }

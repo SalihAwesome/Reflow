@@ -15,6 +15,7 @@ import { notificationPayload } from '../../lib/notifications/payload';
 import { localDoseNotification } from '../../lib/notifications/schedule';
 import { subscribePatientPlanUpdates, type PlanEvent } from '../../lib/patient-plan/update-events';
 import type { ShellLanguage } from '../../lib/shell/routes';
+import { HomeScreenSteps, useNeedsHomeScreen } from '../shell/home-screen-steps';
 import { Button } from '../ui/button';
 
 export const PageNotificationPlan = createContext<(plan: NotificationPlan | null) => void>(() => {});
@@ -221,6 +222,7 @@ export function PatientNotificationRuntime({ lang, children }: { lang: ShellLang
 
 export function NotificationOptIn({ lang, publicKey }: { lang: ShellLanguage; publicKey: string | null }) {
   const [state, setState] = useState<'ready' | 'saving' | 'enabled' | 'blocked' | 'error' | 'unavailable'>('ready');
+  const needsHomeScreen = useNeedsHomeScreen();
   useEffect(() => {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
     let current = true;
@@ -263,7 +265,9 @@ export function NotificationOptIn({ lang, publicKey }: { lang: ShellLanguage; pu
     }
   }
 
-  return <section className="space-y-2" aria-label={lang === 'ar' ? 'التنبيهات' : 'Notifications'}>
+  const label = lang === 'ar' ? 'التنبيهات' : 'Notifications';
+  if (needsHomeScreen) return <section aria-label={label}><HomeScreenSteps lang={lang} /></section>;
+  return <section className="space-y-2" aria-label={label}>
     {state !== 'enabled' && <Button type="button" onClick={enable} disabled={state === 'saving'}
       className="gap-2 border border-line bg-surface text-brand-deep hover:bg-brand-soft active:bg-brand-soft">
       <Bell size={20} aria-hidden="true" />

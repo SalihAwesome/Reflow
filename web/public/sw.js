@@ -258,12 +258,13 @@ function bindNotifications(patientId) {
   return write;
 }
 
-function presentNotification(payload, timing) {
+// again shows a notification although the same one is already there.
+function presentNotification(payload, timing, again = false) {
   if (!payload || typeof payload.title !== 'string' || typeof payload.body !== 'string'
     || typeof payload.tag !== 'string' || typeof payload.lang !== 'string' || typeof payload.patientId !== 'string') return Promise.resolve({ shown: false });
   const key = JSON.stringify([payload.patientId, payload.tag]);
   const pending = displaying.get(key);
-  if (pending) return pending;
+  if (pending && !again) return pending;
   const presentation = (async () => {
     const binding = bindingVersion;
     await bindingWrite;
@@ -271,7 +272,7 @@ function presentNotification(payload, timing) {
     if (!stored || await stored.text() !== payload.patientId) return { shown: false };
     const existing = await self.registration.getNotifications({ tag: payload.tag });
     if (binding !== bindingVersion) return { shown: false };
-    if (existing.length) return { shown: true };
+    if (existing.length && !again) return { shown: true };
 
     // Sample at the browser display request and return the sample only after it succeeds.
     const firedAtMs = timing && Math.round(performance.timeOrigin + performance.now() + timing.clockOffsetMs);
@@ -307,15 +308,42 @@ self.addEventListener('message', (event) => {
   ));
 });
 
+// Safari takes the permission away when a push shows nothing. Other browsers keep a push for another account silent.
+async function fromApple() {
+  const subscription = await self.registration.pushManager?.getSubscription();
+  return Boolean(subscription?.endpoint.startsWith('https://web.push.apple.com/'));
+}
+
+const somethingNew = { en: 'Open Reflow to see what is new.', ar: 'افتح Reflow لترى الجديد.' };
+
+// It says nothing about any account, so whoever holds the phone may read it.
+async function showSomethingNew(lang) {
+  const chosen = Object.hasOwn(somethingNew, lang) ? lang : (await readPlan().catch(() => undefined))?.lang === 'ar' ? 'ar' : 'en';
+  await self.registration.showNotification('Reflow', {
+    body: somethingNew[chosen], tag: 'reflow-new', lang: chosen, dir: chosen === 'ar' ? 'rtl' : 'ltr', icon: icons[0], data: { lang: chosen },
+  });
+}
+
+async function receivePush(data) {
+  let payload;
+  try {
+    payload = data?.json();
+  } catch {
+    // Safari still needs a notification for a message that cannot be read.
+  }
+  const apple = await fromApple().catch(() => false);
+  const shown = await presentNotification(payload, undefined, apple).then((result) => result.shown, () => false);
+  if (!shown && apple) await showSomethingNew(payload?.lang);
+}
+
 self.addEventListener('push', (event) => {
-  event.waitUntil(Promise.resolve().then(() =>
-    presentNotification(event.data?.json())).catch(() => undefined));
+  event.waitUntil(receivePush(event.data).catch(() => undefined));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const { lang, path } = event.notification.data ?? {};
-  const destination = path === '/alerts' || path === '/console/monitor' ? path : '/';
+  const destination = ['/alerts', '/console/monitor', '/chat', '/console/chat'].includes(path) ? path : '/';
   const prefix = lang === 'ar' ? '/ar' : '';
   const url = new URL(prefix && destination === '/' ? prefix : prefix + destination, self.location.origin).href;
   event.waitUntil((async () => {

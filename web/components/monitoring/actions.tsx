@@ -14,6 +14,7 @@ import { alertClient, sessionStartedEvent, updateMonitor } from '../../lib/monit
 import { alertCopy, monitorMarkup } from '../../lib/monitoring/copy';
 import type { MonitorViewer } from '../../lib/monitoring/model';
 import { alertsHref } from '../../lib/monitoring/routes';
+import { HomeScreenSteps, useNeedsHomeScreen } from '../shell/home-screen-steps';
 import { Button } from '../ui/button';
 
 export function AlertAction({ lang, id, close = false }: { lang: ShellLanguage; id: string; close?: boolean }) {
@@ -52,6 +53,7 @@ export function AlertAction({ lang, id, close = false }: { lang: ShellLanguage; 
 export function MonitorOptIn({ lang }: { lang: ShellLanguage }) {
   const copy = monitorMarkup[lang];
   const [state, setState] = useState<'ready' | 'saving' | 'enabled' | 'error' | 'unavailable'>('ready');
+  const needsHomeScreen = useNeedsHomeScreen();
 
   useEffect(() => {
     let current = true;
@@ -94,6 +96,7 @@ export function MonitorOptIn({ lang }: { lang: ShellLanguage }) {
       setState('error');
     }
   }
+  if (needsHomeScreen) return <HomeScreenSteps lang={lang} />;
   if (state === 'enabled') return null;
   return <div className="grid gap-2">
     <Button type="button" onClick={enable} disabled={state === 'saving'}

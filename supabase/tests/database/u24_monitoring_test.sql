@@ -51,8 +51,9 @@ select is((select count(*) from reflow_private.monitor_outbox as work join publi
 select is((select count(*) from reflow_private.monitor_outbox as work join public.alerts as alert on alert.id = work.alert_id
   where work.recipient_id = 'd0000000-0000-4000-8000-000000000002' and alert.level = 'red'),
   5::bigint, 'all red events reach the pharmacist immediately');
-select is((select count(*) from reflow_private.monitor_outbox where recipient_id = 'd0000000-0000-4000-8000-000000000002' and priority = 3 and available_at > now()),
-  1::bigint, 'amber and green aggregate into a single pending Qatar-day summary');
+select is((select count(*) from reflow_private.monitor_outbox where recipient_id = 'd0000000-0000-4000-8000-000000000002' and priority = 3
+    and available_at = (((now() at time zone 'Asia/Qatar')::date + 1) + time '10:00') at time zone 'Asia/Qatar'),
+  1::bigint, 'amber and green aggregate into a single Qatar-day summary due at 10:00 the next day');
 
 create temporary table first_monitor_claim as
 select public.monitor_claim('d0000000-0000-4000-8000-000000000010') as jobs;
