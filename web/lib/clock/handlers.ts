@@ -57,6 +57,7 @@ export function createClockHandlers(deps: ClockDependencies) {
       }
       try {
         const context = await panel();
+        if (context.kind === 'sign-in') return reply({ error: 'signed-out' }, 401);
         if (context.kind === 'empty') return reply({ error: 'demo-not-seeded' }, 409);
         if (context.kind !== 'ready') return reply({ error: 'forbidden' }, 403);
         const action = demoActionSchema.safeParse(await request.json().catch(() => null));

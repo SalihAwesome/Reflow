@@ -32,16 +32,41 @@ export async function loadAccess() {
   }
 }
 
-export async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_phone', body: object) {
+async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_phone', body: object) {
   const token = await readSupabaseAccessToken();
   if (!token) return false;
   const response = await requestSupabase('/rest/v1/rpc/' + name, body, token);
   return response.ok && await response.json() === true;
 }
 
+const phoneNumber = z.string().regex(/^\+?[0-9]{6,15}$/);
+const latinDigits = (value: string) => value.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace(/[\s().-]/g, '');
+
 // The request goes with its login, and the email can ask again. Only an admin gets a list, so the list is also the permission check.
-export async function rejectRequest(id: string) {
+async function rejectRequest(id: string) {
   const requests = await readAsAdmin('admin_pharmacist_requests', requestSchema);
   if (!requests?.some((request) => request.id === id)) return false;
   return (await requestSupabaseAsService('/auth/v1/admin/users/' + id, null, 'DELETE')).ok;
+}
+
+export type AccessResult = { kind: 'saved' | 'invalid' | 'unavailable' };
+
+const accessChange = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('approve'), request: z.uuid(), pharmacy: z.uuid() }),
+  z.object({ kind: z.literal('reject'), request: z.uuid() }),
+  z.object({ kind: z.literal('phone'), pharmacy: z.uuid(), phone: z.string().transform(latinDigits).pipe(z.union([z.literal(''), phoneNumber])) }),
+]);
+
+export async function changeAccess(input: unknown): Promise<AccessResult> {
+  const change = accessChange.safeParse(input);
+  if (!change.success) return { kind: 'invalid' };
+  const { data } = change;
+  try {
+    const done = data.kind === 'reject' ? await rejectRequest(data.request)
+      : data.kind === 'approve' ? await changeAsAdmin('approve_pharmacist', { request: data.request, pharmacy: data.pharmacy })
+      : await changeAsAdmin('set_pharmacy_phone', { pharmacy: data.pharmacy, new_phone: data.phone });
+    return { kind: done ? 'saved' : 'unavailable' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
 }

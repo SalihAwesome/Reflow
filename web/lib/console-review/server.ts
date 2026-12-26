@@ -45,6 +45,7 @@ export async function loadConsole(caseId?: string): Promise<ConsoleState> {
       reviewQueue(token), caseId ? reviewCase(token, caseId) : null, caseId ? medicinesNow(token, caseId) : null,
     ]);
     if (queue.kind !== 'ready') return queue;
+    if (caseId && !current) return { kind: 'sign-in' };
     return { ...queue, detail: selected ? reviewDetail(selected.data, selected.revision, current ?? []) : null };
   } catch {
     return { kind: 'unavailable' };

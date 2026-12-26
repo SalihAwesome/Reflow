@@ -71,7 +71,9 @@ async function cleanPhotos(patientId: string, completedAttempt: string[]) {
 export async function stageConfirmedScan(form: FormData, patient: { id: string; fake: boolean }) {
   const payload = form.get('selections');
   if (typeof payload !== 'string') return 'invalid';
-  const parsed = input.safeParse(JSON.parse(payload));
+  let json: unknown;
+  try { json = JSON.parse(payload); } catch { return 'invalid'; }
+  const parsed = input.safeParse(json);
   if (!parsed.success || parsed.data.patientId !== patient.id) return 'invalid';
   const { selections, scanId } = parsed.data;
   const uploads: { path: string; photo: Blob }[] = [];

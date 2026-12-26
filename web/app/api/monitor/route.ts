@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         break;
     }
     const status = response.ok ? await response.json() === true ? 204 : 409
-      : response.status === 401 || response.status === 403 ? 403 : 503;
+      : response.status === 401 ? 401 : response.status === 403 ? 403 : 503;
     return new Response(null, { status, headers });
   } catch {
     return new Response(null, { status: 503, headers });

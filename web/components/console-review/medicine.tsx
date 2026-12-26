@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleAlert, Info, Phone, Pill } from 'lucide-react';
-import type { Finding, MedicineReview, ReviewDetail, ReviewedLine, ReviewTarget } from '../../lib/console-review/model';
+import { hasAllowedTime, medicineProgress, mustIdentify, signableAlone, type Finding, type MedicineReview, type ReviewDetail, type ReviewedLine, type ReviewTarget } from '../../lib/console-review/model';
 import type { ShellLanguage } from '../../lib/shell/routes';
 import { cn } from '../../lib/utils';
 import { Message } from '../../lib/messages';
@@ -37,14 +37,6 @@ function Disclosure({ title, children }: { title: string; children: ReactNode })
   </details>;
 }
 
-// A dose the rule left open, or one saved with a time the rule refuses, has no usable time yet.
-function hasAllowedTime({ kind, slot, timing, timings, dose_unit }: ReviewedLine) {
-  const beforeMeal = timing?.kind === 'before-meal';
-  const complete = beforeMeal ? typeof timing.minutes === 'number' : !!slot || typeof timing?.localTime === 'string';
-  return kind === 'scheduled' && dose_unit === 'prescribed-dose' && complete
-    && timings.some((choice) => choice.value === (slot ?? 'fixed-clock') && choice.beforeMeal === beforeMeal);
-}
-
 function Dose({ lang, line, medicine, target }: {
   lang: ShellLanguage; line: ReviewedLine; medicine: MedicineReview; target: ReviewTarget | null;
 }) {
@@ -53,8 +45,7 @@ function Dose({ lang, line, medicine, target }: {
   const scheduled = line.kind === 'scheduled';
   const editable = !!target && line.timings.length > 0;
   const required = !hasAllowedTime(line);
-  const canSign = !!target && !line.signed_by && medicine.signTogether.length === 0
-    && !medicine.blockers.some(({ code }) => code === 'confirm-medicine' || code === 'missing-frequency');
+  const canSign = !!target && signableAlone(line, medicine);
   return <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -109,11 +100,6 @@ function Evidence({ lang, detail, medicine }: { lang: ShellLanguage; detail: Rev
   </section>;
 }
 
-function progress(medicine: MedicineReview) {
-  if (medicine.blockers.length === 0) return 'done';
-  const onlyDoctor = medicine.blockers.every(({ remedy }) => remedy === 'prescriber');
-  return onlyDoctor && medicine.lines.some(({ sent }) => sent) ? 'waiting' : 'todo';
-}
 const progressTones = {
   todo: 'bg-amber-surface text-amber-ink', waiting: 'bg-prescriber-surface text-prescriber-ink', done: 'bg-green-surface text-green-ink',
 };
@@ -125,12 +111,12 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
   lang: ShellLanguage; detail: ReviewDetail; medicine: MedicineReview; target: ReviewTarget | null; open: boolean; onToggle: () => void;
 }) {
   const copy = reviewCopy[lang];
-  const state = detail.version ? progress(medicine) : null;
+  const state = detail.version ? medicineProgress(medicine) : null;
   const Icon = state ? progressIcons[state] : Pill;
   const id = medicineCardId(medicine.id);
   const [first] = medicine.lines;
   const ruleWarnings = [...new Set(medicine.lines.flatMap((line) => line.warning_template_ids))];
-  const mustIdentify = medicine.canIdentify && medicine.blockers.some(({ remedy }) => remedy === 'identify');
+  const needsIdentity = mustIdentify(medicine);
   const identify = target && medicine.canIdentify && <IdentifyMedicine key={[medicine.productId, medicine.strength, medicine.frequency].join()}
     lang={lang} medicine={medicine} products={detail.products} target={target} />;
   const summary = [
@@ -160,7 +146,7 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
       </div>
       <div className="grid min-w-0 content-start gap-4 lg:col-span-3">
         {medicine.blockers.length > 0 && <Findings items={medicine.blockers} lang={lang} />}
-        {mustIdentify ? <section className="grid gap-3 rounded-control bg-canvas p-4">
+        {needsIdentity ? <section className="grid gap-3 rounded-control bg-canvas p-4">
           <h4 className="text-body font-semibold">{copy.identify}</h4>{identify}
         </section> : first && <section className="grid gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -183,7 +169,7 @@ export function MedicineCard({ lang, detail, medicine, target, open, onToggle }:
           <Findings items={medicine.warnings} lang={lang} warning />
         </section>}
         {first && <div className="border-t border-line pt-2">
-          {identify && !mustIdentify && <Disclosure title={copy.correct}>
+          {identify && !needsIdentity && <Disclosure title={copy.correct}>
             <p className="mb-3 text-ui text-muted-ink">{copy.correctHint}</p>{identify}
           </Disclosure>}
           {target && <Disclosure title={copy.addNote}><Note lang={lang} target={target} line={first} /></Disclosure>}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readAccount } from '../../../../lib/accounts/server';
 import { loadBoxPhoto } from '../../../../lib/console-review/server';
 
 const location = z.object({ caseId: z.uuid(), medicine: z.uuid() });
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
   try {
     const photo = await loadBoxPhoto(target.data.caseId, target.data.medicine);
     return photo ? new Response(photo.body, { headers: { ...headers, 'Content-Type': photo.contentType } })
-      : new Response(null, { status: 404, headers });
+      : new Response(null, { status: await readAccount() ? 404 : 401, headers });
   } catch {
     return new Response(null, { status: 503, headers });
   }
