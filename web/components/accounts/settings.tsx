@@ -10,6 +10,7 @@ import { historyHref, type ShellLanguage } from '../../lib/shell/routes';
 import { AccessField } from '../ui/access-field';
 import { Button } from '../ui/button';
 import { accountPanel, FormMessage, keepFields } from './form';
+import { GoogleButton } from './google-button';
 import { PasswordField } from './password-field';
 
 type Failure = Exclude<SettingsResult['kind'], 'saved'>;
@@ -18,7 +19,7 @@ function settingsProblem(kind: Failure, lang: ShellLanguage, own: Partial<Record
   const copy = accountCopy[lang];
   return own[kind] ?? {
     invalid: copy.settingsError, demo: copy.demoSettings, 'wrong-credentials': copy.wrongCurrent, 'too-many-attempts': copy.tooManyAttempts,
-    'weak-password': copy.weakPassword, 'same-password': copy.samePassword, 'signed-out': copy.signedOut, unavailable: copy.settingsError,
+    'weak-password': copy.weakPassword, 'same-password': copy.samePassword, 'google-again': copy.googleAgain, 'signed-out': copy.signedOut, unavailable: copy.settingsError,
   }[kind];
 }
 
@@ -67,7 +68,9 @@ function PasswordForm({ account, lang }: { account: Account; lang: ShellLanguage
   </form>;
 }
 
-function DeleteForm({ role, email, lang }: { role: 'patient' | 'caregiver'; email: string | null; lang: ShellLanguage }) {
+function DeleteForm({ role, email, lang, password, google }: {
+  role: 'patient' | 'caregiver'; email: string | null; lang: ShellLanguage; password: boolean; google: boolean;
+}) {
   const copy = accountCopy[lang];
   const [result, action, pending] = useActionState(deleteAccount.bind(null, lang), null);
   return <details className={accountPanel}>
@@ -77,8 +80,10 @@ function DeleteForm({ role, email, lang }: { role: 'patient' | 'caregiver'; emai
       {role === 'patient' && <Link href={historyHref(lang)} prefetch={false}
         className="inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline underline-offset-4">{copy.deletePrint}</Link>}
       <Result result={result} lang={lang} own={{ invalid: copy.deleteTick, unavailable: copy.deleteError }} />
-      <LoginHint email={email} />
-      <PasswordField lang={lang} label={copy.currentPassword} autoComplete="current-password" />
+      {password ? <>
+        <LoginHint email={email} />
+        <PasswordField lang={lang} label={copy.currentPassword} autoComplete="current-password" />
+      </> : google && result?.kind === 'google-again' && <GoogleButton lang={lang} next="account" />}
       <label className="flex min-h-tap w-fit cursor-pointer items-center gap-3 text-body font-semibold">
         <input type="checkbox" name="understood" className="size-5 shrink-0 accent-brand" />{copy.deleteUnderstood}
       </label>
@@ -89,7 +94,9 @@ function DeleteForm({ role, email, lang }: { role: 'patient' | 'caregiver'; emai
   </details>;
 }
 
-export function AccountSettings({ account, lang }: { account: Account; lang: ShellLanguage }) {
+export function AccountSettings({ account, lang, password = true, google = false }: {
+  account: Account; lang: ShellLanguage; password?: boolean; google?: boolean;
+}) {
   const copy = accountCopy[lang];
   const personal = account.role === 'patient' || account.role === 'caregiver' ? account.role : null;
   return <div className="space-y-4">
@@ -101,8 +108,10 @@ export function AccountSettings({ account, lang }: { account: Account; lang: She
         <span className="block text-muted-ink">{copy.email}</span><bdi dir="ltr" className="font-semibold wrap-anywhere">{account.email}</bdi>
       </p>}
     </section>
-    {!account.demo && <section className={accountPanel}><PasswordForm account={account} lang={lang} /></section>}
-    {!account.demo && personal && <DeleteForm role={personal} email={account.email} lang={lang} />}
+    {!account.demo && <section className={accountPanel}>
+      {password ? <PasswordForm account={account} lang={lang} /> : <p className="text-body">{copy.googleOnly}</p>}
+    </section>}
+    {!account.demo && personal && <DeleteForm role={personal} email={account.email} lang={lang} password={password} google={google} />}
     {account.role === 'pharmacist' && <p className="text-body text-muted-ink">{copy.staffChanges}</p>}
   </div>;
 }

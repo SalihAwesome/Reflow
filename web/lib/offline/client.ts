@@ -55,7 +55,7 @@ export async function readSavedPlan(): Promise<SavedPlan | null> {
 
 // For signing out, and for signing in, which can bring another person to this phone.
 export function forgetSavedPlan() {
-  void ask({ kind: 'forget-plan' }).catch(() => undefined);
+  return ask({ kind: 'forget-plan' }).catch(() => undefined);
 }
 
 export async function readUnsentDoses(patientId: string): Promise<UnsentDose[]> {

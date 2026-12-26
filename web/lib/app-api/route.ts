@@ -7,7 +7,8 @@ import { readSupabaseAccessToken } from '../supabase/session';
 const headers = { 'Cache-Control': 'private, no-store' };
 const bodyLimit = 64 * 1024;
 
-type Answer = { kind: string };
+// Almost every answer names its `kind`. The version block of GET /api/app has none.
+type Answer = object;
 
 export const answer = <T extends Answer>(body: T) => Response.json(body, { headers });
 export const refuse = (status: 400 | 401 | 403 | 503) => new Response(null, { status, headers });
