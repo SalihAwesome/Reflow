@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { medicineNameSchema } from '../patient-plan/model';
 
 export const stockSchema = z.array(z.object({
-  medicineId: z.uuid(), name: z.string(), strength: z.string().nullable(), perDose: z.number().nullable(), left: z.number().nullable(),
+  medicineId: z.uuid(), name: medicineNameSchema, strength: z.string().nullable(), perDose: z.number().nullable(), left: z.number().nullable(),
   dosesPerDay: z.int().positive(), daysLeft: z.int().nonnegative().nullable(), countedAt: z.string().nullable(),
 }));
 export type Stock = z.infer<typeof stockSchema>[number];

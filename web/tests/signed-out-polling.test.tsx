@@ -104,6 +104,18 @@ test('uses the page plan on mount and reads again on wake-up or a stalled realti
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(Array(3).fill('/api/notifications'));
 });
 
+test('a page that stays open past midnight in Doha reads the new day once', async () => {
+  vi.stubGlobal('EventSource', class { addEventListener() {} close() {} });
+  vi.spyOn(appClock, 'isSynced').mockReturnValue(true);
+  vi.setSystemTime('2026-12-20T20:59:30Z');
+  route.refresh.mockClear();
+  render(<PlanUpdates plan={{ patientId: 'd0000000-0000-4000-8000-000000000004', active: null, city: 'Doha', fake: false }} />);
+  await advance(20_000);
+  expect(route.refresh).not.toHaveBeenCalled();
+  await advance(120_000);
+  expect(route.refresh).toHaveBeenCalledOnce();
+});
+
 const patientId = 'd0000000-0000-4000-8000-000000000004';
 function stubEvents() {
   const events = new EventTarget();
