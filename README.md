@@ -14,6 +14,7 @@ Fasting moves every dose to a new time. Reflow builds a new schedule around the 
 1. **Plan.** The patient photographs their medicine boxes. Reflow reads them and drafts a fasting schedule from fixed medical rules. A pharmacist reviews and approves it.
 2. **Take.** The app counts down to each dose. At dose time the phone and the band buzz together, and the patient taps "taken".
 3. **Check.** The Reflow Band watches for signs of trouble during the fasting day. If something looks wrong, it alerts the patient, their family, and the pharmacist.
+4. **Ask.** The patient can write to their pharmacist in the app. Reflow also counts the medicine that is left and says when to get more.
 
 ## The Reflow Band
 
