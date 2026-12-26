@@ -130,7 +130,7 @@ update reflow_private.monitor_outbox set available_at = reflow_private.summary_d
 where summary_day is not null and not sent and available_at > now();
 
 -- Whether a waiting notice still has something to say to whoever holds its phone or browser now.
--- The app and the browser check the unread messages of a chat notice themselves.
+-- A chat notice goes out without a look at what is unread.
 create function reflow_private.notice_current(notice reflow_private.notices) returns boolean
 language sql stable security definer set search_path = ''
 as $$
@@ -214,6 +214,28 @@ begin
     update reflow_private.notices as notice set lease_until = now() + interval '1 minute'
     where notice.id = notice_id and notice.attempt_id = finish_notice.attempt;
   end if;
+end;
+$$;
+
+-- A chat notice that nobody could send must not block the next message, so a new message makes the waiting one fresh.
+create or replace function reflow_private.notify_chat(receiver uuid) returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  apps integer;
+  browsers integer;
+begin
+  insert into reflow_private.notices (account_id, kind, address)
+  select receiver, 'chat', device.address from reflow_private.app_devices as device where device.account_id = receiver
+  on conflict (address, account_id) where kind = 'chat' and sent_at is null and attempt_id is null
+  do update set available_at = now();
+  get diagnostics apps = row_count;
+  insert into reflow_private.notices (account_id, kind, subscription_id)
+  select receiver, 'chat', subscription.id from public.push_subscriptions as subscription where subscription.user_id = receiver
+  on conflict (subscription_id, account_id) where kind = 'chat' and sent_at is null and attempt_id is null
+  do update set available_at = now();
+  get diagnostics browsers = row_count;
+  if apps + browsers > 0 then perform reflow_private.wake_dispatcher(); end if;
 end;
 $$;
 

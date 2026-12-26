@@ -76,9 +76,11 @@ export async function sendAppMessage(
   { address, kind, receiver }: { address: string; kind: 'alert' | 'summary' | 'chat'; receiver: string },
 ): Promise<Delivery> {
   try {
+    // Before the send, so a slow sign-in does not use up the time of the send.
+    const token = await accessToken(account);
     const response = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
       method: 'POST', signal: AbortSignal.timeout(sendTimeoutMs),
-      headers: { Authorization: 'Bearer ' + await accessToken(account), 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: {
         fid: address,
         data: { kind, account: receiver },

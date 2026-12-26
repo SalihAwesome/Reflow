@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(42);
+select plan(44);
 
 -- 01 patient, 02 caregiver, 03 removed caregiver, 04 pharmacist, 05 pharmacist of another pharmacy,
 -- 06 demo patient, 07 demo pharmacist, 08 demo caregiver, 09 real patient without alerts
@@ -145,6 +145,19 @@ update reflow_private.notices set attempt_id = '61000000-0000-4000-8000-00000000
 select reflow_private.notify_chat(pg_temp.id(5));
 select lives_ok($$ select public.finish_notice((select id from reflow_private.notices where attempt_id = '61000000-0000-4000-8000-0000000000a2'),
   '61000000-0000-4000-8000-0000000000a2', 'retry') $$, 'a retry does not collide with a newer chat notice');
+
+-- Nothing could send this one for two hours.
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth_secret, language)
+values (pg_temp.id(9), 'https://fcm.googleapis.com/fcm/send/quiet', repeat('a', 87), repeat('b', 22), 'en');
+insert into reflow_private.app_devices (address, account_id, language) values ('phone-9', pg_temp.id(9), 'en');
+select reflow_private.notify_chat(pg_temp.id(9));
+update reflow_private.notices set available_at = now() - interval '2 hours' where account_id = pg_temp.id(9);
+select reflow_private.notify_chat(pg_temp.id(9));
+select is((select count(*) from reflow_private.notices where account_id = pg_temp.id(9)), 2::bigint,
+  'a later message keeps one notice for the phone and one for the browser');
+select is((select count(*) from jsonb_array_elements(public.claim_notices(gen_random_uuid())) as job
+  where job ->> 'account' = pg_temp.id(9)::text), 2::bigint, 'and both are sent again');
+delete from reflow_private.notices where account_id = pg_temp.id(9);
 
 -- The caregiver is removed and the alert is closed while their notices wait.
 update reflow_private.notices set lease_until = null where sent_at is null;

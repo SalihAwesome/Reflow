@@ -108,6 +108,26 @@ test('a refused token is fetched again, and an unreachable service keeps the not
   expect(to('https://oauth2.')).toHaveLength(2);
 });
 
+test('a slow sign-in does not shorten the time of the send', async () => {
+  const limits: AbortSignal[] = [];
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+    const limit = new AbortController().signal;
+    limits.push(limit);
+    return limit;
+  });
+  const fetched = vi.mocked(fetch).getMockImplementation()!;
+  let madeBeforeSignedIn = 0;
+  vi.mocked(fetch).mockImplementation(async (target, init) => {
+    const response = await fetched(target, init);
+    if (String(target).startsWith('https://oauth2.')) madeBeforeSignedIn = limits.length;
+    return response;
+  });
+  await sendAppMessage(account(), message());
+  expect(madeBeforeSignedIn).toBe(1);
+  expect(to('https://fcm.')[0].init.signal).toBe(limits[1]);
+  timeout.mockRestore();
+});
+
 test('a variable that is not a service account configures nothing', () => {
   expect(firebaseAccount()).toBeNull();
   for (const value of ['not json', '{"project_id":"reflow-test"}']) {
