@@ -2,7 +2,7 @@ import { caregiverHref } from '../caregiver/routes';
 import type { ClockAccount } from '../clock/types';
 import { alertsHref, monitorHref } from '../monitoring/routes';
 import {
-  bandRecorderHref, demoClockHref, historyHref, publicHref, recordHref, reportsHref, screenHref, type ScreenId, type ShellLanguage,
+  bandRecorderHref, chatHref, consoleChatHref, demoClockHref, historyHref, publicHref, recordHref, reportsHref, screenHref, type ScreenId, type ShellLanguage,
 } from '../shell/routes';
 
 export type Role = NonNullable<ClockAccount>['role'];
@@ -21,6 +21,7 @@ const destinations = {
   daily: patientScreen('daily'),
   devices: patientScreen('devices'),
   history: { href: historyHref, roles: ['patient'] },
+  chat: { href: chatHref, roles: ['patient'] },
   account: { href: (lang) => publicHref('/account', lang), roles: ['patient', 'caregiver', 'pharmacist', 'admin'] },
   alerts: { href: alertsHref, roles: ['patient', 'caregiver'] },
   caregiver: { href: caregiverHref, roles: ['patient', 'caregiver'] },
@@ -28,6 +29,7 @@ const destinations = {
   monitor: { href: monitorHref, roles: ['pharmacist'] },
   reports: { href: reportsHref, roles: ['pharmacist'] },
   record: { href: recordHref, roles: ['pharmacist'] },
+  messages: { href: consoleChatHref, roles: ['pharmacist'] },
   access: { href: (lang) => publicHref('/console/access', lang), roles: ['admin'] },
   band: { href: bandRecorderHref, roles: ['pharmacist', 'admin'] },
   demo: { href: demoClockHref, roles: ['admin'] },

@@ -118,7 +118,7 @@ select pg_temp.act(8);
 select is(pg_temp.seen(), null, 'a demo caregiver sees nothing about a real person');
 select pg_temp.act(1);
 select is(public.my_notices() #>> '{alerts,0,patientName}', null, 'the patient reads no name');
-select is(public.my_notices() ->> 'unreadChats', '0', 'chat is not counted yet');
+select is(public.my_notices() ->> 'unreadChats', '0', 'nobody has unread messages without a chat');
 select throws_ok($$ select public.claim_notices(gen_random_uuid()) $$, '42501', null, 'only the server claims notices');
 reset role;
 

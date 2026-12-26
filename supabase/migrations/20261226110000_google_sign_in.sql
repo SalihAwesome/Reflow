@@ -46,7 +46,21 @@ as $$
   insert into reflow_private.google_links (account_id) values (account) on conflict do nothing;
 $$;
 
+-- A login without a role can hold a password that somebody chose without proving the email. It goes when the owner
+-- of the email signs in with Google. The person then has no password, so the account asks for Google where it would ask for one.
+create function public.drop_unproven_password(account uuid) returns boolean
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  update auth.users as login set encrypted_password = null
+  where login.id = drop_unproven_password.account
+    and not exists (select from public.app_users where id = login.id)
+    and exists (select from auth.identities where user_id = login.id and provider = 'google');
+  return found;
+end;
+$$;
+
 revoke execute on function reflow_private.has_password(uuid), public.google_state(), public.my_login(),
-  public.confirm_google_link(uuid) from public, anon, authenticated, service_role;
+  public.confirm_google_link(uuid), public.drop_unproven_password(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.google_state(), public.my_login() to authenticated;
-grant execute on function public.confirm_google_link(uuid) to service_role;
+grant execute on function public.confirm_google_link(uuid), public.drop_unproven_password(uuid) to service_role;

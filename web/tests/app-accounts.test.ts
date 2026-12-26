@@ -29,6 +29,7 @@ const request = '/rest/v1/rpc/request_pharmacist_access';
 const appUsers = '/rest/v1/app_users';
 const admin = '/auth/v1/admin/users';
 const user = '/auth/v1/user';
+const drop = '/rest/v1/rpc/drop_unproven_password';
 const logoutLocal = '/auth/v1/logout?scope=local';
 const logoutOthers = '/auth/v1/logout?scope=others';
 
@@ -217,9 +218,9 @@ test.each([
 
 test('a login that has a password but no account loses that password before it gets one', async () => {
   signedIn();
-  Object.assign(answers, { [state]: ok('new'), [login]: myLogin({ password: true }), [user]: ok({}), [appUsers]: ok(), [link]: ok() });
+  Object.assign(answers, { [state]: ok('new'), [login]: myLogin({ password: true }), [drop]: ok(true), [appUsers]: ok(), [link]: ok() });
   expect(await reply(post(account, finish))).toEqual({ kind: 'saved', role: 'patient' });
-  expect(paths()).toEqual([state, login, user, logoutOthers, appUsers, link]);
+  expect(paths()).toEqual([state, login, drop, logoutOthers, appUsers, link]);
 });
 
 test('confirming proves the password of the same account and then links', async () => {

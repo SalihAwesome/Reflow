@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
+import { phoneDigits, phoneNumber } from './phone';
 
 const requestSchema = z.object({
   id: z.uuid(), name: z.string(), email: z.string().nullable(), workplace: z.string(), licence: z.string(), requestedAt: z.iso.datetime({ offset: true }),
@@ -39,9 +40,6 @@ async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_phone', 
   return response.ok && await response.json() === true;
 }
 
-const phoneNumber = z.string().regex(/^\+?[0-9]{6,15}$/);
-const latinDigits = (value: string) => value.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace(/[\s().-]/g, '');
-
 // The request goes with its login, and the email can ask again. Only an admin gets a list, so the list is also the permission check.
 async function rejectRequest(id: string) {
   const requests = await readAsAdmin('admin_pharmacist_requests', requestSchema);
@@ -54,7 +52,7 @@ export type AccessResult = { kind: 'saved' | 'invalid' | 'unavailable' };
 const accessChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('approve'), request: z.uuid(), pharmacy: z.uuid() }),
   z.object({ kind: z.literal('reject'), request: z.uuid() }),
-  z.object({ kind: z.literal('phone'), pharmacy: z.uuid(), phone: z.string().transform(latinDigits).pipe(z.union([z.literal(''), phoneNumber])) }),
+  z.object({ kind: z.literal('phone'), pharmacy: z.uuid(), phone: z.string().transform(phoneDigits).pipe(z.union([z.literal(''), phoneNumber])) }),
 ]);
 
 export async function changeAccess(input: unknown): Promise<AccessResult> {

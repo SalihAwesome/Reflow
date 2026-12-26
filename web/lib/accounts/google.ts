@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import {
@@ -96,7 +95,8 @@ export async function finishGoogle(token: string, input: unknown):
 
   // A login without a role but with a password: someone chose that password without proving the email, so it goes.
   if (login.password) {
-    if (await setPassword(token, randomBytes(32).toString('base64url') + 'aA1!') !== 'changed') return { kind: 'unavailable' };
+    const dropped = await requestSupabaseAsService('/rest/v1/rpc/drop_unproven_password', { account: login.id });
+    if (!dropped.ok || await dropped.json() !== true) return { kind: 'unavailable' };
     if (!(await requestSupabase('/auth/v1/logout?scope=others', {}, token)).ok) return { kind: 'unavailable' };
   }
   // A second request can find the row of the first one, so the state decides after a refusal.

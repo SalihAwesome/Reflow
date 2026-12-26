@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(20);
+select plan(24);
 
 -- 01 password patient, 02 Google-only patient, 03 waiting pharmacist with a password, 04 new Google login,
 -- 05 password patient without a Google login, 06 password login without a role
@@ -62,6 +62,20 @@ update auth.users set encrypted_password = 'another-hash' where id = '45000000-0
 set local role authenticated;
 select pg_temp.sign_in(1);
 select is(public.google_state(), 'ready', 'a confirmed link stays confirmed after a new password');
+reset role;
+
+-- 01 has an account, 06 has none, and nobody but the server may ask.
+set local role authenticated;
+select throws_ok($$ select public.drop_unproven_password('45000000-0000-4000-8000-000000000006') $$, '42501', null,
+  'a session cannot drop a password');
+reset role;
+set local role service_role;
+select is(public.drop_unproven_password('45000000-0000-4000-8000-000000000001'), false, 'an account keeps its password');
+select is(public.drop_unproven_password('45000000-0000-4000-8000-000000000006'), true, 'a password without an account goes');
+reset role;
+set local role authenticated;
+select pg_temp.sign_in(6);
+select is(public.my_login() ->> 'password', 'false', 'and the person has no password then');
 reset role;
 
 set local role service_role;

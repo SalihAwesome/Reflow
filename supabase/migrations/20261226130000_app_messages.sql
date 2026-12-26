@@ -53,9 +53,7 @@ as $$
       from public.alerts as alert join public.app_users as account on account.id = alert.patient_id
       where alert.status = 'open' and alert.level = 'red' and reflow_private.may_notice(viewer.id, alert.patient_id)
     ), '[]'::jsonb),
-    'summary', reflow_private.summary_of(viewer.id, reflow_private.summary_day_at(moment)),
-    -- Stays 0 until the chat tables of a later migration are joined in.
-    'unreadChats', 0
+    'summary', reflow_private.summary_of(viewer.id, reflow_private.summary_day_at(moment))
   )
   from public.app_users as viewer where viewer.id = viewer_id and viewer.role in ('patient', 'caregiver', 'pharmacist');
 $$;

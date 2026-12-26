@@ -8,6 +8,8 @@ export const pageTitles: Record<Exclude<PublicPath, ''>, Record<ShellLanguage, s
   '/alerts': { en: 'Alerts', ar: 'التنبيهات' },
   '/caregiver': { en: 'Caregiver access', ar: 'وصول مقدم الرعاية' },
   '/console': { en: 'Review queue', ar: 'قائمة المراجعة' },
+  '/chat': { en: 'Messages', ar: 'الرسائل' },
+  '/console/chat': { en: 'Patient messages', ar: 'رسائل المرضى' },
   '/console/access': { en: 'Pharmacist access', ar: 'وصول الصيادلة' },
   '/console/band': { en: 'Band recordings', ar: 'تسجيلات السوار' },
   '/console/demo': { en: 'Demo clock', ar: 'ساعة العرض' },
