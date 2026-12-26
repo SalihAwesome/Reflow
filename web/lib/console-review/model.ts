@@ -161,3 +161,26 @@ export type ConsoleState = { kind: 'ready'; detail: ReviewDetail | null } & Queu
 export type ReviewResult =
   | { kind: 'saved' | 'approved' | 'cleanup-pending' | 'changed' | 'signed-out' | 'unavailable' }
   | { kind: 'blocked'; reasons?: BlockerCode[] };
+
+// A dose the rule left open, or one saved with a time the rule refuses, has no usable time yet.
+export function hasAllowedTime({ kind, slot, timing, timings, dose_unit }: ReviewedLine) {
+  const beforeMeal = timing?.kind === 'before-meal';
+  const complete = beforeMeal ? typeof timing.minutes === 'number' : !!slot || typeof timing?.localTime === 'string';
+  return kind === 'scheduled' && dose_unit === 'prescribed-dose' && complete
+    && timings.some((choice) => choice.value === (slot ?? 'fixed-clock') && choice.beforeMeal === beforeMeal);
+}
+
+export function signableAlone(line: ReviewedLine, medicine: MedicineReview) {
+  return !line.signed_by && medicine.signTogether.length === 0
+    && !medicine.blockers.some(({ code }) => code === 'confirm-medicine' || code === 'missing-frequency');
+}
+
+export function mustIdentify(medicine: MedicineReview) {
+  return medicine.canIdentify && medicine.blockers.some(({ remedy }) => remedy === 'identify');
+}
+
+export function medicineProgress(medicine: MedicineReview) {
+  if (medicine.blockers.length === 0) return 'done';
+  const onlyDoctor = medicine.blockers.every(({ remedy }) => remedy === 'prescriber');
+  return onlyDoctor && medicine.lines.some(({ sent }) => sent) ? 'waiting' : 'todo';
+}

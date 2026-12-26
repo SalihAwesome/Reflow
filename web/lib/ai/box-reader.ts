@@ -68,6 +68,10 @@ export type ExtractionLogEntry =
       status: number | null;
     };
 
+// The server log says how a reading went, not which medicine it was.
+export const logExtraction = (entry: ExtractionLogEntry) =>
+  console.info(JSON.stringify(entry.event === 'box-extraction' ? { ...entry, fields: undefined } : entry));
+
 const unreadable = (reason: UnreadableReason): ReadBoxResponse => ({ kind: 'unreadable', fake: false, reason });
 
 // Every path that is not four legible fields ends in "unreadable". It never fills a value.

@@ -3,6 +3,7 @@ import { MonitorOptIn, MonitorRefresh } from '../../../../components/monitoring/
 import { MonitorState, PatientBoard } from '../../../../components/monitoring/panels';
 import { ShellFrame } from '../../../../components/shell/frame';
 import { requireRole } from '../../../../lib/accounts/server';
+import { loadChatPatients } from '../../../../lib/chat/server';
 import { monitorMarkup } from '../../../../lib/monitoring/copy';
 import { monitorHref } from '../../../../lib/monitoring/routes';
 import { loadMonitorBoard } from '../../../../lib/monitoring/server';
@@ -18,6 +19,7 @@ export default async function MonitorPage({ params }: { params: Promise<{ lang: 
   const state = await loadMonitorBoard();
   if (state.kind !== 'ready') await requireRole(lang, 'monitor');
   const patients = state.kind === 'ready' ? state.patients : [];
+  const chats = patients.length ? await loadChatPatients() : undefined;
   return <ShellFrame lang={lang} screen="console" alternateHref={monitorHref(lang === 'en' ? 'ar' : 'en')}
     consolePage="monitor" consoleViewer={state.kind === 'ready' ? 'pharmacist' : undefined}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -25,7 +27,7 @@ export default async function MonitorPage({ params }: { params: Promise<{ lang: 
       {state.kind === 'ready' && <MonitorOptIn lang={lang} />}
     </div>
     {state.kind === 'ready' && <MonitorRefresh />}
-    {patients.length ? <PatientBoard patients={patients} lang={lang} />
+    {patients.length ? <PatientBoard patients={patients} lang={lang} chats={chats} />
       : <MonitorState lang={lang} kind={state.kind === 'ready' ? 'empty' : 'unavailable'} href={monitorHref(lang)} console />}
   </ShellFrame>;
 }

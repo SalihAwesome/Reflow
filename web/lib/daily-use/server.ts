@@ -4,11 +4,13 @@ import { z } from 'zod';
 import { wallTime } from '../clock';
 import { clockAccountSchema } from '../clock/types';
 import { drugCatalog } from '../contracts/drugs';
+import { loadPatientPlan } from '../patient-plan/server';
 import type { PatientPlan, PatientPlanState } from '../patient-plan/model';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
 import { dailyDoses, dosesOn, withLogs } from './history';
 import { doseLogSchema, doseOccurrenceId, type DoseUpdate } from './occurrence';
-import { checkInAlert, type CheckIn } from './safety';
+import { nightBeforeMs } from './stage';
+import { checkInAlert, checkInSchema, type CheckIn } from './safety';
 
 export async function dailyNow(token: string) {
   const account = await requestSupabase('/rest/v1/rpc/clock_account', {}, token);
@@ -46,6 +48,29 @@ export async function writeDailyCheckIn(patientId: string, versionId: string, ch
   return response.ok && await response.json() === true;
 }
 
+async function activePatient() {
+  const [token, state] = await Promise.all([readSupabaseAccessToken(), loadPatientPlan()]);
+  if (!token || state.kind !== 'ready' || !state.plan.active) return null;
+  return { token, plan: state.plan, active: state.plan.active };
+}
+
+export async function recordCheckIn(input: unknown) {
+  const checkIn = checkInSchema.safeParse(input);
+  if (!checkIn.success) return false;
+  const patient = await activePatient();
+  if (!patient) return false;
+  const at = await dailyNow(patient.token);
+  return writeDailyCheckIn(patient.plan.patientId, patient.active.id, checkIn.data, at);
+}
+
+export async function acknowledgeAlert(input: unknown) {
+  const id = z.uuid().safeParse(input);
+  const token = await readSupabaseAccessToken();
+  if (!id.success || !token) return false;
+  const response = await requestSupabase('/rest/v1/rpc/acknowledge_daily_check_in', { entry_id: id.data }, token);
+  return response.ok && await response.json() === true;
+}
+
 // "at" is the time of the patient's tap. False means the server will never accept this record. An outage throws.
 export async function writeDailyDose(
   account: Account & Pick<PatientPlanState, 'patientId'>, active: PatientPlan,
@@ -53,8 +78,11 @@ export async function writeDailyDose(
 ) {
   if (active.id !== update.versionId) return false;
   const scheduledAt = Date.parse(update.scheduledAt);
-  const dose = dosesOn(account, active, at)?.find(({ line, time }) =>
-    line.id === update.lineId && time === scheduledAt);
+  const isDose = ({ line, time }: { line: { id: string }; time: number }) => line.id === update.lineId && time === scheduledAt;
+  const early = scheduledAt - at.getTime();
+  // A dose taken before midnight can be the one of the next morning.
+  const dose = dosesOn(account, active, at)?.find(isDose)
+    ?? (early > 0 && early <= nightBeforeMs ? dosesOn(account, active, new Date(scheduledAt))?.find(isDose) : undefined);
   if (!dose) return false;
   const occurrence = await doseOccurrenceId(dose.line.id, scheduledAt);
   // Once the time has passed, "not recorded" would raise a missed dose, so the patient corrects the answer instead.

@@ -2,10 +2,12 @@ import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Settings } from 'lucide-react';
 import { accountCopy } from '../../../lib/accounts/copy';
+import { loadMyPhone } from '../../../lib/accounts/my-phone';
 import { destinationHref, signUpHref } from '../../../lib/accounts/roles';
 import { requireRole } from '../../../lib/accounts/server';
 import { caregiverHref } from '../../../lib/caregiver/routes';
 import { Message } from '../../../lib/messages';
+import { PhoneForm } from '../../../components/accounts/phone';
 import { PatientProfile } from '../../../components/onboarding/profile';
 import { PharmacyContact } from '../../../components/patient-plan/pharmacy-contact';
 import { ShellFrame } from '../../../components/shell/frame';
@@ -30,13 +32,14 @@ export default async function ProfilePage({ params, searchParams }: {
   const state = await loadOnboarding();
   if (state.kind !== 'ready') await requireRole(lang, 'profile');
   const startAtConsent = step === 'consent' && hasScanProfile(state);
-  const pharmacy = canScan(state) ? await loadPharmacy() : null;
+  const [pharmacy, phone] = canScan(state) ? await Promise.all([loadPharmacy(), loadMyPhone()]) : [null, null];
   const alternateHref = screenHref('profile', lang === 'en' ? 'ar' : 'en')
     + (startAtConsent ? '?step=consent' : '');
   return (
     <ShellFrame lang={lang} screen="profile" alternateHref={alternateHref}>
       {state.kind === 'ready' && <SessionStarted key={state.accountId} />}
       <PatientProfile lang={lang} state={state} startAtConsent={startAtConsent} />
+      {phone && <div className="mt-4"><PhoneForm phone={phone.number} lang={lang} /></div>}
       {pharmacy && <div className="mt-4"><PharmacyContact pharmacy={pharmacy} lang={lang} /></div>}
       <Link href={caregiverHref(lang)} className="mt-4 inline-flex min-h-tap items-center text-body font-semibold text-brand-deep underline">
         <Message id="caregiver.manage" lang={lang} params={{}} />

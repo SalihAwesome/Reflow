@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { ClipboardCheck, ClipboardList, Clock, Pill, RefreshCw } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Clock, Pill, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Message } from '../../lib/messages';
 import { screenHref, type ShellLanguage } from '../../lib/shell/routes';
 import { Notice } from '../shell/notice';
 import { buttonVariants } from '../ui/button';
+import { changeCopy, trackerCopy } from './copy';
 
 const notices = {
   empty: { Icon: ClipboardList, message: 'patient-plan.empty', action: 'patient-plan.home', screen: 'home' },
@@ -54,6 +55,18 @@ export function ChangeNotice({ lang }: { lang: ShellLanguage }) {
     </p>
     <Link href={screenHref('draft', lang)} prefetch={false} className="inline-flex min-h-tap items-center text-body font-semibold underline underline-offset-4">
       <Message id="patient-plan.draft" lang={lang} params={{}} />
+    </Link>
+  </section>;
+}
+
+// The patient changed the medicines of an active plan and has not answered the health questions, which send the list.
+export function UnsentChangeNotice({ lang }: { lang: ShellLanguage }) {
+  return <section className="space-y-2 rounded-panel bg-amber-surface p-4 text-amber-ink">
+    <p role="status" className="flex items-start gap-3 text-body">
+      <TriangleAlert size={22} aria-hidden="true" className="mt-1 shrink-0" />{changeCopy[lang].unsent}
+    </p>
+    <Link href={screenHref('health', lang)} prefetch={false} className="inline-flex min-h-tap items-center text-body font-semibold underline underline-offset-4">
+      {trackerCopy[lang].steps.health[1]}
     </Link>
   </section>;
 }

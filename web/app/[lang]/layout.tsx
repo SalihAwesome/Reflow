@@ -28,7 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     description,
     applicationName: brand,
     manifest: '/manifest.webmanifest',
-    icons: { icon: appIcons.small, apple: appIcons.small },
+    // iOS paints transparent corners black, so the Home Screen gets the icon that fills its square.
+    icons: { icon: appIcons.small, apple: appIcons.maskable },
+    appleWebApp: { capable: true, title: brand },
     openGraph: {
       type: 'website', siteName: brand, title, description, locale: lang === 'ar' ? 'ar_QA' : 'en_GB',
       images: [{ url: '/share-' + lang + '.jpg', width: 1200, height: 630, alt: title }],

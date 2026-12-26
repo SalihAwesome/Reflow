@@ -41,6 +41,15 @@ Enter the number under "Pharmacies" on `/console/access`. Until you do, patients
 2. Add `<origin>/reset-password` and `<origin>/ar/reset-password` to the allowed redirect URLs.
 3. Set `REFLOW_PASSWORD_RESET_ORIGIN` in the web server environment to the public address of the app, for example `https://reflow.example`.
 
+### Turn on Google sign-in
+
+"Continue with Google" does not appear on `/sign-in` and `/sign-up` until you finish these steps.
+
+1. In Google Cloud, create a web client ID. Add the callback address that Supabase shows for the Google provider.
+2. In the Supabase project, turn on the Google provider under Authentication with that client ID and its secret.
+3. Add `<origin>/api/auth/google/callback` to the allowed redirect URLs.
+4. Set `REFLOW_GOOGLE_CLIENT_ID` in the web server environment to the same client ID.
+
 ## Load the demo
 
 1. Apply the migrations.

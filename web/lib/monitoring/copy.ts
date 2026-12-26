@@ -25,7 +25,7 @@ export const monitorMarkup = {
   en: {
     board: 'Patient monitoring', inbox: 'Alerts', review: 'Review queue', red: 'Contact today',
     amber: 'Check in', green: 'On track', open: 'Open', closed: 'Closed', patient: 'Patient',
-    fake: 'Demo data', simulated: 'Simulated', call: 'Call', message: 'Message', plan: 'Revise plan',
+    fake: 'Demo data', simulated: 'Simulated', call: 'Call', message: 'Email', plan: 'Revise plan',
     forPatient: 'Next step for the patient', patientAcknowledged: 'Patient acknowledged',
     noContact: 'Contact details unavailable', planless: 'No active plan', noEvents: 'No open alerts',
     history: 'Closed alerts', dailyLog: 'Open daily log',
@@ -37,11 +37,14 @@ export const monitorMarkup = {
     enable: 'Enable push alerts', summary: 'Daily monitoring summary', summaryBody: 'Amber and green alerts',
     filter: 'Patient status', all: 'All patients', timeline: 'Alert history', pushUnavailable: 'Push alerts are unavailable on this device.',
     summaryDelivery: 'Amber and green alerts are sent in the daily summary.',
+    newMessage: 'You have a new message in Reflow',
+    homeScreen: 'To get notifications on this iPhone or iPad:',
+    homeScreenSteps: ['Tap Share in Safari.', 'Choose “Add to Home Screen”.', 'Open Reflow from your Home Screen.'],
   },
   ar: {
     board: 'متابعة المرضى', inbox: 'التنبيهات', review: 'قائمة المراجعة', red: 'تواصل اليوم',
     amber: 'تابع الحالة', green: 'على المسار', open: 'مفتوح', closed: 'مغلق', patient: 'المريض',
-    fake: 'بيانات تجريبية', simulated: 'محاكاة', call: 'اتصال', message: 'رسالة', plan: 'تعديل الخطة',
+    fake: 'بيانات تجريبية', simulated: 'محاكاة', call: 'اتصال', message: 'بريد إلكتروني', plan: 'تعديل الخطة',
     forPatient: 'الخطوة التالية للمريض', patientAcknowledged: 'أكّد المريض الاطّلاع',
     noContact: 'بيانات التواصل غير متاحة', planless: 'لا توجد خطة نشطة', noEvents: 'لا توجد تنبيهات مفتوحة',
     history: 'التنبيهات المغلقة', dailyLog: 'فتح السجل اليومي',
@@ -53,6 +56,9 @@ export const monitorMarkup = {
     enable: 'تفعيل إشعارات التنبيه', summary: 'ملخّص المتابعة اليومي', summaryBody: 'التنبيهات الصفراء والخضراء',
     filter: 'حالة المريض', all: 'جميع المرضى', timeline: 'سجل التنبيهات', pushUnavailable: 'إشعارات التنبيه غير متاحة على هذا الجهاز.',
     summaryDelivery: 'تُرسل التنبيهات الصفراء والخضراء في الملخّص اليومي.',
+    newMessage: 'لديك رسالة جديدة في Reflow',
+    homeScreen: 'للحصول على الإشعارات على هذا الآيفون أو الآيباد:',
+    homeScreenSteps: ['اضغط «مشاركة» في Safari.', 'اختر «إضافة إلى الشاشة الرئيسية».', 'افتح Reflow من الشاشة الرئيسية.'],
   },
 } as const;
 

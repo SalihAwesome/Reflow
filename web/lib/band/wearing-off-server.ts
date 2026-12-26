@@ -40,6 +40,7 @@ export async function refreshWearingOff(token: string, day: string) {
   const response = await requestSupabase('/rest/v1/rpc/wearing_off_history', {
     first_day: dates[1], last_day: day,
   }, token);
+  if (response.status === 401) return null;
   if (!response.ok) throw new Error('Wearing-off history unavailable');
   const history = historySchema.parse(await response.json());
   if (!history?.summaries.length) return { points: [], raised: false };

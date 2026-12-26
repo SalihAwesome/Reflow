@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 import { readSupabaseAccessToken, requestSupabase, requestSupabaseAsService } from '../supabase/session';
+import { phoneDigits, phoneNumber } from './phone';
 
 const requestSchema = z.object({
   id: z.uuid(), name: z.string(), email: z.string().nullable(), workplace: z.string(), licence: z.string(), requestedAt: z.iso.datetime({ offset: true }),
@@ -32,7 +33,7 @@ export async function loadAccess() {
   }
 }
 
-export async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_phone', body: object) {
+async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_phone', body: object) {
   const token = await readSupabaseAccessToken();
   if (!token) return false;
   const response = await requestSupabase('/rest/v1/rpc/' + name, body, token);
@@ -40,8 +41,30 @@ export async function changeAsAdmin(name: 'approve_pharmacist' | 'set_pharmacy_p
 }
 
 // The request goes with its login, and the email can ask again. Only an admin gets a list, so the list is also the permission check.
-export async function rejectRequest(id: string) {
+async function rejectRequest(id: string) {
   const requests = await readAsAdmin('admin_pharmacist_requests', requestSchema);
   if (!requests?.some((request) => request.id === id)) return false;
   return (await requestSupabaseAsService('/auth/v1/admin/users/' + id, null, 'DELETE')).ok;
+}
+
+export type AccessResult = { kind: 'saved' | 'invalid' | 'unavailable' };
+
+const accessChange = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('approve'), request: z.uuid(), pharmacy: z.uuid() }),
+  z.object({ kind: z.literal('reject'), request: z.uuid() }),
+  z.object({ kind: z.literal('phone'), pharmacy: z.uuid(), phone: z.string().transform(phoneDigits).pipe(z.union([z.literal(''), phoneNumber])) }),
+]);
+
+export async function changeAccess(input: unknown): Promise<AccessResult> {
+  const change = accessChange.safeParse(input);
+  if (!change.success) return { kind: 'invalid' };
+  const { data } = change;
+  try {
+    const done = data.kind === 'reject' ? await rejectRequest(data.request)
+      : data.kind === 'approve' ? await changeAsAdmin('approve_pharmacist', { request: data.request, pharmacy: data.pharmacy })
+      : await changeAsAdmin('set_pharmacy_phone', { pharmacy: data.pharmacy, new_phone: data.phone });
+    return { kind: done ? 'saved' : 'unavailable' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
 }

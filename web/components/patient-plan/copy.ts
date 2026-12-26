@@ -1,3 +1,9 @@
+// The Android app's app.plan.changeUnsent, word for word.
+export const changeCopy = {
+  en: { unsent: 'Your pharmacist hasn’t received your new medicine list yet. Answer the health questions to send it.' },
+  ar: { unsent: 'لم تصل قائمة أدويتك الجديدة إلى صيدليك بعد. أجب عن الأسئلة الصحية لإرسالها.' },
+};
+
 export const trackerCopy = {
   en: {
     title: 'Steps to your plan', step: (current: string, total: string) => `Step ${current} of ${total}`, done: 'Done', current: 'Current step', upcoming: 'Upcoming',

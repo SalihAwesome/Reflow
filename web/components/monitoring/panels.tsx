@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { CircleAlert, CircleCheck, CircleDashed, History, Mail, Phone, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleDashed, History, Mail, MessageSquare, Phone, TriangleAlert } from 'lucide-react';
 import { z } from 'zod';
+import { chatCopy } from '../../lib/chat/copy';
 import { historyCopy } from '../../lib/daily-use/history-copy';
 import { renderTemplate } from '../../lib/messages';
-import { breakFastHref, recordHref, type ShellLanguage } from '../../lib/shell/routes';
+import { breakFastHref, consoleChatHref, recordHref, type ShellLanguage } from '../../lib/shell/routes';
 import { alertCopy, alertTime, monitorMarkup } from '../../lib/monitoring/copy';
 import type { MonitorAlert, MonitorPatient, MonitorViewer } from '../../lib/monitoring/model';
 import { monitorLight } from '../../lib/monitoring/policy';
@@ -114,7 +115,8 @@ function TimelineRow({ alert, lang }: { alert: MonitorPatient['alerts'][number];
   </li>;
 }
 
-export function PatientBoard({ patients, lang }: { patients: MonitorPatient[]; lang: ShellLanguage }) {
+// `chats` holds the patients whose pharmacist the viewer is.
+export function PatientBoard({ patients, lang, chats }: { patients: MonitorPatient[]; lang: ShellLanguage; chats?: ReadonlySet<string> }) {
   const copy = monitorMarkup[lang];
   const sorted = patients.map((patient) => ({ ...patient, light: patientLight(patient) }))
     .sort((a, b) => boardOrder.indexOf(a.light) - boardOrder.indexOf(b.light) || a.name.localeCompare(b.name, lang));
@@ -140,6 +142,9 @@ export function PatientBoard({ patients, lang }: { patients: MonitorPatient[]; l
             {email.success && <a href={'mailto:' + encodeURIComponent(email.data).replace('%40', '@')} className={action}>
               <Mail size={18} aria-hidden="true" />{copy.message}
             </a>}
+            {chats?.has(patient.id) && <Link href={consoleChatHref(lang, patient.id)} prefetch={false} className={action}>
+              <MessageSquare size={18} aria-hidden="true" />{chatCopy[lang].open}
+            </Link>}
             {patient.hasPlan && <Link href={recordHref(lang, patient.id)} prefetch={false} className={action}>
               <History size={18} aria-hidden="true" />{historyCopy[lang].record}
             </Link>}

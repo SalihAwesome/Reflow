@@ -90,7 +90,7 @@ export const reviewCopy = {
   },
 } as const;
 
-const findingLabels: Record<BlockerCode, readonly [string, string]> = {
+export const findingLabels: Record<BlockerCode, readonly [string, string]> = {
   'newer-red-flags': ['The patient sent another request with red flags. Review that one first.', 'أرسل المريض طلبًا آخر فيه علامات خطر. راجعه أولًا.'],
   superseded: ['A newer request or plan replaced this one. You have nothing to do here.', 'حلّ طلب أحدث أو خطة أحدث محل هذه الخطة. لا يلزمك أي إجراء هنا.'],
   'red-flags-unreviewed': ['The patient reported red flags. Review them first.', 'ذكر المريض علامات خطر. راجعها أولًا.'],

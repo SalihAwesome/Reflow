@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "page.dalil.reflow",
+      "sha256_cert_fingerprints": ["58:14:AB:D9:52:48:7F:CB:18:4E:10:16:CD:70:A5:F6:77:B2:97:E1:91:AE:23:D8:80:01:BE:AD:56:3E:4C:64"]
+    }
+  }
+]

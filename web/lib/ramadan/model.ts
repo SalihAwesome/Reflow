@@ -50,6 +50,7 @@ export const normalDoseSchema = z.object({
   prescriber: z.string().trim().max(200).nullable(),
 });
 
+export type SwitchBackStatus = 'idle' | 'approved' | 'invalid' | 'changed' | 'held' | 'error';
 export type RamadanPeriod = z.infer<typeof periodSchema>;
 export type PharmacyMetrics = z.infer<typeof metricsSchema>;
 export type RamadanSummaryData = z.infer<typeof summarySchema>;

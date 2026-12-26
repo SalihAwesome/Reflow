@@ -3,6 +3,7 @@
 import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { appClock, now } from '../../lib/clock';
+import { localDay } from '../../lib/daily-use/history';
 import type { DoseLogEntry } from '../../lib/daily-use/occurrence';
 import type { NotificationPlan } from '../../lib/notifications/model';
 import { savePlan } from '../../lib/offline/client';
@@ -53,5 +54,17 @@ export function PlanUpdates({ plan, logs }: { plan: NotificationPlan; logs?: rea
       window.removeEventListener('online', refresh);
     };
   }, [router]);
+  const { city } = plan;
+  useEffect(() => {
+    // The page lists the doses of one day, so a page that stays open past midnight reads the new one.
+    let shown: string | null = null;
+    const timer = setInterval(() => {
+      if (!appClock.isSynced() || !navigator.onLine) return;
+      const today = localDay(now(), city);
+      if (shown !== null && shown !== today) router.refresh();
+      shown = today;
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [city, router]);
   return null;
 }

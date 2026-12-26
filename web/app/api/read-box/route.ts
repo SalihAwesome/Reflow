@@ -1,3 +1,4 @@
+import { logExtraction } from '../../../lib/ai/box-reader';
 import { createModelClient } from '../../../lib/ai/client';
 import { createReadBoxHandler } from '../../../lib/ai/read-box-handler';
 import { wallTime } from '../../../lib/clock';
@@ -8,5 +9,5 @@ export const maxDuration = 60;
 export const POST = createReadBoxHandler({
   getClient: () => createModelClient(),
   now: () => new Date(wallTime()),
-  log: (entry) => console.info(JSON.stringify(entry)),
+  log: logExtraction,
 });

@@ -102,6 +102,17 @@ test('the demo log changes day at midnight in Doha', async () => {
   expect(await send(suhoor, 'taken')).toBe(refused);
 });
 
+test('a dose taken before midnight is saved for the next morning', async () => {
+  const suhoorPlan: PatientPlan = { ...active, lines: [{ id: '73000000-0000-4000-8000-000000000004', medicineId: patientId,
+    kind: 'scheduled', slot: 'suhoor', timing: null, name: 'Metformin', quantity: 1, unit: 'tablet', photo: false }] };
+  vi.mocked(loadPatientPlan).mockResolvedValue({ kind: 'ready', plan: { patientId, city: 'Doha', fake: true, active: suhoorPlan, approved: null } });
+  vi.setSystemTime('2026-12-11T21:05:00Z');
+  const [suhoor] = (await readDailyDetails(suhoorPlan, { city: 'Doha', fake: true })).doses!;
+  expect(await send(suhoor, 'taken', 15 * 60_000)).toBe(accepted);
+  expect(saved).toEqual([expect.objectContaining({ occurrence_id: suhoor.id, recorded_at: '2026-12-11T20:50:00.000Z' })]);
+  expect(await send(suhoor, 'taken', 6 * 3_600_000)).toBe(refused);
+});
+
 test('a real patient still has no doses outside the timetable', async () => {
   vi.setSystemTime('2026-12-11T16:00:00Z');
   expect(await today(false)).toBeNull();

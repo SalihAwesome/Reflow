@@ -15,9 +15,12 @@ export type SavedPlan = z.infer<typeof savedPlanSchema>;
 
 const unsentDoseSchema = doseUpdateSchema.extend({
   id: z.string(), patientId: z.uuid(),
-  // tappedAt is on the phone's own clock and gives the age of the tap. recordedAt is the corrected time that the patient sees.
+  // tappedAt is on the phone's own clock and says how long ago the dose was taken or skipped, which is before the tap when
+  // the patient named an earlier time. recordedAt is the corrected time that the patient sees.
   tappedAt: z.number(), recordedAt: z.iso.datetime(),
   refused: z.literal(true).optional(),
+  // When an answer that was undone is given again, the worker keeps the time of the undo here.
+  clearedAt: z.number().optional(),
 });
 export type UnsentDose = z.infer<typeof unsentDoseSchema>;
 
@@ -54,7 +57,7 @@ export async function readSavedPlan(): Promise<SavedPlan | null> {
 
 // For signing out, and for signing in, which can bring another person to this phone.
 export function forgetSavedPlan() {
-  void ask({ kind: 'forget-plan' }).catch(() => undefined);
+  return ask({ kind: 'forget-plan' }).catch(() => undefined);
 }
 
 export async function readUnsentDoses(patientId: string): Promise<UnsentDose[]> {
@@ -69,9 +72,15 @@ export const forgetUnsentDoses = () => ask({ kind: 'forget-doses' });
 export type DoseOutcome = 'saved' | 'waiting' | 'refused' | 'signed-out' | 'failed';
 const answers: Record<number, DoseOutcome> = { 204: 'saved', 400: 'refused', 401: 'signed-out', 403: 'signed-out', 409: 'refused' };
 
-export async function recordDose(patientId: string, dose: PlannedDose, status: DoseUpdate['status']): Promise<DoseOutcome> {
+// "at" is the time the patient named, on the corrected clock. Without it the time is now.
+export async function recordDose(patientId: string, dose: PlannedDose, status: DoseUpdate['status'], at?: number): Promise<DoseOutcome> {
   const update = { patientId, versionId: dose.versionId, lineId: dose.lineId, scheduledAt: dose.scheduledAt, status };
-  const entry: UnsentDose = { ...update, id: dose.id, tappedAt: wallTime(), recordedAt: now().toISOString() };
+  const current = now().getTime();
+  const taken = at ?? current;
+  const earlierMs = Math.max(0, Math.round(current - taken));
+  const entry: UnsentDose = {
+    ...update, id: dose.id, tappedAt: wallTime() - earlierMs, recordedAt: new Date(taken).toISOString(),
+  };
   const outcome = z.enum(['saved', 'waiting', 'refused', 'signed-out'])
     .safeParse(await ask({ kind: 'record-dose', dose: entry }, 9_000));
   if (outcome.success) return outcome.data;
@@ -79,7 +88,7 @@ export async function recordDose(patientId: string, dose: PlannedDose, status: D
   try {
     const { status: answer } = await fetch('/api/daily-doses', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(9_000),
-      body: JSON.stringify({ ...update, agoMs: 0 } satisfies DoseSend),
+      body: JSON.stringify({ ...update, agoMs: earlierMs } satisfies DoseSend),
     });
     return answers[answer] ?? 'failed';
   } catch {

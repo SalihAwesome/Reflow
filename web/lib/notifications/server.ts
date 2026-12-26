@@ -7,7 +7,7 @@ import { wallTime } from '../clock';
 import { topics } from '../contracts';
 import { patientPlanSchema } from '../patient-plan/model';
 import { requestSupabaseAsService } from '../supabase/session';
-import { chromePushEndpoint, subscriptionSchema } from './model';
+import { pushServiceEndpoint, subscriptionSchema } from './model';
 import { notificationPayload } from './payload';
 import { dueNotifications, sendDueNotifications } from './schedule';
 
@@ -54,7 +54,7 @@ export async function deliverCronNotifications() {
       const now = wallTime() + target.offsetMs;
       const reminders = await dueNotifications(target.plan, target.city, now);
       for (const subscription of target.subscriptions ?? []) {
-        if (!chromePushEndpoint(subscription.endpoint)) continue;
+        if (!pushServiceEndpoint(subscription.endpoint)) continue;
         const attempt = randomUUID();
         const claim = (tag: string) => ({
           plan_version: target.plan.id, device_id: subscription.id, notification_tag: tag, push_attempt: attempt,
