@@ -25,7 +25,7 @@ export const monitorMarkup = {
   en: {
     board: 'Patient monitoring', inbox: 'Alerts', review: 'Review queue', red: 'Contact today',
     amber: 'Check in', green: 'On track', open: 'Open', closed: 'Closed', patient: 'Patient',
-    fake: 'Demo data', simulated: 'Simulated', call: 'Call', message: 'Message', plan: 'Revise plan',
+    fake: 'Demo data', simulated: 'Simulated', call: 'Call', message: 'Email', plan: 'Revise plan',
     forPatient: 'Next step for the patient', patientAcknowledged: 'Patient acknowledged',
     noContact: 'Contact details unavailable', planless: 'No active plan', noEvents: 'No open alerts',
     history: 'Closed alerts', dailyLog: 'Open daily log',
@@ -44,7 +44,7 @@ export const monitorMarkup = {
   ar: {
     board: 'متابعة المرضى', inbox: 'التنبيهات', review: 'قائمة المراجعة', red: 'تواصل اليوم',
     amber: 'تابع الحالة', green: 'على المسار', open: 'مفتوح', closed: 'مغلق', patient: 'المريض',
-    fake: 'بيانات تجريبية', simulated: 'محاكاة', call: 'اتصال', message: 'رسالة', plan: 'تعديل الخطة',
+    fake: 'بيانات تجريبية', simulated: 'محاكاة', call: 'اتصال', message: 'بريد إلكتروني', plan: 'تعديل الخطة',
     forPatient: 'الخطوة التالية للمريض', patientAcknowledged: 'أكّد المريض الاطّلاع',
     noContact: 'بيانات التواصل غير متاحة', planless: 'لا توجد خطة نشطة', noEvents: 'لا توجد تنبيهات مفتوحة',
     history: 'التنبيهات المغلقة', dailyLog: 'فتح السجل اليومي',
